@@ -1,0 +1,40 @@
+# Carpeta local de borradores/documentación interna no versionada
+.docs
+
+# Variables de entorno y secretos locales (solo se permiten plantillas explícitas)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Instrucciones locales personales de agentes IA (no versionar)
+.agents
+CLAUDE.local.md
+.claude/settings.local.json
+lefthook-local.yml
+
+# Artefactos y cachés comunes
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
+target/
+*.log
+.DS_Store
+
+# >>> PERFIL-NEXTJS-FRONTEND-START >>>
+# Next.js 16 + Bun + Playwright (bloque gestionado por opinionated/frontend/nextjs-bun)
+.next/
+out/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+bun.lockb
+.sdlc-overlay-backup/
+# <<< PERFIL-NEXTJS-FRONTEND-END <<<

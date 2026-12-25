@@ -1,0 +1,34 @@
+# Propietario de código del repositorio personal (cuenta individual @jose-miserol).
+# Al migrar a una organización o incorporar equipo, reemplazar por @<org>/<equipo> con permiso write.
+# Conserva íntegras todas las rutas críticas del kit base y las rutas sensibles de Next.js + Bun.
+
+*                               @jose-miserol
+/AGENTS.md                      @jose-miserol
+/SECURITY.md                    @jose-miserol
+/.gitleaks.toml                 @jose-miserol
+/.gitleaksignore                @jose-miserol
+/.release-please-manifest.json  @jose-miserol
+/release-please-config.json     @jose-miserol
+/Makefile                       @jose-miserol
+/lefthook.yml                   @jose-miserol
+/scripts/                       @jose-miserol
+/.agents/skills/                @jose-miserol
+/.devcontainer/                 @jose-miserol
+/.github/                       @jose-miserol
+/openspec/                      @jose-miserol
+/docs/threat-model.md           @jose-miserol
+/docs/ai-governance.md          @jose-miserol
+/docs/architecture.md           @jose-miserol
+/docs/quality-map.md            @jose-miserol
+
+# Rutas sensibles del perfil Next.js 16 + Bun (Frontend-Only)
+/next.config.ts                 @jose-miserol
+/src/proxy.ts                   @jose-miserol
+/src/server/                    @jose-miserol
+/src/app/api/                   @jose-miserol
+/biome.json                     @jose-miserol
+/bunfig.toml                    @jose-miserol
+/package.json                   @jose-miserol
+/bun.lock                       @jose-miserol
+/playwright.config.ts           @jose-miserol
+/tests/e2e/                     @jose-miserol

@@ -1,0 +1,50 @@
+# Harness local determinista y agnóstico a proveedor de IA (Lefthook v2+).
+# Conserva íntegros los 7 jobs del kit base, añade biome-check en pre-commit y typecheck-test en pre-push.
+# Activación: `lefthook install`
+
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    # Nunca saltar política ni escaneo de secretos en merge/rebase
+    - name: agent-policy
+      run: sh scripts/check-agent-policy.sh
+
+    - name: secrets-staged
+      run: sh scripts/check-secrets.sh --staged
+
+    - name: openspec-validate
+      glob: "openspec/**"
+      skip:
+        - merge
+        - rebase
+      run: make spec-check
+
+    - name: biome-check
+      glob: "*.{js,jsx,ts,tsx,json,css}"
+      skip:
+        - merge
+        - rebase
+      run: if [ -x node_modules/.bin/biome ] && command -v bun >/dev/null 2>&1; then bunx biome check {staged_files}; fi
+
+commit-msg:
+  jobs:
+    - name: conventional-commits
+      run: sh scripts/check-commit-msg.sh {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    # Puerta rápida antes de push: solo commits nuevos de la rama (el historial completo se escanea en CI y `make security`)
+    - name: policy-check
+      run: make policy-check
+
+    - name: spec-check
+      run: make spec-check
+
+    - name: secrets-branch
+      run: sh scripts/check-secrets.sh --branch
+
+    - name: typecheck-test
+      run: if [ -f package.json ] && [ -x node_modules/.bin/next ] && [ -x node_modules/.bin/tsc ] && command -v bun >/dev/null 2>&1; then make typecheck && make test; fi

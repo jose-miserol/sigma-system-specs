@@ -1,0 +1,30 @@
+{
+  "name": "SDLC Moderno v1.3.2 — Sandbox Next.js 16 + Bun (Opcional)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": false,
+      "upgradePackages": true
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
+  },
+  "containerEnv": {
+    "SDLC_SANDBOX": "true",
+    "NEXT_TELEMETRY_DISABLED": "1"
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "sh scripts/bootstrap-devcontainer.sh && BUN_VER=$(cat .bun-version) && curl -fsSL --proto '=https' --tlsv1.2 https://bun.sh/install | bash -s \"bun-v${BUN_VER}\" && export PATH=\"$HOME/.bun/bin:$PATH\" && make doctor && make policy-check",
+  "customizations": {
+    "vscode": {
+      "extensions": ["biomejs.biome"],
+      "settings": {
+        "files.trimTrailingWhitespace": true,
+        "files.insertFinalNewline": true,
+        "files.eol": "\n",
+        "editor.defaultFormatter": "biomejs.biome"
+      }
+    }
+  }
+}

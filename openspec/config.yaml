@@ -1,0 +1,32 @@
+# Configuración de OpenSpec v2.x (Spec-Driven Development)
+# Documentación: docs/openspec-guia-rapida.md
+schema: spec-driven
+skillsScope: project
+githubCopilot:
+  cloudAgent: false
+
+context: |
+  Idioma de artefactos: español. Mantén los encabezados estructurales de OpenSpec y las palabras clave normativas (SHALL, MUST, GIVEN, WHEN, THEN) en inglés para compatibilidad con `openspec validate --strict`.
+  Contrato de verificación del repositorio: `make verify` (definido en Makefile).
+  Invariantes obligatorios de seguridad: consultar `SECURITY.md` y `docs/threat-model.md`.
+  Mantener compatibilidad hacia atrás en APIs públicas salvo que se declare BREAKING CHANGE.
+
+rules:
+  proposal:
+    - Incluir sección explícita de Fuera de alcance (Non-goals) y plan de reversión.
+    - Señalar si afecta áreas sensibles (auth, pagos, datos personales, migraciones DB, CI/CD).
+  specs:
+    - Redactar escenarios verificables en formato GIVEN/WHEN/THEN manteniendo las palabras clave normativas SHALL/MUST en inglés, incluyendo casos de error y autorización.
+  design:
+    - Indicar si requiere ADR en `docs/adr/` o actualización en `docs/architecture.md` y `docs/threat-model.md`.
+  tasks:
+    - Cada tarea funcional debe incluir pruebas unitarias/integración y casos negativos.
+    - Mantener el alcance del PR resultante idealmente en <= 400 líneas netas.
+
+operations:
+  apply:
+    guidance:
+      - Ejecutar `make verify` antes de marcar el cambio como listo.
+  archive:
+    guidance:
+      - Verificar que todas las tareas estén completadas y las pruebas pasen antes de archivar.

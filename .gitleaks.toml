@@ -1,0 +1,14 @@
+title = "Configuración base de Gitleaks (kit-sdlc-moderno v1.3.2 — perfil Next.js + Bun)"
+
+# Nota de mantenimiento: Gitleaks está en modo solo parches de seguridad desde mayo 2026
+# (ver docs/threat-model.md). Conservar allowlists estrictamente acotadas; nunca abrir patrones amplios.
+[extend]
+useDefault = true
+
+# Los fixtures de pruebas deben usar valores sintéticos que no parezcan secretos reales,
+# o un [[allowlists]] acotado con targetRules/stopwords.
+[[allowlists]]
+description = "Exclusión estricta solo para plantillas de entorno (.env.example) sin secretos reales"
+paths = [
+  '''^\.env\.example$'''
+]

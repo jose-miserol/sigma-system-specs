@@ -1,0 +1,46 @@
+version: 2
+updates:
+  # Mantiene al día los commit SHAs fijados en .github/workflows/*.yml (conservado íntegro del kit base)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      # En github-actions evalúa la fecha del commit del tag/SHA fijado, no necesariamente la fecha de publicación del release.
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+
+  # Actualizaciones semanales de dependencias Bun sobre bun.lock (texto).
+  # Nota: Dependabot cubre version updates para Bun; la compuerta de vulnerabilidades la cubre el job `audit` (`bun audit --prod --audit-level=high`).
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    groups:
+      nextjs-core:
+        patterns:
+          - "next"
+          - "react"
+          - "react-dom"
+      runtime-deps:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      dev-deps:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"

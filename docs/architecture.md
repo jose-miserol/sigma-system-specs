@@ -1,0 +1,36 @@
+# Arquitectura del Sistema (Next.js 16 + Bun — Frontend-Only)
+
+> Documento vivo de contexto técnico para humanos y agentes. Actualízalo cuando cambien rutas críticas, integraciones con APIs externas, modo de despliegue (Modo A runtime vs Modo B static) o cabeceras de seguridad.
+
+## 1. Propósito y límites del sistema (Frontend-Only)
+Describe en 3–4 líneas el dominio del producto y sus usuarios principales.
+- **Dentro de alcance:** interfaz web en Next.js 16 App Router + Bun, validación en frontera con Zod, consumo tipado de APIs externas (y Thin BFF estrictamente opcional en Modo A).
+- **Fuera de alcance (prohibido en este repo):** bases de datos propias (SQL o vectoriales), ORMs, migraciones, pipelines de ingesta/RAG, colas persistentes o workers de fondo.
+
+## 2. Diagrama de contexto (Mermaid)
+```mermaid
+flowchart LR
+  User[Navegador / Usuario] -->|HTTPS + CSP| Web[Next.js 16 App Router / CDN]
+  Web -->|HTTPS + Zod + Timeout| ExtAPI[API Backend / RAG Externo]
+  Web -->|OIDC / Cookies HttpOnly| IdP[Proveedor de Identidad]
+  Web -.->|OTLP / RUM| Obs[Observabilidad / OpenTelemetry]
+```
+
+## 3. Capas y módulos principales (SOLID + Ley de Demeter)
+| Capa / módulo | Responsabilidad | Restricción de dependencias | Dueño |
+| :--- | :--- | :--- | :--- |
+| `src/app/` (y `src/app/api/` opcional Modo A) | Enrutamiento App Router, layouts, estados (`loading`, `error`, `not-found`) | Importa de `src/features/<f>` (solo vía `index.ts`), `src/server/` y `src/shared/` | `@jose-miserol` |
+| `src/features/<feature>/` | Capacidades verticales de negocio (`components`, `api`, `hooks`, `model`, `index.ts`) | Importa de `src/shared/` y de sí mismo; prohibido importar otros features | `@jose-miserol` |
+| `src/server/` *(opcional Modo A)* | Módulos `server-only` del Thin BFF (`env.server.ts`, cliente upstream, guard CSRF) | Nunca importado desde `'use client'` (forzado en build) | `@jose-miserol` |
+| `src/shared/` | Primitivos transversales (`config/env.ts`, `lib/`, `ui/`) | Nunca importa de `features/`, `server/` ni `app/` (verificado por Biome) | `@jose-miserol` |
+
+## 4. Integraciones externas y resiliencia
+| Proveedor / API externa | Uso | Estrategia de resiliencia (timeout, retry, fallback) |
+| :--- | :--- | :--- |
+| API de producto / RAG externo | Lecturas, mutaciones y streaming HTTP/SSE | `AbortSignal.timeout`, validación Zod en frontera, `error.tsx` sin fuga de trazas |
+| Proveedor de identidad (IdP) | AuthN / SSO | Cookies `HttpOnly; Secure` emitidas por API/IdP; fallo cerrado (*fail-closed*) |
+
+## 5. Objetivos no funcionales (SLOs y Web Vitals iniciales)
+- **Disponibilidad:** Definir (ej. 99.9% mensual en rutas críticas).
+- **Core Web Vitals (RUM):** `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1`.
+- **Accesibilidad:** WCAG 2.2 AA (0 violaciones `critical`/`serious` en `@axe-core/playwright`).
