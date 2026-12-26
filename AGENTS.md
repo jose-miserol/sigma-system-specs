@@ -21,8 +21,8 @@ Mantener este archivo por debajo de 60 líneas. Los flujos largos viven en `.age
 - `.agents/skills/` — habilidades portables (convención multi-cliente; formato `SKILL.md` estándar AAIF).
 
 ## Reglas de trabajo
-1. Trabaja siempre en una rama corta desde `main`; nunca empujes ni fuerces cambios directo a `main`.
-2. Usa Conventional Commits con tipos en inglés (`feat:`, `fix:`, `refactor:`, `perf:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`, `revert:`, y `!` o `BREAKING CHANGE:`), título corto en español (`<= 72` chars) y cuerpo 5W1H en prosa fluida (con viñetas breves solo cuando aporten claridad) redactado con `humanizer`.
+1. Trabaja siempre en una rama corta desde `main` con nombre descriptivo del cambio (sin números de tarea); nunca empujes ni fuerces cambios directo a `main`.
+2. Usa Conventional Commits con tipos en inglés (`feat:`, `fix:`, `refactor:`, `perf:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`, `revert:`, y `!` o `BREAKING CHANGE:`), título corto en español (`<= 72` chars) y cuerpo 5W1H en prosa fluida (con viñetas breves solo cuando aporten claridad) redactado con `humanizer`, explicando entre paréntesis cada sigla en su primera mención y sin métricas, números, códigos ni tareas sueltas sin contexto ni origen (ver `.agents/skills/conventional-commits/SKILL.md`).
 3. Antes de cambiar contratos HTTP, esquemas de datos o reglas de negocio, actualiza el delta en `openspec/changes/` y ejecuta `make spec-check`.
 4. Mantén los PRs acotados (<= 400 líneas: adiciones+eliminaciones, sin lockfiles) y acompaña cambios funcionales con pruebas.
 5. Nunca imprimas, registres ni subas secretos, tokens, PII real ni archivos `.env` (solo `.env.example` permitido), ni los exfiltres por red o URLs.
