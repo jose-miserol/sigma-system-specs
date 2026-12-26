@@ -69,13 +69,13 @@ tools:
     acceptance_test_positive: "TEST-SYSTEM con Playwright E2E aprobado (Auth/JWT/MFA/CSRF, V-06/V-07)"
     acceptance_test_negative: "concurrencia SQL con deadlocks o vectores V-06/V-07 no detectados"
   - id: TOOL-09
-    name: "OCR Tesseract 5"
+    name: "OCR RapidOCR v3 (ONNX Runtime) + pypdfium2"
     requirement_level: MANDATORY
-    version_pinning: "Tesseract 5.x"
+    version_pinning: "rapidocr==3.10.1, onnxruntime==1.32.0 y pypdfium2==5.16.0 fijados en uv.lock (grupo ocr); modelos PP-OCRv6_det_small.onnx (sha256:090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f) y latin_PP-OCRv5_rec_mobile.onnx (sha256:b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a) con Global.use_cls=False"
     owner_roles: ["AN", "LT"]
-    approved_substitute: "doble lectura visual AN/LT"
-    acceptance_test_positive: "CER <= 1 % en 2 paginas patron; 0 discrepancias abiertas"
-    acceptance_test_negative: "autorrevision OCR (transcriber == visual_reviewer) o huecos numericos"
+    approved_substitute: "OCR Tesseract 5 (tessdata_best/spa) y doble lectura visual obligatoria AN/LT"
+    acceptance_test_positive: "CER <= 1 % en 2 paginas patron (medido 0,299 % en RCO p01 + ICO p07); 0 discrepancias abiertas tras cotejo visual AN != LT"
+    acceptance_test_negative: "autorrevision OCR (transcriber == visual_reviewer), hash de modelo ONNX alterado o huecos numericos"
   - id: TOOL-10
     name: "Evidencias verificables (sigma-system-specs-evidence-runs, Git GPG/SSH + SHA256SUMS.txt)"
     requirement_level: MANDATORY
