@@ -1,0 +1,110 @@
+schema_version: "1.0"
+repository: "sigma-system-specs"
+change_control: "CCB RFC + positive/negative acceptance tests required"
+tools:
+  - id: TOOL-01
+    name: "PostgreSQL 15 + PgBouncer"
+    requirement_level: MANDATORY
+    version_pinning: "postgres:15-bookworm@sha256:<digest>; PgBouncer pinned"
+    owner_roles: ["LT", "DBA"]
+    approved_substitute: "PostgreSQL 16/17 via RFC en CCB antes de 2027-Q3"
+    acceptance_test_positive: "pgTAP 100 % mutaciones de seguridad; ensayo PITR RPO <= 5 min / RTO <= 30 min"
+    acceptance_test_negative: "SHA256SUMS/GPG fallido o pg_stat_archiver.failed_count > 0 bloquea CERT-BUILD"
+    eol_date: "2027-11-11"
+    eol_rfc_deadline: "2027-Q3"
+  - id: TOOL-02
+    name: "pgTAP"
+    requirement_level: MANDATORY
+    version_pinning: "pgTAP para PostgreSQL 15"
+    owner_roles: ["DBA", "QA"]
+    approved_substitute: "productor TAP por DBA (mismo rol, sin sustituto)"
+    acceptance_test_positive: "catalogo de mutaciones de seguridad 100 % detectado"
+    acceptance_test_negative: "fallo de mutacion de RLS/roles no detectado bloquea QA-STAGE-1"
+  - id: TOOL-03
+    name: "@dbml/core / @dbml/cli"
+    requirement_level: MANDATORY
+    version_pinning: "@dbml/core y @dbml/cli fijados en package-lock.json"
+    owner_roles: ["DBA", "LT"]
+    approved_substitute: "DBML generado por DBA desde SQL"
+    acceptance_test_positive: "paridad DBML<->DDL en tablas, columnas, tipos, PK, FK, enums"
+    acceptance_test_negative: "divergencia DBML vs SQL falla CI en QA-STAGE-1"
+  - id: TOOL-04
+    name: "Redocly CLI"
+    requirement_level: MANDATORY
+    version_pinning: "@redocly/cli fijado"
+    owner_roles: ["LT", "QA"]
+    approved_substitute: "validacion OpenAPI por LT"
+    acceptance_test_positive: "openapi.yaml valido sin reglas rotas"
+    acceptance_test_negative: "edicion manual en docs/generated detectada por diff bit a bit"
+  - id: TOOL-05
+    name: "Prism"
+    requirement_level: OPTIONAL
+    version_pinning: "@stoplight/prism-cli fijado"
+    owner_roles: ["QA", "LT"]
+    approved_substitute: "Prism omitido (nivel OPTIONAL)"
+    acceptance_test_positive: "contratos OpenAPI simulados aceptados"
+    acceptance_test_negative: "contrato OpenAPI invalido no rechazado"
+  - id: TOOL-06
+    name: "Schemathesis v4"
+    requirement_level: MANDATORY
+    version_pinning: "schemathesis==4.x"
+    owner_roles: ["QA", "LT"]
+    approved_substitute: "Prism (OPTIONAL) como respaldo de contratos"
+    acceptance_test_positive: "st run --seed con 11 codigos 4xx, 0 errores 5xx inesperados"
+    acceptance_test_negative: "412/409 o malformed request no gestionados segun RFC 9110"
+  - id: TOOL-07
+    name: "Python 3.12 (Pydantic, NetworkX, jsonschema[format-nongpl], ruamel.yaml, pytest)"
+    requirement_level: MANDATORY
+    version_pinning: "Python 3.12 en uv.lock; dependencias fijadas"
+    owner_roles: ["QA", "LT", "AN"]
+    approved_substitute: "ninguno (pila Python obligatoria)"
+    acceptance_test_positive: "YAML 1.2 estricto y JSON Schemas v1 cargan sin claves duplicadas"
+    acceptance_test_negative: "claves duplicadas o fechas invalidas no rechazadas por jsonschema[format-nongpl]"
+  - id: TOOL-08
+    name: "Playwright"
+    requirement_level: MANDATORY
+    version_pinning: "@playwright/test fijado"
+    owner_roles: ["QA"]
+    approved_substitute: "ninguno (E2E obligatorio)"
+    acceptance_test_positive: "TEST-SYSTEM con Playwright E2E aprobado (Auth/JWT/MFA/CSRF, V-06/V-07)"
+    acceptance_test_negative: "concurrencia SQL con deadlocks o vectores V-06/V-07 no detectados"
+  - id: TOOL-09
+    name: "OCR Tesseract 5"
+    requirement_level: MANDATORY
+    version_pinning: "Tesseract 5.x"
+    owner_roles: ["AN", "LT"]
+    approved_substitute: "doble lectura visual AN/LT"
+    acceptance_test_positive: "CER <= 1 % en 2 paginas patron; 0 discrepancias abiertas"
+    acceptance_test_negative: "autorrevision OCR (transcriber == visual_reviewer) o huecos numericos"
+  - id: TOOL-10
+    name: "Evidencias verificables (sigma-system-specs-evidence-runs, Git GPG/SSH + SHA256SUMS.txt)"
+    requirement_level: MANDATORY
+    version_pinning: "repositorio externo protegido contra force-push y borrado"
+    owner_roles: ["RI", "QA"]
+    approved_substitute: "WORM en S3/Ceph/Garage para CERT-RELEASE"
+    acceptance_test_positive: "commits y tags GPG/SSH firmados + manifiesto SHA256SUMS.txt"
+    acceptance_test_negative: "alteracion de evidencia o fuga del holdout detectada"
+  - id: TOOL-11
+    name: "Git + CI (GitHub Actions / GitLab CI, branch protection up-to-date)"
+    requirement_level: MANDATORY
+    version_pinning: "CI con branch protection require branches up to date"
+    owner_roles: ["LT", "QA", "RI"]
+    approved_substitute: "ninguno (CI obligatorio)"
+    acceptance_test_positive: "PR verde con rama actualizada y author != approver"
+    acceptance_test_negative: "rama desactualizada o autoaprobacion bloquean fusion en main"
+  - id: TOOL-12
+    name: "Orquestador asyncio + SQLite WAL"
+    requirement_level: MANDATORY
+    version_pinning: "Python 3.12 asyncio + SQLite WAL (caché JCS RFC 8785)"
+    owner_roles: ["QA", "LT"]
+    approved_substitute: "ninguno (orquestador obligatorio)"
+    acceptance_test_positive: "reserva atomica de presupuesto y antidupes por corpus_commit_sha"
+    acceptance_test_negative: "doble cobro en corte abrupto o caché JCS ambiguo"
+  - id: TOOL-13
+    name: "Seguridad CI (Semgrep/Bandit + pip-audit/Trivy + gitleaks)"
+    requirement_level: MANDATORY
+    version_pinning: "escáneres fijados en CI"
+    owner_roles: ["QA", "RI", "LT"]
+    approved_substitute: "ninguno (seguridad estatica obligatoria)"
+    acceptance_test_positive: "SAST/SCA/secretos limpios; gitleaks sin hallazgos"
+    acceptance_test_negative: "secreto, CVE critico o SQLi sembrado no detectado"
