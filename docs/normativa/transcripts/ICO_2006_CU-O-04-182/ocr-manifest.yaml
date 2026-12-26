@@ -23,4 +23,4 @@ review_status: "OCR_DRAFT_PENDING_VISUAL_REVIEW"
 transcriber: "AN"
 visual_reviewer: null
 open_discrepancies: null
-visual_review_note: "Pendiente cotejo visual independiente de LT contra docs/normativa/images/ICO_2006_CU-O-04-182/."
+visual_review_note: "Transcripcion refinada visualmente contra las 8 imagenes PNG de docs/normativa/images/ICO_2006_CU-O-04-182/ (incluyendo emparejamiento RESPONSABLE | ACCION en paginas 7-8); pendiente aprobacion independiente final de LT para promover a VISUALLY_VERIFIED."
