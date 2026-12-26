@@ -1,0 +1,113 @@
+schema_version: "1.0"
+repository: "sigma-system-specs"
+external_sources:
+  - law_id: "EXT-CRBV"
+    name: "Constitución de la República Bolivariana de Venezuela (y Declaración Universal de los Derechos Humanos citada junto a ella)"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-088"
+      - "REG-RPA-ART-169"
+    notes: "Fuente externa de nivel 1 (CRBV, con DDHH citado junto a ella) no verificada por fuente primaria; citada en RPA Art. 88 y RPA Art. 169."
+  - law_id: "EXT-LU"
+    name: "Ley de Universidades vigente"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-005"
+      - "REG-RPA-ART-018"
+      - "REG-RPA-ART-028"
+      - "REG-RPA-ART-045"
+      - "REG-RPA-ART-097"
+      - "REG-RCO-ART-005"
+    notes: "Ley externa vigente no verificada por fuente primaria; citada en RPA Arts. 5, 18, 28, 45, 97 y RCO Art. 5."
+  - law_id: "EXT-RG-UNEG"
+    name: "Reglamento General de la Universidad Nacional Experimental de Guayana (UNEG)"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-PRE-001"
+      - "REG-RPA-ART-001"
+      - "REG-RPA-ART-005"
+      - "REG-RPA-ART-016"
+      - "REG-RPA-ART-018"
+      - "REG-RPA-ART-022"
+      - "REG-RPA-ART-028"
+      - "REG-RPA-ART-045"
+      - "REG-RPA-ART-083"
+      - "REG-RPA-ART-092"
+      - "REG-RPA-ART-179"
+      - "REG-RCO-PRE-001"
+      - "REG-ICO-SEC-001"
+    notes: "Estatuto universitario externo no verificado por fuente primaria; citado en RPA PRE-001, Arts. 1, 5, 16, 18, 22, 28, 45, 83, 92, 179, RCO PRE-001 e ICO SEC-001."
+  - law_id: "EXT-LOPA"
+    name: "Ley Orgánica de Procedimientos Administrativos (LOPA)"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-178"
+      - "REG-RPA-ART-180"
+      - "REG-RPA-ART-188"
+    notes: "Ley externa aplicable por remisión general no verificada por fuente primaria; citada en RPA Arts. 178, 180, 188."
+  - law_id: "EXT-RJP-UNEG"
+    name: "Reglamento de Jubilaciones y Pensiones del Personal Académico de la UNEG"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-008"
+      - "REG-RPA-ART-020"
+    notes: "Reglamento externo de la UNEG no verificado por fuente primaria; citado en RPA Arts. 8 y 20."
+  - law_id: "EXT-NORMAS-CNU"
+    name: "Normas y autorizaciones del Consejo Nacional de Universidades (CNU)"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-033"
+      - "REG-RPA-ART-078"
+      - "REG-RCO-ART-006"
+      - "REG-ICO-NOR-006"
+    notes: "Normas externas del CNU no verificadas por fuente primaria; citadas en RPA Arts. 33, 78, RCO Art. 6 e ICO Norma 6."
+  - law_id: "EXT-REGL-APELACIONES-UNEG"
+    name: "Reglamento del Consejo de Apelaciones de la UNEG (Reglamento respectivo)"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-178"
+      - "REG-RPA-ART-188"
+      - "REG-RPA-ART-191"
+      - "REG-RPA-ART-196"
+    notes: "Reglamento interno externo no verificado por fuente primaria; citado en RPA Arts. 178, 188, 191, 196."
+  - law_id: "EXT-REGL-OBVENCIONES-UNEG"
+    name: "Reglamento de Obvenciones y Subvenciones de la UNEG"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-011"
+      - "REG-RPA-ART-093"
+      - "REG-RPA-ART-164"
+    notes: "Reglamento externo no verificado por fuente primaria; citado en RPA Arts. 11, 93 y 164 (obvenciones conforme a las normas establecidas)."
+  - law_id: "EXT-NORMAS-APA"
+    name: "Normas de estilo APA vigentes"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RCO-ART-015"
+      - "REG-ICO-NOR-015"
+    notes: "Normas de estilo externas no verificadas por fuente primaria; citadas en RCO Art. 15 e ICO Norma 15."
+  - law_id: "EXT-LEFP"
+    name: "Ley del Estatuto de la Función Pública (LEFP) y normativa funcionarial aplicable por remisión general"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-089"
+      - "REG-RPA-ART-092"
+      - "REG-RPA-ART-108"
+      - "REG-RPA-ART-110"
+    notes: "Ley externa aplicable por remisión general (leyes que rigen la materia / leyes vigentes) no verificada por fuente primaria; citada en RPA Arts. 89, 92, 108, 110."
+  - law_id: "EXT-LOTTT"
+    name: "Ley Orgánica del Trabajo, los Trabajadores y las Trabajadoras (LOTTT)"
+    status: "UNAUDITED_EXTERNAL_SOURCE"
+    verified_by_primary_source: false
+    cited_by_rules:
+      - "REG-RPA-ART-149"
+    notes: "Ley externa aplicable por remisión general a beneficios socioeconómicos no verificada por fuente primaria; citada en RPA Art. 149."

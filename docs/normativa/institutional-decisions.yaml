@@ -1,0 +1,303 @@
+schema_version: "1.0"
+repository: "sigma-system-specs"
+decisions:
+  - decision_id: "DEC-01"
+    title: "Calificación disciplinaria por reprobación/rechazo en Concurso de Oposición"
+    summary: "Antinomia de calificación disciplinaria por el mismo suceso: RPA Arts. 43, 170.9 y 172.b tipifican falta grave, mientras RPA Arts. 44, 169.11 y 172.a e ICO Norma 24 tipifican falta muy grave por la reprobación/rechazo en Concurso de Oposición (RCO Art. 24). Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-043"
+      - "REG-RPA-ART-044"
+      - "REG-RPA-ART-169"
+      - "REG-RPA-ART-170"
+      - "REG-RPA-ART-172"
+      - "REG-RCO-ART-024"
+      - "REG-ICO-NOR-024"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-02"
+    title: "Umbral de UC de postgrado para Instructor y ex-Art. 40 P3 derogado"
+    summary: "Antinomia de umbral de unidades crédito de postgrado: RPA Art. 33.a exige 10 UC para Instructor, mientras RCO Art. 4.1 e ICO Norma 4 exigen 20 UC más Metodología. Se confirma además que el ex-Art. 40 P3 (exoneración de postgrado) derogado por CU-O-14-812 permanece desactivado en CU-O-11-249. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-033"
+      - "REG-RPA-ART-040"
+      - "REG-RCO-ART-004"
+      - "REG-ICO-NOR-004"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-03"
+    title: "Antinomia sancionatoria por desempeño inferior a 7,5 tras año de observación"
+    summary: "Antinomia sancionatoria ante persistencia de desempeño académico inferior a 7,5 tras el año de observación: RPA Art. 86 contempla remoción por el Consejo Universitario, mientras RPA Arts. 170.2, 172.b y 177 tipifican falta grave y suspensión. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-086"
+      - "REG-RPA-ART-170"
+      - "REG-RPA-ART-172"
+      - "REG-RPA-ART-177"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-04"
+    title: "Contradicciones procedimentales y remisiones cruzadas erróneas en Capítulo XIII disciplinario del RPA"
+    summary: "Contradicciones procedimentales y remisiones cruzadas erróneas en el Capítulo XIII disciplinario del RPA: Art. 178 versus 182; Art. 182 remite al 188 en vez del 184; Art. 196 remite al 174 PU; Art. 188 versus 190-191. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-174"
+      - "REG-RPA-ART-178"
+      - "REG-RPA-ART-182"
+      - "REG-RPA-ART-184"
+      - "REG-RPA-ART-188"
+      - "REG-RPA-ART-190"
+      - "REG-RPA-ART-191"
+      - "REG-RPA-ART-196"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-05"
+    title: "Órgano receptor y resolutor de impugnaciones por vicios de forma en Oposición"
+    summary: "Antinomia sobre el órgano receptor y resolutor de impugnaciones por vicios de forma en Oposición: RCO Art. 22 PU asigna al Consejo Académico, mientras ICO Norma 22 Nota asigna al Departamento Académico. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RCO-ART-022"
+      - "REG-ICO-NOR-022"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-06"
+    title: "Órgano competente para designar el jurado de Oposición"
+    summary: "Antinomia sobre el órgano competente para designar el jurado de Oposición: RCO Art. 4.2 asigna al Vicerrector Académico, mientras RCO Art. 19, ICO Norma 19, ICO Paso 10 y RPA Art. 48 asignan al Consejo Académico. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-048"
+      - "REG-RCO-ART-004"
+      - "REG-RCO-ART-019"
+      - "REG-ICO-NOR-019"
+      - "REG-ICO-PAS-010"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-07"
+    title: "Ruta de elevación final en Oposición y participación de Comisión Clasificadora y Consejo Académico"
+    summary: "Antinomia sobre la ruta de elevación final en Oposición: RCO Art. 25 PU lleva el veredicto directo VRA->CU, mientras ICO Normas 25-26 e ICO Pasos 14-17 intermedian la Comisión Clasificadora y el CA/CU; RPA Art. 31 atribuye a la Comisión Clasificadora la ubicación inicial del docente en jerarquía superior. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-031"
+      - "REG-RCO-ART-025"
+      - "REG-ICO-NOR-025"
+      - "REG-ICO-NOR-026"
+      - "REG-ICO-PAS-014"
+      - "REG-ICO-PAS-017"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-08"
+    title: "Fecha de vigencia efectiva del ingreso al escalafón tras Oposición"
+    summary: "Antinomia sobre la fecha de vigencia efectiva del ingreso al escalafón tras Oposición: RCO Art. 25 PU fija la aprobación de la defensa, mientras ICO Norma 25 Nota y RPA Art. 42 PU exigen el cumplimiento de todos los requisitos. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-042"
+      - "REG-RCO-ART-025"
+      - "REG-ICO-NOR-025"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-09"
+    title: "Número de rechazos del trabajo de ascenso para configurar falta grave"
+    summary: "Antinomia sobre el número de rechazos del trabajo de ascenso para configurar falta grave: RPA Art. 69 exige dos rechazos tras el segundo intento (Art. 68), mientras RPA Art. 170.9 omite la expresión en dos oportunidades. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-068"
+      - "REG-RPA-ART-069"
+      - "REG-RPA-ART-170"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-10"
+    title: "Intervención de la Comisión Clasificadora en solicitudes de ascenso ordinario"
+    summary: "Antinomia sobre la intervención de la Comisión Clasificadora en ascenso ordinario: RPA Art. 18.c le atribuye opinión en ingreso o ascenso, mientras RPA Art. 71 permite elevación directa VRA->CU. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-018"
+      - "REG-RPA-ART-071"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-11"
+    title: "Cierres excepcionales no previstos en los reglamentos"
+    summary: "Silencio normativo sobre cierres excepcionales no previstos: desistimiento en ascenso, retiro de inscripción en oposición, declaratoria de desierto en oposición, negativa en apertura y vencimientos sin subsanación de mejoras/depósitos bajo RPA Art. 201 y RCO Art. 26. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_SILENCE"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-041"
+      - "REG-RPA-ART-063"
+      - "REG-RPA-ART-070"
+      - "REG-RPA-ART-201"
+      - "REG-RCO-ART-026"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-12"
+    title: "Admisibilidad del Trabajo de Grado de Especialización en Oposición y ascenso a Asistente"
+    summary: "Antinomia sobre la admisibilidad del Trabajo de Grado de Especialización en Oposición: RPA Art. 40 P2 versus RCO Art. 13 P3 e ICO Norma 13.3, además de la aplicación del Trabajo de Grado para ascenso a Asistente (RPA Arts. 48 PU y 55). Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-040"
+      - "REG-RPA-ART-048"
+      - "REG-RPA-ART-055"
+      - "REG-RCO-ART-011"
+      - "REG-RCO-ART-013"
+      - "REG-ICO-NOR-011"
+      - "REG-ICO-NOR-013"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-13"
+    title: "Causales complementarias de impedimento y sustitución abierta en tutorías académicas"
+    summary: "Antinomia sobre causales complementarias de impedimento (amistad/enemistad manifiesta) y sustitución abierta (OTRA) en tutorías académicas: ICO Norma 12 versus RCO Art. 12. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RCO-ART-012"
+      - "REG-ICO-NOR-012"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-14"
+    title: "Autoridad designadora ante inasistencia de jurado por funciones institucionales"
+    summary: "Antinomia sobre la autoridad designadora ante la inasistencia de jurado por funciones institucionales: RCO Art. 21.3 solo CU, mientras ICO Norma 21.c permite CA o CU. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RCO-ART-021"
+      - "REG-ICO-NOR-021"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-15"
+    title: "Número de suplentes del CAD en jurado de ascenso y aviso del Presidente"
+    summary: "Silencio normativo sobre el número exacto de suplentes del CAD en jurado de ascenso (RPA Art. 58) y el cómputo en días continuos del aviso del Presidente (RPA Art. 62). Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "NORMATIVE_SILENCE"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-058"
+      - "REG-RPA-ART-062"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-16"
+    title: "Tope de renovaciones consecutivas de contratos académicos y solicitud individual previa"
+    summary: "Silencio normativo sobre el tope máximo de renovaciones consecutivas de contratos académicos (RPA Art. 20 P2) y tensión con la exigencia de solicitud individual previa en ICO Paso 7 frente a la convocatoria institucional de RPA Art. 37 a) y RCO Art. 8. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "NORMATIVE_SILENCE"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-020"
+      - "REG-RPA-ART-037"
+      - "REG-RCO-ART-008"
+      - "REG-ICO-PAS-007"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-17"
+    title: "Efecto del refrendo rectoral y plazo operativo de depósito de ejemplares 3+1 en Oposición"
+    summary: "Extensión operativa: efecto jurídico del refrendo rectoral sobre la vigencia en escalafón/nómina y plazo operativo de seguimiento (15 días continuos) para el depósito de ejemplares 3+1 en Oposición (RCO Art. 16 e ICO Norma 16); RPA Art. 71 regula la sanción del Consejo Universitario y la vigencia en ascenso frente al refrendo rectoral. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "OPERATIONAL_EXTENSION"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-071"
+      - "REG-RCO-ART-016"
+      - "REG-ICO-NOR-016"
+      - "REG-ICO-PAS-018"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-18"
+    title: "Extensión operativa de suplentes y presidencia inicial en jurado de Oposición"
+    summary: "Extensión operativa de suplentes y presidencia inicial en jurado de Oposición por analogía con RPA Art. 61, y definición del rol institucional aprobador de colecciones normativas RAG. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "OPERATIONAL_EXTENSION"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-061"
+      - "REG-RCO-ART-019"
+      - "REG-ICO-NOR-019"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-19"
+    title: "Confirmación jurídica frente a fuentes externas de nivel 1 y estatuto universitario"
+    summary: "Conflicto de jerarquía legal: confirmación jurídica frente a fuentes externas de nivel 1 y estatuto universitario no auditadas (CRBV, Ley de Universidades, LOPA, Reglamento General UNEG) registradas en docs/normativa/external-boundary.yaml. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "LEGAL_HIERARCHY_CONFLICT"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-005"
+      - "REG-RPA-ART-088"
+      - "REG-RPA-ART-169"
+      - "REG-RPA-ART-178"
+      - "REG-RPA-ART-180"
+      - "REG-RPA-ART-188"
+      - "REG-RCO-ART-005"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-20"
+    title: "Parametrización técnica neutra de seguridad, concurrencia, auditoría y catálogo metodológico"
+    summary: "Decisión de ingeniería definida: parametrización técnica neutra de seguridad, concurrencia HTTP, auditoría inmutable y catálogo estructurado de enfoques metodológicos (RCO Art. 14 / ICO Norma 14), sin reglas en conflicto y puerta de bloqueo inactiva."
+    decision_class: "CLASS_1_OPERATIONAL_NEUTRAL"
+    conflict_type: "OPERATIONAL_EXTENSION"
+    ratification_status: "ENGINEERING_DEFINED"
+    blocking_gate_active: false
+    conflicting_rules: []
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
