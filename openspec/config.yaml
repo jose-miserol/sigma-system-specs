@@ -1,4 +1,4 @@
-# Configuración de OpenSpec v2.x (Spec-Driven Development)
+# Configuración de OpenSpec v2.x (Spec-Driven Development) — sigma-system-specs
 # Documentación: docs/openspec-guia-rapida.md
 schema: spec-driven
 skillsScope: project
@@ -6,17 +6,21 @@ githubCopilot:
   cloudAgent: false
 
 context: |
-  Idioma de artefactos: español. Mantén los encabezados estructurales de OpenSpec y las palabras clave normativas (SHALL, MUST, GIVEN, WHEN, THEN) en inglés para compatibilidad con `openspec validate --strict`.
-  Contrato de verificación del repositorio: `make verify` (definido en Makefile).
+  Proyecto: sigma-system-specs (sistema SIGMA para el proceso de ascenso universitario de la UNEG).
+  Idioma de artefactos: español claro, autoexplicativo y en prosa fluida 5W1H revisada con `humanizer`, pensado para que cualquier persona del equipo o de la universidad lo entienda al leerlo.
+  Convención de identificadores por capa: Capa 1 (tablas, columnas, funciones PostgreSQL 15 y rutas `/api/v1/*` de SIGMA) en español; Capas 2 y 3 (infraestructura, CI, prefijos `TRC-*`, `errorCode` HTTP, clases de migración, `HUMAN`/`AGENT`/`WORKER` y claves/enums de esquemas `v1`) en inglés limpio sin Spanglish.
+  Mantén los encabezados estructurales de OpenSpec y las palabras clave normativas (SHALL, MUST, GIVEN, WHEN, THEN) en inglés para compatibilidad con `openspec validate --strict`.
+  Contrato de verificación del repositorio: `make verify` (definido en Makefile) y `openspec validate --all --strict --no-interactive` (en cambios activos valida todos los delta specs bajo `byType.change`; tras archivar en `openspec/specs/`, valida cada spec individual bajo `byType.spec`).
   Invariantes obligatorios de seguridad: consultar `SECURITY.md` y `docs/threat-model.md`.
   Mantener compatibilidad hacia atrás en APIs públicas salvo que se declare BREAKING CHANGE.
 
 rules:
   proposal:
+    - Redactar en prosa clara 5W1H revisada con `humanizer`, explicando qué cambia, por qué, para quién, dónde impacta y cómo se verifica.
     - Incluir sección explícita de Fuera de alcance (Non-goals) y plan de reversión.
     - Señalar si afecta áreas sensibles (auth, pagos, datos personales, migraciones DB, CI/CD).
   specs:
-    - Redactar escenarios verificables en formato GIVEN/WHEN/THEN manteniendo las palabras clave normativas SHALL/MUST en inglés, incluyendo casos de error y autorización.
+    - Redactar requisitos y escenarios legibles para humanos en formato GIVEN/WHEN/THEN manteniendo las palabras clave normativas SHALL/MUST en inglés, incluyendo casos de error y autorización.
   design:
     - Indicar si requiere ADR en `docs/adr/` o actualización en `docs/architecture.md` y `docs/threat-model.md`.
   tasks:
@@ -26,7 +30,7 @@ rules:
 operations:
   apply:
     guidance:
-      - Ejecutar `make verify` antes de marcar el cambio como listo.
+      - Ejecutar `make verify` y `openspec validate --all --strict --no-interactive` antes de marcar el cambio como listo.
   archive:
     guidance:
       - Verificar que todas las tareas estén completadas y las pruebas pasen antes de archivar.
