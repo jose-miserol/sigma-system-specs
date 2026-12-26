@@ -22,4 +22,4 @@ review_status: "OCR_DRAFT_PENDING_VISUAL_REVIEW"
 transcriber: "AN"
 visual_reviewer: null
 open_discrepancies: null
-visual_review_note: "Pendiente cotejo visual independiente de LT contra docs/normativa/images/RCO_2006_CU-E-03-168/."
+visual_review_note: "Transcripcion refinada visualmente contra las 7 imagenes PNG de docs/normativa/images/RCO_2006_CU-E-03-168/; pendiente aprobacion independiente final de LT para promover a VISUALLY_VERIFIED."
