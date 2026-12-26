@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
 
+from jsonschema import Draft202012Validator, FormatChecker
 from ruamel.yaml import YAML
 
 
@@ -38,6 +40,15 @@ _LFS_HEADER = b"version https://git-lfs.github.com/spec/v1"
 _PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 _VALID_STATUSES = frozenset({"ENACTED", "DRAFT_UNRATIFIED", "SUPERSEDED", "REPEALED"})
 _OCR_REVIEW_STATUSES = frozenset({"OCR_DRAFT_PENDING_VISUAL_REVIEW", "VISUALLY_VERIFIED"})
+_DEC_ID_RE = re.compile(r"^DEC-[0-9]{2,4}$")
+_EXCLUSION_SCOPES = frozenset(
+    {
+        "EXCLUDED_S0_SCOPE",
+        "PARTIALLY_EXCLUDED_SENIORITY_ONLY",
+        "PHASE_2_DEFERRED",
+        "REPEALED_BY_RESOLUTION",
+    }
+)
 _REQ_DOC_FIELDS = (
     "doc_id",
     "doc_version_id",
@@ -54,6 +65,10 @@ _REQ_DOC_FIELDS = (
     "expected_primary_units",
     "scanned_pages",
     "active",
+)
+
+DEFAULT_CATALOG_SCHEMA_PATH = (
+    Path(__file__).resolve().parents[2] / "audit" / "schemas" / "reg-rule-catalog.v1.schema.json"
 )
 
 
@@ -86,6 +101,25 @@ def _check_acyclic_supersedes(docs_by_ver: dict[str, dict[str, object]]) -> None
             if nxt is not None and nxt not in docs_by_ver:
                 raise NormativeCorpusError(f"{curr}: supersedes_doc_version_id inexistente ({nxt})")
             curr = nxt
+
+
+def validate_catalog_schema(
+    catalog: object, schema_path: Path = DEFAULT_CATALOG_SCHEMA_PATH
+) -> None:
+    try:
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise NormativeCorpusError(f"esquema invalido o ilegible {schema_path}: {exc}") from exc
+    checker = FormatChecker()
+    if "date-time" not in checker.checkers or "date" not in checker.checkers:
+        raise NormativeCorpusError("FormatChecker carece de validadores date/date-time")
+    validator = Draft202012Validator(schema, format_checker=checker)
+    errores = sorted(validator.iter_errors(catalog), key=lambda e: list(e.path))
+    if errores:
+        detalle = "; ".join(
+            f"{'/'.join(str(p) for p in e.path) or '(raiz)'}: {e.message}" for e in errores[:8]
+        )
+        raise NormativeCorpusError(f"catalogo invalido frente a {schema_path}: {detalle}")
 
 
 def validate_documents_manifest(
@@ -177,7 +211,10 @@ def validate_documents_manifest(
 
 
 def validate_rules_and_sequences(
-    catalog: dict[str, object], docs_by_ver: dict[str, dict[str, object]]
+    catalog: dict[str, object],
+    docs_by_ver: dict[str, dict[str, object]],
+    known_decision_ids: set[str] | None = None,
+    require_complete_coverage: bool = False,
 ) -> int:
     rules = catalog.get("rules", [])
     if not isinstance(rules, list):
@@ -233,12 +270,73 @@ def validate_rules_and_sequences(
         ):
             raise NormativeCorpusError(f"{rid}: bicondicional REPEALED roto")
 
+        interp = rule.get("interpretation_and_automation")
+        if isinstance(interp, dict):
+            ioe = interp.get("is_operational_extension")
+            idec = interp.get("institutional_decision_id")
+            if ioe is True and not (isinstance(idec, str) and _DEC_ID_RE.match(idec)):
+                raise NormativeCorpusError(f"{rid}: extension operativa exige decision DEC-*")
+            if ioe is False and idec is not None:
+                raise NormativeCorpusError(f"{rid}: sin extension operativa decision debe ser nula")
+            if (
+                known_decision_ids is not None
+                and idec is not None
+                and idec not in known_decision_ids
+            ):
+                raise NormativeCorpusError(f"{rid}: decision institucional desconocida ({idec})")
+        origin = rule.get("source_origin")
+        if (
+            isinstance(origin, dict)
+            and _is_int(origin.get("page_start"))
+            and _is_int(origin.get("page_end"))
+        ):
+            doc = docs_by_ver.get(ver_id)
+            if isinstance(doc, dict) and _is_int(doc.get("physical_pages")):
+                paginas = int(doc["physical_pages"])
+                if not (1 <= origin["page_start"] <= origin["page_end"] <= paginas):
+                    ps = origin["page_start"]
+                    pe = origin["page_end"]
+                    raise NormativeCorpusError(f"{rid}: paginas fuera de rango ({ps}-{pe})")
+        if scope in _EXCLUSION_SCOPES:
+            approvals = rule.get("approvals")
+            trans = rule.get("transcription")
+            if isinstance(approvals, dict) and isinstance(trans, dict):
+                revisor = approvals.get("scope_reviewer")
+                transcriptor = trans.get("transcriber")
+                if not _is_non_blank(revisor):
+                    raise NormativeCorpusError(
+                        f"{rid}: exclusion exige scope_reviewer distinto de transcriber"
+                    )
+                if revisor == transcriptor:
+                    raise NormativeCorpusError(
+                        f"{rid}: scope_reviewer no debe coincidir con transcriber"
+                    )
+
     for ver_id, seqs in seqs_by_ver.items():
         expected = int(docs_by_ver[ver_id]["expected_primary_units"])
+        if expected == 0 and seqs:
+            raise NormativeCorpusError(f"{ver_id}: expected_primary_units=0 no admite reglas")
         if len(seqs) != len(set(seqs)) or sorted(seqs) != list(range(1, max(seqs) + 1)):
             raise NormativeCorpusError(f"{ver_id}: huecos o duplicados numericos en unit_sequence")
         if expected > 0 and max(seqs) > expected:
             raise NormativeCorpusError(f"{ver_id}: unit_sequence excede expected_primary_units")
+
+    if require_complete_coverage:
+        active_phase = catalog.get("active_scope_phase")
+        for ver_id, doc in docs_by_ver.items():
+            is_active = doc.get("active") is True and (
+                active_phase is None or doc.get("scope_phase") == active_phase
+            )
+            if not is_active:
+                continue
+            expected = int(doc.get("expected_primary_units", 0))
+            if expected <= 0:
+                continue
+            seqs = seqs_by_ver.get(ver_id, [])
+            if sorted(seqs) != list(range(1, expected + 1)):
+                raise NormativeCorpusError(
+                    f"{ver_id}: cobertura completa de secuencias requerida (1..{expected})"
+                )
     return len(rules)
 
 
@@ -305,13 +403,43 @@ def validate_rendered_assets(
     return {"png_pages": png_total, "ocr_pages": ocr_total}
 
 
-def run_corpus_checks(repo_root: Path, require_rendered_assets: bool = False) -> dict[str, object]:
+def _load_known_decision_ids(repo_root: Path) -> set[str]:
+    decisions_path = repo_root / "docs" / "normativa" / "institutional-decisions.yaml"
+    if not decisions_path.is_file():
+        return set()
+    decisions_doc = load_yaml_strict(decisions_path)
+    if not isinstance(decisions_doc, dict):
+        raise NormativeCorpusError("institutional-decisions.yaml invalido")
+    decisions = decisions_doc.get("decisions")
+    if not isinstance(decisions, list):
+        raise NormativeCorpusError("decisions[] debe ser una lista en institutional-decisions.yaml")
+    ids: set[str] = set()
+    for entry in decisions:
+        if isinstance(entry, dict) and isinstance(entry.get("decision_id"), str):
+            ids.add(entry["decision_id"])
+    return ids
+
+
+def run_corpus_checks(
+    repo_root: Path,
+    require_rendered_assets: bool = False,
+    require_complete_coverage: bool = False,
+) -> dict[str, object]:
     catalog = load_yaml_strict(repo_root / "docs" / "normativa" / "rule-catalog.yaml")
+    validate_catalog_schema(
+        catalog, repo_root / "audit" / "schemas" / "reg-rule-catalog.v1.schema.json"
+    )
     summary = validate_documents_manifest(catalog, repo_root=repo_root)
     assert isinstance(catalog, dict)
     docs_by_ver = summary["docs_by_version"]
     assert isinstance(docs_by_ver, dict)
-    summary["rules_count"] = validate_rules_and_sequences(catalog, docs_by_ver)
+    known_ids = _load_known_decision_ids(repo_root)
+    summary["rules_count"] = validate_rules_and_sequences(
+        catalog,
+        docs_by_ver,
+        known_decision_ids=known_ids,
+        require_complete_coverage=require_complete_coverage,
+    )
     if require_rendered_assets:
         summary["assets"] = validate_rendered_assets(
             docs_by_ver, str(summary["active_scope_phase"]), repo_root
@@ -321,10 +449,16 @@ def run_corpus_checks(repo_root: Path, require_rendered_assets: bool = False) ->
 
 if __name__ == "__main__":
     require_assets = "--require-assets" in sys.argv[1:]
-    args = [a for a in sys.argv[1:] if a != "--require-assets"]
+    require_complete_coverage = "--require-complete-coverage" in sys.argv[1:]
+    flags = {"--require-assets", "--require-complete-coverage"}
+    args = [a for a in sys.argv[1:] if a not in flags]
     target = Path(args[0]) if args else Path.cwd()
     try:
-        res = run_corpus_checks(target, require_rendered_assets=require_assets)
+        res = run_corpus_checks(
+            target,
+            require_rendered_assets=require_assets,
+            require_complete_coverage=require_complete_coverage,
+        )
     except NormativeCorpusError as exc:
         print(f"FALLO: {exc}", file=sys.stderr)
         sys.exit(1)
