@@ -1,0 +1,25 @@
+﻿schema_version: "1.0"
+doc_version_id: "RCO_2006_CU-E-03-168"
+ocr_engine: "rapidocr==3.10.1 (onnxruntime==1.32.0, pypdfium2==5.16.0, 300 DPI)"
+ocr_config:
+  global_use_cls: false
+  rec_lang_type: "LATIN"
+  rec_ocr_version: "PPOCRV5"
+  rec_model_type: "MOBILE"
+models:
+  - role: "det"
+    name: "PP-OCRv6_det_small.onnx"
+    sha256: "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f"
+  - role: "rec"
+    name: "latin_PP-OCRv5_rec_mobile.onnx"
+    sha256: "b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a"
+calibration_pattern_page: "page-001.png"
+cer_percent: 0.236
+combined_pattern_cer_percent: 0.299
+scanned_pages_processed: 7
+physical_units_verified: 27
+review_status: "OCR_DRAFT_PENDING_VISUAL_REVIEW"
+transcriber: "AN"
+visual_reviewer: null
+open_discrepancies: null
+visual_review_note: "Pendiente cotejo visual independiente de LT contra docs/normativa/images/RCO_2006_CU-E-03-168/."
