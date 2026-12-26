@@ -17,6 +17,8 @@ class BaselineValidationError(ValueError):
 _PDF_REL = re.compile(r"^pdfs/[A-Z]{3}_[0-9]{4}_[A-Za-z0-9._-]+\.pdf$")
 _LFS_HEADER = b"version https://git-lfs.github.com/spec/v1"
 _HEX64 = re.compile(r"^[a-f0-9]{64}$")
+_ROLES = ("LT", "DBA", "AN", "QA", "RI", "UNEG")
+_TOOL_ROLES = frozenset(_ROLES) - {"UNEG"}
 _BASE_DIRS = (
     "docs/normativa/pdfs",
     "docs/certification",
@@ -26,6 +28,18 @@ _BASE_DIRS = (
     "audit",
 )
 _EXTERNAL_STORES = {"sigma-system-specs-holdout", "holdout", "sigma-system-specs-evidence-runs"}
+_REQUIRED_TOOL_FIELDS = (
+    "id",
+    "name",
+    "requirement_level",
+    "version_pinning",
+    "owner_roles",
+    "approved_substitute",
+    "acceptance_test_positive",
+    "acceptance_test_negative",
+)
+_RACI_HEADER = ["#", "Actividad / Entregable", "LT", "DBA", "AN", "QA", "RI", "UNEG"]
+_PRIMARY_ROLE = re.compile(r"^([RACI](?:/[RACI])*)")
 
 
 def load_yaml_strict(path: Path) -> object:
@@ -109,6 +123,115 @@ def verify_normativa_integrity(repo_root: Path) -> list[str]:
     return sorted(f"docs/normativa/{rel}" for rel in verified)
 
 
+def _primary_role(cell: str) -> str:
+    match = _PRIMARY_ROLE.match(cell.strip())
+    return match.group(1) if match else ""
+
+
+def _validate_raci_row(row_num: int, cells: list[str], col: dict[str, int]) -> None:
+    values = {role: _primary_role(cells[idx]) for role, idx in col.items()}
+    a_roles = [role for role, val in values.items() if "A" in val]
+    if len(a_roles) != 1:
+        raise BaselineValidationError(f"fila {row_num}: debe haber exactamente 1 'A'")
+    a_role = a_roles[0]
+    if not any("R" in val for val in values.values()):
+        raise BaselineValidationError(f"fila {row_num}: debe haber al menos un 'R'")
+    if row_num in (1, 2, 3, 4, 7, 8) and "R" in values[a_role]:
+        raise BaselineValidationError(f"fila {row_num}: A != R")
+    if row_num <= 5 and ("R" in values["RI"] or "A" in values["RI"]):
+        raise BaselineValidationError(f"fila {row_num}: RI no puede ser R ni A")
+    if row_num == 7 and "A" in values["RI"]:
+        raise BaselineValidationError("fila 7: RI no puede ser A")
+    if 2 <= row_num <= 4 and ("R" in values["QA"] or "A" in values["QA"]):
+        raise BaselineValidationError(f"fila {row_num}: QA no puede ser R ni A")
+    if row_num == 8 and {values["LT"], values["DBA"]} != {"A", "R"}:
+        raise BaselineValidationError("fila 8: LT y DBA deben ser A/R mutuamente excluyentes")
+    if row_num == 6 and values["QA"] != "A/R":
+        raise BaselineValidationError("fila 6: QA debe ser A/R")
+    if row_num == 9:
+        if values["RI"] != "A/R":
+            raise BaselineValidationError("fila 9: RI debe ser A/R")
+        if "R" in values["QA"] or "A" in values["QA"]:
+            raise BaselineValidationError("fila 9: QA no puede ser R ni A")
+        if "holdout" not in cells[col["QA"]].lower():
+            raise BaselineValidationError(
+                "fila 9: QA debe excluir explicitamente la lectura de holdout"
+            )
+    if row_num == 10 and values["RI"] != "A/R":
+        raise BaselineValidationError("fila 10: RI debe ser A/R")
+    if row_num == 11 and values["UNEG"] != "A/R":
+        raise BaselineValidationError("fila 11: UNEG debe ser A/R")
+
+
+def verify_governance_raci(governance_path: Path) -> list[dict[str, str]]:
+    try:
+        lines = governance_path.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise BaselineValidationError(f"no se puede leer {governance_path}: {exc}") from exc
+    table = [line for line in lines if line.strip().startswith("|")]
+    if len(table) < 13:
+        raise BaselineValidationError("la tabla RACI debe tener encabezado, separador y 11 filas")
+    header = [cell.strip() for cell in table[0].strip().strip("|").split("|")]
+    if header != _RACI_HEADER:
+        raise BaselineValidationError(f"encabezados RACI invalidos: {header}")
+    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in table[2:]]
+    for row in rows:
+        if len(row) != 8:
+            raise BaselineValidationError(f"fila RACI con {len(row)} celdas (se esperan 8)")
+    if len(rows) != 11 or [row[0] for row in rows] != [str(i) for i in range(1, 12)]:
+        raise BaselineValidationError("se esperan exactamente 11 filas RACI numeradas del 1 al 11")
+    col = {role: 2 + idx for idx, role in enumerate(_ROLES)}
+    for row_num, cells in enumerate(rows, start=1):
+        _validate_raci_row(row_num, cells, col)
+    keys = ["#", "actividad", *_ROLES]
+    return [dict(zip(keys, row, strict=True)) for row in rows]
+
+
+def verify_tools_catalog(catalog_path: Path) -> list[dict[str, object]]:
+    data = load_yaml_strict(catalog_path)
+    if not isinstance(data, dict) or data.get("schema_version") != "1.0":
+        raise BaselineValidationError('schema_version debe ser "1.0"')
+    if data.get("repository") != "sigma-system-specs":
+        raise BaselineValidationError('repository debe ser "sigma-system-specs"')
+    tools = data.get("tools")
+    if not isinstance(tools, list) or len(tools) != 13:
+        raise BaselineValidationError("se requieren exactamente 13 herramientas")
+    expected_ids = [f"TOOL-{i:02d}" for i in range(1, 14)]
+    actual_ids = [tool.get("id") for tool in tools if isinstance(tool, dict)]
+    if actual_ids != expected_ids:
+        raise BaselineValidationError(
+            "las herramientas deben ser TOOL-01..TOOL-13 sin duplicados ni fuera de orden"
+        )
+    for tool in tools:
+        if not isinstance(tool, dict):
+            raise BaselineValidationError("cada herramienta debe ser un mapeo")
+        tool_id = tool.get("id")
+        for field in _REQUIRED_TOOL_FIELDS:
+            val = tool.get(field)
+            if val is None or (isinstance(val, str) and not val.strip()):
+                raise BaselineValidationError(f"{tool_id}: campo obligatorio vacio '{field}'")
+        if tool["requirement_level"] not in ("MANDATORY", "OPTIONAL"):
+            raise BaselineValidationError(f"{tool_id}: requirement_level invalido")
+        roles = tool["owner_roles"]
+        if not isinstance(roles, list) or not roles:
+            raise BaselineValidationError(f"{tool_id}: owner_roles invalido")
+        if any(not isinstance(role, str) or not role.strip() for role in roles):
+            raise BaselineValidationError(
+                f"{tool_id}: owner_roles con elementos no string o vacios"
+            )
+        if len(roles) != len(set(roles)):
+            raise BaselineValidationError(f"{tool_id}: owner_roles con duplicados")
+        if any(role not in _TOOL_ROLES for role in roles):
+            raise BaselineValidationError(f"{tool_id}: owner_roles con rol invalido")
+    tool01 = tools[0]
+    if tool01.get("eol_date") != "2027-11-11":
+        raise BaselineValidationError("TOOL-01 debe tener eol_date == 2027-11-11")
+    eol_deadline = tool01.get("eol_rfc_deadline")
+    if not isinstance(eol_deadline, str) or not eol_deadline.strip():
+        raise BaselineValidationError("TOOL-01 debe tener eol_rfc_deadline no vacio")
+    return tools
+
+
 def verify_repo_isolation_and_structure(repo_root: Path) -> list[str]:
     """Guardia local de estructura y no-inclusión (no sustituye auditoría ACL remota)."""
     for rel in _BASE_DIRS:
@@ -125,6 +248,11 @@ def run_all_checks(repo_root: Path) -> dict[str, object]:
     summary: dict[str, object] = {"repo_root": str(root), "ok": True, "checks": {}}
     checks = (
         ("normativa_integrity", lambda: verify_normativa_integrity(root)),
+        ("governance_raci", lambda: verify_governance_raci(root / "docs" / "governance.md")),
+        (
+            "tools_catalog",
+            lambda: verify_tools_catalog(root / "docs" / "certification" / "tools-catalog.yaml"),
+        ),
         ("repo_isolation", lambda: verify_repo_isolation_and_structure(root)),
     )
     results = summary["checks"]

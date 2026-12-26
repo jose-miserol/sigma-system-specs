@@ -8,11 +8,14 @@ import pytest
 from verification.validators.check_governance_and_baseline import (
     BaselineValidationError,
     load_yaml_strict,
+    verify_governance_raci,
     verify_normativa_integrity,
     verify_repo_isolation_and_structure,
+    verify_tools_catalog,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+CATALOG = REPO_ROOT / "docs" / "certification" / "tools-catalog.yaml"
 LFS_ATTRS = (
     "docs/normativa/pdfs/*.pdf filter=lfs diff=lfs merge=lfs -text\n"
     "docs/normativa/images/**/*.png filter=lfs diff=lfs merge=lfs -text\n"
@@ -24,6 +27,45 @@ PDF_NAMES = (
     "RSI_2006_CU-O-04-196",
     "MDC_2026_DRAFT-v0.0.1",
 )
+BASE_RACI = (
+    "\n".join(
+        [
+            "| # | Actividad / Entregable | LT | DBA | AN | QA | RI | UNEG |",
+            "|---|---|---|---|---|---|---|---|",
+            "| 1 | Congelamiento | A | I | C | R | I (audita) | I |",
+            "| 2 | Transcripcion | A (calidad) | I | R | C (valida) | I (audita) | C |",
+            "| 3 | Migraciones | A (CODEOWNER) | R | I | C | I (audita) | I |",
+            "| 4 | OpenAPI | R | A (CODEOWNER) | C | C | I (audita) | I |",
+            "| 5 | Verificacion | C | C (pgTAP) | C | A/R | I (audita) | I |",
+            "| 6 | Ledger | C | C | C | A/R (!= author) | I (audita) | I |",
+            "| 7 | Excepciones | R | R | C | A (sin autoria) | C (nunca A) | I |",
+            (
+                "| 8 | Hotfix | A (autor != LT) / R (autor = LT) "
+                "| R (autor = DBA) / A (autor = LT) | I | C | C | C |"
+            ),
+            "| 9 | Holdout | C | C | C | I (sin lectura de holdout) | A/R (!= author) | I |",
+            "| 10 | CERT | C | C | C | C | A/R | I |",
+            "| 11 | DEC | I | I | C (dossier) | I | I | A/R |",
+        ]
+    )
+    + "\n"
+)
+TOOLS_2_TO_13 = "".join(
+    f'  - id: "TOOL-{i:02d}"\n'
+    '    name: "t"\n'
+    "    requirement_level: MANDATORY\n"
+    '    version_pinning: "p"\n'
+    '    owner_roles: ["LT"]\n'
+    '    approved_substitute: "s"\n'
+    '    acceptance_test_positive: "p"\n'
+    '    acceptance_test_negative: "n"\n'
+    for i in range(2, 14)
+)
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
 
 
 def _base_repo(tmp_path: Path) -> Path:
@@ -43,6 +85,35 @@ def _base_repo(tmp_path: Path) -> Path:
     for rel in ("docs/certification", "docs/generated", "canonical", "verification", "audit"):
         (root / rel).mkdir(parents=True, exist_ok=True)
     return root
+
+
+def _catalog_yaml(
+    level: str = "MANDATORY",
+    roles: str = '["LT"]',
+    neg: str = '"n"',
+    extra: str = "",
+    include_tool01: bool = True,
+) -> str:
+    tool01 = ""
+    if include_tool01:
+        tool01 = (
+            '  - id: "TOOL-01"\n'
+            '    name: "t"\n'
+            f"    requirement_level: {level}\n"
+            '    version_pinning: "p"\n'
+            f"    owner_roles: {roles}\n"
+            '    approved_substitute: "s"\n'
+            '    acceptance_test_positive: "p"\n'
+            f"    acceptance_test_negative: {neg}\n"
+            f"{extra}"
+        )
+    return (
+        'schema_version: "1.0"\n'
+        'repository: "sigma-system-specs"\n'
+        'change_control: "x"\n'
+        "tools:\n"
+        f"{tool01}{TOOLS_2_TO_13}"
+    )
 
 
 def _mutate_integrity(root: Path, case: str) -> None:
@@ -75,7 +146,10 @@ def _mutate_integrity(root: Path, case: str) -> None:
 
 def test_valid_synthetic_baseline_fixtures_pass(tmp_path: Path) -> None:
     root = _base_repo(tmp_path)
+    _write(root / "docs" / "governance.md", BASE_RACI)
     assert verify_normativa_integrity(root)
+    assert verify_governance_raci(root / "docs" / "governance.md")
+    assert verify_tools_catalog(CATALOG)
     assert verify_repo_isolation_and_structure(root)
 
 
@@ -100,6 +174,119 @@ def test_normative_integrity_rejects_invalid_state(tmp_path: Path, case: str, ma
     _mutate_integrity(root, case)
     with pytest.raises(BaselineValidationError, match=match):
         verify_normativa_integrity(root)
+
+
+@pytest.mark.parametrize(
+    ("mutate", "match"),
+    [
+        pytest.param(
+            lambda ls: ls.__setitem__(2, "| 1 | x | A | A | C | R | I (audita) | I |"),
+            "exactamente 1 'A'",
+            id="multiple_accountable_roles",
+        ),
+        pytest.param(
+            lambda ls: ls.__delitem__(slice(12, None)), "11 filas", id="fewer_than_11_rows"
+        ),
+        pytest.param(
+            lambda ls: ls.__setitem__(9, "| 8 | Hotfix | A | C | R | C | C | C |"),
+            "mutuamente excluyentes",
+            id="row8_lt_dba_not_mutually_exclusive",
+        ),
+        pytest.param(
+            lambda ls: ls.__setitem__(11, "| 10 | CERT | C | C | C | C | A | R |"),
+            "RI debe ser A/R",
+            id="row10_ri_not_accountable_responsible",
+        ),
+    ],
+)
+def test_governance_raci_rejects_structural_violations(tmp_path: Path, mutate, match: str) -> None:
+    root = _base_repo(tmp_path)
+    lines = BASE_RACI.splitlines()
+    mutate(lines)
+    _write(root / "docs" / "governance.md", "\n".join(lines) + "\n")
+    with pytest.raises(BaselineValidationError, match=match):
+        verify_governance_raci(root / "docs" / "governance.md")
+
+
+@pytest.mark.parametrize(
+    ("row", "md_row", "match"),
+    [
+        pytest.param(
+            7,
+            "| 7 | Excepciones | R | R | C | C | A | I |",
+            "RI no puede ser A",
+            id="row7_ri_cannot_approve_exceptions",
+        ),
+        pytest.param(
+            7,
+            "| 7 | Excepciones | R | R | C | A/R | I | I |",
+            "fila 7: A != R",
+            id="row7_qa_cannot_be_both_a_and_r",
+        ),
+        pytest.param(
+            2,
+            "| 2 | Transcripcion | A | I | R | C | R | C |",
+            "RI no puede ser R ni A",
+            id="row2_ri_cannot_author_normative_catalog",
+        ),
+        pytest.param(
+            3,
+            "| 3 | Migraciones | A | R | I | R | I (audita) | I |",
+            "QA no puede ser R ni A",
+            id="row3_qa_cannot_author_migrations",
+        ),
+        pytest.param(
+            9,
+            "| 9 | Holdout | C | C | C | R | A/R | I |",
+            "QA no puede ser R ni A",
+            id="row9_qa_cannot_access_holdout",
+        ),
+    ],
+)
+def test_governance_raci_rejects_role_segregation_violations(
+    tmp_path: Path, row: int, md_row: str, match: str
+) -> None:
+    lines = BASE_RACI.splitlines()
+    lines[row + 1] = md_row
+    root = _base_repo(tmp_path)
+    _write(root / "docs" / "governance.md", "\n".join(lines) + "\n")
+    with pytest.raises(BaselineValidationError, match=match):
+        verify_governance_raci(root / "docs" / "governance.md")
+
+
+@pytest.mark.parametrize(
+    ("yaml_text", "match"),
+    [
+        pytest.param(
+            _catalog_yaml(include_tool01=False),
+            "se requieren exactamente 13 herramientas",
+            id="missing_tool_count_not_13",
+        ),
+        pytest.param(
+            _catalog_yaml(level='"REQUIRED"'),
+            "requirement_level invalido",
+            id="invalid_requirement_level",
+        ),
+        pytest.param(
+            _catalog_yaml(
+                roles='["LT", "LT"]',
+                extra='    eol_date: "2027-11-11"\n    eol_rfc_deadline: "2027-Q3"\n',
+            ),
+            "owner_roles con duplicados",
+            id="duplicate_owner_roles",
+        ),
+        pytest.param(
+            _catalog_yaml(neg='"   "'), "campo obligatorio vacio", id="blank_required_field"
+        ),
+        pytest.param(_catalog_yaml(), "TOOL-01 debe tener eol_date", id="missing_pg15_eol_date"),
+    ],
+)
+def test_tools_catalog_rejects_invalid_entries(tmp_path: Path, yaml_text: str, match: str) -> None:
+    root = _base_repo(tmp_path)
+    path = root / "docs" / "certification" / "tools-catalog.yaml"
+    _write(path, yaml_text)
+    with pytest.raises(BaselineValidationError, match=match):
+        verify_tools_catalog(path)
 
 
 @pytest.mark.parametrize(
