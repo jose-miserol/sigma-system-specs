@@ -31,10 +31,13 @@ def load_yaml_strict(path: Path) -> object:
 
 _DOC_ID_RE = re.compile(r"^[A-Z0-9]+$")
 _DOC_VER_RE = re.compile(r"^[A-Z0-9]+_[0-9]{4}_[A-Za-z0-9.-]+(_rev[0-9]+)?$")
+_RULE_ID_RE = re.compile(r"^REG-([A-Z0-9]+)-[A-Z0-9-]+$")
 _HEX64_RE = re.compile(r"^[a-f0-9]{64}$")
 _ISO_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 _LFS_HEADER = b"version https://git-lfs.github.com/spec/v1"
+_PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 _VALID_STATUSES = frozenset({"ENACTED", "DRAFT_UNRATIFIED", "SUPERSEDED", "REPEALED"})
+_OCR_REVIEW_STATUSES = frozenset({"OCR_DRAFT_PENDING_VISUAL_REVIEW", "VISUALLY_VERIFIED"})
 _REQ_DOC_FIELDS = (
     "doc_id",
     "doc_version_id",
@@ -173,20 +176,160 @@ def validate_documents_manifest(
     }
 
 
-def run_corpus_checks(repo_root: Path) -> dict[str, object]:
+def validate_rules_and_sequences(
+    catalog: dict[str, object], docs_by_ver: dict[str, dict[str, object]]
+) -> int:
+    rules = catalog.get("rules", [])
+    if not isinstance(rules, list):
+        raise NormativeCorpusError("rules debe ser una lista")
+    seen_ids: set[str] = set()
+    seqs_by_ver: dict[str, list[int]] = {}
+    for rule in rules:
+        if not isinstance(rule, dict):
+            raise NormativeCorpusError("cada regla REG-* debe ser un mapeo")
+        rid = rule.get("rule_id")
+        match = _RULE_ID_RE.match(rid) if isinstance(rid, str) else None
+        if not match or rid in seen_ids:
+            raise NormativeCorpusError(f"rule_id invalido o duplicado: {rid!r}")
+        seen_ids.add(rid)
+        ver_id = rule.get("doc_version_id")
+        if not isinstance(ver_id, str) or ver_id not in docs_by_ver:
+            raise NormativeCorpusError(f"{rid}: doc_version_id no declarado ({ver_id!r})")
+        if match.group(1) != docs_by_ver[ver_id]["doc_id"]:
+            raise NormativeCorpusError(f"{rid}: prefijo REG-<DOC> no coincide con {ver_id}")
+        seq = rule.get("unit_sequence")
+        if not _is_int(seq) or seq < 1:
+            raise NormativeCorpusError(f"{rid}: unit_sequence debe ser entero >= 1")
+        seqs_by_ver.setdefault(ver_id, []).append(seq)
+
+        origin = rule.get("source_origin")
+        if isinstance(origin, dict) and origin.get("official_authenticity_confirmed") is True:
+            sha = origin.get("sha256")
+            if not (isinstance(sha, str) and _HEX64_RE.match(sha)) or not _is_non_blank(
+                origin.get("official_provenance_evidence")
+            ):
+                raise NormativeCorpusError(f"{rid}: autenticidad oficial exige sha256 y evidencia")
+        trans = rule.get("transcription")
+        if isinstance(trans, dict) and trans.get("status") == "VISUALLY_VERIFIED":
+            t_user, r_user = trans.get("transcriber"), trans.get("visual_reviewer")
+            if not (_is_non_blank(t_user) and _is_non_blank(r_user)) or t_user == r_user:
+                raise NormativeCorpusError(
+                    f"{rid}: autorrevision OCR prohibida (transcriber != reviewer)"
+                )
+            if trans.get("open_discrepancies") != 0:
+                raise NormativeCorpusError(
+                    f"{rid}: VISUALLY_VERIFIED exige 0 discrepancias abiertas"
+                )
+            if "PENDING_PHASE_1_VERIFICATION" in str(trans.get("text", "")):
+                raise NormativeCorpusError(
+                    f"{rid}: texto con marcador pendiente en VISUALLY_VERIFIED"
+                )
+        scope, validity = rule.get("scope_classification"), rule.get("validity_analysis")
+        if (
+            scope is not None
+            and isinstance(validity, dict)
+            and "validity_status" in validity
+            and (scope == "REPEALED_BY_RESOLUTION") != (validity["validity_status"] == "REPEALED")
+        ):
+            raise NormativeCorpusError(f"{rid}: bicondicional REPEALED roto")
+
+    for ver_id, seqs in seqs_by_ver.items():
+        expected = int(docs_by_ver[ver_id]["expected_primary_units"])
+        if len(seqs) != len(set(seqs)) or sorted(seqs) != list(range(1, max(seqs) + 1)):
+            raise NormativeCorpusError(f"{ver_id}: huecos o duplicados numericos en unit_sequence")
+        if expected > 0 and max(seqs) > expected:
+            raise NormativeCorpusError(f"{ver_id}: unit_sequence excede expected_primary_units")
+    return len(rules)
+
+
+def _validate_ocr_manifest(ver_id: str, manifest_path: Path) -> None:
+    manifest = load_yaml_strict(manifest_path)
+    if not isinstance(manifest, dict) or manifest.get("doc_version_id") != ver_id:
+        raise NormativeCorpusError(
+            f"{ver_id}: ocr-manifest.yaml invalido o doc_version_id distinto"
+        )
+    if not _is_non_blank(manifest.get("ocr_engine")):
+        raise NormativeCorpusError(f"{ver_id}: ocr_engine obligatorio en ocr-manifest.yaml")
+    models = manifest.get("models")
+    if not isinstance(models, list) or not models:
+        raise NormativeCorpusError(f"{ver_id}: models[] obligatorio en ocr-manifest.yaml")
+    for model in models:
+        if not isinstance(model, dict) or not _is_non_blank(model.get("name")):
+            raise NormativeCorpusError(f"{ver_id}: entrada invalida en models[]")
+        m_sha = model.get("sha256")
+        if not isinstance(m_sha, str) or not _HEX64_RE.match(m_sha):
+            raise NormativeCorpusError(f"{ver_id}: sha256 invalido en models[]")
+    cer = manifest.get("cer_percent")
+    if not isinstance(cer, (int, float)) or isinstance(cer, bool) or cer < 0 or cer > 1.0:
+        raise NormativeCorpusError(f"{ver_id}: cer_percent fuera de rango [0, 1.0]")
+    review_status = manifest.get("review_status")
+    if review_status not in _OCR_REVIEW_STATUSES:
+        raise NormativeCorpusError(f"{ver_id}: review_status invalido ({review_status!r})")
+    t_user, r_user = manifest.get("transcriber"), manifest.get("visual_reviewer")
+    if not _is_non_blank(t_user):
+        raise NormativeCorpusError(f"{ver_id}: transcriber obligatorio en ocr-manifest.yaml")
+    if review_status == "VISUALLY_VERIFIED":
+        if not _is_non_blank(r_user) or t_user == r_user:
+            raise NormativeCorpusError(
+                f"{ver_id}: autorrevision OCR prohibida en ocr-manifest.yaml"
+            )
+        if manifest.get("open_discrepancies") != 0:
+            raise NormativeCorpusError(f"{ver_id}: discrepancias OCR abiertas en ocr-manifest.yaml")
+
+
+def validate_rendered_assets(
+    docs_by_ver: dict[str, dict[str, object]], active_phase: str, repo_root: Path
+) -> dict[str, int]:
+    png_total, ocr_total = 0, 0
+    for ver_id, doc in docs_by_ver.items():
+        if not (doc["active"] and doc["scope_phase"] == active_phase):
+            continue
+        img_dir = repo_root / "docs" / "normativa" / "images" / ver_id
+        for page_num in range(1, int(doc["physical_pages"]) + 1):
+            png = img_dir / f"page-{page_num:03d}.png"
+            if not png.is_file():
+                raise NormativeCorpusError(f"{ver_id}: falta PNG {png.name}")
+            header = png.read_bytes()[:40]
+            if header.startswith(_LFS_HEADER) or not header.startswith(_PNG_MAGIC):
+                raise NormativeCorpusError(f"{ver_id}: PNG invalido o puntero LFS ({png.name})")
+            png_total += 1
+        scanned = int(doc["scanned_pages"])
+        if scanned > 0:
+            tr_dir = repo_root / "docs" / "normativa" / "transcripts" / ver_id
+            _validate_ocr_manifest(ver_id, tr_dir / "ocr-manifest.yaml")
+            for page_num in range(1, scanned + 1):
+                txt = tr_dir / f"page-{page_num:03d}.txt"
+                if not txt.is_file() or not txt.read_text(encoding="utf-8").strip():
+                    raise NormativeCorpusError(f"{ver_id}: falta transcripcion OCR {txt.name}")
+                ocr_total += 1
+    return {"png_pages": png_total, "ocr_pages": ocr_total}
+
+
+def run_corpus_checks(repo_root: Path, require_rendered_assets: bool = False) -> dict[str, object]:
     catalog = load_yaml_strict(repo_root / "docs" / "normativa" / "rule-catalog.yaml")
-    return validate_documents_manifest(catalog, repo_root=repo_root)
+    summary = validate_documents_manifest(catalog, repo_root=repo_root)
+    assert isinstance(catalog, dict)
+    docs_by_ver = summary["docs_by_version"]
+    assert isinstance(docs_by_ver, dict)
+    summary["rules_count"] = validate_rules_and_sequences(catalog, docs_by_ver)
+    if require_rendered_assets:
+        summary["assets"] = validate_rendered_assets(
+            docs_by_ver, str(summary["active_scope_phase"]), repo_root
+        )
+    return summary
 
 
 if __name__ == "__main__":
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
+    require_assets = "--require-assets" in sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--require-assets"]
+    target = Path(args[0]) if args else Path.cwd()
     try:
-        res = run_corpus_checks(target)
+        res = run_corpus_checks(target, require_rendered_assets=require_assets)
     except NormativeCorpusError as exc:
         print(f"FALLO: {exc}", file=sys.stderr)
         sys.exit(1)
     print(
-        f"OK: manifiesto normativo verificado (denominador activo={res['active_denominator']}, "
+        f"OK: corpus normativo verificado (denominador activo={res['active_denominator']}, "
         f"paginas OCR={res['active_scanned_pages']})"
     )
     sys.exit(0)
