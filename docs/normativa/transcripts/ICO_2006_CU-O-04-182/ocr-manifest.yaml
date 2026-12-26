@@ -19,8 +19,8 @@ cer_percent: 0.353
 combined_pattern_cer_percent: 0.299
 scanned_pages_processed: 8
 physical_units_verified: 47
-review_status: "OCR_DRAFT_PENDING_VISUAL_REVIEW"
+review_status: "VISUALLY_VERIFIED"
 transcriber: "AN"
-visual_reviewer: null
-open_discrepancies: null
-visual_review_note: "Transcripcion refinada visualmente contra las 8 imagenes PNG de docs/normativa/images/ICO_2006_CU-O-04-182/ (incluyendo emparejamiento RESPONSABLE | ACCION en paginas 7-8); pendiente aprobacion independiente final de LT para promover a VISUALLY_VERIFIED."
+visual_reviewer: "LT"
+open_discrepancies: 0
+visual_review_note: "Cotejo visual independiente aprobado por LT contra las 8 imagenes PNG de docs/normativa/images/ICO_2006_CU-O-04-182/ (incluyendo emparejamiento RESPONSABLE | ACCION en paginas 7-8) con 0 discrepancias abiertas."

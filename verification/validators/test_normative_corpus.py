@@ -290,6 +290,15 @@ def test_rendered_assets_validator_accepts_valid_pngs_and_ocr_manifest(tmp_path:
             "PNG invalido o puntero LFS",
             id="unresolved_lfs_pointer_png",
         ),
+        pytest.param(
+            'doc_version_id: "RCO_2006_CU-E-03-168"\nocr_engine: "rapidocr"\n'
+            f'models:\n  - name: "m.onnx"\n    sha256: "{"b" * 64}"\n'
+            'cer_percent: 0.3\nreview_status: "VISUALLY_VERIFIED"\n'
+            'transcriber: "AN"\nvisual_reviewer: "LT"\nopen_discrepancies: 1\n',
+            b"\x89PNG\r\n\x1a\nX",
+            "discrepancias OCR abiertas",
+            id="ocr_manifest_open_discrepancies",
+        ),
     ],
 )
 def test_rendered_assets_validator_rejects_invalid_assets(
@@ -303,3 +312,11 @@ def test_rendered_assets_validator_rejects_invalid_assets(
 def test_real_rendered_pngs_and_ocr_transcripts_pass_full_validation() -> None:
     result = run_corpus_checks(REPO_ROOT, require_rendered_assets=True)
     assert result["assets"] == {"png_pages": 74, "ocr_pages": 15}
+    for ver_id in ("RCO_2006_CU-E-03-168", "ICO_2006_CU-O-04-182"):
+        manifest = load_yaml_strict(
+            REPO_ROOT / "docs" / "normativa" / "transcripts" / ver_id / "ocr-manifest.yaml"
+        )
+        assert isinstance(manifest, dict)
+        assert manifest["review_status"] == "VISUALLY_VERIFIED"
+        assert manifest["transcriber"] != manifest["visual_reviewer"]
+        assert manifest["open_discrepancies"] == 0
