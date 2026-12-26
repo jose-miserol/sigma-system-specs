@@ -298,3 +298,8 @@ def test_rendered_assets_validator_rejects_invalid_assets(
     docs = _setup_assets(tmp_path, manifest, png_bytes=png_bytes)
     with pytest.raises(NormativeCorpusError, match=match):
         validate_rendered_assets(docs, "SPRINT_0", tmp_path)
+
+
+def test_real_rendered_pngs_and_ocr_transcripts_pass_full_validation() -> None:
+    result = run_corpus_checks(REPO_ROOT, require_rendered_assets=True)
+    assert result["assets"] == {"png_pages": 74, "ocr_pages": 15}
