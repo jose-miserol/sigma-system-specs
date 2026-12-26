@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 
@@ -70,12 +71,17 @@ def _parse_baseline_manifest(sums_path: Path) -> dict[str, str]:
     return declared
 
 
+def _fold_spanish(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+
+
 def _verify_regularization_doc(reg_path: Path) -> None:
     try:
         content = reg_path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         raise LegacyBaselineError(f"no se puede leer REGULARIZATION.md: {exc}") from exc
-    lower = content.lower()
+    folded = _fold_spanish(content)
     compact_digits = re.sub(r"[.\s,]", "", content)
     if (
         "sigma-datamodel.md" not in content
@@ -89,10 +95,10 @@ def _verify_regularization_doc(reg_path: Path) -> None:
     if "sigma-diagramas/" not in content or "PENDING_SOURCE_VERIFICATION" not in content:
         raise LegacyBaselineError("REGULARIZATION.md debe documentar sigma-diagramas/ pendiente")
     if (
-        "integridad" not in lower
-        or "autenticidad" not in lower
-        or "semant" not in lower
-        or "certific" not in lower
+        "integridad" not in folded
+        or "autenticidad" not in folded
+        or "semant" not in folded
+        or "certific" not in folded
     ):
         raise LegacyBaselineError("REGULARIZATION.md debe separar integridad de autenticidad")
 

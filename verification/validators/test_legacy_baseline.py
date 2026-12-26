@@ -14,13 +14,13 @@ from verification.validators.check_legacy_baseline import (
 
 _ALIAS_SHA256 = EXPECTED_LEGACY_SHA256["sigma-datamodel.dbml"]
 VALID_REGULARIZATION = (
-    "# Regularizacion de linea base heredada\n\n"
+    "# Regularización de línea base heredada\n\n"
     "- Alias `sigma-datamodel.md`: `NO_INCLUIDO_DUPLICADO` "
     f"(266.929 bytes, SHA-256 `{_ALIAS_SHA256}`).\n"
     "- Origen: `manifest_sha256.json` (`2026-12-23T11:05:00Z`) lista solo `sigma-datamodel.dbml`.\n"
     "- Carpeta `sigma-diagramas/`: `PENDING_SOURCE_VERIFICATION`.\n"
-    "- Limite: integridad criptografica no equivale a autenticidad oficial "
-    "ni a certificacion semantica.\n"
+    "- Límite: integridad criptográfica no equivale a autenticidad oficial "
+    "ni a certificación semántica.\n"
 )
 
 
