@@ -32,3 +32,16 @@
 /bun.lock                       @jose-miserol
 /playwright.config.ts           @jose-miserol
 /tests/e2e/                     @jose-miserol
+
+# Rutas de gobierno y fuentes canónicas SIGMA
+# Al migrar a organización: asignar LT a openapi.yaml/fsm.yaml, DBA a migrations/schema.dbml, AN a normativa/ y QA a verification/audit.
+/docs/governance.md             @jose-miserol
+/docs/normativa/                @jose-miserol
+/docs/certification/            @jose-miserol
+/canonical/                     @jose-miserol
+/canonical/openapi.yaml         @jose-miserol
+/canonical/fsm.yaml             @jose-miserol
+/canonical/migrations/          @jose-miserol
+/canonical/schema.dbml          @jose-miserol
+/verification/                  @jose-miserol
+/audit/                         @jose-miserol

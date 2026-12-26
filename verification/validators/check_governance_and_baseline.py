@@ -28,6 +28,22 @@ _BASE_DIRS = (
     "audit",
 )
 _EXTERNAL_STORES = {"sigma-system-specs-holdout", "holdout", "sigma-system-specs-evidence-runs"}
+_REQUIRED_CODEOWNER_PATHS = (
+    "/openspec/",
+    "/docs/governance.md",
+    "/docs/normativa/",
+    "/docs/certification/",
+    "/canonical/",
+    "/canonical/openapi.yaml",
+    "/canonical/fsm.yaml",
+    "/canonical/migrations/",
+    "/canonical/schema.dbml",
+    "/verification/",
+    "/audit/",
+)
+_LT_CODEOWNER_PATHS = ("/canonical/openapi.yaml", "/canonical/fsm.yaml")
+_DBA_CODEOWNER_PATHS = ("/canonical/migrations/", "/canonical/schema.dbml")
+_OWNER_RE = re.compile(r"^@[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?$")
 _REQUIRED_TOOL_FIELDS = (
     "id",
     "name",
@@ -243,6 +259,39 @@ def verify_repo_isolation_and_structure(repo_root: Path) -> list[str]:
     return sorted(_BASE_DIRS)
 
 
+def verify_codeowners(
+    repo_root: Path, *, require_distinct_domain_owners: bool = False
+) -> dict[str, list[str]]:
+    path = repo_root / ".github" / "CODEOWNERS"
+    if not path.is_file():
+        raise BaselineValidationError("falta .github/CODEOWNERS")
+    mapping: dict[str, list[str]] = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            raise BaselineValidationError(f"regla CODEOWNERS sin propietario: {raw!r}")
+        owners = parts[1:]
+        if any(not _OWNER_RE.match(owner) for owner in owners):
+            raise BaselineValidationError(
+                f"propietario CODEOWNERS invalido en {parts[0]}: {owners}"
+            )
+        mapping[parts[0]] = owners
+    missing = [req for req in _REQUIRED_CODEOWNER_PATHS if req not in mapping]
+    if missing:
+        raise BaselineValidationError(f"faltan rutas SIGMA en CODEOWNERS: {missing}")
+    if require_distinct_domain_owners:
+        lt_owners = {owner for route in _LT_CODEOWNER_PATHS for owner in mapping[route]}
+        dba_owners = {owner for route in _DBA_CODEOWNER_PATHS for owner in mapping[route]}
+        if lt_owners & dba_owners:
+            raise BaselineValidationError(
+                "CODEOWNERS multi-equipo exige propietarios disjuntos entre LT y DBA"
+            )
+    return mapping
+
+
 def run_all_checks(repo_root: Path) -> dict[str, object]:
     root = Path(repo_root)
     summary: dict[str, object] = {"repo_root": str(root), "ok": True, "checks": {}}
@@ -254,6 +303,7 @@ def run_all_checks(repo_root: Path) -> dict[str, object]:
             lambda: verify_tools_catalog(root / "docs" / "certification" / "tools-catalog.yaml"),
         ),
         ("repo_isolation", lambda: verify_repo_isolation_and_structure(root)),
+        ("codeowners", lambda: verify_codeowners(root)),
     )
     results = summary["checks"]
     assert isinstance(results, dict)

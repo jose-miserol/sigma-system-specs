@@ -10,6 +10,7 @@ import pytest
 from verification.validators.check_governance_and_baseline import (
     BaselineValidationError,
     load_yaml_strict,
+    verify_codeowners,
     verify_governance_raci,
     verify_normativa_integrity,
     verify_repo_isolation_and_structure,
@@ -346,3 +347,57 @@ def test_validators_and_core_dependencies_never_use_pyyaml() -> None:
 )
 def test_pyyaml_import_guard_detects_forbidden_imports(snippet: str) -> None:
     assert _imports_pyyaml(snippet) is True
+
+
+def test_real_codeowners_covers_sigma_governance_paths() -> None:
+    mapping = verify_codeowners(REPO_ROOT)
+    assert "/canonical/openapi.yaml" in mapping
+    assert "/canonical/migrations/" in mapping
+
+
+@pytest.mark.parametrize(
+    ("content", "match"),
+    [
+        pytest.param(None, "falta .github/CODEOWNERS", id="missing_codeowners_file"),
+        pytest.param(
+            "/docs/governance.md @jose-miserol\n", "faltan rutas SIGMA", id="missing_paths"
+        ),
+        pytest.param("/docs/governance.md\n", "sin propietario", id="missing_owner"),
+        pytest.param(
+            "/docs/governance.md jose-miserol\n",
+            "propietario CODEOWNERS invalido",
+            id="invalid_owner_handle",
+        ),
+    ],
+)
+def test_codeowners_rejects_invalid_configurations(
+    tmp_path: Path, content: str | None, match: str
+) -> None:
+    if content is not None:
+        _write(tmp_path / ".github" / "CODEOWNERS", content)
+    with pytest.raises(BaselineValidationError, match=match):
+        verify_codeowners(tmp_path)
+
+
+def test_codeowners_distinct_domain_owners_guard(tmp_path: Path) -> None:
+    with pytest.raises(BaselineValidationError, match="propietarios disjuntos entre LT y DBA"):
+        verify_codeowners(REPO_ROOT, require_distinct_domain_owners=True)
+    org_codeowners = "\n".join(
+        [
+            "/openspec/ @org/sigma-lt",
+            "/docs/governance.md @org/sigma-lt",
+            "/docs/normativa/ @org/sigma-an",
+            "/docs/certification/ @org/sigma-ri",
+            "/canonical/ @org/sigma-lt",
+            "/canonical/openapi.yaml @org/sigma-lt",
+            "/canonical/fsm.yaml @org/sigma-lt",
+            "/canonical/migrations/ @org/sigma-dba",
+            "/canonical/schema.dbml @org/sigma-dba",
+            "/verification/ @org/sigma-qa",
+            "/audit/ @org/sigma-qa",
+        ]
+    )
+    _write(tmp_path / ".github" / "CODEOWNERS", org_codeowners + "\n")
+    mapping = verify_codeowners(tmp_path, require_distinct_domain_owners=True)
+    assert mapping["/canonical/openapi.yaml"] == ["@org/sigma-lt"]
+    assert mapping["/canonical/migrations/"] == ["@org/sigma-dba"]
