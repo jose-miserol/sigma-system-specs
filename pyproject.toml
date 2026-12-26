@@ -1,0 +1,29 @@
+[project]
+name = "sigma-system-specs-validators"
+version = "0.1.0"
+description = "Validadores de gobernanza, línea base normativa y catálogo de herramientas de sigma-system-specs."
+requires-python = ">=3.12"
+dependencies = [
+    "ruamel.yaml>=0.18,<1",
+    "jsonschema[format-nongpl]>=4.23,<5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<10",
+    "ruff>=0.9,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["verification"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "SIM"]
+
+[tool.uv]
+package = false
