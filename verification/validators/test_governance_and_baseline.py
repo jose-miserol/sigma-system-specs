@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import ast
 import hashlib
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -304,3 +306,43 @@ def test_strict_yaml_loader_rejects_duplicate_keys(tmp_path: Path) -> None:
     path.write_text('schema_version: "1.0"\nschema_version: "2.0"\n', encoding="utf-8")
     with pytest.raises(BaselineValidationError, match="YAML invalido"):
         load_yaml_strict(path)
+
+
+def _imports_pyyaml(source: str) -> bool:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import) and any(
+            alias.name == "yaml" or alias.name.startswith("yaml.") for alias in node.names
+        ):
+            return True
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module
+            and (node.module == "yaml" or node.module.startswith("yaml."))
+        ):
+            return True
+    return False
+
+
+def test_validators_and_core_dependencies_never_use_pyyaml() -> None:
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    core_deps = [dep.lower() for dep in pyproject["project"]["dependencies"]]
+    assert not any(dep.startswith("pyyaml") for dep in core_deps)
+    validator_files = sorted((REPO_ROOT / "verification" / "validators").glob("*.py"))
+    assert validator_files
+    offenders = [
+        path.name for path in validator_files if _imports_pyyaml(path.read_text(encoding="utf-8"))
+    ]
+    assert offenders == []
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        pytest.param("import yaml\n", id="direct_import_yaml"),
+        pytest.param("from yaml import safe_load\n", id="from_yaml_import"),
+        pytest.param("import yaml.loader\n", id="submodule_import_yaml"),
+    ],
+)
+def test_pyyaml_import_guard_detects_forbidden_imports(snippet: str) -> None:
+    assert _imports_pyyaml(snippet) is True
