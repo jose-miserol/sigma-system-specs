@@ -46,9 +46,17 @@ components:
         - errorCode
         - requestId
       type: object
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 info:
   title: SIGMA API — Sistema de Ascenso Universitario UNEG
   version: 1.0.0
+  license:
+    name: UNEG SIGMA Institutional License
+    url: https://uneg.edu.ve/sigma/license
 openapi: 3.1.0
 paths:
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/cotejo:
@@ -71,6 +79,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:cotejar_ofertas_externas
       x-source-line: 516
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-ingreso:
     post:
       operationId: postAdminRsiCandidaturasCandidaturaidEntrevistaIngreso
@@ -87,11 +102,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-ingreso
+      summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-ingreso
       x-phase: fase2
       x-required-permission: rsi:entrevistar_ingreso
       x-source-line: 523
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-supervisor:
     post:
       operationId: postAdminRsiCandidaturasCandidaturaidEntrevistaSupervisor
@@ -108,11 +129,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-supervisor
+      summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-supervisor
       x-phase: fase2
       x-required-permission: rsi:entrevistar_terna
       x-source-line: 518
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/notificacion-oferta:
     post:
       operationId: postAdminRsiCandidaturasCandidaturaidNotificacionOferta
@@ -129,11 +156,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/candidaturas/{candidaturaId}/notificacion-oferta
+      summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/notificacion-oferta
       x-phase: fase2
       x-required-permission: rsi:notificar_ofertar_sueldo
       x-source-line: 520
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/preempleo:
     post:
       operationId: postAdminRsiCandidaturasCandidaturaidPreempleo
@@ -154,6 +187,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:coordinar_preempleo
       x-source-line: 524
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones:
     get:
       operationId: getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
@@ -170,11 +210,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: GET
-        /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones
+      summary: GET /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones
       x-phase: fase2
       x-required-permission: rsi:atender_seleccion_pruebas
       x-source-line: 521
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones/confirmacion:
     post:
       operationId: postAdminRsiCandidaturasCandidaturaidPruebasNotificacionesConfirmacion
@@ -191,11 +237,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones/confirmacion
+      summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones/confirmacion
       x-phase: fase2
       x-required-permission: rsi:atender_seleccion_pruebas
       x-source-line: 522
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/soportes-prima:
     post:
       operationId: postAdminRsiCandidaturasCandidaturaidSoportesPrima
@@ -212,11 +264,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/candidaturas/{candidaturaId}/soportes-prima
+      summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/soportes-prima
       x-phase: fase2
       x-required-permission: rsi:cargar_soportes_prima
       x-source-line: 525
+    parameters:
+      - name: candidaturaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/desempeno/evaluaciones:
     post:
       operationId: postAdminRsiDesempenoEvaluaciones
@@ -277,6 +335,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:administrar_elegibles
       x-source-line: 513
+    parameters:
+      - name: registroElegibleId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina:
     post:
       operationId: postAdminRsiIngresosAsignacioncargoidArchivoNomina
@@ -293,11 +358,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina
+      summary: POST /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina
       x-phase: fase2
       x-required-permission: rsi:archivar_inducir_nomina
       x-source-line: 544
+    parameters:
+      - name: asignacionCargoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}/induccion-cargo:
     post:
       operationId: postAdminRsiIngresosAsignacioncargoidInduccionCargo
@@ -314,11 +385,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/induccion-cargo
+      summary: POST /api/v1/admin-rsi/ingresos/{asignacionCargoId}/induccion-cargo
       x-phase: fase2
       x-required-permission: rsi:impartir_induccion_cargo
       x-source-line: 545
+    parameters:
+      - name: asignacionCargoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba:
     get:
       operationId: getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
@@ -335,8 +412,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: GET
-        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
+      summary: GET /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
       x-phase: fase2
       x-required-permission: rsi:seguir_induccion_prueba
       x-source-line: 546
@@ -355,11 +431,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: PATCH
-        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
+      summary: PATCH /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
       x-phase: fase2
       x-required-permission: rsi:seguir_induccion_prueba
       x-source-line: 547
+    parameters:
+      - name: asignacionCargoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/mdc/estructura/sancion-cu:
     post:
       operationId: postAdminRsiMdcEstructuraSancionCu
@@ -458,6 +540,13 @@ paths:
       x-phase: fase2
       x-required-permission: mdc:elaborar_fichas
       x-source-line: 489
+    parameters:
+      - name: claseCargoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-dpei:
     post:
       operationId: postAdminRsiMdcFichasClasecargoidCoaprobacionDpei
@@ -474,11 +563,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-dpei
+      summary: POST /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-dpei
       x-phase: fase2
       x-required-permission: mdc:coaprobar_estructura
       x-source-line: 492
+    parameters:
+      - name: claseCargoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-personal:
     post:
       operationId: postAdminRsiMdcFichasClasecargoidCoaprobacionPersonal
@@ -495,11 +590,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-personal
+      summary: POST /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-personal
       x-phase: fase2
       x-required-permission: mdc:coaprobar_fichas
       x-source-line: 491
+    parameters:
+      - name: claseCargoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/revision:
     post:
       operationId: postAdminRsiMdcFichasClasecargoidRevision
@@ -520,6 +621,13 @@ paths:
       x-phase: fase2
       x-required-permission: mdc:revisar_fichas
       x-source-line: 490
+    parameters:
+      - name: claseCargoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/mdc/rutas:
     get:
       operationId: getAdminRsiMdcRutas
@@ -616,11 +724,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-fijo
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-fijo
       x-phase: fase2
       x-required-permission: rsi:aprobar_ingreso_fijo
       x-source-line: 537
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-suplencia-corta:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidAprobacionSuplenciaCorta
@@ -637,11 +751,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-suplencia-corta
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-suplencia-corta
       x-phase: fase2
       x-required-permission: rsi:aprobar_suplencia_corta
       x-source-line: 538
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/autorizacion-adscripcion:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidAutorizacionAdscripcion
@@ -658,11 +778,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/autorizacion-adscripcion
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/autorizacion-adscripcion
       x-phase: fase2
       x-required-permission: rsi:autorizar_punto_cuenta_rect
       x-source-line: 536
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/firma-seleccion:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidFirmaSeleccion
@@ -679,11 +805,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/firma-seleccion
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/firma-seleccion
       x-phase: fase2
       x-required-permission: rsi:firmar_punto_cuenta
       x-source-line: 531
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/imputacion:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidImputacion
@@ -704,6 +836,13 @@ paths:
       x-phase: fase2
       x-required-permission: presupuesto:asentar_imputacion
       x-source-line: 542
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/notificacion-imputacion:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidNotificacionImputacion
@@ -720,11 +859,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/notificacion-imputacion
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/notificacion-imputacion
       x-phase: fase2
       x-required-permission: rsi:notificar_imputacion
       x-source-line: 541
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/refrendo-secretario:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidRefrendoSecretario
@@ -741,11 +886,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/refrendo-secretario
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/refrendo-secretario
       x-phase: fase2
       x-required-permission: cu:refrendar_resolucion
       x-source-line: 540
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/remision:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidRemision
@@ -766,6 +917,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:cursar_punto_cuenta
       x-source-line: 532
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/resolucion-ingreso:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidResolucionIngreso
@@ -782,11 +940,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/resolucion-ingreso
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/resolucion-ingreso
       x-phase: fase2
       x-required-permission: rsi:emitir_resolucion_ingreso
       x-source-line: 543
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/sancion-cu:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidSancionCu
@@ -807,6 +971,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:sancionar_contratado
       x-source-line: 539
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidTraspaso
@@ -827,6 +998,13 @@ paths:
       x-phase: fase2
       x-required-permission: presupuesto:tramitar_traspaso
       x-source-line: 534
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso/coaprobacion:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidTraspasoCoaprobacion
@@ -843,11 +1021,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso/coaprobacion
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso/coaprobacion
       x-phase: fase2
       x-required-permission: presupuesto:coaprobar_traspaso
       x-source-line: 535
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/verificacion-presupuesto:
     post:
       operationId: postAdminRsiPuntosCuentaPuntocuentaidVerificacionPresupuesto
@@ -864,11 +1048,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/verificacion-presupuesto
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/verificacion-presupuesto
       x-phase: fase2
       x-required-permission: presupuesto:verificar_punto_cuenta
       x-source-line: 533
+    parameters:
+      - name: puntoCuentaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/rac/mi-perfil:
     get:
       operationId: getAdminRsiRacMiPerfil
@@ -905,11 +1095,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/rac/plazas/{plazaRacId}/certificacion-presupuestaria
+      summary: POST /api/v1/admin-rsi/rac/plazas/{plazaRacId}/certificacion-presupuestaria
       x-phase: fase2
       x-required-permission: presupuesto:certificar_rac
       x-source-line: 501
+    parameters:
+      - name: plazaRacId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/rac/plazas/{plazaRacId}/disponibilidad:
     get:
       operationId: getAdminRsiRacPlazasPlazaracidDisponibilidad
@@ -930,6 +1126,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:verificar_vacante_rac
       x-source-line: 500
+    parameters:
+      - name: plazaRacId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes:
     post:
       operationId: postAdminRsiSolicitudes
@@ -970,6 +1173,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:recibir_tramitar_solicitud
       x-source-line: 505
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/asignacion:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidAsignacion
@@ -990,6 +1200,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:asignar_solicitud
       x-source-line: 507
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/baremo-interno:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidBaremoInterno
@@ -1010,6 +1227,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:evaluar_internos_baremo
       x-source-line: 510
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/excepcion-rectoral:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidExcepcionRectoral
@@ -1026,11 +1250,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/solicitudes/{solicitudId}/excepcion-rectoral
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/excepcion-rectoral
       x-phase: fase2
       x-required-permission: rsi:exceptuar_seleccion
       x-source-line: 506
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/ofertas:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidOfertas
@@ -1051,6 +1281,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:consignar_oferta
       x-source-line: 515
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/perfil-cargo:
     get:
       operationId: getAdminRsiSolicitudesSolicitudidPerfilCargo
@@ -1071,6 +1308,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:determinar_perfil
       x-source-line: 508
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/postulaciones-internas:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidPostulacionesInternas
@@ -1087,11 +1331,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/solicitudes/{solicitudId}/postulaciones-internas
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/postulaciones-internas
       x-phase: fase2
       x-required-permission: rsi:optar_ascenso_interno
       x-source-line: 509
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/reclutamiento-externo:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidReclutamientoExterno
@@ -1108,11 +1358,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/solicitudes/{solicitudId}/reclutamiento-externo
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/reclutamiento-externo
       x-phase: fase2
       x-required-permission: rsi:gestionar_reclutamiento_ext
       x-source-line: 514
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/seleccion-ganador:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidSeleccionGanador
@@ -1129,11 +1385,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin-rsi/solicitudes/{solicitudId}/seleccion-ganador
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/seleccion-ganador
       x-phase: fase2
       x-required-permission: rsi:seleccionar_ganador
       x-source-line: 519
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/terna:
     post:
       operationId: postAdminRsiSolicitudesSolicitudidTerna
@@ -1154,6 +1416,13 @@ paths:
       x-phase: fase2
       x-required-permission: rsi:preseleccionar_terna
       x-source-line: 517
+    parameters:
+      - name: solicitudId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin-rsi/tableros/gestion:
     get:
       operationId: getAdminRsiTablerosGestion
@@ -1293,6 +1562,13 @@ paths:
       x-phase: sprint0
       x-required-permission: rag:gestionar_colecciones
       x-source-line: 467
+    parameters:
+      - name: coleccionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion:
     post:
       operationId: postAdminColeccionesNormativasColeccionidAprobacion
@@ -1309,11 +1585,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion
+      summary: POST /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion
       x-phase: sprint0
       x-required-permission: rag:aprobar_coleccion
       x-source-line: 466
+    parameters:
+      - name: coleccionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/dias-no-habiles:
     get:
       operationId: getAdminDiasNoHabiles
@@ -1373,6 +1655,13 @@ paths:
       x-phase: sprint0
       x-required-permission: calendario:configurar_plazos
       x-source-line: 463
+    parameters:
+      - name: diaNoHabilId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/parametros-institucionales:
     get:
       operationId: getAdminParametrosInstitucionales
@@ -1452,6 +1741,13 @@ paths:
       x-phase: sprint0
       x-required-permission: calendario:configurar_plazos
       x-source-line: 460
+    parameters:
+      - name: reglaPlazoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/usuarios:
     get:
       operationId: getAdminUsuarios
@@ -1530,6 +1826,13 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 453
+    parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/usuarios/{usuarioId}/roles:
     get:
       operationId: getAdminUsuariosUsuarioidRoles
@@ -1569,6 +1872,13 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 455
+    parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidRolesUsuariorolid
@@ -1589,6 +1899,19 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 457
+    parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: usuarioRolId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}/aprobacion:
     post:
       operationId: postAdminUsuariosUsuarioidRolesUsuariorolidAprobacion
@@ -1605,11 +1928,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}/aprobacion
+      summary: POST /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}/aprobacion
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 456
+    parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: usuarioRolId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
@@ -1626,11 +1961,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: DELETE
-        /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}
+      summary: DELETE /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 458
+    parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: sesionUsuarioId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos:
     post:
       operationId: postAscensos
@@ -1671,6 +2018,13 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 277
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/actas-ca/acuse:
     post:
       operationId: postAscensosTramiteidActasCaAcuse
@@ -1691,6 +2045,13 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 278
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/acuerdo-cad:
     post:
       operationId: postAscensosTramiteidAcuerdoCad
@@ -1711,6 +2072,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:emitir_acuerdo
       x-source-line: 267
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/candidatos-jurado:
     post:
       operationId: postAscensosTramiteidCandidatosJurado
@@ -1731,6 +2099,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:proponer_candidatos
       x-source-line: 268
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/cierre-excepcional:
     post:
       operationId: postAscensosTramiteidCierreExcepcional
@@ -1751,6 +2126,13 @@ paths:
       x-phase: sprint0
       x-required-permission: reglamento:resolver_no_previsto
       x-source-line: 281
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/consignacion:
     post:
       operationId: postAscensosTramiteidConsignacion
@@ -1771,6 +2153,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:iniciar_solicitud
       x-source-line: 261
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/defensa/presentacion:
     post:
       operationId: postAscensosTramiteidDefensaPresentacion
@@ -1791,6 +2180,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:defender_trabajo
       x-source-line: 274
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/demoras:
     post:
       operationId: postAscensosTramiteidDemoras
@@ -1811,6 +2207,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:reportar_demora_vra
       x-source-line: 275
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/depositos:
     post:
       operationId: postAscensosTramiteidDepositos
@@ -1831,6 +2234,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:registrar_depositos
       x-source-line: 282
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/depositos/{depositoTrabajoId}/validacion-upp:
     post:
       operationId: postAscensosTramiteidDepositosDepositotrabajoidValidacionUpp
@@ -1847,11 +2257,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/ascensos/{tramiteId}/depositos/{depositoTrabajoId}/validacion-upp
+      summary: POST /api/v1/ascensos/{tramiteId}/depositos/{depositoTrabajoId}/validacion-upp
       x-phase: sprint0
       x-required-permission: ascenso:recibir_deposito_upp
       x-source-line: 283
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: depositoTrabajoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/desistimiento:
     post:
       operationId: postAscensosTramiteidDesistimiento
@@ -1872,6 +2294,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:iniciar_solicitud
       x-source-line: 262
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/elevacion-cu:
     post:
       operationId: postAscensosTramiteidElevacionCu
@@ -1892,6 +2321,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recibir_acta_elevar_cu
       x-source-line: 285
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/impugnaciones:
     post:
       operationId: postAscensosTramiteidImpugnaciones
@@ -1912,6 +2348,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:apelar_forma
       x-source-line: 279
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion:
     post:
       operationId: postAscensosTramiteidImpugnacionesVeredictoidResolucion
@@ -1928,11 +2371,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion
+      summary: POST /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion
       x-phase: sprint0
       x-required-permission: veredicto:resolver_impugnacion
       x-source-line: 280
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: veredictoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/jurado:
     post:
       operationId: postAscensosTramiteidJurado
@@ -1953,6 +2408,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:designar
       x-source-line: 270
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/jurado/ratificacion-o-reemplazo:
     post:
       operationId: postAscensosTramiteidJuradoRatificacionOReemplazo
@@ -1973,6 +2435,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:ratificar_o_reemplazar
       x-source-line: 271
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/jurado/recusaciones:
     post:
       operationId: postAscensosTramiteidJuradoRecusaciones
@@ -1993,6 +2462,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recusar_jurado
       x-source-line: 272
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/mejoras:
     post:
       operationId: postAscensosTramiteidMejoras
@@ -2013,6 +2489,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:cargar_mejoras
       x-source-line: 273
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/recaudos:
     post:
       operationId: postAscensosTramiteidRecaudos
@@ -2033,6 +2516,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:iniciar_solicitud
       x-source-line: 260
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/recepcion-area:
     post:
       operationId: postAscensosTramiteidRecepcionArea
@@ -2053,6 +2543,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recibir_jefatura_area
       x-source-line: 263
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/refrendo:
     post:
       operationId: postAscensosTramiteidRefrendo
@@ -2073,6 +2570,13 @@ paths:
       x-phase: sprint0
       x-required-permission: academico:refrendar_resolucion
       x-source-line: 287
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/reintento-trabajo:
     post:
       operationId: postAscensosTramiteidReintentoTrabajo
@@ -2093,6 +2597,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:consignar_nuevo_trabajo
       x-source-line: 265
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/sancion-cu:
     post:
       operationId: postAscensosTramiteidSancionCu
@@ -2113,6 +2624,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:sancionar_cu
       x-source-line: 286
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/terna:
     post:
       operationId: postAscensosTramiteidTerna
@@ -2133,6 +2651,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:proponer_terna
       x-source-line: 269
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/trabajos:
     post:
       operationId: postAscensosTramiteidTrabajos
@@ -2153,6 +2678,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:consignar_trabajo
       x-source-line: 264
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/trabajos/{trabajoId}/recepcion-departamento:
     post:
       operationId: postAscensosTramiteidTrabajosTrabajoidRecepcionDepartamento
@@ -2169,11 +2701,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/ascensos/{tramiteId}/trabajos/{trabajoId}/recepcion-departamento
+      summary: POST /api/v1/ascensos/{tramiteId}/trabajos/{trabajoId}/recepcion-departamento
       x-phase: sprint0
       x-required-permission: ascenso:recibir_trabajo
       x-source-line: 266
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: trabajoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/veredicto:
     get:
       operationId: getAscensosTramiteidVeredicto
@@ -2194,6 +2738,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:consultar_veredicto
       x-source-line: 276
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ascensos/{tramiteId}/verificacion-depositos:
     post:
       operationId: postAscensosTramiteidVerificacionDepositos
@@ -2214,6 +2765,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:verificar_depositos
       x-source-line: 284
+    parameters:
+      - name: tramiteId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/auth/mfa/verificacion:
     post:
       operationId: postAuthMfaVerificacion
@@ -2328,11 +2886,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/clasificadora/inscripciones/{inscripcionId}/evaluacion-recaudos
+      summary: POST /api/v1/clasificadora/inscripciones/{inscripcionId}/evaluacion-recaudos
       x-phase: sprint0
       x-required-permission: clasificadora:evaluar_recaudos
       x-source-line: 399
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu:
     post:
       operationId: postClasificadoraInscripcionesInscripcionidRecursoCu
@@ -2349,11 +2913,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu
+      summary: POST /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu
       x-phase: sprint0
       x-required-permission: clasificadora:recurrir_cu
       x-source-line: 401
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion:
     post:
       operationId: postClasificadoraInscripcionesInscripcionidRecursoCuResolucion
@@ -2370,11 +2940,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion
+      summary: POST /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion
       x-phase: sprint0
       x-required-permission: clasificadora:resolver_recurso
       x-source-line: 402
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/clasificadora/inscripciones/{inscripcionId}/ubicacion:
     post:
       operationId: postClasificadoraInscripcionesInscripcionidUbicacion
@@ -2391,11 +2967,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/clasificadora/inscripciones/{inscripcionId}/ubicacion
+      summary: POST /api/v1/clasificadora/inscripciones/{inscripcionId}/ubicacion
       x-phase: sprint0
       x-required-permission: clasificadora:ubicar_postveredicto
       x-source-line: 400
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/clasificadora/libres/{personaId}/clasificacion:
     post:
       operationId: postClasificadoraLibresPersonaidClasificacion
@@ -2416,6 +2998,13 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:clasificar_libres
       x-source-line: 406
+    parameters:
+      - name: personaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/clasificadora/secretario:
     delete:
       operationId: deleteClasificadoraSecretario
@@ -2510,11 +3099,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/clasificadora/traslados/{actoAdministrativoId}/dictamen
+      summary: POST /api/v1/clasificadora/traslados/{actoAdministrativoId}/dictamen
       x-phase: sprint0
       x-required-permission: clasificadora:opinar_traslados
       x-source-line: 403
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu:
     post:
       operationId: postClasificadoraTrasladosActoadministrativoidRecursoCu
@@ -2531,11 +3126,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu
+      summary: POST /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu
       x-phase: sprint0
       x-required-permission: clasificadora:recurrir_cu
       x-source-line: 404
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion:
     post:
       operationId: postClasificadoraTrasladosActoadministrativoidRecursoCuResolucion
@@ -2552,11 +3153,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion
+      summary: POST /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion
       x-phase: sprint0
       x-required-permission: clasificadora:resolver_recurso
       x-source-line: 405
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/contratos/{contratoAcademicoId}/consideracion-ca:
     post:
       operationId: postContratosContratoacademicoidConsideracionCa
@@ -2577,6 +3184,13 @@ paths:
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 249
+    parameters:
+      - name: contratoAcademicoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/contratos/{contratoAcademicoId}/informes-renovacion:
     post:
       operationId: postContratosContratoacademicoidInformesRenovacion
@@ -2597,6 +3211,13 @@ paths:
       x-phase: sprint0
       x-required-permission: contrato:informar_renovacion
       x-source-line: 248
+    parameters:
+      - name: contratoAcademicoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/contratos/{contratoAcademicoId}/sancion-cu:
     post:
       operationId: postContratosContratoacademicoidSancionCu
@@ -2617,6 +3238,13 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:sancionar_traslado
       x-source-line: 250
+    parameters:
+      - name: contratoAcademicoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes:
     post:
       operationId: postDesempenoInformes
@@ -2657,6 +3285,13 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:elaborar_informe
       x-source-line: 233
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/cofirma:
     post:
       operationId: postDesempenoInformesEvaluacionidCofirma
@@ -2677,6 +3312,13 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:cofirmar_informe
       x-source-line: 234
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/conocimiento-cad:
     post:
       operationId: postDesempenoInformesEvaluacionidConocimientoCad
@@ -2697,6 +3339,13 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:conocer_elevar
       x-source-line: 235
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/observacion:
     post:
       operationId: postDesempenoInformesEvaluacionidObservacion
@@ -2717,6 +3366,13 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:activar_observacion
       x-source-line: 241
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre:
     patch:
       operationId: patchDesempenoInformesEvaluacionidObservacionCierre
@@ -2733,11 +3389,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: PATCH
-        /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre
+      summary: PATCH /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre
       x-phase: sprint0
       x-required-permission: desempeno:activar_observacion
       x-source-line: 242
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu:
     post:
       operationId: postDesempenoInformesEvaluacionidObservacionDecisionCu
@@ -2754,11 +3416,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu
+      summary: POST /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu
       x-phase: sprint0
       x-required-permission: desempeno:ponderar_y_remover
       x-source-line: 244
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion:
     post:
       operationId: postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
@@ -2775,11 +3443,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion
+      summary: POST /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion
       x-phase: sprint0
       x-required-permission: desempeno:expedir_remocion
       x-source-line: 245
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca:
     post:
       operationId: postDesempenoInformesEvaluacionidObservacionOpinionCa
@@ -2796,11 +3470,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca
+      summary: POST /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca
       x-phase: sprint0
       x-required-permission: desempeno:opinar_remocion
       x-source-line: 243
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/informes/{evaluacionId}/revision-aspectos:
     patch:
       operationId: patchDesempenoInformesEvaluacionidRevisionAspectos
@@ -2821,6 +3501,13 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:evaluar_aspectos
       x-source-line: 236
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/desempeno/ponderaciones/{anio}:
     get:
       operationId: getDesempenoPonderacionesAnio
@@ -2860,6 +3547,13 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:conocer_ponderar
       x-source-line: 238
+    parameters:
+      - name: anio
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/denuncias-leves:
     post:
       operationId: postDisciplinaDenunciasLeves
@@ -2900,6 +3594,13 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:custodiar_domicilio_sancion
       x-source-line: 437
+    parameters:
+      - name: personaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidApelacion
@@ -2916,11 +3617,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion
       x-phase: sprint0
       x-required-permission: disciplina:recibir_apelacion
       x-source-line: 434
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidApelacionResolucion
@@ -2937,11 +3644,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion
       x-phase: sprint0
       x-required-permission: disciplina:resolver_apelacion
       x-source-line: 435
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apertura:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidApertura
@@ -2958,11 +3671,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apertura
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apertura
       x-phase: sprint0
       x-required-permission: disciplina:ordenar_apertura
       x-source-line: 421
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-apelaciones:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidArchivoApelaciones
@@ -2979,11 +3698,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-apelaciones
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-apelaciones
       x-phase: sprint0
       x-required-permission: disciplina:archivar_copia_sancion
       x-source-line: 436
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-rrhh:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
@@ -3000,11 +3725,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-rrhh
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-rrhh
       x-phase: sprint0
       x-required-permission: disciplina:custodiar_domicilio_sancion
       x-source-line: 438
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/auditoria-juridica:
     get:
       operationId: getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
@@ -3021,11 +3752,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: GET
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/auditoria-juridica
+      summary: GET /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/auditoria-juridica
       x-phase: sprint0
       x-required-permission: disciplina:cooperar_instruccion
       x-source-line: 429
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/informe-legal:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
@@ -3042,11 +3779,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/informe-legal
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/informe-legal
       x-phase: sprint0
       x-required-permission: disciplina:emitir_informe_legal
       x-source-line: 431
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/instructor:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidInstructor
@@ -3063,11 +3806,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/instructor
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/instructor
       x-phase: sprint0
       x-required-permission: disciplina:designar_instructor
       x-source-line: 422
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/observaciones-juridicas:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
@@ -3084,11 +3833,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/observaciones-juridicas
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/observaciones-juridicas
       x-phase: sprint0
       x-required-permission: disciplina:cooperar_instruccion
       x-source-line: 430
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/reconsideracion:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidReconsideracion
@@ -3105,11 +3860,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/reconsideracion
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/reconsideracion
       x-phase: sprint0
       x-required-permission: disciplina:decidir_reconsideracion
       x-source-line: 433
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSancion
@@ -3126,11 +3887,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion
       x-phase: sprint0
       x-required-permission: disciplina:sancionar_grave
       x-source-line: 432
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
@@ -3147,11 +3914,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve
       x-phase: sprint0
       x-required-permission: disciplina:sancionar_leve
       x-source-line: 420
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/acuerdo:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarAcuerdo
@@ -3168,11 +3941,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/acuerdo
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/acuerdo
       x-phase: sprint0
       x-required-permission: disciplina:acordar_separacion
       x-source-line: 424
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarSolicitud
@@ -3189,11 +3968,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud
       x-phase: sprint0
       x-required-permission: disciplina:solicitar_separacion
       x-source-line: 423
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/apertura:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioApertura
@@ -3210,11 +3995,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/apertura
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/apertura
       x-phase: sprint0
       x-required-permission: disciplina:sustanciar_sumario
       x-source-line: 425
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/cargos:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
@@ -3231,11 +4022,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/cargos
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/cargos
       x-phase: sprint0
       x-required-permission: disciplina:formular_cargos
       x-source-line: 426
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/propuesta:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioPropuesta
@@ -3252,11 +4049,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/propuesta
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/propuesta
       x-phase: sprint0
       x-required-permission: disciplina:proponer_responsabilidad
       x-source-line: 428
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/pruebas:
     post:
       operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
@@ -3273,11 +4076,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/pruebas
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/pruebas
       x-phase: sprint0
       x-required-permission: disciplina:evacuar_pruebas
       x-source-line: 427
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/disciplina/mis-avisos:
     get:
       operationId: getDisciplinaMisAvisos
@@ -3353,11 +4162,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-ca
+      summary: POST /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-ca
       x-phase: sprint0
       x-required-permission: dedicacion:evaluar_ca
       x-source-line: 196
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad:
     post:
       operationId: postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCad
@@ -3374,11 +4189,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad
+      summary: POST /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad
       x-phase: sprint0
       x-required-permission: dedicacion:evaluar_cad
       x-source-line: 195
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu:
     post:
       operationId: postEscalafonCambiosDedicacionActoadministrativoidSancionCu
@@ -3395,11 +4216,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu
+      summary: POST /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu
       x-phase: sprint0
       x-required-permission: dedicacion:sancionar_cambio
       x-source-line: 197
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/escalafon/funciones-administrativas:
     get:
       operationId: getEscalafonFuncionesAdministrativas
@@ -3436,11 +4263,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: GET
-        /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}
+      summary: GET /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}
       x-phase: sprint0
       x-required-permission: escalafon:consultar_propio
       x-source-line: 199
+    parameters:
+      - name: funcionAdministrativaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/evaluacion-cad:
     post:
       operationId: postEscalafonFuncionesAdministrativasFuncionadministrativaidEvaluacionCad
@@ -3457,11 +4290,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/evaluacion-cad
+      summary: POST /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/evaluacion-cad
       x-phase: sprint0
       x-required-permission: dedicacion:evaluar_cad
       x-source-line: 201
+    parameters:
+      - name: funcionAdministrativaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/exclusion:
     post:
       operationId: postEscalafonFuncionesAdministrativasFuncionadministrativaidExclusion
@@ -3478,11 +4317,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/exclusion
+      summary: POST /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/exclusion
       x-phase: sprint0
       x-required-permission: antiguedad:solicitar_exclusion_adm
       x-source-line: 200
+    parameters:
+      - name: funcionAdministrativaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/escalafon/ingresos-mencion-honorifica:
     post:
       operationId: postEscalafonIngresosMencionHonorifica
@@ -3599,11 +4444,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/escalafon/traslados/{actoAdministrativoId}/aprobacion-ca
+      summary: POST /api/v1/escalafon/traslados/{actoAdministrativoId}/aprobacion-ca
       x-phase: sprint0
       x-required-permission: escalafon:aprobar_traslado
       x-source-line: 205
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/escalafon/traslados/{actoAdministrativoId}/sancion-cu:
     post:
       operationId: postEscalafonTrasladosActoadministrativoidSancionCu
@@ -3620,11 +4471,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/escalafon/traslados/{actoAdministrativoId}/sancion-cu
+      summary: POST /api/v1/escalafon/traslados/{actoAdministrativoId}/sancion-cu
       x-phase: sprint0
       x-required-permission: escalafon:sancionar_traslado
       x-source-line: 206
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/expedientes/mi-historico:
     get:
       operationId: getExpedientesMiHistorico
@@ -3665,6 +4522,13 @@ paths:
       x-phase: sprint0
       x-required-permission: hitl:responder_intervencion
       x-source-line: 170
+    parameters:
+      - name: intervencionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria:
     post:
       operationId: postIngresosActosActoadministrativoidRevocatoria
@@ -3685,6 +4549,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ingreso:solicitar_revocatoria
       x-source-line: 208
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/resolucion:
     post:
       operationId: postIngresosActosActoadministrativoidRevocatoriaResolucion
@@ -3701,11 +4572,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/resolucion
+      summary: POST /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/resolucion
       x-phase: sprint0
       x-required-permission: ingreso:revocar_nombramiento
       x-source-line: 210
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/sustanciacion:
     post:
       operationId: postIngresosActosActoadministrativoidRevocatoriaSustanciacion
@@ -3722,11 +4599,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/sustanciacion
+      summary: POST /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/sustanciacion
       x-phase: sprint0
       x-required-permission: ingreso:procesar_revocatoria
       x-source-line: 209
+    parameters:
+      - name: actoAdministrativoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca:
     get:
       operationId: getInscripcionesOposicionInscripcionidActasCa
@@ -3747,6 +4630,13 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 326
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca/acuse:
     post:
       operationId: postInscripcionesOposicionInscripcionidActasCaAcuse
@@ -3763,11 +4653,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca/acuse
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca/acuse
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 327
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado:
     post:
       operationId: postInscripcionesOposicionInscripcionidCandidatosJurado
@@ -3784,11 +4680,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado
       x-phase: sprint0
       x-required-permission: jurado:proponer_candidatos
       x-source-line: 319
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/defensa/presentacion:
     post:
       operationId: postInscripcionesOposicionInscripcionidDefensaPresentacion
@@ -3805,11 +4707,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/defensa/presentacion
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/defensa/presentacion
       x-phase: sprint0
       x-required-permission: oposicion:defender_trabajo
       x-source-line: 324
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/depositos:
     post:
       operationId: postInscripcionesOposicionInscripcionidDepositos
@@ -3830,6 +4738,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:depositar_ejemplares
       x-source-line: 331
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/elevacion-cu:
     post:
       operationId: postInscripcionesOposicionInscripcionidElevacionCu
@@ -3850,6 +4765,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:elevar_cu
       x-source-line: 334
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones:
     post:
       operationId: postInscripcionesOposicionInscripcionidImpugnaciones
@@ -3866,11 +4788,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones
       x-phase: sprint0
       x-required-permission: oposicion:apelar_forma
       x-source-line: 328
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento:
     post:
       operationId: postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidAcuseDepartamento
@@ -3887,11 +4815,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento
       x-phase: sprint0
       x-required-permission: oposicion:recibir_impugnacion
       x-source-line: 329
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: veredictoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion:
     post:
       operationId: postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
@@ -3908,11 +4848,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion
       x-phase: sprint0
       x-required-permission: veredicto:resolver_impugnacion
       x-source-line: 330
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: veredictoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado:
     post:
       operationId: postInscripcionesOposicionInscripcionidJurado
@@ -3933,6 +4885,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:designar
       x-source-line: 320
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones:
     post:
       operationId: postInscripcionesOposicionInscripcionidJuradoRecusaciones
@@ -3949,11 +4908,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones
       x-phase: sprint0
       x-required-permission: oposicion:recusar_jurado
       x-source-line: 322
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/mejoras:
     post:
       operationId: postInscripcionesOposicionInscripcionidMejoras
@@ -3974,6 +4939,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:cargar_mejoras
       x-source-line: 323
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora:
     post:
       operationId: postInscripcionesOposicionInscripcionidPresentacionClasificadora
@@ -3990,11 +4962,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora
       x-phase: sprint0
       x-required-permission: oposicion:presentar_clasificadora
       x-source-line: 333
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/refrendo:
     post:
       operationId: postInscripcionesOposicionInscripcionidRefrendo
@@ -4015,6 +4993,13 @@ paths:
       x-phase: sprint0
       x-required-permission: academico:refrendar_resolucion
       x-source-line: 336
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/retiro:
     post:
       operationId: postInscripcionesOposicionInscripcionidRetiro
@@ -4035,6 +5020,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:inscribirse
       x-source-line: 317
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento:
     post:
       operationId: postInscripcionesOposicionInscripcionidSancionNombramiento
@@ -4051,11 +5043,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento
       x-phase: sprint0
       x-required-permission: oposicion:sancionar_nombrar
       x-source-line: 335
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos:
     post:
       operationId: postInscripcionesOposicionInscripcionidTrabajos
@@ -4076,6 +5074,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:consignar_trabajo
       x-source-line: 321
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/veredicto:
     get:
       operationId: getInscripcionesOposicionInscripcionidVeredicto
@@ -4096,6 +5101,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:consultar_veredicto
       x-source-line: 325
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-area:
     post:
       operationId: postInscripcionesOposicionInscripcionidVerificacionArea
@@ -4112,11 +5124,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-area
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-area
       x-phase: sprint0
       x-required-permission: oposicion:recibir_inscripciones
       x-source-line: 318
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito:
     post:
       operationId: postInscripcionesOposicionInscripcionidVerificacionDeposito
@@ -4133,11 +5151,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito
       x-phase: sprint0
       x-required-permission: oposicion:recibir_acta_deposito
       x-source-line: 332
+    parameters:
+      - name: inscripcionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}:
     get:
       operationId: getJuradosAscensoJuradoid
@@ -4158,6 +5182,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 357
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/defensas:
     post:
       operationId: postJuradosAscensoJuradoidDefensas
@@ -4178,6 +5209,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:fijar_defensa
       x-source-line: 363
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion:
     post:
       operationId: postJuradosAscensoJuradoidDefensasDefensaidEvaluacion
@@ -4194,11 +5232,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion
       x-phase: sprint0
       x-required-permission: jurado:evaluar_defensa
       x-source-line: 366
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: defensaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/devoluciones-mejoras:
     post:
       operationId: postJuradosAscensoJuradoidDevolucionesMejoras
@@ -4219,6 +5269,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:devolver_mejoras
       x-source-line: 364
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/impedimentos:
     post:
       operationId: postJuradosAscensoJuradoidImpedimentos
@@ -4239,6 +5296,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:declarar_impedimento
       x-source-line: 360
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/imposibilidades:
     post:
       operationId: postJuradosAscensoJuradoidImposibilidades
@@ -4259,6 +5323,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:notificar_imposibilidad
       x-source-line: 361
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/inicio-revision:
     post:
       operationId: postJuradosAscensoJuradoidInicioRevision
@@ -4279,6 +5350,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 359
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/reasignacion-presidencia:
     post:
       operationId: postJuradosAscensoJuradoidReasignacionPresidencia
@@ -4299,6 +5377,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:reasignar_presidencia
       x-source-line: 362
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/reconvocatoria-defensa:
     post:
       operationId: postJuradosAscensoJuradoidReconvocatoriaDefensa
@@ -4319,6 +5404,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:reconvocar_defensa
       x-source-line: 365
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/trabajo:
     get:
       operationId: getJuradosAscensoJuradoidTrabajo
@@ -4339,6 +5431,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 358
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/veredicto:
     post:
       operationId: postJuradosAscensoJuradoidVeredicto
@@ -4359,6 +5458,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:emitir_veredicto
       x-source-line: 367
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/veredicto/actas:
     post:
       operationId: postJuradosAscensoJuradoidVeredictoActas
@@ -4379,6 +5485,13 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:remitir_actas
       x-source-line: 369
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado:
     patch:
       operationId: patchJuradosAscensoJuradoidVeredictoVotosMiVotoSalvado
@@ -4395,11 +5508,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: PATCH
-        /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado
+      summary: PATCH /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado
       x-phase: sprint0
       x-required-permission: jurado:salvar_voto
       x-source-line: 368
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}:
     get:
       operationId: getJuradosOposicionJuradoid
@@ -4420,6 +5539,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 375
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/aceptacion-tutor-nato:
     post:
       operationId: postJuradosOposicionJuradoidAceptacionTutorNato
@@ -4440,6 +5566,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:integrar_jurado_nato
       x-source-line: 376
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/admisibilidad:
     post:
       operationId: postJuradosOposicionJuradoidAdmisibilidad
@@ -4460,6 +5593,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:verificar_admisibilidad
       x-source-line: 378
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/defensas:
     post:
       operationId: postJuradosOposicionJuradoidDefensas
@@ -4480,6 +5620,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:fijar_defensa
       x-source-line: 383
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion:
     post:
       operationId: postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
@@ -4496,11 +5643,23 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion
       x-phase: sprint0
       x-required-permission: jurado:evaluar_defensa
       x-source-line: 384
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: defensaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/impedimentos:
     post:
       operationId: postJuradosOposicionJuradoidImpedimentos
@@ -4521,6 +5680,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:declarar_impedimento
       x-source-line: 379
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/inasistencias:
     post:
       operationId: postJuradosOposicionJuradoidInasistencias
@@ -4541,6 +5707,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:notificar_imposibilidad
       x-source-line: 380
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/sugerencias-mejoras:
     post:
       operationId: postJuradosOposicionJuradoidSugerenciasMejoras
@@ -4561,6 +5734,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:sugerir_mejoras
       x-source-line: 382
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/suplentes:
     post:
       operationId: postJuradosOposicionJuradoidSuplentes
@@ -4581,6 +5761,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:designar_suplente
       x-source-line: 381
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/trabajo:
     get:
       operationId: getJuradosOposicionJuradoidTrabajo
@@ -4601,6 +5788,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 377
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/veredicto:
     post:
       operationId: postJuradosOposicionJuradoidVeredicto
@@ -4621,6 +5815,13 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:emitir_veredicto
       x-source-line: 385
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/veredicto/remision-vra:
     post:
       operationId: postJuradosOposicionJuradoidVeredictoRemisionVra
@@ -4641,6 +5842,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:remitir_expediente_vra
       x-source-line: 387
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/jurados/oposicion/{juradoId}/veredicto/votos/mi-voto-salvado:
     patch:
       operationId: patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
@@ -4657,11 +5865,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: PATCH
-        /api/v1/jurados/oposicion/{juradoId}/veredicto/votos/mi-voto-salvado
+      summary: PATCH /api/v1/jurados/oposicion/{juradoId}/veredicto/votos/mi-voto-salvado
       x-phase: sprint0
       x-required-permission: jurado:salvar_voto
       x-source-line: 386
+    parameters:
+      - name: juradoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones:
     post:
       operationId: postOposiciones
@@ -4702,6 +5916,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:autorizar_apertura
       x-source-line: 299
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/aval-cad:
     post:
       operationId: postOposicionesConcursoidAvalCad
@@ -4722,6 +5943,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:autorizar_apertura
       x-source-line: 297
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria:
     post:
       operationId: postOposicionesConcursoidCertificacionPresupuestaria
@@ -4738,11 +5966,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria
+      summary: POST /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria
       x-phase: sprint0
       x-required-permission: presupuesto:certificar_oposicion
       x-source-line: 301
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/cronograma:
     post:
       operationId: postOposicionesConcursoidCronograma
@@ -4763,6 +5997,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:elaborar_cronograma
       x-source-line: 305
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/declaratoria-desierto:
     post:
       operationId: postOposicionesConcursoidDeclaratoriaDesierto
@@ -4783,6 +6024,13 @@ paths:
       x-phase: sprint0
       x-required-permission: reglamento:resolver_no_previsto
       x-source-line: 306
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/elevacion-ca:
     post:
       operationId: postOposicionesConcursoidElevacionCa
@@ -4803,6 +6051,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:proponer_apertura
       x-source-line: 298
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/inscripciones:
     post:
       operationId: postOposicionesConcursoidInscripciones
@@ -4823,6 +6078,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:inscribirse
       x-source-line: 315
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/mi-elegibilidad:
     get:
       operationId: getOposicionesConcursoidMiElegibilidad
@@ -4843,6 +6105,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:consultar_elegibilidad
       x-source-line: 312
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/mi-elegibilidad/evaluaciones:
     post:
       operationId: postOposicionesConcursoidMiElegibilidadEvaluaciones
@@ -4859,11 +6128,17 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
-      summary: POST
-        /api/v1/oposiciones/{concursoId}/mi-elegibilidad/evaluaciones
+      summary: POST /api/v1/oposiciones/{concursoId}/mi-elegibilidad/evaluaciones
       x-phase: sprint0
       x-required-permission: oposicion:consultar_elegibilidad
       x-source-line: 313
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/presentacion-cu:
     post:
       operationId: postOposicionesConcursoidPresentacionCu
@@ -4884,6 +6159,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:presentar_apertura_cu
       x-source-line: 302
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/publicacion:
     post:
       operationId: postOposicionesConcursoidPublicacion
@@ -4904,6 +6186,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:publicar_convocatoria
       x-source-line: 304
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto:
     post:
       operationId: postOposicionesConcursoidRequerimientoPresupuesto
@@ -4924,6 +6213,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:gestionar_presupuesto
       x-source-line: 300
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/oposiciones/{concursoId}/sancion-apertura:
     post:
       operationId: postOposicionesConcursoidSancionApertura
@@ -4944,6 +6240,13 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:sancionar_apertura
       x-source-line: 303
+    parameters:
+      - name: concursoId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/peticiones-apertura-oposicion:
     post:
       operationId: postPeticionesAperturaOposicion
@@ -5004,6 +6307,13 @@ paths:
       x-phase: sprint0
       x-required-permission: pifa:aprobar
       x-source-line: 227
+    parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/planes-formacion/{planId}/correctivos:
     post:
       operationId: postPlanesFormacionPlanidCorrectivos
@@ -5024,6 +6334,13 @@ paths:
       x-phase: sprint0
       x-required-permission: pifa:aplicar_correctivos
       x-source-line: 229
+    parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/planes-formacion/{planId}/seguimiento:
     patch:
       operationId: patchPlanesFormacionPlanidSeguimiento
@@ -5044,6 +6361,13 @@ paths:
       x-phase: sprint0
       x-required-permission: pifa:registrar_seguimiento
       x-source-line: 228
+    parameters:
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/reglamento/casos-no-previstos:
     get:
       operationId: getReglamentoCasosNoPrevistos
@@ -5161,6 +6485,13 @@ paths:
       x-phase: sprint0
       x-required-permission: antiguedad:mantener_situaciones
       x-source-line: 442
+    parameters:
+      - name: situacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/tableros/ascensos-plazos:
     get:
       operationId: getTablerosAscensosPlazos
@@ -5221,6 +6552,13 @@ paths:
       x-phase: sprint0
       x-required-permission: tutoria:aceptar_o_impedimento
       x-source-line: 221
+    parameters:
+      - name: tutoriaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/tutorias/{tutoriaId}/impedimentos:
     post:
       operationId: postTutoriasTutoriaidImpedimentos
@@ -5241,6 +6579,13 @@ paths:
       x-phase: sprint0
       x-required-permission: tutoria:aceptar_o_impedimento
       x-source-line: 222
+    parameters:
+      - name: tutoriaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
   /api/v1/tutorias/{tutoriaId}/sustitucion:
     patch:
       operationId: patchTutoriasTutoriaidSustitucion
@@ -5261,5 +6606,14 @@ paths:
       x-phase: sprint0
       x-required-permission: tutoria:designar_sustituir
       x-source-line: 223
+    parameters:
+      - name: tutoriaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
 servers:
   - url: https://api.sigma.uneg.edu.ve
+security:
+  - bearerAuth: []

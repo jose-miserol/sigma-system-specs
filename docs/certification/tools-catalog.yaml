@@ -31,7 +31,7 @@ tools:
   - id: TOOL-04
     name: "Redocly CLI"
     requirement_level: MANDATORY
-    version_pinning: "@redocly/cli fijado"
+    version_pinning: "@redocly/cli==2.98.0 fijado en package.json y bun.lock"
     owner_roles: ["LT", "QA"]
     approved_substitute: "validacion OpenAPI por LT"
     acceptance_test_positive: "openapi.yaml valido sin reglas rotas"
@@ -103,7 +103,7 @@ tools:
   - id: TOOL-13
     name: "Seguridad CI (Semgrep/Bandit + pip-audit/Trivy + gitleaks)"
     requirement_level: MANDATORY
-    version_pinning: "escáneres fijados en CI"
+    version_pinning: "bandit==1.9.4, pip-audit==2.10.1 en uv.lock; gitleaks==8.30.1 por SHA-256 en CI"
     owner_roles: ["QA", "RI", "LT"]
     approved_substitute: "ninguno (seguridad estatica obligatoria)"
     acceptance_test_positive: "SAST/SCA/secretos limpios; gitleaks sin hallazgos"
