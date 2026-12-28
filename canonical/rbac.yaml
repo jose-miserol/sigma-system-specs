@@ -1,0 +1,481 @@
+# Fuente canonica RBAC de SIGMA. Se deriva literalmente de la linea base indicada en `source`.
+# Cada `source_refs` cita numeros de linea de ese archivo en la revision fijada.
+schema_version: "1.0"
+source:
+  path: "docs/normativa/baseline/sigma-roles-y-permisos.md"
+  revision: "ad63372b85eeae2c35c6a835ec38374aca3a98cb"
+  sha256: "91c34be817018c4e30a04068604cc4fe2d95cfec021e932e12a0e65711c894d7"
+# biome-ignore format: lista generada en una linea por entrada para trazabilidad
+roles:
+  - {id: "ROLE_PROFESOR_ORDINARIO", type: human, status: active, phase: sprint0, source_refs: [118]}
+  - {id: "ROLE_PROFESOR_CONTRATADO", type: human, status: active, phase: sprint0, source_refs: [181]}
+  - {id: "ROLE_AUXILIAR_ACADEMICO", type: human, status: active, phase: sprint0, source_refs: [224]}
+  - {id: "ROLE_PROFESOR_TUTOR", type: human, status: active, phase: sprint0, source_refs: [274]}
+  - {id: "ROLE_HONORARIO", type: human, status: active, phase: sprint0, source_refs: [257]}
+  - {id: "ROLE_JUBILADO", type: human, status: active, phase: sprint0, source_refs: [257]}
+  - {id: "ROLE_JEFE_AREA", type: human, status: active, phase: sprint0, source_refs: [359]}
+  - {id: "ROLE_JEFE_DEPARTAMENTO", type: human, status: active, phase: sprint0, source_refs: [308]}
+  - {id: "ROLE_CAD", type: human, status: active, phase: sprint0, source_refs: [333]}
+  - {id: "ROLE_COORD_PROYECTO_CARRERA", type: human, status: active, phase: sprint0, source_refs: [378]}
+  - {id: "ROLE_UNIDAD_PUBLICACIONES", type: human, status: active, phase: sprint0, source_refs: [394]}
+  - {id: "ROLE_CONSEJO_ACADEMICO", type: human, status: active, phase: sprint0, source_refs: [412]}
+  - {id: "ROLE_CONSEJO_UNIVERSITARIO", type: human, status: active, phase: sprint0, source_refs: [442]}
+  - {id: "ROLE_VICERRECTOR_ACADEMICO", type: human, status: active, phase: sprint0, source_refs: [475]}
+  - {id: "ROLE_COMISION_CLASIFICADORA", type: human, status: active, phase: sprint0, source_refs: [501]}
+  - {id: "ROLE_JURADO", type: human, status: active, phase: sprint0, source_refs: [521]}
+  - {id: "ROLE_PRESIDENTE_JURADO", type: human, status: active, phase: sprint0, source_refs: [521]}
+  - {id: "ROLE_RECTOR", type: human, status: active, phase: sprint0, source_refs: [574]}
+  - {id: "ROLE_INSTRUCTOR_AVERIGUACION", type: human, status: active, phase: sprint0, source_refs: [611]}
+  - {id: "ROLE_CONSULTORIA_JURIDICA", type: human, status: active, phase: sprint0, source_refs: [630]}
+  - {id: "ROLE_CONSEJO_APELACIONES", type: human, status: active, phase: sprint0, source_refs: [647]}
+  - {id: "ROLE_PERSONAL_ADMINISTRATIVO", type: human, status: blocked, phase: fase2, source_refs: [698]}
+  - {id: "ROLE_PERSONAL_OBRERO", type: human, status: blocked, phase: fase2, source_refs: [721]}
+  - {id: "ROLE_SUPERVISOR_UNIDAD", type: human, status: blocked, phase: fase2, source_refs: [741]}
+  - {id: "ROLE_DIRECCION_PERSONAL", type: human, status: active, phase: sprint0, source_refs: [762]}
+  - {id: "ROLE_JEFE_SELECCION_CLASIF", type: human, status: blocked, phase: fase2, source_refs: [784]}
+  - {id: "ROLE_ANALISTA_PERSONAL", type: human, status: blocked, phase: fase2, source_refs: [806]}
+  - {id: "ROLE_FORMULACION_PRESUPUESTO", type: human, status: active, phase: sprint0, source_refs: [828]}
+  - {id: "ROLE_PLANIFICACION_EVALUACION", type: human, status: blocked, phase: fase2, source_refs: [849]}
+  - {id: "ROLE_VICERRECTOR_ADMINISTRATIVO", type: human, status: blocked, phase: fase2, source_refs: [866]}
+  - {id: "ROLE_SECRETARIO", type: human, status: blocked, phase: fase2, source_refs: [884]}
+  - {id: "ROLE_SECRETARIA_ACTAS", type: human, status: blocked, phase: fase2, source_refs: [901]}
+  - {id: "ROLE_ADMIN_SISTEMA", type: human, status: active, phase: sprint0, source_refs: [932]}
+# biome-ignore format: lista generada en una linea por entrada para trazabilidad
+agents:
+  - {id: "ORQUESTADOR", status: active, phase: sprint0, source_refs: [966]}
+  - {id: "VERIFICADOR_DE_RECAUDOS", status: active, phase: sprint0, source_refs: [967]}
+  - {id: "CALCULADOR_DE_ANTIGUEDAD", status: active, phase: sprint0, source_refs: [968]}
+  - {id: "EVALUADOR_DE_ELEGIBILIDAD", status: active, phase: sprint0, source_refs: [969]}
+  - {id: "GESTOR_DE_JURADO", status: active, phase: sprint0, source_refs: [970]}
+  - {id: "GESTOR_DE_PLAZOS", status: active, phase: sprint0, source_refs: [971]}
+  - {id: "CALCULADOR_DE_BAREMO", status: deferred, phase: fase2, source_refs: [972]}
+  - {id: "NOTIFICADOR", status: active, phase: sprint0, source_refs: [973]}
+  - {id: "AUDITOR_NORMATIVO", status: active, phase: sprint0, source_refs: [974]}
+# biome-ignore format: lista generada en una linea por entrada para trazabilidad
+permissions:
+  - {id: "academico:refrendar_resolucion", operational_extension: true, status: active, phase: sprint0, source_refs: [596]}
+  - {id: "admin:consultar_perfil_rac", operational_extension: true, status: blocked, phase: fase2, source_refs: [706]}
+  - {id: "antiguedad:mantener_situaciones", operational_extension: false, status: active, phase: sprint0, source_refs: [776]}
+  - {id: "antiguedad:solicitar_exclusion_adm", operational_extension: true, status: active, phase: sprint0, source_refs: [156]}
+  - {id: "ascenso:apelar_forma", operational_extension: false, status: active, phase: sprint0, source_refs: [165]}
+  - {id: "ascenso:cargar_mejoras", operational_extension: false, status: active, phase: sprint0, source_refs: [161]}
+  - {id: "ascenso:consignar_nuevo_trabajo", operational_extension: false, status: active, phase: sprint0, source_refs: [166]}
+  - {id: "ascenso:consignar_trabajo", operational_extension: false, status: active, phase: sprint0, source_refs: [158]}
+  - {id: "ascenso:consultar_veredicto", operational_extension: false, status: active, phase: sprint0, source_refs: [164]}
+  - {id: "ascenso:defender_trabajo", operational_extension: false, status: active, phase: sprint0, source_refs: [162]}
+  - {id: "ascenso:devolver_mejoras", operational_extension: false, status: active, phase: sprint0, source_refs: [556]}
+  - {id: "ascenso:emitir_acuerdo", operational_extension: false, status: active, phase: sprint0, source_refs: [346]}
+  - {id: "ascenso:fijar_defensa", operational_extension: false, status: active, phase: sprint0, source_refs: [555]}
+  - {id: "ascenso:iniciar_solicitud", operational_extension: false, status: active, phase: sprint0, source_refs: [157]}
+  - {id: "ascenso:proponer_terna", operational_extension: false, status: active, phase: sprint0, source_refs: [159]}
+  - {id: "ascenso:reasignar_presidencia", operational_extension: false, status: active, phase: sprint0, source_refs: [490]}
+  - {id: "ascenso:recibir_acta_elevar_cu", operational_extension: false, status: active, phase: sprint0, source_refs: [492]}
+  - {id: "ascenso:recibir_deposito_upp", operational_extension: false, status: active, phase: sprint0, source_refs: [402]}
+  - {id: "ascenso:recibir_jefatura_area", operational_extension: false, status: active, phase: sprint0, source_refs: [368]}
+  - {id: "ascenso:recibir_trabajo", operational_extension: false, status: active, phase: sprint0, source_refs: [319]}
+  - {id: "ascenso:reconvocar_defensa", operational_extension: false, status: active, phase: sprint0, source_refs: [557]}
+  - {id: "ascenso:recusar_jurado", operational_extension: true, status: active, phase: sprint0, source_refs: [160]}
+  - {id: "ascenso:registrar_depositos", operational_extension: false, status: active, phase: sprint0, source_refs: [167]}
+  - {id: "ascenso:remitir_actas", operational_extension: false, status: active, phase: sprint0, source_refs: [558]}
+  - {id: "ascenso:reportar_demora_vra", operational_extension: true, status: active, phase: sprint0, source_refs: [163]}
+  - {id: "ascenso:sancionar_cu", operational_extension: false, status: active, phase: sprint0, source_refs: [458]}
+  - {id: "ascenso:verificar_depositos", operational_extension: false, status: active, phase: sprint0, source_refs: [320]}
+  - {id: "ascenso:vigilar_plazos", operational_extension: false, status: active, phase: sprint0, source_refs: [491]}
+  - {id: "auditoria:consultar_bitacora", operational_extension: false, status: active, phase: sprint0, source_refs: [954]}
+  - {id: "auxiliar:consultar_supervisor", operational_extension: false, status: active, phase: sprint0, source_refs: [237]}
+  - {id: "auxiliar:registrar_actividades", operational_extension: false, status: active, phase: sprint0, source_refs: [236]}
+  - {id: "calendario:configurar_plazos", operational_extension: false, status: active, phase: sprint0, source_refs: [951]}
+  - {id: "clasificadora:clasificar_libres", operational_extension: false, status: active, phase: sprint0, source_refs: [512]}
+  - {id: "clasificadora:evaluar_recaudos", operational_extension: false, status: active, phase: sprint0, source_refs: [510]}
+  - {id: "clasificadora:gestionar_secretario", operational_extension: false, status: active, phase: sprint0, source_refs: [485]}
+  - {id: "clasificadora:opinar_traslados", operational_extension: true, status: active, phase: sprint0, source_refs: [513]}
+  - {id: "clasificadora:presidir", operational_extension: false, status: active, phase: sprint0, source_refs: [484]}
+  - {id: "clasificadora:recurrir_cu", operational_extension: false, status: active, phase: sprint0, source_refs: [168]}
+  - {id: "clasificadora:resolver_recurso", operational_extension: false, status: active, phase: sprint0, source_refs: [459]}
+  - {id: "clasificadora:ubicar_postveredicto", operational_extension: false, status: active, phase: sprint0, source_refs: [511]}
+  - {id: "contrato:considerar_renovacion_alta", operational_extension: false, status: active, phase: sprint0, source_refs: [433]}
+  - {id: "contrato:informar_renovacion", operational_extension: false, status: active, phase: sprint0, source_refs: [324]}
+  - {id: "cu:refrendar_resolucion", operational_extension: true, status: blocked, phase: fase2, source_refs: [893]}
+  - {id: "dedicacion:evaluar_ca", operational_extension: false, status: active, phase: sprint0, source_refs: [432]}
+  - {id: "dedicacion:evaluar_cad", operational_extension: true, status: active, phase: sprint0, source_refs: [351]}
+  - {id: "dedicacion:sancionar_cambio", operational_extension: false, status: active, phase: sprint0, source_refs: [465]}
+  - {id: "dedicacion:solicitar_cambio", operational_extension: false, status: active, phase: sprint0, source_refs: [172]}
+  - {id: "desempeno:activar_observacion", operational_extension: false, status: active, phase: sprint0, source_refs: [350]}
+  - {id: "desempeno:cofirmar_informe", operational_extension: false, status: active, phase: sprint0, source_refs: [170]}
+  - {id: "desempeno:conocer_elevar", operational_extension: false, status: active, phase: sprint0, source_refs: [348]}
+  - {id: "desempeno:conocer_ponderar", operational_extension: false, status: active, phase: sprint0, source_refs: [429]}
+  - {id: "desempeno:elaborar_informe", operational_extension: false, status: active, phase: sprint0, source_refs: [290]}
+  - {id: "desempeno:evaluar_admin", operational_extension: false, status: blocked, phase: fase2, source_refs: [754]}
+  - {id: "desempeno:evaluar_aspectos", operational_extension: false, status: active, phase: sprint0, source_refs: [349]}
+  - {id: "desempeno:expedir_remocion", operational_extension: false, status: active, phase: sprint0, source_refs: [603]}
+  - {id: "desempeno:opinar_remocion", operational_extension: false, status: active, phase: sprint0, source_refs: [430]}
+  - {id: "desempeno:ponderar_y_remover", operational_extension: false, status: active, phase: sprint0, source_refs: [462]}
+  - {id: "disciplina:acordar_separacion", operational_extension: false, status: active, phase: sprint0, source_refs: [463]}
+  - {id: "disciplina:archivar_copia_sancion", operational_extension: false, status: active, phase: sprint0, source_refs: [657]}
+  - {id: "disciplina:cooperar_instruccion", operational_extension: false, status: active, phase: sprint0, source_refs: [638]}
+  - {id: "disciplina:custodiar_domicilio_sancion", operational_extension: false, status: active, phase: sprint0, source_refs: [775]}
+  - {id: "disciplina:decidir_reconsideracion", operational_extension: false, status: active, phase: sprint0, source_refs: [602]}
+  - {id: "disciplina:designar_instructor", operational_extension: false, status: active, phase: sprint0, source_refs: [598]}
+  - {id: "disciplina:emitir_informe_legal", operational_extension: false, status: active, phase: sprint0, source_refs: [639]}
+  - {id: "disciplina:evacuar_pruebas", operational_extension: false, status: active, phase: sprint0, source_refs: [621]}
+  - {id: "disciplina:formular_cargos", operational_extension: false, status: active, phase: sprint0, source_refs: [620]}
+  - {id: "disciplina:ordenar_apertura", operational_extension: false, status: active, phase: sprint0, source_refs: [597]}
+  - {id: "disciplina:proponer_responsabilidad", operational_extension: false, status: active, phase: sprint0, source_refs: [622]}
+  - {id: "disciplina:recibir_apelacion", operational_extension: false, status: active, phase: sprint0, source_refs: [655]}
+  - {id: "disciplina:recibir_aviso_previo", operational_extension: false, status: active, phase: sprint0, source_refs: [171]}
+  - {id: "disciplina:reportar_falta_leve", operational_extension: false, status: active, phase: sprint0, source_refs: [325]}
+  - {id: "disciplina:resolver_apelacion", operational_extension: false, status: active, phase: sprint0, source_refs: [656]}
+  - {id: "disciplina:sancionar_grave", operational_extension: false, status: active, phase: sprint0, source_refs: [601]}
+  - {id: "disciplina:sancionar_leve", operational_extension: false, status: active, phase: sprint0, source_refs: [600]}
+  - {id: "disciplina:solicitar_separacion", operational_extension: false, status: active, phase: sprint0, source_refs: [599]}
+  - {id: "disciplina:sustanciar_sumario", operational_extension: false, status: active, phase: sprint0, source_refs: [619]}
+  - {id: "escalafon:aprobar_traslado", operational_extension: false, status: active, phase: sprint0, source_refs: [431]}
+  - {id: "escalafon:consultar_general", operational_extension: true, status: active, phase: sprint0, source_refs: [266]}
+  - {id: "escalafon:consultar_propio", operational_extension: true, status: active, phase: sprint0, source_refs: [155]}
+  - {id: "escalafon:sancionar_traslado", operational_extension: false, status: active, phase: sprint0, source_refs: [464]}
+  - {id: "escalafon:solicitar_traslado", operational_extension: false, status: active, phase: sprint0, source_refs: [173]}
+  - {id: "expediente:consultar_historico", operational_extension: false, status: active, phase: sprint0, source_refs: [265]}
+  - {id: "hitl:responder_intervencion", operational_extension: true, status: active, phase: sprint0, source_refs: [316]}
+  - {id: "ingreso:procesar_revocatoria", operational_extension: true, status: active, phase: sprint0, source_refs: [434]}
+  - {id: "ingreso:revocar_nombramiento", operational_extension: true, status: active, phase: sprint0, source_refs: [461]}
+  - {id: "ingreso:solicitar_revocatoria", operational_extension: false, status: active, phase: sprint0, source_refs: [169]}
+  - {id: "jurado:acceder_trabajo", operational_extension: false, status: active, phase: sprint0, source_refs: [549]}
+  - {id: "jurado:declarar_impedimento", operational_extension: false, status: active, phase: sprint0, source_refs: [553]}
+  - {id: "jurado:designar", operational_extension: true, status: active, phase: sprint0, source_refs: [424]}
+  - {id: "jurado:designar_suplente", operational_extension: true, status: active, phase: sprint0, source_refs: [426]}
+  - {id: "jurado:emitir_veredicto", operational_extension: false, status: active, phase: sprint0, source_refs: [551]}
+  - {id: "jurado:evaluar_defensa", operational_extension: false, status: active, phase: sprint0, source_refs: [550]}
+  - {id: "jurado:notificar_imposibilidad", operational_extension: false, status: active, phase: sprint0, source_refs: [554]}
+  - {id: "jurado:proponer_candidatos", operational_extension: false, status: active, phase: sprint0, source_refs: [347]}
+  - {id: "jurado:ratificar_o_reemplazar", operational_extension: false, status: active, phase: sprint0, source_refs: [425]}
+  - {id: "jurado:salvar_voto", operational_extension: false, status: active, phase: sprint0, source_refs: [552]}
+  - {id: "mdc:coaprobar_estructura", operational_extension: false, status: blocked, phase: fase2, source_refs: [858]}
+  - {id: "mdc:coaprobar_fichas", operational_extension: false, status: blocked, phase: fase2, source_refs: [774]}
+  - {id: "mdc:consultar_rutas", operational_extension: false, status: blocked, phase: fase2, source_refs: [707]}
+  - {id: "mdc:elaborar_fichas", operational_extension: false, status: blocked, phase: fase2, source_refs: [820]}
+  - {id: "mdc:revisar_fichas", operational_extension: false, status: blocked, phase: fase2, source_refs: [798]}
+  - {id: "mdc:sancionar_estructura", operational_extension: false, status: blocked, phase: fase2, source_refs: [467]}
+  - {id: "obrero:consultar_perfil", operational_extension: false, status: blocked, phase: fase2, source_refs: [729]}
+  - {id: "oposicion:apelar_forma", operational_extension: false, status: active, phase: sprint0, source_refs: [210]}
+  - {id: "oposicion:autorizar_apertura", operational_extension: false, status: active, phase: sprint0, source_refs: [342]}
+  - {id: "oposicion:cargar_mejoras", operational_extension: false, status: active, phase: sprint0, source_refs: [207]}
+  - {id: "oposicion:consignar_trabajo", operational_extension: false, status: active, phase: sprint0, source_refs: [205]}
+  - {id: "oposicion:consultar_elegibilidad", operational_extension: true, status: active, phase: sprint0, source_refs: [202]}
+  - {id: "oposicion:consultar_veredicto", operational_extension: false, status: active, phase: sprint0, source_refs: [209]}
+  - {id: "oposicion:defender_trabajo", operational_extension: false, status: active, phase: sprint0, source_refs: [208]}
+  - {id: "oposicion:depositar_ejemplares", operational_extension: false, status: active, phase: sprint0, source_refs: [211]}
+  - {id: "oposicion:elaborar_cronograma", operational_extension: false, status: active, phase: sprint0, source_refs: [343]}
+  - {id: "oposicion:elevar_cu", operational_extension: false, status: active, phase: sprint0, source_refs: [489]}
+  - {id: "oposicion:fijar_defensa", operational_extension: true, status: active, phase: sprint0, source_refs: [561]}
+  - {id: "oposicion:gestionar_presupuesto", operational_extension: true, status: active, phase: sprint0, source_refs: [487]}
+  - {id: "oposicion:inscribirse", operational_extension: false, status: active, phase: sprint0, source_refs: [204]}
+  - {id: "oposicion:integrar_jurado_nato", operational_extension: false, status: active, phase: sprint0, source_refs: [291]}
+  - {id: "oposicion:postular_auxiliar", operational_extension: false, status: active, phase: sprint0, source_refs: [239]}
+  - {id: "oposicion:presentar_apertura_cu", operational_extension: false, status: active, phase: sprint0, source_refs: [486]}
+  - {id: "oposicion:presentar_clasificadora", operational_extension: false, status: active, phase: sprint0, source_refs: [488]}
+  - {id: "oposicion:proponer_apertura", operational_extension: false, status: active, phase: sprint0, source_refs: [317]}
+  - {id: "oposicion:publicar_convocatoria", operational_extension: false, status: active, phase: sprint0, source_refs: [318]}
+  - {id: "oposicion:recibir_acta_deposito", operational_extension: false, status: active, phase: sprint0, source_refs: [321]}
+  - {id: "oposicion:recibir_impugnacion", operational_extension: false, status: active, phase: sprint0, source_refs: [322]}
+  - {id: "oposicion:recibir_inscripciones", operational_extension: false, status: active, phase: sprint0, source_refs: [369]}
+  - {id: "oposicion:recusar_jurado", operational_extension: true, status: active, phase: sprint0, source_refs: [206]}
+  - {id: "oposicion:remitir_expediente_vra", operational_extension: false, status: active, phase: sprint0, source_refs: [562]}
+  - {id: "oposicion:sancionar_apertura", operational_extension: false, status: active, phase: sprint0, source_refs: [456]}
+  - {id: "oposicion:sancionar_nombrar", operational_extension: false, status: active, phase: sprint0, source_refs: [457]}
+  - {id: "oposicion:solicitar_apertura", operational_extension: true, status: active, phase: sprint0, source_refs: [203]}
+  - {id: "oposicion:sugerir_mejoras", operational_extension: false, status: active, phase: sprint0, source_refs: [560]}
+  - {id: "oposicion:verificar_admisibilidad", operational_extension: false, status: active, phase: sprint0, source_refs: [559]}
+  - {id: "pifa:aplicar_correctivos", operational_extension: false, status: active, phase: sprint0, source_refs: [289]}
+  - {id: "pifa:aprobar", operational_extension: false, status: active, phase: sprint0, source_refs: [345]}
+  - {id: "pifa:formular", operational_extension: false, status: active, phase: sprint0, source_refs: [287]}
+  - {id: "pifa:registrar_seguimiento", operational_extension: false, status: active, phase: sprint0, source_refs: [288]}
+  - {id: "presupuesto:asentar_imputacion", operational_extension: false, status: blocked, phase: fase2, source_refs: [841]}
+  - {id: "presupuesto:certificar_oposicion", operational_extension: true, status: active, phase: sprint0, source_refs: [837]}
+  - {id: "presupuesto:certificar_rac", operational_extension: false, status: blocked, phase: fase2, source_refs: [838]}
+  - {id: "presupuesto:coaprobar_traspaso", operational_extension: false, status: blocked, phase: fase2, source_refs: [857]}
+  - {id: "presupuesto:tramitar_traspaso", operational_extension: false, status: blocked, phase: fase2, source_refs: [840]}
+  - {id: "presupuesto:verificar_punto_cuenta", operational_extension: false, status: blocked, phase: fase2, source_refs: [839]}
+  - {id: "rag:aprobar_coleccion", operational_extension: true, status: active, phase: sprint0, source_refs: [953]}
+  - {id: "rag:gestionar_colecciones", operational_extension: false, status: active, phase: sprint0, source_refs: [952]}
+  - {id: "rbac:gestionar_usuarios_roles", operational_extension: false, status: active, phase: sprint0, source_refs: [950]}
+  - {id: "reglamento:resolver_no_previsto", operational_extension: false, status: active, phase: sprint0, source_refs: [460]}
+  - {id: "rsi:administrar_elegibles", operational_extension: false, status: blocked, phase: fase2, source_refs: [816]}
+  - {id: "rsi:aprobar_ingreso_fijo", operational_extension: false, status: blocked, phase: fase2, source_refs: [593]}
+  - {id: "rsi:aprobar_suplencia_corta", operational_extension: false, status: blocked, phase: fase2, source_refs: [594]}
+  - {id: "rsi:archivar_inducir_nomina", operational_extension: false, status: blocked, phase: fase2, source_refs: [773]}
+  - {id: "rsi:asignar_solicitud", operational_extension: false, status: blocked, phase: fase2, source_refs: [792]}
+  - {id: "rsi:atender_seleccion_pruebas", operational_extension: false, status: blocked, phase: fase2, source_refs: [711]}
+  - {id: "rsi:autorizar_punto_cuenta_rect", operational_extension: false, status: blocked, phase: fase2, source_refs: [592]}
+  - {id: "rsi:autorizar_punto_cuenta_sec", operational_extension: false, status: blocked, phase: fase2, source_refs: [892]}
+  - {id: "rsi:autorizar_punto_cuenta_vra", operational_extension: false, status: blocked, phase: fase2, source_refs: [493]}
+  - {id: "rsi:autorizar_punto_cuenta_vrad", operational_extension: false, status: blocked, phase: fase2, source_refs: [876]}
+  - {id: "rsi:cargar_soportes_prima", operational_extension: false, status: blocked, phase: fase2, source_refs: [712]}
+  - {id: "rsi:consignar_oferta", operational_extension: false, status: blocked, phase: fase2, source_refs: [710]}
+  - {id: "rsi:consultar_elegibilidad", operational_extension: true, status: blocked, phase: fase2, source_refs: [709]}
+  - {id: "rsi:coordinar_preempleo", operational_extension: false, status: blocked, phase: fase2, source_refs: [818]}
+  - {id: "rsi:cotejar_ofertas_externas", operational_extension: false, status: blocked, phase: fase2, source_refs: [817]}
+  - {id: "rsi:cursar_punto_cuenta", operational_extension: false, status: blocked, phase: fase2, source_refs: [772]}
+  - {id: "rsi:determinar_perfil", operational_extension: false, status: blocked, phase: fase2, source_refs: [814]}
+  - {id: "rsi:elaborar_punto_cuenta", operational_extension: false, status: blocked, phase: fase2, source_refs: [819]}
+  - {id: "rsi:emitir_resolucion_ingreso", operational_extension: false, status: blocked, phase: fase2, source_refs: [910]}
+  - {id: "rsi:entrevistar_ingreso", operational_extension: false, status: blocked, phase: fase2, source_refs: [771]}
+  - {id: "rsi:entrevistar_terna", operational_extension: false, status: blocked, phase: fase2, source_refs: [751]}
+  - {id: "rsi:evaluar_internos_baremo", operational_extension: false, status: blocked, phase: fase2, source_refs: [815]}
+  - {id: "rsi:exceptuar_seleccion", operational_extension: false, status: blocked, phase: fase2, source_refs: [591]}
+  - {id: "rsi:firmar_punto_cuenta", operational_extension: false, status: blocked, phase: fase2, source_refs: [796]}
+  - {id: "rsi:gestionar_reclutamiento_ext", operational_extension: false, status: blocked, phase: fase2, source_refs: [793]}
+  - {id: "rsi:impartir_induccion_cargo", operational_extension: false, status: blocked, phase: fase2, source_refs: [753]}
+  - {id: "rsi:monitorear_sla", operational_extension: false, status: blocked, phase: fase2, source_refs: [797]}
+  - {id: "rsi:notificar_imputacion", operational_extension: false, status: blocked, phase: fase2, source_refs: [909]}
+  - {id: "rsi:notificar_ofertar_sueldo", operational_extension: false, status: blocked, phase: fase2, source_refs: [795]}
+  - {id: "rsi:optar_ascenso_interno", operational_extension: false, status: blocked, phase: fase2, source_refs: [708]}
+  - {id: "rsi:preseleccionar_terna", operational_extension: false, status: blocked, phase: fase2, source_refs: [794]}
+  - {id: "rsi:recibir_tramitar_solicitud", operational_extension: false, status: blocked, phase: fase2, source_refs: [770]}
+  - {id: "rsi:sancionar_contratado", operational_extension: false, status: blocked, phase: fase2, source_refs: [466]}
+  - {id: "rsi:seguir_induccion_prueba", operational_extension: false, status: blocked, phase: fase2, source_refs: [713]}
+  - {id: "rsi:seleccionar_ganador", operational_extension: false, status: blocked, phase: fase2, source_refs: [752]}
+  - {id: "rsi:solicitar_personal", operational_extension: false, status: blocked, phase: fase2, source_refs: [750]}
+  - {id: "rsi:supervisar_gestion", operational_extension: false, status: blocked, phase: fase2, source_refs: [874]}
+  - {id: "rsi:verificar_vacante_rac", operational_extension: false, status: blocked, phase: fase2, source_refs: [749]}
+  - {id: "tutoria:aceptar_o_impedimento", operational_extension: false, status: active, phase: sprint0, source_refs: [286]}
+  - {id: "tutoria:designar_sustituir", operational_extension: false, status: active, phase: sprint0, source_refs: [344]}
+  - {id: "veredicto:recibir_rechazo_voto", operational_extension: false, status: active, phase: sprint0, source_refs: [427]}
+  - {id: "veredicto:resolver_impugnacion", operational_extension: false, status: active, phase: sprint0, source_refs: [428]}
+# biome-ignore format: lista generada en una linea por entrada para trazabilidad
+unmapped_actors:
+  - {name: "Departamento de Ejecución Presupuestaria", reason: "sin_rol_transaccional_consulta_pasiva", source_refs: [918]}
+  - {name: "Dirección de Auditoría Interna", reason: "sin_rol_transaccional_solo_lectura_operativa", source_refs: [919]}
+  - {name: "Departamento de Nómina y parasistemas", reason: "ente_externo_notificado", source_refs: [920]}
+  - {name: "CONSEJO_INVESTIGACION_POSTGRADO", reason: "fuera_de_flujo_decisorio_activo", source_refs: [82]}
+# biome-ignore format: lista generada en una linea por entrada para trazabilidad
+grants:
+  - {role: "ROLE_ADMIN_SISTEMA", permission: "auditoria:consultar_bitacora", source_refs: [954]}
+  - {role: "ROLE_ADMIN_SISTEMA", permission: "calendario:configurar_plazos", source_refs: [951]}
+  - {role: "ROLE_ADMIN_SISTEMA", permission: "rag:aprobar_coleccion", source_refs: [953]}
+  - {role: "ROLE_ADMIN_SISTEMA", permission: "rag:gestionar_colecciones", source_refs: [952]}
+  - {role: "ROLE_ADMIN_SISTEMA", permission: "rbac:gestionar_usuarios_roles", source_refs: [950]}
+  - {role: "ROLE_ANALISTA_PERSONAL", permission: "mdc:elaborar_fichas", source_refs: [820]}
+  - {role: "ROLE_ANALISTA_PERSONAL", permission: "rsi:administrar_elegibles", source_refs: [816]}
+  - {role: "ROLE_ANALISTA_PERSONAL", permission: "rsi:coordinar_preempleo", source_refs: [818]}
+  - {role: "ROLE_ANALISTA_PERSONAL", permission: "rsi:cotejar_ofertas_externas", source_refs: [817]}
+  - {role: "ROLE_ANALISTA_PERSONAL", permission: "rsi:determinar_perfil", source_refs: [814]}
+  - {role: "ROLE_ANALISTA_PERSONAL", permission: "rsi:elaborar_punto_cuenta", source_refs: [819]}
+  - {role: "ROLE_ANALISTA_PERSONAL", permission: "rsi:evaluar_internos_baremo", source_refs: [815]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "auxiliar:consultar_supervisor", source_refs: [237]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "auxiliar:registrar_actividades", source_refs: [236]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "clasificadora:recurrir_cu", source_refs: [247]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "desempeno:cofirmar_informe", source_refs: [248]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "disciplina:recibir_aviso_previo", source_refs: [249]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:apelar_forma", source_refs: [245]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:cargar_mejoras", source_refs: [242]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:consignar_trabajo", source_refs: [240]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:consultar_elegibilidad", source_refs: [238]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:consultar_veredicto", source_refs: [244]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:defender_trabajo", source_refs: [243]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:depositar_ejemplares", source_refs: [246]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:postular_auxiliar", source_refs: [239]}
+  - {role: "ROLE_AUXILIAR_ACADEMICO", permission: "oposicion:recusar_jurado", source_refs: [241]}
+  - {role: "ROLE_CAD", permission: "ascenso:emitir_acuerdo", source_refs: [346]}
+  - {role: "ROLE_CAD", permission: "dedicacion:evaluar_cad", source_refs: [351]}
+  - {role: "ROLE_CAD", permission: "desempeno:activar_observacion", source_refs: [350]}
+  - {role: "ROLE_CAD", permission: "desempeno:conocer_elevar", source_refs: [348]}
+  - {role: "ROLE_CAD", permission: "desempeno:evaluar_aspectos", source_refs: [349]}
+  - {role: "ROLE_CAD", permission: "hitl:responder_intervencion", source_refs: [341]}
+  - {role: "ROLE_CAD", permission: "jurado:proponer_candidatos", source_refs: [347]}
+  - {role: "ROLE_CAD", permission: "oposicion:autorizar_apertura", source_refs: [342]}
+  - {role: "ROLE_CAD", permission: "oposicion:elaborar_cronograma", source_refs: [343]}
+  - {role: "ROLE_CAD", permission: "pifa:aprobar", source_refs: [345]}
+  - {role: "ROLE_CAD", permission: "tutoria:designar_sustituir", source_refs: [344]}
+  - {role: "ROLE_COMISION_CLASIFICADORA", permission: "clasificadora:clasificar_libres", source_refs: [512]}
+  - {role: "ROLE_COMISION_CLASIFICADORA", permission: "clasificadora:evaluar_recaudos", source_refs: [510]}
+  - {role: "ROLE_COMISION_CLASIFICADORA", permission: "clasificadora:opinar_traslados", source_refs: [513]}
+  - {role: "ROLE_COMISION_CLASIFICADORA", permission: "clasificadora:ubicar_postveredicto", source_refs: [511]}
+  - {role: "ROLE_COMISION_CLASIFICADORA", permission: "hitl:responder_intervencion", source_refs: [509]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "contrato:considerar_renovacion_alta", source_refs: [433]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "dedicacion:evaluar_ca", source_refs: [432]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "desempeno:conocer_ponderar", source_refs: [429]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "desempeno:opinar_remocion", source_refs: [430]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "escalafon:aprobar_traslado", source_refs: [431]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "hitl:responder_intervencion", source_refs: [422]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "ingreso:procesar_revocatoria", source_refs: [434]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "jurado:designar", source_refs: [424]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "jurado:designar_suplente", source_refs: [426]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "jurado:ratificar_o_reemplazar", source_refs: [425]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "oposicion:autorizar_apertura", source_refs: [423]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "veredicto:recibir_rechazo_voto", source_refs: [427]}
+  - {role: "ROLE_CONSEJO_ACADEMICO", permission: "veredicto:resolver_impugnacion", source_refs: [428]}
+  - {role: "ROLE_CONSEJO_APELACIONES", permission: "disciplina:archivar_copia_sancion", source_refs: [657]}
+  - {role: "ROLE_CONSEJO_APELACIONES", permission: "disciplina:recibir_apelacion", source_refs: [655]}
+  - {role: "ROLE_CONSEJO_APELACIONES", permission: "disciplina:resolver_apelacion", source_refs: [656]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "ascenso:sancionar_cu", source_refs: [458]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "clasificadora:resolver_recurso", source_refs: [459]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "dedicacion:sancionar_cambio", source_refs: [465]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "desempeno:ponderar_y_remover", source_refs: [462]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "disciplina:acordar_separacion", source_refs: [463]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "escalafon:sancionar_traslado", source_refs: [464]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "hitl:responder_intervencion", source_refs: [455]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "ingreso:revocar_nombramiento", source_refs: [461]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "mdc:sancionar_estructura", source_refs: [467]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "oposicion:sancionar_apertura", source_refs: [456]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "oposicion:sancionar_nombrar", source_refs: [457]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "reglamento:resolver_no_previsto", source_refs: [460]}
+  - {role: "ROLE_CONSEJO_UNIVERSITARIO", permission: "rsi:sancionar_contratado", source_refs: [466]}
+  - {role: "ROLE_CONSULTORIA_JURIDICA", permission: "disciplina:cooperar_instruccion", source_refs: [638]}
+  - {role: "ROLE_CONSULTORIA_JURIDICA", permission: "disciplina:emitir_informe_legal", source_refs: [639]}
+  - {role: "ROLE_COORD_PROYECTO_CARRERA", permission: "disciplina:reportar_falta_leve", source_refs: [386]}
+  - {role: "ROLE_DIRECCION_PERSONAL", permission: "antiguedad:mantener_situaciones", source_refs: [776]}
+  - {role: "ROLE_DIRECCION_PERSONAL", permission: "disciplina:custodiar_domicilio_sancion", source_refs: [775]}
+  - {role: "ROLE_DIRECCION_PERSONAL", permission: "mdc:coaprobar_fichas", source_refs: [774]}
+  - {role: "ROLE_DIRECCION_PERSONAL", permission: "rsi:archivar_inducir_nomina", source_refs: [773]}
+  - {role: "ROLE_DIRECCION_PERSONAL", permission: "rsi:cursar_punto_cuenta", source_refs: [772]}
+  - {role: "ROLE_DIRECCION_PERSONAL", permission: "rsi:entrevistar_ingreso", source_refs: [771]}
+  - {role: "ROLE_DIRECCION_PERSONAL", permission: "rsi:recibir_tramitar_solicitud", source_refs: [770]}
+  - {role: "ROLE_FORMULACION_PRESUPUESTO", permission: "hitl:responder_intervencion", source_refs: [836]}
+  - {role: "ROLE_FORMULACION_PRESUPUESTO", permission: "presupuesto:asentar_imputacion", source_refs: [841]}
+  - {role: "ROLE_FORMULACION_PRESUPUESTO", permission: "presupuesto:certificar_oposicion", source_refs: [837]}
+  - {role: "ROLE_FORMULACION_PRESUPUESTO", permission: "presupuesto:certificar_rac", source_refs: [838]}
+  - {role: "ROLE_FORMULACION_PRESUPUESTO", permission: "presupuesto:tramitar_traspaso", source_refs: [840]}
+  - {role: "ROLE_FORMULACION_PRESUPUESTO", permission: "presupuesto:verificar_punto_cuenta", source_refs: [839]}
+  - {role: "ROLE_HONORARIO", permission: "escalafon:consultar_general", source_refs: [266]}
+  - {role: "ROLE_HONORARIO", permission: "expediente:consultar_historico", source_refs: [265]}
+  - {role: "ROLE_INSTRUCTOR_AVERIGUACION", permission: "disciplina:evacuar_pruebas", source_refs: [621]}
+  - {role: "ROLE_INSTRUCTOR_AVERIGUACION", permission: "disciplina:formular_cargos", source_refs: [620]}
+  - {role: "ROLE_INSTRUCTOR_AVERIGUACION", permission: "disciplina:proponer_responsabilidad", source_refs: [622]}
+  - {role: "ROLE_INSTRUCTOR_AVERIGUACION", permission: "disciplina:sustanciar_sumario", source_refs: [619]}
+  - {role: "ROLE_JEFE_AREA", permission: "ascenso:recibir_jefatura_area", source_refs: [368]}
+  - {role: "ROLE_JEFE_AREA", permission: "disciplina:reportar_falta_leve", source_refs: [370]}
+  - {role: "ROLE_JEFE_AREA", permission: "hitl:responder_intervencion", source_refs: [367]}
+  - {role: "ROLE_JEFE_AREA", permission: "oposicion:recibir_inscripciones", source_refs: [369]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "ascenso:recibir_trabajo", source_refs: [319]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "ascenso:verificar_depositos", source_refs: [320]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "contrato:informar_renovacion", source_refs: [324]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "desempeno:elaborar_informe", source_refs: [323]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "disciplina:reportar_falta_leve", source_refs: [325]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "hitl:responder_intervencion", source_refs: [316]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "oposicion:proponer_apertura", source_refs: [317]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "oposicion:publicar_convocatoria", source_refs: [318]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "oposicion:recibir_acta_deposito", source_refs: [321]}
+  - {role: "ROLE_JEFE_DEPARTAMENTO", permission: "oposicion:recibir_impugnacion", source_refs: [322]}
+  - {role: "ROLE_JEFE_SELECCION_CLASIF", permission: "mdc:revisar_fichas", source_refs: [798]}
+  - {role: "ROLE_JEFE_SELECCION_CLASIF", permission: "rsi:asignar_solicitud", source_refs: [792]}
+  - {role: "ROLE_JEFE_SELECCION_CLASIF", permission: "rsi:firmar_punto_cuenta", source_refs: [796]}
+  - {role: "ROLE_JEFE_SELECCION_CLASIF", permission: "rsi:gestionar_reclutamiento_ext", source_refs: [793]}
+  - {role: "ROLE_JEFE_SELECCION_CLASIF", permission: "rsi:monitorear_sla", source_refs: [797]}
+  - {role: "ROLE_JEFE_SELECCION_CLASIF", permission: "rsi:notificar_ofertar_sueldo", source_refs: [795]}
+  - {role: "ROLE_JEFE_SELECCION_CLASIF", permission: "rsi:preseleccionar_terna", source_refs: [794]}
+  - {role: "ROLE_JUBILADO", permission: "escalafon:consultar_general", source_refs: [266]}
+  - {role: "ROLE_JUBILADO", permission: "expediente:consultar_historico", source_refs: [265]}
+  - {role: "ROLE_JURADO", permission: "ascenso:devolver_mejoras", source_refs: [556], regime: "ascenso", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "jurado:acceder_trabajo", source_refs: [549], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "jurado:declarar_impedimento", source_refs: [553], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "jurado:emitir_veredicto", source_refs: [551], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "jurado:evaluar_defensa", source_refs: [550], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "jurado:notificar_imposibilidad", source_refs: [554], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "jurado:salvar_voto", source_refs: [552], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "oposicion:sugerir_mejoras", source_refs: [560], regime: "oposicion", applies_to: "Ambos"}
+  - {role: "ROLE_JURADO", permission: "oposicion:verificar_admisibilidad", source_refs: [559], regime: "oposicion", applies_to: "Ambos"}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "admin:consultar_perfil_rac", source_refs: [706]}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "mdc:consultar_rutas", source_refs: [707]}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "rsi:atender_seleccion_pruebas", source_refs: [711]}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "rsi:cargar_soportes_prima", source_refs: [712]}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "rsi:consignar_oferta", source_refs: [710]}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "rsi:consultar_elegibilidad", source_refs: [709]}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "rsi:optar_ascenso_interno", source_refs: [708]}
+  - {role: "ROLE_PERSONAL_ADMINISTRATIVO", permission: "rsi:seguir_induccion_prueba", source_refs: [713]}
+  - {role: "ROLE_PERSONAL_OBRERO", permission: "obrero:consultar_perfil", source_refs: [729]}
+  - {role: "ROLE_PERSONAL_OBRERO", permission: "rsi:atender_seleccion_pruebas", source_refs: [732]}
+  - {role: "ROLE_PERSONAL_OBRERO", permission: "rsi:consignar_oferta", source_refs: [731]}
+  - {role: "ROLE_PERSONAL_OBRERO", permission: "rsi:optar_ascenso_interno", source_refs: [730]}
+  - {role: "ROLE_PERSONAL_OBRERO", permission: "rsi:seguir_induccion_prueba", source_refs: [733]}
+  - {role: "ROLE_PLANIFICACION_EVALUACION", permission: "mdc:coaprobar_estructura", source_refs: [858]}
+  - {role: "ROLE_PLANIFICACION_EVALUACION", permission: "presupuesto:coaprobar_traspaso", source_refs: [857]}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "ascenso:devolver_mejoras", source_refs: [556], regime: "ascenso", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "ascenso:fijar_defensa", source_refs: [555], regime: "ascenso", applies_to: "Presidente"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "ascenso:reconvocar_defensa", source_refs: [557], regime: "ascenso", applies_to: "Presidente"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "ascenso:remitir_actas", source_refs: [558], regime: "ascenso", applies_to: "Presidente"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "jurado:acceder_trabajo", source_refs: [549], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "jurado:declarar_impedimento", source_refs: [553], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "jurado:emitir_veredicto", source_refs: [551], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "jurado:evaluar_defensa", source_refs: [550], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "jurado:notificar_imposibilidad", source_refs: [554], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "jurado:salvar_voto", source_refs: [552], regime: "comun", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "oposicion:fijar_defensa", source_refs: [561], regime: "oposicion", applies_to: "Presidente"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "oposicion:remitir_expediente_vra", source_refs: [562], regime: "oposicion", applies_to: "Presidente"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "oposicion:sugerir_mejoras", source_refs: [560], regime: "oposicion", applies_to: "Ambos"}
+  - {role: "ROLE_PRESIDENTE_JURADO", permission: "oposicion:verificar_admisibilidad", source_refs: [559], regime: "oposicion", applies_to: "Ambos"}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "clasificadora:recurrir_cu", source_refs: [212]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "desempeno:cofirmar_informe", source_refs: [213]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "disciplina:recibir_aviso_previo", source_refs: [214]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:apelar_forma", source_refs: [210]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:cargar_mejoras", source_refs: [207]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:consignar_trabajo", source_refs: [205]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:consultar_elegibilidad", source_refs: [202]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:consultar_veredicto", source_refs: [209]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:defender_trabajo", source_refs: [208]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:depositar_ejemplares", source_refs: [211]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:inscribirse", source_refs: [204]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:recusar_jurado", source_refs: [206]}
+  - {role: "ROLE_PROFESOR_CONTRATADO", permission: "oposicion:solicitar_apertura", source_refs: [203]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "antiguedad:solicitar_exclusion_adm", source_refs: [156]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:apelar_forma", source_refs: [165]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:cargar_mejoras", source_refs: [161]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:consignar_nuevo_trabajo", source_refs: [166]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:consignar_trabajo", source_refs: [158]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:consultar_veredicto", source_refs: [164]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:defender_trabajo", source_refs: [162]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:iniciar_solicitud", source_refs: [157]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:proponer_terna", source_refs: [159]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:recusar_jurado", source_refs: [160]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:registrar_depositos", source_refs: [167]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ascenso:reportar_demora_vra", source_refs: [163]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "clasificadora:recurrir_cu", source_refs: [168]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "dedicacion:solicitar_cambio", source_refs: [172]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "desempeno:cofirmar_informe", source_refs: [170]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "disciplina:recibir_aviso_previo", source_refs: [171]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "escalafon:consultar_propio", source_refs: [155]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "escalafon:solicitar_traslado", source_refs: [173]}
+  - {role: "ROLE_PROFESOR_ORDINARIO", permission: "ingreso:solicitar_revocatoria", source_refs: [169]}
+  - {role: "ROLE_PROFESOR_TUTOR", permission: "desempeno:elaborar_informe", source_refs: [290]}
+  - {role: "ROLE_PROFESOR_TUTOR", permission: "oposicion:integrar_jurado_nato", source_refs: [291]}
+  - {role: "ROLE_PROFESOR_TUTOR", permission: "pifa:aplicar_correctivos", source_refs: [289]}
+  - {role: "ROLE_PROFESOR_TUTOR", permission: "pifa:formular", source_refs: [287]}
+  - {role: "ROLE_PROFESOR_TUTOR", permission: "pifa:registrar_seguimiento", source_refs: [288]}
+  - {role: "ROLE_PROFESOR_TUTOR", permission: "tutoria:aceptar_o_impedimento", source_refs: [286]}
+  - {role: "ROLE_RECTOR", permission: "academico:refrendar_resolucion", source_refs: [596]}
+  - {role: "ROLE_RECTOR", permission: "desempeno:expedir_remocion", source_refs: [603]}
+  - {role: "ROLE_RECTOR", permission: "disciplina:decidir_reconsideracion", source_refs: [602]}
+  - {role: "ROLE_RECTOR", permission: "disciplina:designar_instructor", source_refs: [598]}
+  - {role: "ROLE_RECTOR", permission: "disciplina:ordenar_apertura", source_refs: [597]}
+  - {role: "ROLE_RECTOR", permission: "disciplina:sancionar_grave", source_refs: [601]}
+  - {role: "ROLE_RECTOR", permission: "disciplina:sancionar_leve", source_refs: [600]}
+  - {role: "ROLE_RECTOR", permission: "disciplina:solicitar_separacion", source_refs: [599]}
+  - {role: "ROLE_RECTOR", permission: "hitl:responder_intervencion", source_refs: [595]}
+  - {role: "ROLE_RECTOR", permission: "rsi:aprobar_ingreso_fijo", source_refs: [593]}
+  - {role: "ROLE_RECTOR", permission: "rsi:aprobar_suplencia_corta", source_refs: [594]}
+  - {role: "ROLE_RECTOR", permission: "rsi:autorizar_punto_cuenta_rect", source_refs: [592]}
+  - {role: "ROLE_RECTOR", permission: "rsi:exceptuar_seleccion", source_refs: [591]}
+  - {role: "ROLE_SECRETARIA_ACTAS", permission: "rsi:emitir_resolucion_ingreso", source_refs: [910]}
+  - {role: "ROLE_SECRETARIA_ACTAS", permission: "rsi:notificar_imputacion", source_refs: [909]}
+  - {role: "ROLE_SECRETARIO", permission: "cu:refrendar_resolucion", source_refs: [893]}
+  - {role: "ROLE_SECRETARIO", permission: "rsi:autorizar_punto_cuenta_sec", source_refs: [892]}
+  - {role: "ROLE_SUPERVISOR_UNIDAD", permission: "desempeno:evaluar_admin", source_refs: [754]}
+  - {role: "ROLE_SUPERVISOR_UNIDAD", permission: "rsi:entrevistar_terna", source_refs: [751]}
+  - {role: "ROLE_SUPERVISOR_UNIDAD", permission: "rsi:impartir_induccion_cargo", source_refs: [753]}
+  - {role: "ROLE_SUPERVISOR_UNIDAD", permission: "rsi:seleccionar_ganador", source_refs: [752]}
+  - {role: "ROLE_SUPERVISOR_UNIDAD", permission: "rsi:solicitar_personal", source_refs: [750]}
+  - {role: "ROLE_SUPERVISOR_UNIDAD", permission: "rsi:verificar_vacante_rac", source_refs: [749]}
+  - {role: "ROLE_UNIDAD_PUBLICACIONES", permission: "ascenso:recibir_deposito_upp", source_refs: [402]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "ascenso:reasignar_presidencia", source_refs: [490]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "ascenso:recibir_acta_elevar_cu", source_refs: [492]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "ascenso:vigilar_plazos", source_refs: [491]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "clasificadora:gestionar_secretario", source_refs: [485]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "clasificadora:presidir", source_refs: [484]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "hitl:responder_intervencion", source_refs: [483]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "oposicion:elevar_cu", source_refs: [489]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "oposicion:gestionar_presupuesto", source_refs: [487]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "oposicion:presentar_apertura_cu", source_refs: [486]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "oposicion:presentar_clasificadora", source_refs: [488]}
+  - {role: "ROLE_VICERRECTOR_ACADEMICO", permission: "rsi:autorizar_punto_cuenta_vra", source_refs: [493]}
+  - {role: "ROLE_VICERRECTOR_ADMINISTRATIVO", permission: "presupuesto:coaprobar_traspaso", source_refs: [875]}
+  - {role: "ROLE_VICERRECTOR_ADMINISTRATIVO", permission: "rsi:autorizar_punto_cuenta_vrad", source_refs: [876]}
+  - {role: "ROLE_VICERRECTOR_ADMINISTRATIVO", permission: "rsi:supervisar_gestion", source_refs: [874]}

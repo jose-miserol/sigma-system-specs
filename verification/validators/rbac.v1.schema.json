@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigma-system-specs.uneg.edu.ve/schemas/rbac.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "roles",
+    "agents",
+    "permissions",
+    "grants",
+    "unmapped_actors"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "revision", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/role" }
+    },
+    "agents": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/agent" }
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/permission" }
+    },
+    "grants": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/grant" }
+    },
+    "unmapped_actors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/unmapped_actor" }
+    }
+  },
+  "$defs": {
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 1 }
+    },
+    "phase": { "enum": ["sprint0", "fase2"] },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "status", "phase", "source_refs"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ROLE_[A-Z_]+$",
+          "maxLength": 40
+        },
+        "type": { "const": "human" },
+        "status": { "enum": ["active", "blocked"] },
+        "phase": { "$ref": "#/$defs/phase" },
+        "source_refs": { "$ref": "#/$defs/source_refs" }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "phase", "source_refs"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z_]+$" },
+        "status": { "enum": ["active", "deferred"] },
+        "phase": { "$ref": "#/$defs/phase" },
+        "source_refs": { "$ref": "#/$defs/source_refs" }
+      }
+    },
+    "permission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operational_extension",
+        "status",
+        "phase",
+        "source_refs"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z_]+:[a-z0-9_]+$" },
+        "operational_extension": { "type": "boolean" },
+        "status": { "enum": ["active", "blocked"] },
+        "phase": { "$ref": "#/$defs/phase" },
+        "source_refs": { "$ref": "#/$defs/source_refs" }
+      }
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "permission", "source_refs"],
+      "properties": {
+        "role": { "type": "string", "pattern": "^ROLE_[A-Z_]+$" },
+        "permission": { "type": "string", "pattern": "^[a-z_]+:[a-z0-9_]+$" },
+        "source_refs": { "$ref": "#/$defs/source_refs" },
+        "regime": { "enum": ["comun", "ascenso", "oposicion"] },
+        "applies_to": { "enum": ["Ambos", "Presidente"] }
+      },
+      "dependentRequired": {
+        "regime": ["applies_to"],
+        "applies_to": ["regime"]
+      }
+    },
+    "unmapped_actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "reason", "source_refs"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "pattern": "^[a-z_]+$" },
+        "source_refs": { "$ref": "#/$defs/source_refs" }
+      }
+    }
+  }
+}
