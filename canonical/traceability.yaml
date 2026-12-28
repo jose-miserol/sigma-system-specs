@@ -53,7 +53,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
     target_artifact: canonical/fsm.yaml
-    target_hash: 7dd0e412e85edd90f6a63f51e22bfbf7817d9e4155aa8603cc06813e3288ddde
+    target_hash: 35f123a2bbe062d963c6ba9c3ff55714c46c5ec10b6c2e6b14f1fb846ae957c5
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_efsm.py

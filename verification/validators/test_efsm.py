@@ -10,7 +10,9 @@ import pytest
 
 from verification.validators.check_efsm import (
     DEFAULT_FSM_PATH,
+    DEFAULT_MIGRATIONS_DIR,
     EfsmError,
+    load_sql_enums,
     load_yaml_strict,
     run_checks,
     validate_fsm_data,
@@ -48,7 +50,7 @@ def _transition(
 
 def test_real_canonical_fsm_passes() -> None:
     summary = run_checks(DEFAULT_FSM_PATH)
-    assert summary == {"ASC": 6, "CONV": 6, "INSC": 6}
+    assert summary == {"ASC": 37, "CONV": 15, "INSC": 25}
 
 
 def test_integer_enum_and_mutex_axioms_mece_pass() -> None:
@@ -85,8 +87,9 @@ def test_integer_enum_and_mutex_axioms_mece_pass() -> None:
 def test_rejects_overlapping_guards_even_with_same_target_state() -> None:
     data = _base_fsm()
     asc = data["machines"]["ASC"]
-    asc["transitions"][1]["guard_expression"] = "true"
-    asc["transitions"][1]["target_state"] = "EN_EVALUACION"
+    t_idx = next(i for i, t in enumerate(asc["transitions"]) if t["transition_id"] == "ASC-T04")
+    asc["transitions"][t_idx]["guard_expression"] = "true"
+    asc["transitions"][t_idx]["target_state"] = "EN_CONSEJO_ACADEMICO"
     with pytest.raises(EfsmError, match="solapadas"):
         validate_fsm_data(data)
 
@@ -94,7 +97,7 @@ def test_rejects_overlapping_guards_even_with_same_target_state() -> None:
 def test_rejects_incomplete_guard_coverage() -> None:
     data = _base_fsm()
     asc = data["machines"]["ASC"]
-    asc["transitions"] = [t for t in asc["transitions"] if t["transition_id"] != "ASC-T02"]
+    asc["transitions"] = [t for t in asc["transitions"] if t["transition_id"] != "ASC-T04"]
     with pytest.raises(EfsmError, match="cobertura incompleta"):
         validate_fsm_data(data)
 
@@ -105,7 +108,7 @@ def test_rejects_cycle_without_terminal_exit() -> None:
     asc["waiting_states"] = []
     asc["transitions"].extend(
         [
-            _transition("ASC-T90", "ASC", "EN_EVALUACION", "ENTRAR_BUCLE", "true", "TRAMPA_A"),
+            _transition("ASC-T90", "ASC", "CONSIGNADA", "ENTRAR_BUCLE", "true", "TRAMPA_A"),
             _transition("ASC-T91", "ASC", "TRAMPA_A", "CICLAR", "true", "TRAMPA_B"),
             _transition("ASC-T92", "ASC", "TRAMPA_B", "CICLAR", "true", "TRAMPA_A"),
         ]
@@ -117,7 +120,7 @@ def test_rejects_cycle_without_terminal_exit() -> None:
 def test_rejects_outgoing_transition_from_terminal_state() -> None:
     data = _base_fsm()
     data["machines"]["ASC"]["transitions"].append(
-        _transition("ASC-T99", "ASC", "APROBADA", "REABRIR", "true", "BORRADOR")
+        _transition("ASC-T99", "ASC", "ASCENSO_SANCIONADO", "REABRIR", "true", "BORRADOR")
     )
     with pytest.raises(EfsmError, match="terminales con transiciones salientes"):
         validate_fsm_data(data)
@@ -125,16 +128,13 @@ def test_rejects_outgoing_transition_from_terminal_state() -> None:
 
 def test_rejects_unreachable_declared_state() -> None:
     data = _base_fsm()
-    data["machines"]["ASC"]["states"] = [
-        "BORRADOR",
-        "EN_EVALUACION",
-        "APROBADA",
-        "RECHAZADA",
-        "EXPIRADA",
-        "CANCELADA",
-        "HUERFANO",
-    ]
-    data["machines"]["ASC"]["waiting_states"] = ["EN_EVALUACION"]
+    asc = data["machines"]["ASC"]
+    all_real = sorted(
+        {t["source_state"] for t in asc["transitions"]}
+        | {t["target_state"] for t in asc["transitions"]}
+    )
+    asc["states"] = [*all_real, "HUERFANO"]
+    asc["waiting_states"] = []
     with pytest.raises(EfsmError, match="inalcanzables"):
         validate_fsm_data(data)
 
@@ -142,16 +142,18 @@ def test_rejects_unreachable_declared_state() -> None:
 def test_rejects_waiting_state_missing_expiry_or_cancel() -> None:
     data = _base_fsm()
     asc = data["machines"]["ASC"]
-    asc["transitions"] = [t for t in asc["transitions"] if t["transition_id"] != "ASC-T05"]
-    with pytest.raises(EfsmError, match="salidas explícitas"):
+    asc["transitions"] = [
+        t
+        for t in asc["transitions"]
+        if not (t["source_state"] == "CONSIGNADA" and t["target_state"] == "DESISTIDA")
+    ]
+    with pytest.raises(EfsmError, match="salida explícita"):
         validate_fsm_data(data)
 
 
 def test_rejects_var_vs_var_comparison_and_undeclared_variable() -> None:
     data = _base_fsm()
-    data["machines"]["ASC"]["transitions"][0]["guard_expression"] = (
-        "aprobado = requisitos_completos"
-    )
+    data["machines"]["ASC"]["transitions"][0]["guard_expression"] = "aprobado = primer_intento"
     with pytest.raises(EfsmError, match="no lineal"):
         validate_fsm_data(data)
 
@@ -159,6 +161,22 @@ def test_rejects_var_vs_var_comparison_and_undeclared_variable() -> None:
     data2["machines"]["ASC"]["transitions"][0]["guard_expression"] = "variable_fantasma = true"
     with pytest.raises(EfsmError, match="no declarada"):
         validate_fsm_data(data2)
+
+
+def test_rejects_sql_enum_drift() -> None:
+    data = _base_fsm()
+    sql_enums = load_sql_enums(DEFAULT_MIGRATIONS_DIR)
+    assert validate_fsm_data(data, sql_enums=sql_enums) == {"ASC": 37, "CONV": 15, "INSC": 25}
+
+    bad_enums = {k: set(v) for k, v in sql_enums.items()}
+    bad_enums["estado_solicitud_ascenso"].discard("CONSIGNADA")
+    with pytest.raises(EfsmError, match="desalineación entre fsm.yaml y enum SQL"):
+        validate_fsm_data(data, sql_enums=bad_enums)
+
+    missing_enums = {k: set(v) for k, v in sql_enums.items()}
+    missing_enums["estado_concurso_oposicion"].add("ESTADO_NO_MODELADO")
+    with pytest.raises(EfsmError, match="desalineación entre fsm.yaml y enum SQL"):
+        validate_fsm_data(data, sql_enums=missing_enums)
 
 
 def test_rejects_duplicate_yaml_keys_and_missing_tuple_field(tmp_path: Path) -> None:
