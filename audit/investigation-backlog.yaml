@@ -1,0 +1,226 @@
+schema_version: "1.0"
+repository: "sigma-system-specs"
+tickets:
+  - ticket_id: "INV-01"
+    title: "Límite de convocatorias de defensa y unicidad de veredicto por defensa"
+    evidence_status: "HYPOTHESIS"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "Restricción numero_convocatoria in (1, 2) en defensa con veredicto.id_defensa UNIQUE RESTRICT."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "2200-2232"
+        detail: "Table defensa fija ck_defensa_convocatoria_1_2 y Table veredicto declara id_defensa unique."
+    normative_refs: ["REG-RPA-ART-067", "REG-RCO-ART-022"]
+    linked_decision_ids: ["DEC-05"]
+    required_verification: "Comprobar normativamente en RPA Art. 67 PU y RCO Art. 22 PU si CON_LUGAR o diferimientos abren una tercera convocatoria en el mismo trabajo o una nueva instancia procedimental."
+  - ticket_id: "INV-02"
+    title: "Unicidad 1:1 de jurado por trabajo de mérito ante anulación por vicio"
+    evidence_status: "HYPOTHESIS"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "jurado.id_trabajo_merito está declarado UNIQUE con RESTRICT en el modelo heredado."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "2126-2145"
+        detail: "Table jurado declara id_trabajo_merito uuid [not null, unique] como relación 1:1."
+    normative_refs: ["REG-RPA-ART-058", "REG-RCO-ART-019"]
+    linked_decision_ids: ["DEC-06"]
+    required_verification: "Determinar si anular un jurado viciado exige versionar jurado sobre el mismo trabajo o gestionar reapertura preservando la composición histórica."
+  - ticket_id: "INV-03"
+    title: "Plazo de nueva convocatoria de defensa frente a transición de devolución en FSM"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "RPA Art. 63 fija nueva convocatoria dentro del mes siguiente a la primera, mientras la FSM declarada solo permite devolución desde EN_REVISION_JURADO."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-ux-api.md"
+        lines: "359-364"
+        detail: "Endpoints de revisión, defensas y devoluciones-mejoras bajo /api/v1/jurados/ascenso/{juradoId}."
+      - file: "docs/normativa/baseline/sigma-ux-api.md"
+        lines: "578-583"
+        detail: "Estados y transición JURADO_DESIGNADO -> EN_REVISION_JURADO en la máquina de estados de ascenso."
+    normative_refs: ["REG-RPA-ART-061", "REG-RPA-ART-063"]
+    linked_decision_ids: ["DEC-11"]
+    required_verification: "Realizar lectura íntegra de RPA Arts. 61 y 63; ante silencio normativo, documentar en DEC-* sin inventar reglas nuevas."
+  - ticket_id: "INV-04"
+    title: "Semántica temporal de ck_defensa_post_anuncio_7d con AT TIME ZONE en PostgreSQL 15"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "ck_defensa_post_anuncio_7d emplea AT TIME ZONE 'America/Caracas' sobre la tabla compartida defensa."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "2221-2225"
+        detail: "Restricción ck_defensa_post_anuncio_7d sobre fecha_hora_programada at time zone 'America/Caracas'."
+    normative_refs: ["REG-RCO-ART-018", "REG-ICO-NOR-018"]
+    linked_decision_ids: []
+    required_verification: "Reproducir en PostgreSQL 15 fijado (incluyendo pg_dump y pg_restore), contrastar RCO Art. 18 e ICO Norma 18 y especificar la semántica temporal exacta antes de rediseñar el control."
+  - ticket_id: "INV-05"
+    title: "Cobertura de rutas CRUD para catálogos, persona y rol_sistema en HU-TR-09"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "HU-TR-09 solicita mantenimiento de catálogos y persona, sin rutas CRUD correspondientes ni listado de rol_sistema en sigma-ux-api.md."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-epicas.md"
+        lines: "159-165"
+        detail: "Definición de HU-TR-09 para carga inicial y mantenimiento de catálogos académicos, estructura organizativa y expedientes."
+    normative_refs: []
+    linked_decision_ids: []
+    required_verification: "Confirmar alcance de HU-TR-09, descartar cobertura por otra operación o carga externa documentada y demostrar impacto concreto en criterios de aceptación."
+  - ticket_id: "INV-06"
+    title: "Obligatoriedad de fecha_grado en titulo_academico frente a tesis en trabajo_merito"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "titulo_academico.fecha_grado es NOT NULL y trabajo_merito exige id_titulo_academico NOT NULL para tesis o trabajos de grado."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "1074-1080"
+        detail: "Table titulo_academico declara fecha_grado date [not null]."
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "2029-2059"
+        detail: "Table trabajo_merito exige ck_trabajo_modalidad_titulo sobre id_titulo_academico."
+    normative_refs: ["REG-RPA-ART-040", "REG-RPA-ART-048", "REG-RPA-ART-055", "REG-RCO-ART-013"]
+    linked_decision_ids: ["DEC-12"]
+    required_verification: "Contrastar nulabilidad condicional de fecha_grado frente al registro separado del acta aprobatoria de tesis contra RPA Arts. 40 P2, 48 PU, 55 P1 y RCO Art. 13 P3."
+  - ticket_id: "INV-07"
+    title: "Ausencia de horas asignadas para cálculo de equivalencia TCV en RPA Art. 14"
+    evidence_status: "HYPOTHESIS"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "RPA Art. 14 fija Tiempo Convencional hasta siete horas semanales, pero contrato_academico e historial_dedicacion no almacenan horas asignadas."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "1351-1415"
+        detail: "Definiciones de Table contrato_academico y Table historial_dedicacion sin columna de horas asignadas."
+    normative_refs: ["REG-RPA-ART-014", "REG-RPA-ART-033", "REG-RPA-ART-049", "REG-RPA-ART-050", "REG-RPA-ART-051", "REG-RPA-ART-052"]
+    linked_decision_ids: ["DEC-22"]
+    required_verification: "Confirmar con la UNEG el método oficial de equivalencia para Medio Tiempo y Tiempo Convencional antes de decidir si las horas se persisten o se derivan."
+  - ticket_id: "INV-08"
+    title: "Modelado de rutas de ascenso con solo {tramiteId} ante segundo intento"
+    evidence_status: "HYPOTHESIS"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "Rutas de ascenso (/veredicto, /mejoras, /recusaciones, /impugnaciones) usan solo {tramiteId} pese al segundo intento previsto en RPA Art. 68."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-ux-api.md"
+        lines: "272-280"
+        detail: "Endpoints de recusaciones, mejoras, veredicto e impugnaciones indexados únicamente por {tramiteId}."
+    normative_refs: ["REG-RPA-ART-068", "REG-RPA-ART-069"]
+    linked_decision_ids: ["DEC-09"]
+    required_verification: "Auditar el modelo completo de recursos del segundo intento de ascenso antes de rediseñar las rutas de la interfaz de programación."
+  - ticket_id: "INV-09"
+    title: "Cierre de falta_disciplinaria como DESESTIMADA o PRESCRITA sin endpoint en §3.10"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "HU-OPO-20D contempla cierre de falta_disciplinaria como DESESTIMADA o PRESCRITA sin endpoint declarado en sigma-ux-api.md §3.10."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-epicas.md"
+        lines: "1162-1170"
+        detail: "Historia HU-OPO-20D sobre archivo de resoluciones, prescripción y desestimación disciplinaria."
+    normative_refs: ["REG-RPA-ART-173", "REG-RPA-ART-178", "REG-RPA-ART-196"]
+    linked_decision_ids: ["DEC-04"]
+    required_verification: "Contrastar competencias del órgano decisor bajo RPA Capítulo XIII (Arts. 173 a 196) y confirmar la frontera externa disciplinaria."
+  - ticket_id: "INV-10"
+    title: "Clasificación en Fase 2 de ROLE_SECRETARIO y ROLE_SECRETARIA_ACTAS frente a actos CU"
+    evidence_status: "HYPOTHESIS"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "ROLE_SECRETARIO y ROLE_SECRETARIA_ACTAS figuran en Fase 2 aunque firman o emiten resoluciones del Consejo Universitario y RPA Art. 35.4 cita certificaciones de Secretaría."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-roles-y-permisos.md"
+        lines: "66-67"
+        detail: "Listado de ROLE_SECRETARIO y ROLE_SECRETARIA_ACTAS asociados a RSI y actos del Consejo Universitario."
+      - file: "docs/normativa/baseline/sigma-roles-y-permisos.md"
+        lines: "884-905"
+        detail: "Especificación detallada de ROLE_SECRETARIO y ROLE_SECRETARIA_ACTAS en la línea base."
+    normative_refs: ["REG-RPA-ART-035"]
+    linked_decision_ids: []
+    required_verification: "Distinguir la formalidad documental externa de la necesidad real de permisos operativos dentro de Sprint 0."
+  - ticket_id: "INV-11"
+    title: "Control de aprobación 4-eyes en revocación de roles críticos sin soporte en usuario_rol"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "sigma-ux-api.md §3.11 exige aprobación 4-eyes en revocación de roles críticos sin estructura de solicitud y aprobación en usuario_rol."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-ux-api.md"
+        lines: "444-457"
+        detail: "Sección 3.11 con endpoints de asignación, aprobación y revocación de roles de usuario."
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "2799-2815"
+        detail: "Table usuario_rol en el modelo heredado sin entidad separada de solicitud de revocación."
+    normative_refs: []
+    linked_decision_ids: ["DEC-20"]
+    required_verification: "Verificar si el control 4-eyes es mandato normativo o extensión operativa y, de mantenerse, diseñar conjuntamente la entidad en migraciones, esquema y OpenAPI."
+  - ticket_id: "INV-12"
+    title: "Ausencia de autoridad sustituta cuando el evaluado en RPA Art. 82 es Jefe de Departamento"
+    evidence_status: "HYPOTHESIS"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "ck_eval_acad_jefe_distinto prohíbe autoevaluación del Jefe de Departamento bajo RPA Art. 82 sin definir autoridad sustituta."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "1560-1564"
+        detail: "Restricción ck_eval_acad_jefe_distinto que exige id_persona_jefe_departamento distinto de id_persona."
+    normative_refs: ["REG-RPA-ART-082"]
+    linked_decision_ids: ["DEC-21"]
+    required_verification: "Elevar consulta institucional DEC-21 a la UNEG; prohibido asignar competencia sustituta al Vicerrectorado Académico sin respaldo normativo."
+  - ticket_id: "INV-13"
+    title: "Desfase de conteos de permisos, historias y aristas EFSM en sigma-ux-api.md §8"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "Desfase entre sigma-ux-api.md §8 (181 permisos, 47 historias, 31/16/22 aristas) frente a sigma-roles-y-permisos.md, sigma-epicas.md y sigma-ux-api.md §6 (188 permisos, 54 historias, 40/18/28 aristas)."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-ux-api.md"
+        lines: "793-803"
+        detail: "Tabla de verificación de cobertura integral en §8 con conteos desfasados frente a §6."
+    normative_refs: []
+    linked_decision_ids: []
+    required_verification: "Reconciliar mediante check_referential_integrity.py al construir las fuentes canónicas y sustituir tablas manuales por vistas generadas con generate_docs.py."
+  - ticket_id: "INV-14"
+    title: "Divergencia entre rag:gestionar_colecciones y rag:aprobar_coleccion en colección normativa"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "Nota en sigma-datamodel.dbml sobre coleccion_normativa menciona rag:gestionar_colecciones frente a rag:aprobar_coleccion en sigma-roles-y-permisos.md y sigma-ux-api.md."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-datamodel.dbml"
+        lines: "2907-2935"
+        detail: "Table coleccion_normativa y notas operativas sobre permisos de gestión y aprobación."
+    normative_refs: []
+    linked_decision_ids: ["DEC-18"]
+    required_verification: "Verificar si corresponden a dos permisos separados por segregación de funciones o a un alias duplicado, sin colapsar controles SoD antes de verificar."
+  - ticket_id: "INV-15"
+    title: "Discrepancias en matrices §8.1 y §8.4 de sigma-roles-y-permisos.md"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "Discrepancias señaladas en matrices sigma-roles-y-permisos.md §8.1 (Consejo Universitario en RPA Art. 93.4) y §8.4 (ROLE_AUXILIAR_ACADEMICO)."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-roles-y-permisos.md"
+        lines: "224-232"
+        detail: "Definición de permisos de ROLE_AUXILIAR_ACADEMICO."
+      - file: "docs/normativa/baseline/sigma-roles-y-permisos.md"
+        lines: "982-990"
+        detail: "Inicio de matriz §8.1 sobre proceso de ingreso al escalafón."
+    normative_refs: ["REG-RPA-ART-076", "REG-RPA-ART-093"]
+    linked_decision_ids: []
+    required_verification: "Cotejar el cien por ciento de las celdas de §8.1 a §8.4 contra RPA, RCO e ICO para consolidar canonical/rbac.yaml y regenerar matrices con generate_docs.py."
+  - ticket_id: "INV-16"
+    title: "Relación M:N entre 25 consultas a la universidad y 13 parámetros institucionales P-01..P-13"
+    evidence_status: "OBSERVED"
+    severity: "PENDING_CALIBRATION"
+    auto_patch_authorized: false
+    baseline_observation: "sigma-epicas.md cita 25 consultas pendientes con la universidad y sigma-ux-api.md §7.7 enumera 13 parámetros institucionales (P-01 a P-13)."
+    reproducible_evidence:
+      - file: "docs/normativa/baseline/sigma-ux-api.md"
+        lines: "771-790"
+        detail: "Catálogo de los 13 parámetros institucionales P-01 a P-13 en §7.7."
+    normative_refs: []
+    linked_decision_ids: ["DEC-01", "DEC-02", "DEC-20"]
+    required_verification: "Consolidar el inventario deduplicado de decisiones institucionales DEC-* y formalizar su relación muchos a muchos con los parámetros técnicos."

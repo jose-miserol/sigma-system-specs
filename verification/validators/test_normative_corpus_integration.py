@@ -18,6 +18,7 @@ from verification.validators.check_institutional_decisions import (
 from verification.validators.check_institutional_decisions import (
     load_yaml_strict as load_decisions_yaml_strict,
 )
+from verification.validators.check_investigation_backlog import run_backlog_checks
 from verification.validators.check_normative_corpus import (
     NormativeCorpusError,
     load_yaml_strict,
@@ -90,6 +91,12 @@ def test_real_decisions_and_boundary_full_integrity() -> None:
     result = run_decisions_checks(REPO_ROOT, require_files=True, require_rule_cross_check=True)
     assert result["decisions"] == 22
     assert result["external_sources"] == 11
+
+
+def test_real_investigation_backlog_full_integrity() -> None:
+    """Valida el backlog real de investigaciones INV-01..INV-16 contra la línea base."""
+    result = run_backlog_checks(REPO_ROOT, require_file=True)
+    assert result == {"tickets": 16}
 
 
 # ════════════════════════════════════════════════
