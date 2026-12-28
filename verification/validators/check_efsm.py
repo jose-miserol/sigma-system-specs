@@ -12,6 +12,7 @@ Comprueba por cada máquina declarada (ASC, CONV, INSC):
 from __future__ import annotations
 
 import itertools
+import re
 import sys
 from collections import defaultdict, deque
 from pathlib import Path
@@ -29,9 +30,34 @@ from verification.validators.efsm_guards import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_FSM_PATH = REPO_ROOT / "canonical" / "fsm.yaml"
+DEFAULT_MIGRATIONS_DIR = REPO_ROOT / "canonical" / "migrations"
 REQUIRED_MACHINES = ("ASC", "CONV", "INSC")
 EXPIRY_STATES = frozenset({"EXPIRADA", "CANCELADA"})
 MAX_DOMAIN_PRODUCT = 4096
+
+
+def load_sql_enums(migrations_dir: Path) -> dict[str, set[str]]:
+    """Extrae los valores de cada tipo ENUM definidos en canonical/migrations/*.sql."""
+    enums: dict[str, set[str]] = {}
+    if not migrations_dir.is_dir():
+        return enums
+    create_re = re.compile(
+        r'CREATE\s+TYPE\s+"?(?:[a-zA-Z0-9_]+\.)?([a-zA-Z0-9_]+)"?\s+AS\s+ENUM\s*\((.*?)\);',
+        re.S | re.I,
+    )
+    alter_re = re.compile(
+        r'ALTER\s+TYPE\s+"?(?:[a-zA-Z0-9_]+\.)?([a-zA-Z0-9_]+)"?\s+ADD\s+VALUE\s+'
+        r"(?:IF\s+NOT\s+EXISTS\s+)?'([^']+)'",
+        re.I,
+    )
+    for sql_file in sorted(migrations_dir.glob("*.sql")):
+        text = sql_file.read_text(encoding="utf-8")
+        for m in create_re.finditer(text):
+            enums[m.group(1)] = set(re.findall(r"'([^']+)'", m.group(2)))
+        for m in alter_re.finditer(text):
+            enums.setdefault(m.group(1), set()).add(m.group(2))
+    return enums
+
 
 TRANSITION_FIELDS: dict[str, tuple[type, ...]] = {
     "transition_id": (str,),
@@ -139,14 +165,27 @@ def _validate_machine_structure(
         if not isinstance(waiting, list):
             raise EfsmError(f"{name}: 'waiting_states' debe ser una lista")
         waiting_set = set(waiting)
-    for wstate in sorted(waiting_set):
-        targets = {t["target_state"] for t in transitions if t["source_state"] == wstate}
-        missing = EXPIRY_STATES - targets
-        if missing:
-            raise EfsmError(
-                f"{name}: estado de espera '{wstate}' sin salidas explícitas hacia "
-                f"{sorted(missing)}"
-            )
+    raw_expiry = m.get("expiry_exit_states")
+    if raw_expiry is not None:
+        if not isinstance(raw_expiry, list) or not raw_expiry:
+            raise EfsmError(f"{name}: 'expiry_exit_states' debe ser lista no vacía")
+        req_expiry = set(raw_expiry)
+        for wstate in sorted(waiting_set):
+            targets = {t["target_state"] for t in transitions if t["source_state"] == wstate}
+            if not (targets & req_expiry):
+                raise EfsmError(
+                    f"{name}: estado de espera '{wstate}' sin salida explícita hacia "
+                    f"ningún estado de cierre/expiración {sorted(req_expiry)}"
+                )
+    else:
+        for wstate in sorted(waiting_set):
+            targets = {t["target_state"] for t in transitions if t["source_state"] == wstate}
+            missing = EXPIRY_STATES - targets
+            if missing:
+                raise EfsmError(
+                    f"{name}: estado de espera '{wstate}' sin salidas explícitas hacia "
+                    f"{sorted(missing)}"
+                )
     return all_states, terminal_set, transitions
 
 
@@ -244,7 +283,9 @@ def _validate_mece_and_graph(
         )
 
 
-def validate_fsm_data(data: dict[str, Any]) -> dict[str, int]:
+def validate_fsm_data(
+    data: dict[str, Any], *, sql_enums: dict[str, set[str]] | None = None
+) -> dict[str, int]:
     machines = data.get("machines")
     if not isinstance(machines, dict) or not machines:
         raise EfsmError("canonical/fsm.yaml debe declarar mapeo no vacío 'machines'")
@@ -256,13 +297,33 @@ def validate_fsm_data(data: dict[str, Any]) -> dict[str, int]:
         if not isinstance(machine, dict):
             raise EfsmError(f"Máquina '{name}' debe ser un mapeo")
         all_states, terminal_set, transitions = _validate_machine_structure(name, machine)
+        state_enum = machine.get("state_enum")
+        if state_enum is not None and sql_enums is not None:
+            if state_enum not in sql_enums:
+                raise EfsmError(
+                    f"{name}: state_enum '{state_enum}' no existe en canonical/migrations/*.sql"
+                )
+            sql_vals = sql_enums[state_enum]
+            extra = sorted(all_states - sql_vals)
+            omitted = sorted(sql_vals - all_states)
+            if extra or omitted:
+                raise EfsmError(
+                    f"{name}: desalineación entre fsm.yaml y enum SQL '{state_enum}' "
+                    f"(inventados={extra}, omitidos={omitted})"
+                )
         _validate_mece_and_graph(name, machine, all_states, terminal_set, transitions)
         summary[name] = len(transitions)
     return summary
 
 
-def run_checks(fsm_path: Path = DEFAULT_FSM_PATH) -> dict[str, int]:
-    return validate_fsm_data(load_yaml_strict(fsm_path))
+def run_checks(
+    fsm_path: Path = DEFAULT_FSM_PATH,
+    migrations_dir: Path = DEFAULT_MIGRATIONS_DIR,
+) -> dict[str, int]:
+    return validate_fsm_data(
+        load_yaml_strict(fsm_path),
+        sql_enums=load_sql_enums(migrations_dir),
+    )
 
 
 def main() -> int:
