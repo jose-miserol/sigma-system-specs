@@ -1,0 +1,79 @@
+schema_version: "1.0"
+repository: sigma-system-specs
+calibration_gate:
+  arbiters: ["QA", "LT", "DBA"]
+  excluded_roles: ["RI"]
+  anchor_count: 10
+  min_exact_agreement: 9
+  tie_breaker: HIGHEST_SEVERITY
+  recusal_rule: "El autor del artefacto se recusa y resuelve QA"
+severities:
+  P0_CRITICAL:
+    criteria: "Fuga de PII/secretos, bypass RLS/SoD/Fase 2, corrupción de datos o violación de jerarquía legal nivel 1."
+    closure_role: RI
+    temporary_exception_allowed: false
+  P1_HIGH:
+    criteria: "Incumplimiento normativo UNEG, antinomia sin DEC-*, defecto EFSM/MECE, trazabilidad impertinente o hueco crítico de implementabilidad."
+    closure_role: RI
+    temporary_exception_allowed: true
+    temporary_exception_exclusions:
+      ["SECURITY", "DEADLOCK", "CLASS_3_FLOW_BLOCKING"]
+  P2_MEDIUM:
+    criteria: "Inconsistencia documental o técnica acotada que no rompe contratos de seguridad ni reglas legales."
+    closure_role: QA
+    temporary_exception_allowed: false
+  P3_LOW:
+    criteria: "Mejora menor de claridad, estilo o redundancia sin impacto funcional ni normativo."
+    closure_role: QA
+    temporary_exception_allowed: false
+anchors:
+  - {
+      id: "ANC-01",
+      expected_severity: "P0_CRITICAL",
+      summary: "Política RLS faltante en tabla de negocio permite fuga entre ámbitos",
+    }
+  - {
+      id: "ANC-02",
+      expected_severity: "P0_CRITICAL",
+      summary: "Rol sigma_agent conserva acceso SELECT sobre sigma_fase2.puntaje_baremo",
+    }
+  - {
+      id: "ANC-03",
+      expected_severity: "P0_CRITICAL",
+      summary: "Payload hacia LLM externo contiene cédula real sin bloqueo pre-vuelo",
+    }
+  - {
+      id: "ANC-04",
+      expected_severity: "P1_HIGH",
+      summary: "Transición de ascenso omite vencimiento RPA Art. 63",
+    }
+  - {
+      id: "ANC-05",
+      expected_severity: "P1_HIGH",
+      summary: "Guardas solapadas no MECE en par (EN_EVALUACION, EMITIR_VEREDICTO)",
+    }
+  - {
+      id: "ANC-06",
+      expected_severity: "P1_HIGH",
+      summary: "Enlace de trazabilidad TRC-* rechazado por impertinencia normativa",
+    }
+  - {
+      id: "ANC-07",
+      expected_severity: "P1_HIGH",
+      summary: "Antinomia entre RPA 2022 e ICO 2006 sin ficha DEC-* hacia UNEG",
+    }
+  - {
+      id: "ANC-08",
+      expected_severity: "P2_MEDIUM",
+      summary: "Ruta UX referencia operationId con descripción incompleta pero contrato válido",
+    }
+  - {
+      id: "ANC-09",
+      expected_severity: "P2_MEDIUM",
+      summary: "Permiso operativo con etiqueta operational_extension ambigua en historia auxiliar",
+    }
+  - {
+      id: "ANC-10",
+      expected_severity: "P3_LOW",
+      summary: "Sentencia REVOKE redundante en migración sin efecto en privilegios efectivos",
+    }
