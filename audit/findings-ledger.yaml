@@ -3090,7 +3090,7 @@ findings:
         exception_expiry_date:
         exception_approver:
   - finding_id: FND-2026-0057
-    state: CONFIRMED
+    state: CLOSED_VERIFIED
     severity: P1_HIGH
     evidence_class: STRUCTURAL
     evidence_status: CORROBORATED
@@ -3101,10 +3101,10 @@ findings:
       con operation_ids: [] y required_permissions: []."
     finding_author: RI-01
     corroboration_reviewer: QA-01
-    patch_author:
-    closure_reviewer:
-    remediation_pr:
-    closure_test_id:
+    patch_author: LT-01
+    closure_reviewer: RI-01
+    remediation_pr: fix/ux-routes-and-risk-register
+    closure_test_id: verification/validators/test_citations.py
     reopen_reason:
     is_deadlock_or_db_integrity: false
     decision_class: NOT_APPLICABLE
@@ -3136,6 +3136,30 @@ findings:
         event: CONFIRM_DIRECT
         actor: QA-01
         timestamp: "2026-12-28T16:56:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: CONFIRMED
+        new_state: IN_REMEDIATION
+        event: START_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T17:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: IN_REMEDIATION
+        new_state: REMEDIATED_PENDING_VERIFICATION
+        event: SUBMIT_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T17:11:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: REMEDIATED_PENDING_VERIFICATION
+        new_state: CLOSED_VERIFIED
+        event: VERIFY_CLOSE
+        actor: RI-01
+        timestamp: "2026-12-28T17:12:00Z"
         exception_granted_date:
         exception_expiry_date:
         exception_approver:
