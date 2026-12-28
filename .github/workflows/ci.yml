@@ -176,6 +176,52 @@ jobs:
           PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres PGDATABASE=sigma_test bash verification/pgtap/run_pgtap.sh
           EOF
 
+  qa-stage-1:
+    name: qa-stage-1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (SHA inmutable, sin persistir credenciales)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configurar Bun fijado por .bun-version (SHA inmutable)
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: ".bun-version"
+
+      - name: Instalar dependencias JS con lockfile congelado
+        run: bun install --frozen-lockfile
+
+      - name: Configurar uv (Python 3.12 + lockfile congelado)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Sincronizar entorno Python congelado
+        run: uv sync --frozen --group dev
+
+      - name: Validar contrato OpenAPI 3.1.0 con Redocly CLI
+        run: bunx redocly lint canonical/openapi.yaml
+
+      - name: Ejecutar SAST (Bandit) y SCA (pip-audit)
+        run: |
+          set -euo pipefail
+          uv run bandit -r verification/validators -x "verification/validators/test_*.py" -ll
+          uv run pip-audit --strict
+
+      - name: Ejecutar validadores deterministas y pruebas negativas QA-STAGE-1
+        run: |
+          set -euo pipefail
+          uv run ruff check verification/validators
+          uv run ruff format --check verification/validators
+          uv run python -X utf8 -m verification.validators.check_referential_integrity
+          uv run python -X utf8 -m verification.validators.check_efsm
+          uv run python -X utf8 -m verification.validators.generate_docs --check
+          uv run python -X utf8 -m verification.validators.check_citations
+          uv run pytest -q verification/validators/test_qa_stage1.py verification/validators/test_efsm.py verification/validators/test_citations.py verification/validators/test_generate_docs.py verification/validators/test_schemas.py verification/validators/test_schema_invariants.py verification/validators/test_referential_integrity.py
+
   sbom:
     name: sbom
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
