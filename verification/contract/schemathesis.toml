@@ -1,0 +1,13 @@
+# Configuración de Schemathesis v4 para TEST-INTEGRATION (Fase 7 · Tarea 7.1)
+# Uso: st run --seed <integer> --exclude-path-regex '^/api/v1/admin-rsi/' canonical/openapi.yaml --url <API_BASE_URL>
+
+[checks.not_a_server_error]
+enabled = true
+
+[checks.status_code_conformance]
+enabled = true
+
+[checks.negative_data_rejection]
+enabled = true
+# 11 códigos 4xx documentados (excluye 412 cubierto de forma determinista por pytest con ETag/Idempotency-Key)
+expected-statuses = ["400", "401", "403", "404", "405", "409", "413", "415", "422", "428", "429"]
