@@ -82,7 +82,13 @@ tickets:
       - file: "docs/normativa/baseline/sigma-datamodel.dbml"
         lines: "2029-2059"
         detail: "Table trabajo_merito exige ck_trabajo_modalidad_titulo sobre id_titulo_academico."
-    normative_refs: ["REG-RPA-ART-040", "REG-RPA-ART-048", "REG-RPA-ART-055", "REG-RCO-ART-013"]
+    normative_refs:
+      [
+        "REG-RPA-ART-040",
+        "REG-RPA-ART-048",
+        "REG-RPA-ART-055",
+        "REG-RCO-ART-013",
+      ]
     linked_decision_ids: ["DEC-12"]
     required_verification: "Contrastar nulabilidad condicional de fecha_grado frente al registro separado del acta aprobatoria de tesis contra RPA Arts. 40 P2, 48 PU, 55 P1 y RCO Art. 13 P3."
   - ticket_id: "INV-07"
@@ -95,7 +101,15 @@ tickets:
       - file: "docs/normativa/baseline/sigma-datamodel.dbml"
         lines: "1351-1415"
         detail: "Definiciones de Table contrato_academico y Table historial_dedicacion sin columna de horas asignadas."
-    normative_refs: ["REG-RPA-ART-014", "REG-RPA-ART-033", "REG-RPA-ART-049", "REG-RPA-ART-050", "REG-RPA-ART-051", "REG-RPA-ART-052"]
+    normative_refs:
+      [
+        "REG-RPA-ART-014",
+        "REG-RPA-ART-033",
+        "REG-RPA-ART-049",
+        "REG-RPA-ART-050",
+        "REG-RPA-ART-051",
+        "REG-RPA-ART-052",
+      ]
     linked_decision_ids: ["DEC-22"]
     required_verification: "Confirmar con la UNEG el método oficial de equivalencia para Medio Tiempo y Tiempo Convencional antes de decidir si las horas se persisten o se derivan."
   - ticket_id: "INV-08"
