@@ -347,6 +347,24 @@ Enum causal_falta {
   REPROBACION_CONCURSO_OPOSICION [note: 'Falta muy grave (RPA Arts. 44 y 169.11)']
   USO_INDEBIDO_O_NO_REINTEGRO_PERMISO [note: 'Falta grave por desvío de finalidad o mora > 15 d.h. (RPA Arts. 152, 154, 170.5, 170.7)']
   OTRA [note: 'Otras causales RPA Arts. 169-171 gestionadas fuera de SIGMA']
+  VIOLACION_PRINCIPIOS_CONSTITUCIONALES [note: 'Falta muy grave (RPA Art. 169)']
+  ALTERACION_ORDEN_ACADEMICO [note: 'Falta muy grave (RPA Art. 169)']
+  FALSIFICACION_DOCUMENTAL [note: 'Falta muy grave (RPA Art. 169)']
+  PLAGIO_ACADEMICO [note: 'Falta muy grave (RPA Art. 169)']
+  USURPACION_FUNCIONES [note: 'Falta muy grave (RPA Art. 169)']
+  ACOSO_O_DISCRIMINACION [note: 'Falta muy grave (RPA Art. 169)']
+  CORRUPCION_O_SOBORNO [note: 'Falta muy grave (RPA Art. 169)']
+  DANO_INTENCIONAL_PATRIMONIO [note: 'Falta muy grave (RPA Art. 169)']
+  ABANDONO_INJUSTIFICADO_CARGO [note: 'Falta muy grave (RPA Art. 169)']
+  CONDENA_PENAL_FIRME [note: 'Falta muy grave (RPA Art. 169)']
+  REINCIDENCIA_FALTA_GRAVE [note: 'Falta muy grave (RPA Art. 169)']
+  TRES_AMONESTACIONES_EN_UN_ANO [note: 'Falta grave (RPA Art. 170.3)']
+  NEGLIGENCIA_FUNCIONES [note: 'Falta grave (RPA Art. 170.4)']
+  PERJUICIO_BIENES_INSTITUCIONALES [note: 'Falta grave (RPA Art. 170.6)']
+  INCUMPLIMIENTO_OBLIGACIONES_ELECTORALES [note: 'Falta grave (RPA Art. 170.8)']
+  DOS_FALTAS_LEVES [note: 'Falta grave (RPA Art. 170.10)']
+  INASISTENCIA_INJUSTIFICADA_ACTOS [note: 'Falta leve (RPA Art. 171.1)']
+  COMPORTAMIENTO_CONTRARIO_DISCIPLINA [note: 'Falta leve (RPA Art. 171.2)']
 }
 
 Enum estado_expediente_disciplinario {
@@ -370,6 +388,8 @@ Enum tipo_tramite {
   APERTURA_CONCURSO_OPOSICION [note: 'Convocatoria de cargo ordinario regida por RPA Arts. 36-38 e ICO']
   INSCRIPCION_CONCURSO [note: 'Postulación individual de contratado/auxiliar a concurso de oposición (ICO Norma 9)']
   SOLICITUD_PERSONAL_ADMINISTRATIVO [note: 'Cobertura de vacante RAC por ascenso interno preferente o ingreso (RSI y MDC)']
+  TRASLADO [note: 'Traslado de profesor ordinario desde otra IES (RPA Art. 35)']
+  EXPEDIENTE_DISCIPLINARIO [note: 'Plazos de expediente disciplinario (RPA Arts. 179, 185, 186)']
 }
 
 Enum tipo_proceso_elegibilidad {
@@ -1159,6 +1179,7 @@ Table experiencia_laboral {
   fecha_fin date [null, note: 'Fin de labores; nulo si continúa activo externamente']
   uri_constancia varchar(500) [null, note: 'Constancia laboral o certificación de Secretaría (RPA Art. 35.4; RSI-Recl. 11)']
   verificado boolean [not null, default: false, note: 'Verificación de referencias laborales (RSI-Recl. Norma 11)']
+  prestigio_universitario_verificado boolean [not null, default: false, note: 'Verificación de institución universitaria de reconocido prestigio para extranjeros (RPA Art. 75)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1360,6 +1381,7 @@ Table contrato_academico {
   fecha_inicio date [not null, note: 'Fecha de inicio del contrato firmado antes de incorporarse (RPA Art. 20 P3)']
   fecha_fin date [not null, note: 'Duración máxima de 1 año (RPA Art. 20) o cierre del ejercicio fiscal en curso en NECESIDAD_IMPOSTERGABLE (RPA Art. 27 PU)']
   es_renovacion boolean [not null, default: false, note: 'Renovación anual en octubre sujeta a evaluación de desempeño (RPA Art. 20 P2)']
+  monto_remuneracion decimal(12,2) [null, note: 'Remuneración fijada conforme a categoría y dedicación (RPA Art. 72)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1475,6 +1497,9 @@ Table plan_formacion {
   fecha_fin_prevista date [not null, note: 'Meta temporal del plan']
   objetivos text [not null, note: 'Metas formativas concertadas con el Tutor y el Departamento (RPA Arts. 26 PU, 94-95)']
   estado estado_plan_formacion [not null, default: 'BORRADOR', note: 'Inicia en BORRADOR al formularlo el Profesor-Tutor y pasa a VIGENTE tras aprobación formal del CAD (RPA Arts. 26 PU, 40 y 98)']
+  meses_compromiso_servicio smallint [null, note: 'Compromiso de servicio por el doble del tiempo financiado (RPA Art. 99 PU)']
+  requiere_resarcimiento boolean [not null, default: false, note: 'Obligación de resarcimiento si incumple compromiso (RPA Art. 99 PU)']
+  medidas_facilitacion text [null, note: 'Medidas institucionales de facilitación y aplicación posterior (RPA Art. 96)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1598,6 +1623,7 @@ Table evaluacion_desempeno_detalle {
   calificacion decimal(4,2) [not null, note: 'Calificación definitiva en escala del 1 al 10 (RPA Art. 84)']
   ponderacion decimal(5,2) [not null, note: 'Peso porcentual fijado por CA y CU (RPA Art. 84)']
   observacion varchar(300) [null, note: 'Apreciación cualitativa de la dimensión']
+  horas_carga_semanal decimal(5,2) [null, note: 'Horas semanales asignadas en carga académica DE/TC (RPA Art. 15)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1671,6 +1697,7 @@ Table permiso_licencia {
   instancia_otorgante instancia_otorgante_permiso [not null, note: 'Competencia según duración o no remuneración (RPA Arts. 145 y 149 [2004: 144, 148])']
   tiene_visto_bueno_unidad boolean [null, note: 'Constancia de visto bueno de la Coordinación de Proyecto o Dirección Académico-Administrativa donde el profesor presta servicios (RPA Art. 145 PU, pág. 47)']
   es_prorroga boolean [not null, default: false, note: 'Prórroga concedida por el mismo órgano dentro de su límite (RPA Art. 150)']
+  horas_semanales_externas smallint [null, note: 'Horas semanales externas remuneradas bajo tope total <= 40 h (RPA Art. 12 P2-P3)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1723,6 +1750,10 @@ Table falta_disciplinaria {
   fecha_conocimiento date [not null, note: 'Inicia cómputo de prescripción anual salvo patrimonio nacional (RPA Art. 174 [2004: 173])']
   contra_patrimonio_nacional boolean [not null, default: false, note: 'Imprescriptible según RPA Art. 174 PU']
   estado_expediente estado_expediente_disciplinario [not null, default: 'DETECTADA', note: 'La instrucción formal (RPA Arts. 175-191) ocurre fuera de SIGMA']
+  fecha_acuerdo_apertura date [null, note: 'Fecha del acuerdo de apertura del expediente disciplinario (RPA Art. 179)']
+  separacion_cautelar_activa boolean [not null, default: false, note: 'Indica separación cautelar vigente (RPA Art. 189)']
+  separacion_cautelar_hasta date [null, note: 'Fecha tope de duración estrictamente necesaria (RPA Art. 189)']
+  funciones_reasignadas varchar(300) [null, note: 'Funciones administrativas o académicas reasignadas (RPA Art. 189)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1740,6 +1771,7 @@ Table sancion_disciplinaria {
   fecha_inicio date [not null, note: 'Efectiva desde notificación al profesor (RPA Art. 187)']
   fecha_fin date [null, note: 'Obligatoria en SUSPENSION (1 período lectivo a 3 años sin sueldo, no computable en antigüedad, RPA Art. 172.b)']
   notificada_otras_ies boolean [not null, default: false, note: 'Obligatorio en caso de DESTITUCION o renuncia durante proceso (RPA Arts. 172 P1 y 173 PU)']
+  circunstancias_atenuantes_agravantes text [null, note: 'Circunstancias atenuantes o agravantes valoradas (RPA Art. 195)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1805,6 +1837,7 @@ Table tramite {
   fecha_apertura timestamptz [not null, default: `now()`, note: 'Inicio formal del trámite']
   fecha_cierre timestamptz [null, note: 'Cierre por sanción definitiva, negativa o desistimiento']
   observacion varchar(400) [null, note: 'Anotaciones generales del expediente']
+  recaudos_traslado_completos boolean [not null, default: false, note: 'Verificación de los 6 recaudos de traslado (RPA Art. 35)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -3057,6 +3090,8 @@ Table notificacion {
   cuerpo text [not null, note: 'Contenido íntegro enviado']
   fecha_envio timestamptz [not null, default: `now()`, note: 'Fecha y hora de despacho y clave de partición mensual PG15+']
   fecha_lectura_o_entrega timestamptz [null, note: 'Confirmación de lectura o firma de boleta/acuse (RPA Art. 192.2)']
+  id_falta_disciplinaria uuid [null, note: 'FK opcional hacia falta_disciplinaria para boletas y carteles (RPA Arts. 192-193)']
+  numero_cartel smallint [null, note: 'Número de cartel publicado (1..3 en 15 d.h., RPA Art. 192 PU)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -3509,3 +3544,4 @@ TableGroup m10_seguridad_multiagente_rag_plazos [note: 'RBAC completo con scopin
   auditoria_cambio
   transicion_estado_permitida
 }
+Ref fk_notificacion_falta_disciplinaria: notificacion.id_falta_disciplinaria > falta_disciplinaria.id_falta_disciplinaria
