@@ -24,6 +24,7 @@ from verification.validators.check_normative_corpus import (
     load_yaml_strict,
     run_corpus_checks,
 )
+from verification.validators.check_uneg_dossier import run_dossier_checks
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = REPO_ROOT / "docs" / "normativa" / "rule-catalog.yaml"
@@ -97,6 +98,17 @@ def test_real_investigation_backlog_full_integrity() -> None:
     """Valida el backlog real de investigaciones INV-01..INV-16 contra la línea base."""
     result = run_backlog_checks(REPO_ROOT, require_file=True)
     assert result == {"tickets": 16}
+
+
+def test_real_uneg_consultation_dossier_full_integrity() -> None:
+    """Valida el dossier temprano UNEG real contra decisiones y frontera externa."""
+    result = run_dossier_checks(REPO_ROOT, require_file=True)
+    assert result == {
+        "class3_blocking": 13,
+        "class2_provisional": 8,
+        "class1_neutral": 1,
+        "external_sources": 11,
+    }
 
 
 # ════════════════════════════════════════════════
