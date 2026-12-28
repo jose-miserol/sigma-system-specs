@@ -1,0 +1,210 @@
+repository: sigma-system-specs
+routes:
+  - operation_ids:
+      - postAscensos
+      - postAscensosTramiteidRecaudos
+      - postAscensosTramiteidConsignacion
+      - postAscensosTramiteidDesistimiento
+      - postAscensosTramiteidRecepcionArea
+      - postAscensosTramiteidTrabajos
+      - postAscensosTramiteidReintentoTrabajo
+      - postAscensosTramiteidTrabajosTrabajoidRecepcionDepartamento
+      - postAscensosTramiteidAcuerdoCad
+      - postAscensosTramiteidCandidatosJurado
+      - postAscensosTramiteidTerna
+      - postAscensosTramiteidJurado
+      - postAscensosTramiteidJuradoRatificacionOReemplazo
+      - postAscensosTramiteidJuradoRecusaciones
+      - postAscensosTramiteidMejoras
+    phase: sprint0
+    required_permissions:
+      - academico:refrendar_resolucion
+      - ascenso:apelar_forma
+      - ascenso:cargar_mejoras
+      - ascenso:consignar_nuevo_trabajo
+      - ascenso:consignar_trabajo
+      - ascenso:consultar_veredicto
+      - ascenso:defender_trabajo
+      - ascenso:emitir_acuerdo
+      - ascenso:iniciar_solicitud
+      - ascenso:proponer_terna
+      - ascenso:recibir_acta_elevar_cu
+      - ascenso:recibir_deposito_upp
+      - ascenso:recibir_jefatura_area
+      - ascenso:recibir_trabajo
+      - ascenso:recusar_jurado
+      - ascenso:registrar_depositos
+      - ascenso:reportar_demora_vra
+      - ascenso:sancionar_cu
+      - ascenso:verificar_depositos
+      - jurado:designar
+      - jurado:proponer_candidatos
+      - jurado:ratificar_o_reemplazar
+      - reglamento:resolver_no_previsto
+      - veredicto:recibir_rechazo_voto
+      - veredicto:resolver_impugnacion
+    route: /ascensos
+    title: Gestión de solicitudes de ascenso
+  - operation_ids: []
+    phase: sprint0
+    required_permissions: []
+    route: /oposicion/convocatorias
+    title: Convocatorias de concurso de oposición
+  - operation_ids:
+      - postInscripcionesOposicionInscripcionidRetiro
+      - postInscripcionesOposicionInscripcionidVerificacionArea
+      - postInscripcionesOposicionInscripcionidCandidatosJurado
+      - postInscripcionesOposicionInscripcionidJurado
+      - postInscripcionesOposicionInscripcionidTrabajos
+      - postInscripcionesOposicionInscripcionidJuradoRecusaciones
+      - postInscripcionesOposicionInscripcionidMejoras
+      - postInscripcionesOposicionInscripcionidDefensaPresentacion
+      - getInscripcionesOposicionInscripcionidVeredicto
+      - getInscripcionesOposicionInscripcionidActasCa
+      - postInscripcionesOposicionInscripcionidActasCaAcuse
+      - postInscripcionesOposicionInscripcionidImpugnaciones
+      - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidAcuseDepartamento
+      - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
+      - postInscripcionesOposicionInscripcionidDepositos
+    phase: sprint0
+    required_permissions:
+      - academico:refrendar_resolucion
+      - jurado:designar
+      - jurado:proponer_candidatos
+      - oposicion:apelar_forma
+      - oposicion:cargar_mejoras
+      - oposicion:consignar_trabajo
+      - oposicion:consultar_veredicto
+      - oposicion:defender_trabajo
+      - oposicion:depositar_ejemplares
+      - oposicion:elevar_cu
+      - oposicion:inscribirse
+      - oposicion:presentar_clasificadora
+      - oposicion:recibir_acta_deposito
+      - oposicion:recibir_impugnacion
+      - oposicion:recibir_inscripciones
+      - oposicion:recusar_jurado
+      - oposicion:sancionar_nombrar
+      - veredicto:recibir_rechazo_voto
+      - veredicto:resolver_impugnacion
+    route: /oposicion/inscripciones
+    title: Inscripciones en concurso de oposición
+  - operation_ids:
+      - getJuradosAscensoJuradoid
+      - getJuradosAscensoJuradoidTrabajo
+      - postJuradosAscensoJuradoidInicioRevision
+      - postJuradosAscensoJuradoidImpedimentos
+      - postJuradosAscensoJuradoidImposibilidades
+      - postJuradosAscensoJuradoidReasignacionPresidencia
+      - postJuradosAscensoJuradoidDefensas
+      - postJuradosAscensoJuradoidDevolucionesMejoras
+      - postJuradosAscensoJuradoidReconvocatoriaDefensa
+      - postJuradosAscensoJuradoidDefensasDefensaidEvaluacion
+      - postJuradosAscensoJuradoidVeredicto
+      - patchJuradosAscensoJuradoidVeredictoVotosMiVotoSalvado
+      - postJuradosAscensoJuradoidVeredictoActas
+      - getJuradosOposicionJuradoid
+      - postJuradosOposicionJuradoidAceptacionTutorNato
+    phase: sprint0
+    required_permissions:
+      - ascenso:devolver_mejoras
+      - ascenso:fijar_defensa
+      - ascenso:reasignar_presidencia
+      - ascenso:reconvocar_defensa
+      - ascenso:remitir_actas
+      - jurado:acceder_trabajo
+      - jurado:declarar_impedimento
+      - jurado:designar_suplente
+      - jurado:emitir_veredicto
+      - jurado:evaluar_defensa
+      - jurado:notificar_imposibilidad
+      - jurado:salvar_voto
+      - oposicion:fijar_defensa
+      - oposicion:integrar_jurado_nato
+      - oposicion:remitir_expediente_vra
+      - oposicion:sugerir_mejoras
+      - oposicion:verificar_admisibilidad
+    route: /jurados
+    title: Evaluación y defensas de jurados
+  - operation_ids:
+      - getExpedientesMiHistorico
+    phase: sprint0
+    required_permissions:
+      - expediente:consultar_historico
+    route: /expedientes
+    title: Consulta de expediente y escalafón
+  - operation_ids:
+      - getDisciplinaMisAvisos
+      - postDisciplinaDenunciasLeves
+      - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
+      - postDisciplinaExpedientesFaltadisciplinariaidApertura
+      - postDisciplinaExpedientesFaltadisciplinariaidInstructor
+      - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarSolicitud
+      - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarAcuerdo
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioApertura
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioPropuesta
+      - getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
+      - postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
+      - postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
+      - postDisciplinaExpedientesFaltadisciplinariaidSancion
+    phase: sprint0
+    required_permissions:
+      - disciplina:acordar_separacion
+      - disciplina:archivar_copia_sancion
+      - disciplina:cooperar_instruccion
+      - disciplina:custodiar_domicilio_sancion
+      - disciplina:decidir_reconsideracion
+      - disciplina:designar_instructor
+      - disciplina:emitir_informe_legal
+      - disciplina:evacuar_pruebas
+      - disciplina:formular_cargos
+      - disciplina:ordenar_apertura
+      - disciplina:proponer_responsabilidad
+      - disciplina:recibir_apelacion
+      - disciplina:recibir_aviso_previo
+      - disciplina:reportar_falta_leve
+      - disciplina:resolver_apelacion
+      - disciplina:sancionar_grave
+      - disciplina:sancionar_leve
+      - disciplina:solicitar_separacion
+      - disciplina:sustanciar_sumario
+    route: /disciplina
+    title: Expedientes disciplinarios
+  - operation_ids:
+      - getAdminUsuarios
+      - getAdminUsuariosUsuarioid
+      - postAdminUsuarios
+      - patchAdminUsuariosUsuarioid
+      - getAdminUsuariosUsuarioidRoles
+      - postAdminUsuariosUsuarioidRoles
+      - postAdminUsuariosUsuarioidRolesUsuariorolidAprobacion
+      - deleteAdminUsuariosUsuarioidRolesUsuariorolid
+      - deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
+      - getAdminReglasPlazo
+      - putAdminReglasPlazoReglaplazoid
+      - getAdminDiasNoHabiles
+      - postAdminDiasNoHabiles
+      - deleteAdminDiasNoHabilesDianohabilid
+      - getAdminColeccionesNormativas
+    phase: sprint0
+    required_permissions:
+      - auditoria:consultar_bitacora
+      - calendario:configurar_plazos
+      - rag:aprobar_coleccion
+      - rag:gestionar_colecciones
+      - rbac:gestionar_usuarios_roles
+    route: /admin/rbac
+    title: Administración RBAC y parámetros
+  - operation_ids:
+      - postHitlIntervencionesIntervencionidRespuesta
+    phase: sprint0
+    required_permissions:
+      - hitl:responder_intervencion
+    route: /hitl
+    title: Intervenciones humanas HITL
+schema_version: "1.0"
+source:
+  path: docs/normativa/baseline/sigma-ux-api.md
+  sha256: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675

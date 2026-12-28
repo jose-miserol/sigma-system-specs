@@ -9,6 +9,9 @@ import pytest
 
 from verification.validators.check_referential_integrity import (
     ReferentialIntegrityError,
+    _parse_dbml,
+    _parse_sql,
+    _read_text,
     run_checks,
 )
 
@@ -61,6 +64,48 @@ def _seed_mini_repo(tmp_path: Path) -> Path:
 
 def test_real_repository_passes_referential_integrity() -> None:
     run_checks(REPO_ROOT)
+    _, _, _, d_fks = _parse_dbml(_read_text(REPO_ROOT / "canonical/schema.dbml"))
+    _, _, _, s_fks = _parse_sql(sorted((REPO_ROOT / "canonical/migrations").glob("*.sql")))
+    assert len(d_fks) == 219
+    assert len(s_fks) == 219
+
+
+def test_rejects_composite_fk_drift(tmp_path: Path) -> None:
+    repo = _seed_mini_repo(tmp_path)
+    (repo / "canonical/schema.dbml").write_text(
+        "Enum estado_t {\n  ACTIVO\n}\n"
+        "Table padre {\n  id uuid [pk]\n  tipo varchar\n}\n"
+        "Table hijo {\n  id uuid [pk]\n  id_padre uuid\n  tipo varchar\n  estado estado_t\n}\n"
+        "Ref fk_comp: padre.(id, tipo) - hijo.(id_padre, tipo)\n",
+        encoding="utf-8",
+    )
+    (repo / "canonical/migrations/0001_init.sql").write_text(
+        f"{_HDR}BEGIN;\nSET LOCAL lock_timeout = '5s';\n"
+        "CREATE TYPE \"estado_t\" AS ENUM ('ACTIVO');\n"
+        'CREATE TABLE "padre" (\n  "id" uuid PRIMARY KEY,\n  "tipo" varchar\n);\n'
+        'CREATE TABLE "hijo" (\n'
+        '  "id" uuid PRIMARY KEY,\n  "id_padre" uuid,\n  "tipo" varchar,\n  "estado" estado_t\n);\n'
+        'ALTER TABLE "hijo" ADD CONSTRAINT "fk_comp" '
+        'FOREIGN KEY ("tipo", "id_padre") REFERENCES "padre" ("id", "tipo");\n'
+        "COMMIT;\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ReferentialIntegrityError, match="FK"):
+        run_checks(repo)
+
+
+def test_rejects_reversed_fk_direction(tmp_path: Path) -> None:
+    repo = _seed_mini_repo(tmp_path)
+    sql = repo / "canonical/migrations/0001_init.sql"
+    sql.write_text(
+        sql.read_text(encoding="utf-8").replace(
+            'ALTER TABLE "hijo" ADD FOREIGN KEY ("id_padre") REFERENCES "padre" ("id");',
+            'ALTER TABLE "padre" ADD FOREIGN KEY ("id") REFERENCES "hijo" ("id_padre");',
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ReferentialIntegrityError, match="FK"):
+        run_checks(repo)
 
 
 def test_mini_repo_passes_referential_integrity(tmp_path: Path) -> None:

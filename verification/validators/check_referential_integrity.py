@@ -21,9 +21,14 @@ _MIG_HDR_RE = re.compile(
     r"backward_compatible=(true|false) \| loss_risk=(LOW|MEDIUM|HIGH) \| recovery=\S+$"
 )
 _TYPE_NORM_MAP = {
-    "int": "integer", "int4": "integer", "int2": "smallint", "int8": "bigint",
-    "bool": "boolean", "timestamptz": "timestamptz",
-    "timestamp with time zone": "timestamptz", "character varying": "varchar",
+    "int": "integer",
+    "int4": "integer",
+    "int2": "smallint",
+    "int8": "bigint",
+    "bool": "boolean",
+    "timestamptz": "timestamptz",
+    "timestamp with time zone": "timestamptz",
+    "character varying": "varchar",
 }
 
 
@@ -57,7 +62,13 @@ def _split_blocks(text: str, keyword: str) -> list[tuple[str, str]]:
     return out
 
 
-_FkSet = set[frozenset[tuple[str, str]]]
+_FkEndpoint = tuple[str, tuple[str, ...]]
+_FkEntry = tuple[str, _FkEndpoint, _FkEndpoint]
+_FkSet = set[_FkEntry]
+
+
+def _norm_cols(raw: str) -> tuple[str, ...]:
+    return tuple(c.strip().strip('"') for c in raw.strip("()").split(",") if c.strip())
 
 
 def _parse_dbml(
@@ -95,9 +106,14 @@ def _parse_dbml(
         tables[tname] = cols
         pks[tname] = pk_set
     for m in re.finditer(
-        r"^\s*Ref(?:\s+\w+)?:\s*(\w+)\.(\w+)\s*[-<>]+\s*(\w+)\.(\w+)", text, re.MULTILINE
+        r"^\s*Ref(?:\s+(\w+))?:\s*(\w+)\.(\([^)]+\)|\w+)\s*([-<>]+)\s*(\w+)\.(\([^)]+\)|\w+)",
+        text,
+        re.MULTILINE,
     ):
-        fks.add(frozenset({(m.group(1), m.group(2)), (m.group(3), m.group(4))}))
+        name, op = m.group(1) or "", m.group(4)
+        left, right = (m.group(2), _norm_cols(m.group(3))), (m.group(5), _norm_cols(m.group(6)))
+        child, parent = (left, right) if op == ">" else (right, left)
+        fks.add((name, child, parent))
     return enums, tables, pks, fks
 
 
@@ -148,12 +164,15 @@ def _parse_sql(
             tables[tname] = cols
             pks[tname] = pk_set
         for m in re.finditer(
-            r'ALTER TABLE\s+"?(\w+)"?\s+ADD\s+(?:CONSTRAINT\s+"?\w+"?\s+)?'
-            r'FOREIGN KEY\s*\("?(\w+)"?\)\s+REFERENCES\s+"?(\w+)"?\s*\("?(\w+)"?\)',
+            r'ALTER TABLE\s+"?(\w+)"?\s+ADD\s+(?:CONSTRAINT\s+"?(\w+)"?\s+)?'
+            r'FOREIGN KEY\s*\(([^)]+)\)\s+REFERENCES\s+"?(\w+)"?\s*\(([^)]+)\)',
             text,
             re.IGNORECASE,
         ):
-            fks.add(frozenset({(m.group(1), m.group(2)), (m.group(3), m.group(4))}))
+            name = m.group(2) or ""
+            child = (m.group(1), _norm_cols(m.group(3)))
+            parent = (m.group(4), _norm_cols(m.group(5)))
+            fks.add((name, child, parent))
     return enums, tables, pks, fks
 
 
