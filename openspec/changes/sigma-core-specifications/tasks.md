@@ -1,6 +1,6 @@
 # Tasks
 
-Cada grupo de tareas se entrega en PRs acotados a `<= 400` líneas netas (sin contar lockfiles), acompañado de pruebas positivas y negativas y validado con `make verify` y `openspec validate --all --strict --no-interactive` antes de solicitar revisión.
+Cada grupo de tareas se entrega en PRs acotados a `<= 400` líneas netas de código lógico (sin contar lockfiles ni artefactos declarativos canónicos atómicos en `canonical/`, `docs/normativa/`, `docs/generated/` y `audit/findings-ledger.yaml`), acompañado de pruebas positivas y negativas y validado con `make verify` y `openspec validate --all --strict --no-interactive` antes de solicitar revisión.
 
 ## 1. Fase 1 (Ola 0) — Línea base congelada, OCR y repositorio inicial
 
