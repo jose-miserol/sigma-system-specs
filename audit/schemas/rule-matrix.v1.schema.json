@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigma-system-specs.uneg.edu.ve/schemas/rule-matrix.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "repository", "rules"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "repository": { "const": "sigma-system-specs" },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/rule_entry" }
+    }
+  },
+  "$defs": {
+    "non_blank": { "type": "string", "pattern": "\\S" },
+    "empty_artifacts": {
+      "properties": {
+        "tables": { "maxItems": 0 },
+        "columns": { "maxItems": 0 },
+        "stories": { "maxItems": 0 },
+        "openapi_operations": { "maxItems": 0 },
+        "fsm_transitions": { "maxItems": 0 },
+        "rbac_permissions": { "maxItems": 0 },
+        "ux_routes": { "maxItems": 0 }
+      }
+    },
+    "rule_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "coverage_status",
+        "rationale",
+        "tables",
+        "columns",
+        "stories",
+        "openapi_operations",
+        "fsm_transitions",
+        "rbac_permissions",
+        "ux_routes",
+        "decision_refs",
+        "external_refs",
+        "amendment_note"
+      ],
+      "properties": {
+        "rule_id": { "type": "string", "pattern": "^REG-[A-Z0-9-]+$" },
+        "coverage_status": {
+          "type": "string",
+          "enum": [
+            "IMPLEMENTED",
+            "PARTIALLY_IMPLEMENTED_SENIORITY_ONLY",
+            "BLOCKED_BY_DECISION",
+            "EXTERNAL_LAW_BOUNDARY",
+            "DECLARATIVE_NO_SOFTWARE_FLOW",
+            "OUT_OF_SPRINT0_SCOPE"
+          ]
+        },
+        "rationale": { "$ref": "#/$defs/non_blank" },
+        "tables": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        },
+        "columns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          }
+        },
+        "stories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^HU-[A-Z0-9-]+$" }
+        },
+        "openapi_operations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_]*$" }
+        },
+        "fsm_transitions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z]+-T[0-9]{2,3}[A-Z]?$" }
+        },
+        "rbac_permissions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$"
+          }
+        },
+        "ux_routes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^/\\S*$" }
+        },
+        "decision_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^DEC-[0-9]{2,4}$" }
+        },
+        "external_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^EXT-[A-Z0-9-]+$" }
+        },
+        "amendment_note": { "type": ["string", "null"], "pattern": "\\S" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "coverage_status": { "const": "IMPLEMENTED" } }
+          },
+          "then": {
+            "anyOf": [
+              { "properties": { "tables": { "minItems": 1 } } },
+              { "properties": { "columns": { "minItems": 1 } } },
+              { "properties": { "stories": { "minItems": 1 } } },
+              { "properties": { "openapi_operations": { "minItems": 1 } } },
+              { "properties": { "fsm_transitions": { "minItems": 1 } } },
+              { "properties": { "rbac_permissions": { "minItems": 1 } } },
+              { "properties": { "ux_routes": { "minItems": 1 } } }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage_status": {
+                "const": "PARTIALLY_IMPLEMENTED_SENIORITY_ONLY"
+              }
+            }
+          },
+          "then": {
+            "properties": { "fsm_transitions": { "maxItems": 0 } },
+            "anyOf": [
+              { "properties": { "tables": { "minItems": 1 } } },
+              { "properties": { "columns": { "minItems": 1 } } }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage_status": { "const": "BLOCKED_BY_DECISION" }
+            }
+          },
+          "then": { "properties": { "decision_refs": { "minItems": 1 } } }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage_status": { "const": "EXTERNAL_LAW_BOUNDARY" }
+            }
+          },
+          "then": {
+            "allOf": [
+              { "$ref": "#/$defs/empty_artifacts" },
+              { "properties": { "external_refs": { "minItems": 1 } } }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage_status": { "const": "DECLARATIVE_NO_SOFTWARE_FLOW" }
+            }
+          },
+          "then": { "$ref": "#/$defs/empty_artifacts" }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage_status": { "const": "OUT_OF_SPRINT0_SCOPE" }
+            }
+          },
+          "then": { "$ref": "#/$defs/empty_artifacts" }
+        }
+      ]
+    }
+  }
+}
