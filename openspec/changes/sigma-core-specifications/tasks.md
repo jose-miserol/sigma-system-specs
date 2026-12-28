@@ -34,7 +34,7 @@ Cada grupo de tareas se entrega en PRs acotados a `<= 400` líneas netas de cód
 
 ## 6. Fase 6 — Certificación técnica de especificaciones (CERT-SPEC)
 
-- [ ] 6.1 Comprobar las `9` áreas de compuerta `CERT-SPEC`, promover el `100 %` de trazas a `sigma-system-specs-evidence-runs/` con commits y tags GPG/SSH firmados más `SHA256SUMS.txt`, y emitir `docs/certification/CERT-SPEC-MANIFEST.sha256` y `docs/certification/technical-certification-report.md` por `RI` con conformidades técnicas; verificar con `git verify-tag` y `sha256sum -c`.
+- [x] 6.1 Comprobar las `9` áreas de compuerta `CERT-SPEC`, promover el `100 %` de trazas a `sigma-system-specs-evidence-runs/` con commits y tags GPG/SSH firmados más `SHA256SUMS.txt`, y emitir `docs/certification/CERT-SPEC-MANIFEST.sha256` y `docs/certification/technical-certification-report.md` por `RI` con conformidades técnicas; verificar con `git verify-tag` y `sha256sum -c`.
 
 ## 7. Fase 7 — Verificación ejecutable y certificación de implementación (CERT-BUILD)
 
