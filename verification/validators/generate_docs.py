@@ -20,9 +20,28 @@ from ruamel.yaml import YAML
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TRACE_PATH = REPO_ROOT / "canonical" / "traceability.yaml"
+DEFAULT_RULE_MATRIX_PATH = REPO_ROOT / "canonical" / "rule-matrix.yaml"
 DEFAULT_GENERATED_DIR = REPO_ROOT / "docs" / "generated"
 MD_FILENAME = "traceability-matrix.md"
 CSV_FILENAME = "traceability-matrix.csv"
+RULE_MD_FILENAME = "rule-coverage-matrix.md"
+RULE_CSV_FILENAME = "rule-coverage-matrix.csv"
+
+RULE_COLUMNS = (
+    "rule_id",
+    "coverage_status",
+    "tables",
+    "columns",
+    "stories",
+    "openapi_operations",
+    "fsm_transitions",
+    "rbac_permissions",
+    "ux_routes",
+    "decision_refs",
+    "external_refs",
+    "amendment_note",
+    "rationale",
+)
 
 COLUMNS = (
     "record_type",
@@ -143,9 +162,58 @@ def generate_matrix(data: dict[str, Any]) -> tuple[str, str]:
     return markdown, buf.getvalue()
 
 
+def generate_rule_matrix(data: dict[str, Any]) -> tuple[str, str]:
+    """Devuelve (markdown, csv_text) deterministas a partir de canonical/rule-matrix.yaml."""
+    rules = sorted(
+        (item for item in (data.get("rules") or []) if isinstance(item, dict)),
+        key=lambda item: str(item.get("rule_id", "")),
+    )
+    rows: list[dict[str, str]] = []
+    list_fields = (
+        "tables",
+        "columns",
+        "stories",
+        "openapi_operations",
+        "fsm_transitions",
+        "rbac_permissions",
+        "ux_routes",
+        "decision_refs",
+        "external_refs",
+    )
+    for item in rules:
+        row = {
+            "rule_id": str(item.get("rule_id", "")),
+            "coverage_status": str(item.get("coverage_status", "")),
+            "amendment_note": str(item.get("amendment_note") or ""),
+            "rationale": str(item.get("rationale", "")),
+        }
+        for fld in list_fields:
+            row[fld] = ";".join(str(v) for v in (item.get(fld) or []))
+        rows.append(row)
+    md_lines = [
+        "# Matriz de Cobertura Normativa Atómica SIGMA",
+        "",
+        "Vista derivada de solo lectura generada automáticamente por "
+        "`verification/validators/generate_docs.py`.",
+        "No editar manualmente; regenerar tras cualquier cambio en `canonical/rule-matrix.yaml`.",
+        "",
+        "| " + " | ".join(RULE_COLUMNS) + " |",
+        "| " + " | ".join("---" for _ in RULE_COLUMNS) + " |",
+    ]
+    for row in rows:
+        md_lines.append("| " + " | ".join(_escape_md(row[col]) for col in RULE_COLUMNS) + " |")
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=RULE_COLUMNS, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow(row)
+    return "\n".join(md_lines) + "\n", buf.getvalue()
+
+
 def write_generated_docs(
     trace_path: Path = DEFAULT_TRACE_PATH,
     generated_dir: Path = DEFAULT_GENERATED_DIR,
+    rule_matrix_path: Path | None = None,
 ) -> tuple[Path, Path]:
     data = load_yaml_strict(trace_path)
     markdown, csv_text = generate_matrix(data)
@@ -154,16 +222,31 @@ def write_generated_docs(
     csv_path = generated_dir / CSV_FILENAME
     md_path.write_text(markdown, encoding="utf-8", newline="\n")
     csv_path.write_text(csv_text, encoding="utf-8", newline="\n")
+    rm_path = (
+        rule_matrix_path if rule_matrix_path is not None else trace_path.parent / "rule-matrix.yaml"
+    )
+    if rm_path.is_file():
+        rm_md, rm_csv = generate_rule_matrix(load_yaml_strict(rm_path))
+        (generated_dir / RULE_MD_FILENAME).write_text(rm_md, encoding="utf-8", newline="\n")
+        (generated_dir / RULE_CSV_FILENAME).write_text(rm_csv, encoding="utf-8", newline="\n")
     return md_path, csv_path
 
 
 def verify_generated_docs(
     trace_path: Path = DEFAULT_TRACE_PATH,
     generated_dir: Path = DEFAULT_GENERATED_DIR,
+    rule_matrix_path: Path | None = None,
 ) -> None:
     data = load_yaml_strict(trace_path)
     expected_md, expected_csv = generate_matrix(data)
-    for filename, expected in ((MD_FILENAME, expected_md), (CSV_FILENAME, expected_csv)):
+    checks: list[tuple[str, str]] = [(MD_FILENAME, expected_md), (CSV_FILENAME, expected_csv)]
+    rm_path = (
+        rule_matrix_path if rule_matrix_path is not None else trace_path.parent / "rule-matrix.yaml"
+    )
+    if rm_path.is_file():
+        rm_md, rm_csv = generate_rule_matrix(load_yaml_strict(rm_path))
+        checks.extend([(RULE_MD_FILENAME, rm_md), (RULE_CSV_FILENAME, rm_csv)])
+    for filename, expected in checks:
         path = generated_dir / filename
         try:
             actual = path.read_text(encoding="utf-8")

@@ -233,7 +233,27 @@ def check_dag_no_cycles(repo_root: Path) -> None:
             "ux-routes.yaml",
             "stories.yaml",
         },
+        "rule-matrix.yaml": {
+            "migrations",
+            "schema.dbml",
+            "rbac.yaml",
+            "fsm.yaml",
+            "openapi.yaml",
+            "ux-routes.yaml",
+            "stories.yaml",
+        },
     }
+    for fname in (
+        "schema.dbml",
+        "rbac.yaml",
+        "fsm.yaml",
+        "openapi.yaml",
+        "ux-routes.yaml",
+        "stories.yaml",
+    ):
+        fpath = cdir / fname
+        if fpath.is_file() and "rule-matrix.yaml" in _read_text(fpath):
+            edges[fname].add("rule-matrix.yaml")
     fsm_path, oapi_path = cdir / "fsm.yaml", cdir / "openapi.yaml"
     if fsm_path.is_file():
         fsm_text = _read_text(fsm_path)
