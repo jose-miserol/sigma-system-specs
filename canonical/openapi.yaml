@@ -1,0 +1,5265 @@
+components:
+  responses:
+    ProblemError:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+      description: Error canónico RFC 9457 (application/problem+json)
+  schemas:
+    ProblemDetails:
+      properties:
+        detail:
+          type: string
+        errorCode:
+          enum:
+            - MALFORMED_REQUEST
+            - INVALID_IDEMPOTENCY_KEY
+            - UNAUTHENTICATED
+            - ACCESS_DENIED
+            - RESOURCE_NOT_FOUND
+            - METHOD_NOT_ALLOWED
+            - INVALID_EFSM_TRANSITION
+            - ETAG_CONFLICT
+            - PAYLOAD_TOO_LARGE
+            - UNSUPPORTED_MEDIA_TYPE
+            - BLOCKED_PENDING_UNEG_RESOLUTION
+            - PRECONDITION_REQUIRED
+            - RATE_LIMIT_EXCEEDED
+            - INTERNAL_SERVER_ERROR
+            - PHASE_2_NOT_IMPLEMENTED
+            - SERVICE_UNAVAILABLE
+          type: string
+        requestId:
+          type: string
+        status:
+          type: integer
+        title:
+          type: string
+        type:
+          format: uri
+          type: string
+      required:
+        - type
+        - title
+        - status
+        - errorCode
+        - requestId
+      type: object
+info:
+  title: SIGMA API — Sistema de Ascenso Universitario UNEG
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/cotejo:
+    post:
+      operationId: postAdminRsiCandidaturasCandidaturaidCotejo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/cotejo
+      x-phase: fase2
+      x-required-permission: rsi:cotejar_ofertas_externas
+      x-source-line: 516
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-ingreso:
+    post:
+      operationId: postAdminRsiCandidaturasCandidaturaidEntrevistaIngreso
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-ingreso
+      x-phase: fase2
+      x-required-permission: rsi:entrevistar_ingreso
+      x-source-line: 523
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-supervisor:
+    post:
+      operationId: postAdminRsiCandidaturasCandidaturaidEntrevistaSupervisor
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-supervisor
+      x-phase: fase2
+      x-required-permission: rsi:entrevistar_terna
+      x-source-line: 518
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/notificacion-oferta:
+    post:
+      operationId: postAdminRsiCandidaturasCandidaturaidNotificacionOferta
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/candidaturas/{candidaturaId}/notificacion-oferta
+      x-phase: fase2
+      x-required-permission: rsi:notificar_ofertar_sueldo
+      x-source-line: 520
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/preempleo:
+    post:
+      operationId: postAdminRsiCandidaturasCandidaturaidPreempleo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/preempleo
+      x-phase: fase2
+      x-required-permission: rsi:coordinar_preempleo
+      x-source-line: 524
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones:
+    get:
+      operationId: getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET
+        /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones
+      x-phase: fase2
+      x-required-permission: rsi:atender_seleccion_pruebas
+      x-source-line: 521
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones/confirmacion:
+    post:
+      operationId: postAdminRsiCandidaturasCandidaturaidPruebasNotificacionesConfirmacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones/confirmacion
+      x-phase: fase2
+      x-required-permission: rsi:atender_seleccion_pruebas
+      x-source-line: 522
+  /api/v1/admin-rsi/candidaturas/{candidaturaId}/soportes-prima:
+    post:
+      operationId: postAdminRsiCandidaturasCandidaturaidSoportesPrima
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/candidaturas/{candidaturaId}/soportes-prima
+      x-phase: fase2
+      x-required-permission: rsi:cargar_soportes_prima
+      x-source-line: 525
+  /api/v1/admin-rsi/desempeno/evaluaciones:
+    post:
+      operationId: postAdminRsiDesempenoEvaluaciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/desempeno/evaluaciones
+      x-phase: fase2
+      x-required-permission: desempeno:evaluar_admin
+      x-source-line: 494
+  /api/v1/admin-rsi/elegibles:
+    post:
+      operationId: postAdminRsiElegibles
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/elegibles
+      x-phase: fase2
+      x-required-permission: rsi:administrar_elegibles
+      x-source-line: 512
+  /api/v1/admin-rsi/elegibles/{registroElegibleId}:
+    patch:
+      operationId: patchAdminRsiElegiblesRegistroelegibleid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/admin-rsi/elegibles/{registroElegibleId}
+      x-phase: fase2
+      x-required-permission: rsi:administrar_elegibles
+      x-source-line: 513
+  /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina:
+    post:
+      operationId: postAdminRsiIngresosAsignacioncargoidArchivoNomina
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina
+      x-phase: fase2
+      x-required-permission: rsi:archivar_inducir_nomina
+      x-source-line: 544
+  /api/v1/admin-rsi/ingresos/{asignacionCargoId}/induccion-cargo:
+    post:
+      operationId: postAdminRsiIngresosAsignacioncargoidInduccionCargo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/induccion-cargo
+      x-phase: fase2
+      x-required-permission: rsi:impartir_induccion_cargo
+      x-source-line: 545
+  /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba:
+    get:
+      operationId: getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET
+        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
+      x-phase: fase2
+      x-required-permission: rsi:seguir_induccion_prueba
+      x-source-line: 546
+    patch:
+      operationId: patchAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH
+        /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
+      x-phase: fase2
+      x-required-permission: rsi:seguir_induccion_prueba
+      x-source-line: 547
+  /api/v1/admin-rsi/mdc/estructura/sancion-cu:
+    post:
+      operationId: postAdminRsiMdcEstructuraSancionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/mdc/estructura/sancion-cu
+      x-phase: fase2
+      x-required-permission: mdc:sancionar_estructura
+      x-source-line: 493
+  /api/v1/admin-rsi/mdc/fichas:
+    get:
+      operationId: getAdminRsiMdcFichas
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/mdc/fichas
+      x-phase: fase2
+      x-required-permission: mdc:consultar_rutas
+      x-source-line: 486
+    post:
+      operationId: postAdminRsiMdcFichas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/mdc/fichas
+      x-phase: fase2
+      x-required-permission: mdc:elaborar_fichas
+      x-source-line: 488
+  /api/v1/admin-rsi/mdc/fichas/{claseCargoId}:
+    get:
+      operationId: getAdminRsiMdcFichasClasecargoid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/mdc/fichas/{claseCargoId}
+      x-phase: fase2
+      x-required-permission: mdc:consultar_rutas
+      x-source-line: 487
+    patch:
+      operationId: patchAdminRsiMdcFichasClasecargoid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/admin-rsi/mdc/fichas/{claseCargoId}
+      x-phase: fase2
+      x-required-permission: mdc:elaborar_fichas
+      x-source-line: 489
+  /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-dpei:
+    post:
+      operationId: postAdminRsiMdcFichasClasecargoidCoaprobacionDpei
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-dpei
+      x-phase: fase2
+      x-required-permission: mdc:coaprobar_estructura
+      x-source-line: 492
+  /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-personal:
+    post:
+      operationId: postAdminRsiMdcFichasClasecargoidCoaprobacionPersonal
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-personal
+      x-phase: fase2
+      x-required-permission: mdc:coaprobar_fichas
+      x-source-line: 491
+  /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/revision:
+    post:
+      operationId: postAdminRsiMdcFichasClasecargoidRevision
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/revision
+      x-phase: fase2
+      x-required-permission: mdc:revisar_fichas
+      x-source-line: 490
+  /api/v1/admin-rsi/mdc/rutas:
+    get:
+      operationId: getAdminRsiMdcRutas
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/mdc/rutas
+      x-phase: fase2
+      x-required-permission: mdc:consultar_rutas
+      x-source-line: 485
+  /api/v1/admin-rsi/mi-elegibilidad:
+    get:
+      operationId: getAdminRsiMiElegibilidad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/mi-elegibilidad
+      x-phase: fase2
+      x-required-permission: rsi:consultar_elegibilidad
+      x-source-line: 511
+  /api/v1/admin-rsi/obreros/mi-perfil:
+    get:
+      operationId: getAdminRsiObrerosMiPerfil
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/obreros/mi-perfil
+      x-phase: fase2
+      x-required-permission: obrero:consultar_perfil
+      x-source-line: 484
+  /api/v1/admin-rsi/puntos-cuenta:
+    post:
+      operationId: postAdminRsiPuntosCuenta
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/puntos-cuenta
+      x-phase: fase2
+      x-required-permission: rsi:elaborar_punto_cuenta
+      x-source-line: 530
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-fijo:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidAprobacionFijo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-fijo
+      x-phase: fase2
+      x-required-permission: rsi:aprobar_ingreso_fijo
+      x-source-line: 537
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-suplencia-corta:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidAprobacionSuplenciaCorta
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-suplencia-corta
+      x-phase: fase2
+      x-required-permission: rsi:aprobar_suplencia_corta
+      x-source-line: 538
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/autorizacion-adscripcion:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidAutorizacionAdscripcion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/autorizacion-adscripcion
+      x-phase: fase2
+      x-required-permission: rsi:autorizar_punto_cuenta_rect
+      x-source-line: 536
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/firma-seleccion:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidFirmaSeleccion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/firma-seleccion
+      x-phase: fase2
+      x-required-permission: rsi:firmar_punto_cuenta
+      x-source-line: 531
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/imputacion:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidImputacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/imputacion
+      x-phase: fase2
+      x-required-permission: presupuesto:asentar_imputacion
+      x-source-line: 542
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/notificacion-imputacion:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidNotificacionImputacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/notificacion-imputacion
+      x-phase: fase2
+      x-required-permission: rsi:notificar_imputacion
+      x-source-line: 541
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/refrendo-secretario:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidRefrendoSecretario
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/refrendo-secretario
+      x-phase: fase2
+      x-required-permission: cu:refrendar_resolucion
+      x-source-line: 540
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/remision:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidRemision
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/remision
+      x-phase: fase2
+      x-required-permission: rsi:cursar_punto_cuenta
+      x-source-line: 532
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/resolucion-ingreso:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidResolucionIngreso
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/resolucion-ingreso
+      x-phase: fase2
+      x-required-permission: rsi:emitir_resolucion_ingreso
+      x-source-line: 543
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/sancion-cu:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidSancionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/sancion-cu
+      x-phase: fase2
+      x-required-permission: rsi:sancionar_contratado
+      x-source-line: 539
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidTraspaso
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso
+      x-phase: fase2
+      x-required-permission: presupuesto:tramitar_traspaso
+      x-source-line: 534
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso/coaprobacion:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidTraspasoCoaprobacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso/coaprobacion
+      x-phase: fase2
+      x-required-permission: presupuesto:coaprobar_traspaso
+      x-source-line: 535
+  /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/verificacion-presupuesto:
+    post:
+      operationId: postAdminRsiPuntosCuentaPuntocuentaidVerificacionPresupuesto
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/verificacion-presupuesto
+      x-phase: fase2
+      x-required-permission: presupuesto:verificar_punto_cuenta
+      x-source-line: 533
+  /api/v1/admin-rsi/rac/mi-perfil:
+    get:
+      operationId: getAdminRsiRacMiPerfil
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/rac/mi-perfil
+      x-phase: fase2
+      x-required-permission: admin:consultar_perfil_rac
+      x-source-line: 483
+  /api/v1/admin-rsi/rac/plazas/{plazaRacId}/certificacion-presupuestaria:
+    post:
+      operationId: postAdminRsiRacPlazasPlazaracidCertificacionPresupuestaria
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/rac/plazas/{plazaRacId}/certificacion-presupuestaria
+      x-phase: fase2
+      x-required-permission: presupuesto:certificar_rac
+      x-source-line: 501
+  /api/v1/admin-rsi/rac/plazas/{plazaRacId}/disponibilidad:
+    get:
+      operationId: getAdminRsiRacPlazasPlazaracidDisponibilidad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/rac/plazas/{plazaRacId}/disponibilidad
+      x-phase: fase2
+      x-required-permission: rsi:verificar_vacante_rac
+      x-source-line: 500
+  /api/v1/admin-rsi/solicitudes:
+    post:
+      operationId: postAdminRsiSolicitudes
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/solicitudes
+      x-phase: fase2
+      x-required-permission: rsi:solicitar_personal
+      x-source-line: 504
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/acuse-personal:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidAcusePersonal
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/acuse-personal
+      x-phase: fase2
+      x-required-permission: rsi:recibir_tramitar_solicitud
+      x-source-line: 505
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/asignacion:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidAsignacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/asignacion
+      x-phase: fase2
+      x-required-permission: rsi:asignar_solicitud
+      x-source-line: 507
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/baremo-interno:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidBaremoInterno
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/baremo-interno
+      x-phase: fase2
+      x-required-permission: rsi:evaluar_internos_baremo
+      x-source-line: 510
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/excepcion-rectoral:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidExcepcionRectoral
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/solicitudes/{solicitudId}/excepcion-rectoral
+      x-phase: fase2
+      x-required-permission: rsi:exceptuar_seleccion
+      x-source-line: 506
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/ofertas:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidOfertas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/ofertas
+      x-phase: fase2
+      x-required-permission: rsi:consignar_oferta
+      x-source-line: 515
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/perfil-cargo:
+    get:
+      operationId: getAdminRsiSolicitudesSolicitudidPerfilCargo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/solicitudes/{solicitudId}/perfil-cargo
+      x-phase: fase2
+      x-required-permission: rsi:determinar_perfil
+      x-source-line: 508
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/postulaciones-internas:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidPostulacionesInternas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/solicitudes/{solicitudId}/postulaciones-internas
+      x-phase: fase2
+      x-required-permission: rsi:optar_ascenso_interno
+      x-source-line: 509
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/reclutamiento-externo:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidReclutamientoExterno
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/solicitudes/{solicitudId}/reclutamiento-externo
+      x-phase: fase2
+      x-required-permission: rsi:gestionar_reclutamiento_ext
+      x-source-line: 514
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/seleccion-ganador:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidSeleccionGanador
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin-rsi/solicitudes/{solicitudId}/seleccion-ganador
+      x-phase: fase2
+      x-required-permission: rsi:seleccionar_ganador
+      x-source-line: 519
+  /api/v1/admin-rsi/solicitudes/{solicitudId}/terna:
+    post:
+      operationId: postAdminRsiSolicitudesSolicitudidTerna
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/terna
+      x-phase: fase2
+      x-required-permission: rsi:preseleccionar_terna
+      x-source-line: 517
+  /api/v1/admin-rsi/tableros/gestion:
+    get:
+      operationId: getAdminRsiTablerosGestion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/tableros/gestion
+      x-phase: fase2
+      x-required-permission: rsi:supervisar_gestion
+      x-source-line: 527
+  /api/v1/admin-rsi/tableros/sla:
+    get:
+      operationId: getAdminRsiTablerosSla
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin-rsi/tableros/sla
+      x-phase: fase2
+      x-required-permission: rsi:monitorear_sla
+      x-source-line: 526
+  /api/v1/admin/auditoria/cambios:
+    get:
+      operationId: getAdminAuditoriaCambios
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/auditoria/cambios
+      x-phase: sprint0
+      x-required-permission: auditoria:consultar_bitacora
+      x-source-line: 470
+  /api/v1/admin/auditoria/ejecuciones-agentes:
+    get:
+      operationId: getAdminAuditoriaEjecucionesAgentes
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/auditoria/ejecuciones-agentes
+      x-phase: sprint0
+      x-required-permission: auditoria:consultar_bitacora
+      x-source-line: 471
+  /api/v1/admin/colecciones-normativas:
+    get:
+      operationId: getAdminColeccionesNormativas
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/colecciones-normativas
+      x-phase: sprint0
+      x-required-permission: rag:gestionar_colecciones
+      x-source-line: 464
+    post:
+      operationId: postAdminColeccionesNormativas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin/colecciones-normativas
+      x-phase: sprint0
+      x-required-permission: rag:gestionar_colecciones
+      x-source-line: 465
+  /api/v1/admin/colecciones-normativas/{coleccionId}:
+    patch:
+      operationId: patchAdminColeccionesNormativasColeccionid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/admin/colecciones-normativas/{coleccionId}
+      x-phase: sprint0
+      x-required-permission: rag:gestionar_colecciones
+      x-source-line: 467
+  /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion:
+    post:
+      operationId: postAdminColeccionesNormativasColeccionidAprobacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion
+      x-phase: sprint0
+      x-required-permission: rag:aprobar_coleccion
+      x-source-line: 466
+  /api/v1/admin/dias-no-habiles:
+    get:
+      operationId: getAdminDiasNoHabiles
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/dias-no-habiles
+      x-phase: sprint0
+      x-required-permission: calendario:configurar_plazos
+      x-source-line: 461
+    post:
+      operationId: postAdminDiasNoHabiles
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin/dias-no-habiles
+      x-phase: sprint0
+      x-required-permission: calendario:configurar_plazos
+      x-source-line: 462
+  /api/v1/admin/dias-no-habiles/{diaNoHabilId}:
+    delete:
+      operationId: deleteAdminDiasNoHabilesDianohabilid
+      responses:
+        "204":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: DELETE /api/v1/admin/dias-no-habiles/{diaNoHabilId}
+      x-phase: sprint0
+      x-required-permission: calendario:configurar_plazos
+      x-source-line: 463
+  /api/v1/admin/parametros-institucionales:
+    get:
+      operationId: getAdminParametrosInstitucionales
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/parametros-institucionales
+      x-phase: sprint0
+      x-required-permission: calendario:configurar_plazos
+      x-source-line: 468
+    patch:
+      operationId: patchAdminParametrosInstitucionales
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/admin/parametros-institucionales
+      x-phase: sprint0
+      x-required-permission: calendario:configurar_plazos
+      x-source-line: 469
+  /api/v1/admin/reglas-plazo:
+    get:
+      operationId: getAdminReglasPlazo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/reglas-plazo
+      x-phase: sprint0
+      x-required-permission: calendario:configurar_plazos
+      x-source-line: 459
+  /api/v1/admin/reglas-plazo/{reglaPlazoId}:
+    put:
+      operationId: putAdminReglasPlazoReglaplazoid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PUT /api/v1/admin/reglas-plazo/{reglaPlazoId}
+      x-phase: sprint0
+      x-required-permission: calendario:configurar_plazos
+      x-source-line: 460
+  /api/v1/admin/usuarios:
+    get:
+      operationId: getAdminUsuarios
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/usuarios
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 450
+    post:
+      operationId: postAdminUsuarios
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin/usuarios
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 452
+  /api/v1/admin/usuarios/{usuarioId}:
+    get:
+      operationId: getAdminUsuariosUsuarioid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/usuarios/{usuarioId}
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 451
+    patch:
+      operationId: patchAdminUsuariosUsuarioid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/admin/usuarios/{usuarioId}
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 453
+  /api/v1/admin/usuarios/{usuarioId}/roles:
+    get:
+      operationId: getAdminUsuariosUsuarioidRoles
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/admin/usuarios/{usuarioId}/roles
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 454
+    post:
+      operationId: postAdminUsuariosUsuarioidRoles
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/admin/usuarios/{usuarioId}/roles
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 455
+  /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}:
+    delete:
+      operationId: deleteAdminUsuariosUsuarioidRolesUsuariorolid
+      responses:
+        "204":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: DELETE /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 457
+  /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}/aprobacion:
+    post:
+      operationId: postAdminUsuariosUsuarioidRolesUsuariorolidAprobacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}/aprobacion
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 456
+  /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}:
+    delete:
+      operationId: deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
+      responses:
+        "204":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: DELETE
+        /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}
+      x-phase: sprint0
+      x-required-permission: rbac:gestionar_usuarios_roles
+      x-source-line: 458
+  /api/v1/ascensos:
+    post:
+      operationId: postAscensos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos
+      x-phase: sprint0
+      x-required-permission: ascenso:iniciar_solicitud
+      x-source-line: 259
+  /api/v1/ascensos/{tramiteId}/actas-ca:
+    get:
+      operationId: getAscensosTramiteidActasCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/ascensos/{tramiteId}/actas-ca
+      x-phase: sprint0
+      x-required-permission: veredicto:recibir_rechazo_voto
+      x-source-line: 277
+  /api/v1/ascensos/{tramiteId}/actas-ca/acuse:
+    post:
+      operationId: postAscensosTramiteidActasCaAcuse
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/actas-ca/acuse
+      x-phase: sprint0
+      x-required-permission: veredicto:recibir_rechazo_voto
+      x-source-line: 278
+  /api/v1/ascensos/{tramiteId}/acuerdo-cad:
+    post:
+      operationId: postAscensosTramiteidAcuerdoCad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/acuerdo-cad
+      x-phase: sprint0
+      x-required-permission: ascenso:emitir_acuerdo
+      x-source-line: 267
+  /api/v1/ascensos/{tramiteId}/candidatos-jurado:
+    post:
+      operationId: postAscensosTramiteidCandidatosJurado
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/candidatos-jurado
+      x-phase: sprint0
+      x-required-permission: jurado:proponer_candidatos
+      x-source-line: 268
+  /api/v1/ascensos/{tramiteId}/cierre-excepcional:
+    post:
+      operationId: postAscensosTramiteidCierreExcepcional
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/cierre-excepcional
+      x-phase: sprint0
+      x-required-permission: reglamento:resolver_no_previsto
+      x-source-line: 281
+  /api/v1/ascensos/{tramiteId}/consignacion:
+    post:
+      operationId: postAscensosTramiteidConsignacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/consignacion
+      x-phase: sprint0
+      x-required-permission: ascenso:iniciar_solicitud
+      x-source-line: 261
+  /api/v1/ascensos/{tramiteId}/defensa/presentacion:
+    post:
+      operationId: postAscensosTramiteidDefensaPresentacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/defensa/presentacion
+      x-phase: sprint0
+      x-required-permission: ascenso:defender_trabajo
+      x-source-line: 274
+  /api/v1/ascensos/{tramiteId}/demoras:
+    post:
+      operationId: postAscensosTramiteidDemoras
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/demoras
+      x-phase: sprint0
+      x-required-permission: ascenso:reportar_demora_vra
+      x-source-line: 275
+  /api/v1/ascensos/{tramiteId}/depositos:
+    post:
+      operationId: postAscensosTramiteidDepositos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/depositos
+      x-phase: sprint0
+      x-required-permission: ascenso:registrar_depositos
+      x-source-line: 282
+  /api/v1/ascensos/{tramiteId}/depositos/{depositoTrabajoId}/validacion-upp:
+    post:
+      operationId: postAscensosTramiteidDepositosDepositotrabajoidValidacionUpp
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/ascensos/{tramiteId}/depositos/{depositoTrabajoId}/validacion-upp
+      x-phase: sprint0
+      x-required-permission: ascenso:recibir_deposito_upp
+      x-source-line: 283
+  /api/v1/ascensos/{tramiteId}/desistimiento:
+    post:
+      operationId: postAscensosTramiteidDesistimiento
+      responses:
+        "202":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/desistimiento
+      x-phase: sprint0
+      x-required-permission: ascenso:iniciar_solicitud
+      x-source-line: 262
+  /api/v1/ascensos/{tramiteId}/elevacion-cu:
+    post:
+      operationId: postAscensosTramiteidElevacionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/elevacion-cu
+      x-phase: sprint0
+      x-required-permission: ascenso:recibir_acta_elevar_cu
+      x-source-line: 285
+  /api/v1/ascensos/{tramiteId}/impugnaciones:
+    post:
+      operationId: postAscensosTramiteidImpugnaciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/impugnaciones
+      x-phase: sprint0
+      x-required-permission: ascenso:apelar_forma
+      x-source-line: 279
+  /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion:
+    post:
+      operationId: postAscensosTramiteidImpugnacionesVeredictoidResolucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion
+      x-phase: sprint0
+      x-required-permission: veredicto:resolver_impugnacion
+      x-source-line: 280
+  /api/v1/ascensos/{tramiteId}/jurado:
+    post:
+      operationId: postAscensosTramiteidJurado
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/jurado
+      x-phase: sprint0
+      x-required-permission: jurado:designar
+      x-source-line: 270
+  /api/v1/ascensos/{tramiteId}/jurado/ratificacion-o-reemplazo:
+    post:
+      operationId: postAscensosTramiteidJuradoRatificacionOReemplazo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/jurado/ratificacion-o-reemplazo
+      x-phase: sprint0
+      x-required-permission: jurado:ratificar_o_reemplazar
+      x-source-line: 271
+  /api/v1/ascensos/{tramiteId}/jurado/recusaciones:
+    post:
+      operationId: postAscensosTramiteidJuradoRecusaciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/jurado/recusaciones
+      x-phase: sprint0
+      x-required-permission: ascenso:recusar_jurado
+      x-source-line: 272
+  /api/v1/ascensos/{tramiteId}/mejoras:
+    post:
+      operationId: postAscensosTramiteidMejoras
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/mejoras
+      x-phase: sprint0
+      x-required-permission: ascenso:cargar_mejoras
+      x-source-line: 273
+  /api/v1/ascensos/{tramiteId}/recaudos:
+    post:
+      operationId: postAscensosTramiteidRecaudos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/recaudos
+      x-phase: sprint0
+      x-required-permission: ascenso:iniciar_solicitud
+      x-source-line: 260
+  /api/v1/ascensos/{tramiteId}/recepcion-area:
+    post:
+      operationId: postAscensosTramiteidRecepcionArea
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/recepcion-area
+      x-phase: sprint0
+      x-required-permission: ascenso:recibir_jefatura_area
+      x-source-line: 263
+  /api/v1/ascensos/{tramiteId}/refrendo:
+    post:
+      operationId: postAscensosTramiteidRefrendo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/refrendo
+      x-phase: sprint0
+      x-required-permission: academico:refrendar_resolucion
+      x-source-line: 287
+  /api/v1/ascensos/{tramiteId}/reintento-trabajo:
+    post:
+      operationId: postAscensosTramiteidReintentoTrabajo
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/reintento-trabajo
+      x-phase: sprint0
+      x-required-permission: ascenso:consignar_nuevo_trabajo
+      x-source-line: 265
+  /api/v1/ascensos/{tramiteId}/sancion-cu:
+    post:
+      operationId: postAscensosTramiteidSancionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/sancion-cu
+      x-phase: sprint0
+      x-required-permission: ascenso:sancionar_cu
+      x-source-line: 286
+  /api/v1/ascensos/{tramiteId}/terna:
+    post:
+      operationId: postAscensosTramiteidTerna
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/terna
+      x-phase: sprint0
+      x-required-permission: ascenso:proponer_terna
+      x-source-line: 269
+  /api/v1/ascensos/{tramiteId}/trabajos:
+    post:
+      operationId: postAscensosTramiteidTrabajos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/trabajos
+      x-phase: sprint0
+      x-required-permission: ascenso:consignar_trabajo
+      x-source-line: 264
+  /api/v1/ascensos/{tramiteId}/trabajos/{trabajoId}/recepcion-departamento:
+    post:
+      operationId: postAscensosTramiteidTrabajosTrabajoidRecepcionDepartamento
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/ascensos/{tramiteId}/trabajos/{trabajoId}/recepcion-departamento
+      x-phase: sprint0
+      x-required-permission: ascenso:recibir_trabajo
+      x-source-line: 266
+  /api/v1/ascensos/{tramiteId}/veredicto:
+    get:
+      operationId: getAscensosTramiteidVeredicto
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/ascensos/{tramiteId}/veredicto
+      x-phase: sprint0
+      x-required-permission: ascenso:consultar_veredicto
+      x-source-line: 276
+  /api/v1/ascensos/{tramiteId}/verificacion-depositos:
+    post:
+      operationId: postAscensosTramiteidVerificacionDepositos
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ascensos/{tramiteId}/verificacion-depositos
+      x-phase: sprint0
+      x-required-permission: ascenso:verificar_depositos
+      x-source-line: 284
+  /api/v1/auth/mfa/verificacion:
+    post:
+      operationId: postAuthMfaVerificacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/auth/mfa/verificacion
+      x-phase: sprint0
+      x-source-line: 152
+  /api/v1/auxiliares/actividades:
+    get:
+      operationId: getAuxiliaresActividades
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/auxiliares/actividades
+      x-phase: sprint0
+      x-required-permission: auxiliar:registrar_actividades
+      x-source-line: 189
+    post:
+      operationId: postAuxiliaresActividades
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/auxiliares/actividades
+      x-phase: sprint0
+      x-required-permission: auxiliar:registrar_actividades
+      x-source-line: 190
+  /api/v1/auxiliares/mi-supervisor:
+    get:
+      operationId: getAuxiliaresMiSupervisor
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/auxiliares/mi-supervisor
+      x-phase: sprint0
+      x-required-permission: auxiliar:consultar_supervisor
+      x-source-line: 188
+  /api/v1/clasificadora/inscripciones:
+    get:
+      operationId: getClasificadoraInscripciones
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/clasificadora/inscripciones
+      x-phase: sprint0
+      x-required-permission: clasificadora:evaluar_recaudos
+      x-source-line: 393
+  /api/v1/clasificadora/inscripciones/{inscripcionId}/evaluacion-recaudos:
+    post:
+      operationId: postClasificadoraInscripcionesInscripcionidEvaluacionRecaudos
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/clasificadora/inscripciones/{inscripcionId}/evaluacion-recaudos
+      x-phase: sprint0
+      x-required-permission: clasificadora:evaluar_recaudos
+      x-source-line: 399
+  /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu:
+    post:
+      operationId: postClasificadoraInscripcionesInscripcionidRecursoCu
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu
+      x-phase: sprint0
+      x-required-permission: clasificadora:recurrir_cu
+      x-source-line: 401
+  /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion:
+    post:
+      operationId: postClasificadoraInscripcionesInscripcionidRecursoCuResolucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion
+      x-phase: sprint0
+      x-required-permission: clasificadora:resolver_recurso
+      x-source-line: 402
+  /api/v1/clasificadora/inscripciones/{inscripcionId}/ubicacion:
+    post:
+      operationId: postClasificadoraInscripcionesInscripcionidUbicacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/clasificadora/inscripciones/{inscripcionId}/ubicacion
+      x-phase: sprint0
+      x-required-permission: clasificadora:ubicar_postveredicto
+      x-source-line: 400
+  /api/v1/clasificadora/libres/{personaId}/clasificacion:
+    post:
+      operationId: postClasificadoraLibresPersonaidClasificacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/clasificadora/libres/{personaId}/clasificacion
+      x-phase: sprint0
+      x-required-permission: clasificadora:clasificar_libres
+      x-source-line: 406
+  /api/v1/clasificadora/secretario:
+    delete:
+      operationId: deleteClasificadoraSecretario
+      responses:
+        "204":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: DELETE /api/v1/clasificadora/secretario
+      x-phase: sprint0
+      x-required-permission: clasificadora:gestionar_secretario
+      x-source-line: 398
+    get:
+      operationId: getClasificadoraSecretario
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/clasificadora/secretario
+      x-phase: sprint0
+      x-required-permission: clasificadora:gestionar_secretario
+      x-source-line: 396
+    put:
+      operationId: putClasificadoraSecretario
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PUT /api/v1/clasificadora/secretario
+      x-phase: sprint0
+      x-required-permission: clasificadora:gestionar_secretario
+      x-source-line: 397
+  /api/v1/clasificadora/sesiones:
+    post:
+      operationId: postClasificadoraSesiones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/clasificadora/sesiones
+      x-phase: sprint0
+      x-required-permission: clasificadora:presidir
+      x-source-line: 395
+  /api/v1/clasificadora/traslados/{actoAdministrativoId}/dictamen:
+    post:
+      operationId: postClasificadoraTrasladosActoadministrativoidDictamen
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/clasificadora/traslados/{actoAdministrativoId}/dictamen
+      x-phase: sprint0
+      x-required-permission: clasificadora:opinar_traslados
+      x-source-line: 403
+  /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu:
+    post:
+      operationId: postClasificadoraTrasladosActoadministrativoidRecursoCu
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu
+      x-phase: sprint0
+      x-required-permission: clasificadora:recurrir_cu
+      x-source-line: 404
+  /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion:
+    post:
+      operationId: postClasificadoraTrasladosActoadministrativoidRecursoCuResolucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion
+      x-phase: sprint0
+      x-required-permission: clasificadora:resolver_recurso
+      x-source-line: 405
+  /api/v1/contratos/{contratoAcademicoId}/consideracion-ca:
+    post:
+      operationId: postContratosContratoacademicoidConsideracionCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/contratos/{contratoAcademicoId}/consideracion-ca
+      x-phase: sprint0
+      x-required-permission: contrato:considerar_renovacion_alta
+      x-source-line: 249
+  /api/v1/contratos/{contratoAcademicoId}/informes-renovacion:
+    post:
+      operationId: postContratosContratoacademicoidInformesRenovacion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/contratos/{contratoAcademicoId}/informes-renovacion
+      x-phase: sprint0
+      x-required-permission: contrato:informar_renovacion
+      x-source-line: 248
+  /api/v1/contratos/{contratoAcademicoId}/sancion-cu:
+    post:
+      operationId: postContratosContratoacademicoidSancionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/contratos/{contratoAcademicoId}/sancion-cu
+      x-phase: sprint0
+      x-required-permission: escalafon:sancionar_traslado
+      x-source-line: 250
+  /api/v1/desempeno/informes:
+    post:
+      operationId: postDesempenoInformes
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/desempeno/informes
+      x-phase: sprint0
+      x-required-permission: desempeno:elaborar_informe
+      x-source-line: 232
+  /api/v1/desempeno/informes/{evaluacionId}:
+    patch:
+      operationId: patchDesempenoInformesEvaluacionid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/desempeno/informes/{evaluacionId}
+      x-phase: sprint0
+      x-required-permission: desempeno:elaborar_informe
+      x-source-line: 233
+  /api/v1/desempeno/informes/{evaluacionId}/cofirma:
+    post:
+      operationId: postDesempenoInformesEvaluacionidCofirma
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/desempeno/informes/{evaluacionId}/cofirma
+      x-phase: sprint0
+      x-required-permission: desempeno:cofirmar_informe
+      x-source-line: 234
+  /api/v1/desempeno/informes/{evaluacionId}/conocimiento-cad:
+    post:
+      operationId: postDesempenoInformesEvaluacionidConocimientoCad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/desempeno/informes/{evaluacionId}/conocimiento-cad
+      x-phase: sprint0
+      x-required-permission: desempeno:conocer_elevar
+      x-source-line: 235
+  /api/v1/desempeno/informes/{evaluacionId}/observacion:
+    post:
+      operationId: postDesempenoInformesEvaluacionidObservacion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/desempeno/informes/{evaluacionId}/observacion
+      x-phase: sprint0
+      x-required-permission: desempeno:activar_observacion
+      x-source-line: 241
+  /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre:
+    patch:
+      operationId: patchDesempenoInformesEvaluacionidObservacionCierre
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH
+        /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre
+      x-phase: sprint0
+      x-required-permission: desempeno:activar_observacion
+      x-source-line: 242
+  /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu:
+    post:
+      operationId: postDesempenoInformesEvaluacionidObservacionDecisionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu
+      x-phase: sprint0
+      x-required-permission: desempeno:ponderar_y_remover
+      x-source-line: 244
+  /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion:
+    post:
+      operationId: postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion
+      x-phase: sprint0
+      x-required-permission: desempeno:expedir_remocion
+      x-source-line: 245
+  /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca:
+    post:
+      operationId: postDesempenoInformesEvaluacionidObservacionOpinionCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca
+      x-phase: sprint0
+      x-required-permission: desempeno:opinar_remocion
+      x-source-line: 243
+  /api/v1/desempeno/informes/{evaluacionId}/revision-aspectos:
+    patch:
+      operationId: patchDesempenoInformesEvaluacionidRevisionAspectos
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/desempeno/informes/{evaluacionId}/revision-aspectos
+      x-phase: sprint0
+      x-required-permission: desempeno:evaluar_aspectos
+      x-source-line: 236
+  /api/v1/desempeno/ponderaciones/{anio}:
+    get:
+      operationId: getDesempenoPonderacionesAnio
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/desempeno/ponderaciones/{anio}
+      x-phase: sprint0
+      x-required-permission: desempeno:conocer_ponderar
+      x-source-line: 237
+    put:
+      operationId: putDesempenoPonderacionesAnio
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PUT /api/v1/desempeno/ponderaciones/{anio}
+      x-phase: sprint0
+      x-required-permission: desempeno:conocer_ponderar
+      x-source-line: 238
+  /api/v1/disciplina/denuncias-leves:
+    post:
+      operationId: postDisciplinaDenunciasLeves
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/disciplina/denuncias-leves
+      x-phase: sprint0
+      x-required-permission: disciplina:reportar_falta_leve
+      x-source-line: 419
+  /api/v1/disciplina/domicilios/{personaId}:
+    get:
+      operationId: getDisciplinaDomiciliosPersonaid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/disciplina/domicilios/{personaId}
+      x-phase: sprint0
+      x-required-permission: disciplina:custodiar_domicilio_sancion
+      x-source-line: 437
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidApelacion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion
+      x-phase: sprint0
+      x-required-permission: disciplina:recibir_apelacion
+      x-source-line: 434
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidApelacionResolucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion
+      x-phase: sprint0
+      x-required-permission: disciplina:resolver_apelacion
+      x-source-line: 435
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apertura:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidApertura
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apertura
+      x-phase: sprint0
+      x-required-permission: disciplina:ordenar_apertura
+      x-source-line: 421
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-apelaciones:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidArchivoApelaciones
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-apelaciones
+      x-phase: sprint0
+      x-required-permission: disciplina:archivar_copia_sancion
+      x-source-line: 436
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-rrhh:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-rrhh
+      x-phase: sprint0
+      x-required-permission: disciplina:custodiar_domicilio_sancion
+      x-source-line: 438
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/auditoria-juridica:
+    get:
+      operationId: getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/auditoria-juridica
+      x-phase: sprint0
+      x-required-permission: disciplina:cooperar_instruccion
+      x-source-line: 429
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/informe-legal:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/informe-legal
+      x-phase: sprint0
+      x-required-permission: disciplina:emitir_informe_legal
+      x-source-line: 431
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/instructor:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidInstructor
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/instructor
+      x-phase: sprint0
+      x-required-permission: disciplina:designar_instructor
+      x-source-line: 422
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/observaciones-juridicas:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/observaciones-juridicas
+      x-phase: sprint0
+      x-required-permission: disciplina:cooperar_instruccion
+      x-source-line: 430
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/reconsideracion:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidReconsideracion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/reconsideracion
+      x-phase: sprint0
+      x-required-permission: disciplina:decidir_reconsideracion
+      x-source-line: 433
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSancion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion
+      x-phase: sprint0
+      x-required-permission: disciplina:sancionar_grave
+      x-source-line: 432
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve
+      x-phase: sprint0
+      x-required-permission: disciplina:sancionar_leve
+      x-source-line: 420
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/acuerdo:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarAcuerdo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/acuerdo
+      x-phase: sprint0
+      x-required-permission: disciplina:acordar_separacion
+      x-source-line: 424
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarSolicitud
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud
+      x-phase: sprint0
+      x-required-permission: disciplina:solicitar_separacion
+      x-source-line: 423
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/apertura:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioApertura
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/apertura
+      x-phase: sprint0
+      x-required-permission: disciplina:sustanciar_sumario
+      x-source-line: 425
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/cargos:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/cargos
+      x-phase: sprint0
+      x-required-permission: disciplina:formular_cargos
+      x-source-line: 426
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/propuesta:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioPropuesta
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/propuesta
+      x-phase: sprint0
+      x-required-permission: disciplina:proponer_responsabilidad
+      x-source-line: 428
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/pruebas:
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/pruebas
+      x-phase: sprint0
+      x-required-permission: disciplina:evacuar_pruebas
+      x-source-line: 427
+  /api/v1/disciplina/mis-avisos:
+    get:
+      operationId: getDisciplinaMisAvisos
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/disciplina/mis-avisos
+      x-phase: sprint0
+      x-required-permission: disciplina:recibir_aviso_previo
+      x-source-line: 416
+  /api/v1/escalafon/cambios-dedicacion:
+    get:
+      operationId: getEscalafonCambiosDedicacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/escalafon/cambios-dedicacion
+      x-phase: sprint0
+      x-required-permission: dedicacion:solicitar_cambio
+      x-source-line: 192
+    post:
+      operationId: postEscalafonCambiosDedicacion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/escalafon/cambios-dedicacion
+      x-phase: sprint0
+      x-required-permission: dedicacion:solicitar_cambio
+      x-source-line: 194
+  /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-ca:
+    post:
+      operationId: postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-ca
+      x-phase: sprint0
+      x-required-permission: dedicacion:evaluar_ca
+      x-source-line: 196
+  /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad:
+    post:
+      operationId: postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad
+      x-phase: sprint0
+      x-required-permission: dedicacion:evaluar_cad
+      x-source-line: 195
+  /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu:
+    post:
+      operationId: postEscalafonCambiosDedicacionActoadministrativoidSancionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu
+      x-phase: sprint0
+      x-required-permission: dedicacion:sancionar_cambio
+      x-source-line: 197
+  /api/v1/escalafon/funciones-administrativas:
+    get:
+      operationId: getEscalafonFuncionesAdministrativas
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/escalafon/funciones-administrativas
+      x-phase: sprint0
+      x-required-permission: escalafon:consultar_propio
+      x-source-line: 198
+  /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}:
+    get:
+      operationId: getEscalafonFuncionesAdministrativasFuncionadministrativaid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET
+        /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}
+      x-phase: sprint0
+      x-required-permission: escalafon:consultar_propio
+      x-source-line: 199
+  /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/evaluacion-cad:
+    post:
+      operationId: postEscalafonFuncionesAdministrativasFuncionadministrativaidEvaluacionCad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/evaluacion-cad
+      x-phase: sprint0
+      x-required-permission: dedicacion:evaluar_cad
+      x-source-line: 201
+  /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/exclusion:
+    post:
+      operationId: postEscalafonFuncionesAdministrativasFuncionadministrativaidExclusion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/exclusion
+      x-phase: sprint0
+      x-required-permission: antiguedad:solicitar_exclusion_adm
+      x-source-line: 200
+  /api/v1/escalafon/ingresos-mencion-honorifica:
+    post:
+      operationId: postEscalafonIngresosMencionHonorifica
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/escalafon/ingresos-mencion-honorifica
+      x-phase: sprint0
+      x-required-permission: escalafon:sancionar_traslado
+      x-source-line: 207
+  /api/v1/escalafon/mi-expediente:
+    get:
+      operationId: getEscalafonMiExpediente
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/escalafon/mi-expediente
+      x-phase: sprint0
+      x-required-permission: escalafon:consultar_propio
+      x-source-line: 184
+  /api/v1/escalafon/mi-expediente/evaluaciones-elegibilidad:
+    post:
+      operationId: postEscalafonMiExpedienteEvaluacionesElegibilidad
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/escalafon/mi-expediente/evaluaciones-elegibilidad
+      x-phase: sprint0
+      x-required-permission: escalafon:consultar_propio
+      x-source-line: 185
+  /api/v1/escalafon/nomina-general:
+    get:
+      operationId: getEscalafonNominaGeneral
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/escalafon/nomina-general
+      x-phase: sprint0
+      x-required-permission: escalafon:consultar_general
+      x-source-line: 187
+  /api/v1/escalafon/traslados:
+    post:
+      operationId: postEscalafonTraslados
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/escalafon/traslados
+      x-phase: sprint0
+      x-required-permission: escalafon:solicitar_traslado
+      x-source-line: 204
+  /api/v1/escalafon/traslados/{actoAdministrativoId}/aprobacion-ca:
+    post:
+      operationId: postEscalafonTrasladosActoadministrativoidAprobacionCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/escalafon/traslados/{actoAdministrativoId}/aprobacion-ca
+      x-phase: sprint0
+      x-required-permission: escalafon:aprobar_traslado
+      x-source-line: 205
+  /api/v1/escalafon/traslados/{actoAdministrativoId}/sancion-cu:
+    post:
+      operationId: postEscalafonTrasladosActoadministrativoidSancionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/escalafon/traslados/{actoAdministrativoId}/sancion-cu
+      x-phase: sprint0
+      x-required-permission: escalafon:sancionar_traslado
+      x-source-line: 206
+  /api/v1/expedientes/mi-historico:
+    get:
+      operationId: getExpedientesMiHistorico
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/expedientes/mi-historico
+      x-phase: sprint0
+      x-required-permission: expediente:consultar_historico
+      x-source-line: 186
+  /api/v1/hitl/intervenciones/{intervencionId}/respuesta:
+    post:
+      operationId: postHitlIntervencionesIntervencionidRespuesta
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/hitl/intervenciones/{intervencionId}/respuesta
+      x-phase: sprint0
+      x-required-permission: hitl:responder_intervencion
+      x-source-line: 170
+  /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria:
+    post:
+      operationId: postIngresosActosActoadministrativoidRevocatoria
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria
+      x-phase: sprint0
+      x-required-permission: ingreso:solicitar_revocatoria
+      x-source-line: 208
+  /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/resolucion:
+    post:
+      operationId: postIngresosActosActoadministrativoidRevocatoriaResolucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/resolucion
+      x-phase: sprint0
+      x-required-permission: ingreso:revocar_nombramiento
+      x-source-line: 210
+  /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/sustanciacion:
+    post:
+      operationId: postIngresosActosActoadministrativoidRevocatoriaSustanciacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/sustanciacion
+      x-phase: sprint0
+      x-required-permission: ingreso:procesar_revocatoria
+      x-source-line: 209
+  /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca:
+    get:
+      operationId: getInscripcionesOposicionInscripcionidActasCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca
+      x-phase: sprint0
+      x-required-permission: veredicto:recibir_rechazo_voto
+      x-source-line: 326
+  /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca/acuse:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidActasCaAcuse
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca/acuse
+      x-phase: sprint0
+      x-required-permission: veredicto:recibir_rechazo_voto
+      x-source-line: 327
+  /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidCandidatosJurado
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado
+      x-phase: sprint0
+      x-required-permission: jurado:proponer_candidatos
+      x-source-line: 319
+  /api/v1/inscripciones-oposicion/{inscripcionId}/defensa/presentacion:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidDefensaPresentacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/defensa/presentacion
+      x-phase: sprint0
+      x-required-permission: oposicion:defender_trabajo
+      x-source-line: 324
+  /api/v1/inscripciones-oposicion/{inscripcionId}/depositos:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidDepositos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/depositos
+      x-phase: sprint0
+      x-required-permission: oposicion:depositar_ejemplares
+      x-source-line: 331
+  /api/v1/inscripciones-oposicion/{inscripcionId}/elevacion-cu:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidElevacionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/elevacion-cu
+      x-phase: sprint0
+      x-required-permission: oposicion:elevar_cu
+      x-source-line: 334
+  /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidImpugnaciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones
+      x-phase: sprint0
+      x-required-permission: oposicion:apelar_forma
+      x-source-line: 328
+  /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidAcuseDepartamento
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento
+      x-phase: sprint0
+      x-required-permission: oposicion:recibir_impugnacion
+      x-source-line: 329
+  /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion
+      x-phase: sprint0
+      x-required-permission: veredicto:resolver_impugnacion
+      x-source-line: 330
+  /api/v1/inscripciones-oposicion/{inscripcionId}/jurado:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidJurado
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/jurado
+      x-phase: sprint0
+      x-required-permission: jurado:designar
+      x-source-line: 320
+  /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidJuradoRecusaciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones
+      x-phase: sprint0
+      x-required-permission: oposicion:recusar_jurado
+      x-source-line: 322
+  /api/v1/inscripciones-oposicion/{inscripcionId}/mejoras:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidMejoras
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/mejoras
+      x-phase: sprint0
+      x-required-permission: oposicion:cargar_mejoras
+      x-source-line: 323
+  /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidPresentacionClasificadora
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora
+      x-phase: sprint0
+      x-required-permission: oposicion:presentar_clasificadora
+      x-source-line: 333
+  /api/v1/inscripciones-oposicion/{inscripcionId}/refrendo:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidRefrendo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/refrendo
+      x-phase: sprint0
+      x-required-permission: academico:refrendar_resolucion
+      x-source-line: 336
+  /api/v1/inscripciones-oposicion/{inscripcionId}/retiro:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidRetiro
+      responses:
+        "202":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/retiro
+      x-phase: sprint0
+      x-required-permission: oposicion:inscribirse
+      x-source-line: 317
+  /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidSancionNombramiento
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento
+      x-phase: sprint0
+      x-required-permission: oposicion:sancionar_nombrar
+      x-source-line: 335
+  /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidTrabajos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos
+      x-phase: sprint0
+      x-required-permission: oposicion:consignar_trabajo
+      x-source-line: 321
+  /api/v1/inscripciones-oposicion/{inscripcionId}/veredicto:
+    get:
+      operationId: getInscripcionesOposicionInscripcionidVeredicto
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/inscripciones-oposicion/{inscripcionId}/veredicto
+      x-phase: sprint0
+      x-required-permission: oposicion:consultar_veredicto
+      x-source-line: 325
+  /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-area:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidVerificacionArea
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-area
+      x-phase: sprint0
+      x-required-permission: oposicion:recibir_inscripciones
+      x-source-line: 318
+  /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito:
+    post:
+      operationId: postInscripcionesOposicionInscripcionidVerificacionDeposito
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito
+      x-phase: sprint0
+      x-required-permission: oposicion:recibir_acta_deposito
+      x-source-line: 332
+  /api/v1/jurados/ascenso/{juradoId}:
+    get:
+      operationId: getJuradosAscensoJuradoid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/jurados/ascenso/{juradoId}
+      x-phase: sprint0
+      x-required-permission: jurado:acceder_trabajo
+      x-source-line: 357
+  /api/v1/jurados/ascenso/{juradoId}/defensas:
+    post:
+      operationId: postJuradosAscensoJuradoidDefensas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/defensas
+      x-phase: sprint0
+      x-required-permission: ascenso:fijar_defensa
+      x-source-line: 363
+  /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion:
+    post:
+      operationId: postJuradosAscensoJuradoidDefensasDefensaidEvaluacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion
+      x-phase: sprint0
+      x-required-permission: jurado:evaluar_defensa
+      x-source-line: 366
+  /api/v1/jurados/ascenso/{juradoId}/devoluciones-mejoras:
+    post:
+      operationId: postJuradosAscensoJuradoidDevolucionesMejoras
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/devoluciones-mejoras
+      x-phase: sprint0
+      x-required-permission: ascenso:devolver_mejoras
+      x-source-line: 364
+  /api/v1/jurados/ascenso/{juradoId}/impedimentos:
+    post:
+      operationId: postJuradosAscensoJuradoidImpedimentos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/impedimentos
+      x-phase: sprint0
+      x-required-permission: jurado:declarar_impedimento
+      x-source-line: 360
+  /api/v1/jurados/ascenso/{juradoId}/imposibilidades:
+    post:
+      operationId: postJuradosAscensoJuradoidImposibilidades
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/imposibilidades
+      x-phase: sprint0
+      x-required-permission: jurado:notificar_imposibilidad
+      x-source-line: 361
+  /api/v1/jurados/ascenso/{juradoId}/inicio-revision:
+    post:
+      operationId: postJuradosAscensoJuradoidInicioRevision
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/inicio-revision
+      x-phase: sprint0
+      x-required-permission: jurado:acceder_trabajo
+      x-source-line: 359
+  /api/v1/jurados/ascenso/{juradoId}/reasignacion-presidencia:
+    post:
+      operationId: postJuradosAscensoJuradoidReasignacionPresidencia
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/reasignacion-presidencia
+      x-phase: sprint0
+      x-required-permission: ascenso:reasignar_presidencia
+      x-source-line: 362
+  /api/v1/jurados/ascenso/{juradoId}/reconvocatoria-defensa:
+    post:
+      operationId: postJuradosAscensoJuradoidReconvocatoriaDefensa
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/reconvocatoria-defensa
+      x-phase: sprint0
+      x-required-permission: ascenso:reconvocar_defensa
+      x-source-line: 365
+  /api/v1/jurados/ascenso/{juradoId}/trabajo:
+    get:
+      operationId: getJuradosAscensoJuradoidTrabajo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/jurados/ascenso/{juradoId}/trabajo
+      x-phase: sprint0
+      x-required-permission: jurado:acceder_trabajo
+      x-source-line: 358
+  /api/v1/jurados/ascenso/{juradoId}/veredicto:
+    post:
+      operationId: postJuradosAscensoJuradoidVeredicto
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/veredicto
+      x-phase: sprint0
+      x-required-permission: jurado:emitir_veredicto
+      x-source-line: 367
+  /api/v1/jurados/ascenso/{juradoId}/veredicto/actas:
+    post:
+      operationId: postJuradosAscensoJuradoidVeredictoActas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/ascenso/{juradoId}/veredicto/actas
+      x-phase: sprint0
+      x-required-permission: ascenso:remitir_actas
+      x-source-line: 369
+  /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado:
+    patch:
+      operationId: patchJuradosAscensoJuradoidVeredictoVotosMiVotoSalvado
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH
+        /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado
+      x-phase: sprint0
+      x-required-permission: jurado:salvar_voto
+      x-source-line: 368
+  /api/v1/jurados/oposicion/{juradoId}:
+    get:
+      operationId: getJuradosOposicionJuradoid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/jurados/oposicion/{juradoId}
+      x-phase: sprint0
+      x-required-permission: jurado:acceder_trabajo
+      x-source-line: 375
+  /api/v1/jurados/oposicion/{juradoId}/aceptacion-tutor-nato:
+    post:
+      operationId: postJuradosOposicionJuradoidAceptacionTutorNato
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/aceptacion-tutor-nato
+      x-phase: sprint0
+      x-required-permission: oposicion:integrar_jurado_nato
+      x-source-line: 376
+  /api/v1/jurados/oposicion/{juradoId}/admisibilidad:
+    post:
+      operationId: postJuradosOposicionJuradoidAdmisibilidad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/admisibilidad
+      x-phase: sprint0
+      x-required-permission: oposicion:verificar_admisibilidad
+      x-source-line: 378
+  /api/v1/jurados/oposicion/{juradoId}/defensas:
+    post:
+      operationId: postJuradosOposicionJuradoidDefensas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/defensas
+      x-phase: sprint0
+      x-required-permission: oposicion:fijar_defensa
+      x-source-line: 383
+  /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion:
+    post:
+      operationId: postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion
+      x-phase: sprint0
+      x-required-permission: jurado:evaluar_defensa
+      x-source-line: 384
+  /api/v1/jurados/oposicion/{juradoId}/impedimentos:
+    post:
+      operationId: postJuradosOposicionJuradoidImpedimentos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/impedimentos
+      x-phase: sprint0
+      x-required-permission: jurado:declarar_impedimento
+      x-source-line: 379
+  /api/v1/jurados/oposicion/{juradoId}/inasistencias:
+    post:
+      operationId: postJuradosOposicionJuradoidInasistencias
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/inasistencias
+      x-phase: sprint0
+      x-required-permission: jurado:notificar_imposibilidad
+      x-source-line: 380
+  /api/v1/jurados/oposicion/{juradoId}/sugerencias-mejoras:
+    post:
+      operationId: postJuradosOposicionJuradoidSugerenciasMejoras
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/sugerencias-mejoras
+      x-phase: sprint0
+      x-required-permission: oposicion:sugerir_mejoras
+      x-source-line: 382
+  /api/v1/jurados/oposicion/{juradoId}/suplentes:
+    post:
+      operationId: postJuradosOposicionJuradoidSuplentes
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/suplentes
+      x-phase: sprint0
+      x-required-permission: jurado:designar_suplente
+      x-source-line: 381
+  /api/v1/jurados/oposicion/{juradoId}/trabajo:
+    get:
+      operationId: getJuradosOposicionJuradoidTrabajo
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/jurados/oposicion/{juradoId}/trabajo
+      x-phase: sprint0
+      x-required-permission: jurado:acceder_trabajo
+      x-source-line: 377
+  /api/v1/jurados/oposicion/{juradoId}/veredicto:
+    post:
+      operationId: postJuradosOposicionJuradoidVeredicto
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/veredicto
+      x-phase: sprint0
+      x-required-permission: jurado:emitir_veredicto
+      x-source-line: 385
+  /api/v1/jurados/oposicion/{juradoId}/veredicto/remision-vra:
+    post:
+      operationId: postJuradosOposicionJuradoidVeredictoRemisionVra
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/jurados/oposicion/{juradoId}/veredicto/remision-vra
+      x-phase: sprint0
+      x-required-permission: oposicion:remitir_expediente_vra
+      x-source-line: 387
+  /api/v1/jurados/oposicion/{juradoId}/veredicto/votos/mi-voto-salvado:
+    patch:
+      operationId: patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH
+        /api/v1/jurados/oposicion/{juradoId}/veredicto/votos/mi-voto-salvado
+      x-phase: sprint0
+      x-required-permission: jurado:salvar_voto
+      x-source-line: 386
+  /api/v1/oposiciones:
+    post:
+      operationId: postOposiciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones
+      x-phase: sprint0
+      x-required-permission: oposicion:proponer_apertura
+      x-source-line: 296
+  /api/v1/oposiciones/{concursoId}/aprobacion-ca:
+    post:
+      operationId: postOposicionesConcursoidAprobacionCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/aprobacion-ca
+      x-phase: sprint0
+      x-required-permission: oposicion:autorizar_apertura
+      x-source-line: 299
+  /api/v1/oposiciones/{concursoId}/aval-cad:
+    post:
+      operationId: postOposicionesConcursoidAvalCad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/aval-cad
+      x-phase: sprint0
+      x-required-permission: oposicion:autorizar_apertura
+      x-source-line: 297
+  /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria:
+    post:
+      operationId: postOposicionesConcursoidCertificacionPresupuestaria
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria
+      x-phase: sprint0
+      x-required-permission: presupuesto:certificar_oposicion
+      x-source-line: 301
+  /api/v1/oposiciones/{concursoId}/cronograma:
+    post:
+      operationId: postOposicionesConcursoidCronograma
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/cronograma
+      x-phase: sprint0
+      x-required-permission: oposicion:elaborar_cronograma
+      x-source-line: 305
+  /api/v1/oposiciones/{concursoId}/declaratoria-desierto:
+    post:
+      operationId: postOposicionesConcursoidDeclaratoriaDesierto
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/declaratoria-desierto
+      x-phase: sprint0
+      x-required-permission: reglamento:resolver_no_previsto
+      x-source-line: 306
+  /api/v1/oposiciones/{concursoId}/elevacion-ca:
+    post:
+      operationId: postOposicionesConcursoidElevacionCa
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/elevacion-ca
+      x-phase: sprint0
+      x-required-permission: oposicion:proponer_apertura
+      x-source-line: 298
+  /api/v1/oposiciones/{concursoId}/inscripciones:
+    post:
+      operationId: postOposicionesConcursoidInscripciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/inscripciones
+      x-phase: sprint0
+      x-required-permission: oposicion:inscribirse
+      x-source-line: 315
+  /api/v1/oposiciones/{concursoId}/mi-elegibilidad:
+    get:
+      operationId: getOposicionesConcursoidMiElegibilidad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/oposiciones/{concursoId}/mi-elegibilidad
+      x-phase: sprint0
+      x-required-permission: oposicion:consultar_elegibilidad
+      x-source-line: 312
+  /api/v1/oposiciones/{concursoId}/mi-elegibilidad/evaluaciones:
+    post:
+      operationId: postOposicionesConcursoidMiElegibilidadEvaluaciones
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST
+        /api/v1/oposiciones/{concursoId}/mi-elegibilidad/evaluaciones
+      x-phase: sprint0
+      x-required-permission: oposicion:consultar_elegibilidad
+      x-source-line: 313
+  /api/v1/oposiciones/{concursoId}/presentacion-cu:
+    post:
+      operationId: postOposicionesConcursoidPresentacionCu
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/presentacion-cu
+      x-phase: sprint0
+      x-required-permission: oposicion:presentar_apertura_cu
+      x-source-line: 302
+  /api/v1/oposiciones/{concursoId}/publicacion:
+    post:
+      operationId: postOposicionesConcursoidPublicacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/publicacion
+      x-phase: sprint0
+      x-required-permission: oposicion:publicar_convocatoria
+      x-source-line: 304
+  /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto:
+    post:
+      operationId: postOposicionesConcursoidRequerimientoPresupuesto
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto
+      x-phase: sprint0
+      x-required-permission: oposicion:gestionar_presupuesto
+      x-source-line: 300
+  /api/v1/oposiciones/{concursoId}/sancion-apertura:
+    post:
+      operationId: postOposicionesConcursoidSancionApertura
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/oposiciones/{concursoId}/sancion-apertura
+      x-phase: sprint0
+      x-required-permission: oposicion:sancionar_apertura
+      x-source-line: 303
+  /api/v1/peticiones-apertura-oposicion:
+    post:
+      operationId: postPeticionesAperturaOposicion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/peticiones-apertura-oposicion
+      x-phase: sprint0
+      x-required-permission: oposicion:solicitar_apertura
+      x-source-line: 293
+  /api/v1/planes-formacion:
+    post:
+      operationId: postPlanesFormacion
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/planes-formacion
+      x-phase: sprint0
+      x-required-permission: pifa:formular
+      x-source-line: 226
+  /api/v1/planes-formacion/{planId}/aprobacion-cad:
+    post:
+      operationId: postPlanesFormacionPlanidAprobacionCad
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/planes-formacion/{planId}/aprobacion-cad
+      x-phase: sprint0
+      x-required-permission: pifa:aprobar
+      x-source-line: 227
+  /api/v1/planes-formacion/{planId}/correctivos:
+    post:
+      operationId: postPlanesFormacionPlanidCorrectivos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/planes-formacion/{planId}/correctivos
+      x-phase: sprint0
+      x-required-permission: pifa:aplicar_correctivos
+      x-source-line: 229
+  /api/v1/planes-formacion/{planId}/seguimiento:
+    patch:
+      operationId: patchPlanesFormacionPlanidSeguimiento
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/planes-formacion/{planId}/seguimiento
+      x-phase: sprint0
+      x-required-permission: pifa:registrar_seguimiento
+      x-source-line: 228
+  /api/v1/reglamento/casos-no-previstos:
+    get:
+      operationId: getReglamentoCasosNoPrevistos
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/reglamento/casos-no-previstos
+      x-phase: sprint0
+      x-required-permission: reglamento:resolver_no_previsto
+      x-source-line: 407
+    post:
+      operationId: postReglamentoCasosNoPrevistos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/reglamento/casos-no-previstos
+      x-phase: sprint0
+      x-required-permission: reglamento:resolver_no_previsto
+      x-source-line: 408
+  /api/v1/situaciones-administrativas:
+    get:
+      operationId: getSituacionesAdministrativas
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/situaciones-administrativas
+      x-phase: sprint0
+      x-required-permission: antiguedad:mantener_situaciones
+      x-source-line: 439
+    post:
+      operationId: postSituacionesAdministrativas
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/situaciones-administrativas
+      x-phase: sprint0
+      x-required-permission: antiguedad:mantener_situaciones
+      x-source-line: 441
+  /api/v1/situaciones-administrativas/{situacionId}:
+    get:
+      operationId: getSituacionesAdministrativasSituacionid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/situaciones-administrativas/{situacionId}
+      x-phase: sprint0
+      x-required-permission: antiguedad:mantener_situaciones
+      x-source-line: 440
+    patch:
+      operationId: patchSituacionesAdministrativasSituacionid
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/situaciones-administrativas/{situacionId}
+      x-phase: sprint0
+      x-required-permission: antiguedad:mantener_situaciones
+      x-source-line: 442
+  /api/v1/tableros/ascensos-plazos:
+    get:
+      operationId: getTablerosAscensosPlazos
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/tableros/ascensos-plazos
+      x-phase: sprint0
+      x-required-permission: ascenso:vigilar_plazos
+      x-source-line: 258
+  /api/v1/tutorias:
+    post:
+      operationId: postTutorias
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/tutorias
+      x-phase: sprint0
+      x-required-permission: tutoria:designar_sustituir
+      x-source-line: 220
+  /api/v1/tutorias/{tutoriaId}/aceptacion:
+    post:
+      operationId: postTutoriasTutoriaidAceptacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/tutorias/{tutoriaId}/aceptacion
+      x-phase: sprint0
+      x-required-permission: tutoria:aceptar_o_impedimento
+      x-source-line: 221
+  /api/v1/tutorias/{tutoriaId}/impedimentos:
+    post:
+      operationId: postTutoriasTutoriaidImpedimentos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/tutorias/{tutoriaId}/impedimentos
+      x-phase: sprint0
+      x-required-permission: tutoria:aceptar_o_impedimento
+      x-source-line: 222
+  /api/v1/tutorias/{tutoriaId}/sustitucion:
+    patch:
+      operationId: patchTutoriasTutoriaidSustitucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PATCH /api/v1/tutorias/{tutoriaId}/sustitucion
+      x-phase: sprint0
+      x-required-permission: tutoria:designar_sustituir
+      x-source-line: 223
+servers:
+  - url: https://api.sigma.uneg.edu.ve

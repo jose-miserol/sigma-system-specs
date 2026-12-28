@@ -1,0 +1,400 @@
+repository: sigma-system-specs
+schema_version: "1.0"
+source:
+  path: docs/normativa/baseline/sigma-epicas.md
+  sha256: 944b8c73b39eef2f79f4194a6fc401bb6475f2c0a7744392321d3d43bdafec82
+stories:
+  - epic_id: EP-TR-01
+    phase: fase2
+    source_refs:
+      - 108
+    story_id: HU-TR-01
+    title: Administración RBAC, aislamiento de Fase 2, calendarios de plazos y
+      colecciones normativas RAG
+  - epic_id: EP-TR-01
+    phase: sprint0
+    source_refs:
+      - 126
+    story_id: HU-TR-02
+    title:
+      Bloqueo de procesos excluidos y mantenimiento histórico de situaciones
+      administrativas
+  - epic_id: EP-TR-01
+    phase: sprint0
+    source_refs:
+      - 142
+    story_id: HU-TR-03
+    title:
+      Orquestación durable multiagente, compuertas HITL y respaldo normativo
+      auditable
+  - epic_id: EP-TR-01
+    phase: sprint0
+    source_refs:
+      - 159
+    story_id: HU-TR-09
+    title: Carga inicial y mantenimiento de catálogos académicos, estructura
+      organizativa y expediente de persona
+  - epic_id: EP-TR-02
+    phase: sprint0
+    source_refs:
+      - 180
+    story_id: HU-TR-04
+    title: Designación, aceptación, impedimentos y sustitución del Profesor-Tutor
+  - epic_id: EP-TR-02
+    phase: sprint0
+    source_refs:
+      - 197
+    story_id: HU-TR-05
+    title: Formulación, aprobación, seguimiento y correctivos del PIFA
+  - epic_id: EP-TR-02
+    phase: sprint0
+    source_refs:
+      - 213
+    story_id: HU-TR-06A
+    title: Informe anual de desempeño cofirmado para todo miembro del personal
+      académico
+  - epic_id: EP-TR-02
+    phase: sprint0
+    source_refs:
+      - 228
+    story_id: HU-TR-06B
+    title: Informe y sanción de renovación contractual de profesores contratados
+      en octubre
+  - epic_id: EP-TR-02
+    phase: sprint0
+    source_refs:
+      - 243
+    story_id: HU-TR-07
+    title:
+      Ponderación del desempeño, período de observación (`< 7,5`) y antinomia
+      de remoción
+  - epic_id: EP-TR-02
+    phase: sprint0
+    source_refs:
+      - 260
+    story_id: HU-TR-08
+    title:
+      Consultas históricas del expediente, escalafón general y actividades de
+      auxiliares académicos
+  - epic_id: EP-ASC-01
+    phase: sprint0
+    source_refs:
+      - 329
+    story_id: HU-ASC-01
+    title:
+      Cálculo determinista de antigüedad, equivalencias de dedicación y regla
+      de no arrastre
+  - epic_id: EP-ASC-01
+    phase: sprint0
+    source_refs:
+      - 346
+    story_id: HU-ASC-02
+    title:
+      Validación de títulos de postgrado, cumplimiento del PIFA y validez del
+      trabajo de ascenso
+  - epic_id: EP-ASC-01
+    phase: sprint0
+    source_refs:
+      - 363
+    story_id: HU-ASC-03
+    title:
+      Exclusión de funciones administrativas y alerta de permanencia mayor al
+      doble (`> 2×`)
+  - epic_id: EP-ASC-01
+    phase: sprint0
+    source_refs:
+      - 380
+    story_id: HU-ASC-04
+    title: Solicitud y aprobación de cambio de dedicación del profesor ordinario
+  - epic_id: EP-ASC-02
+    phase: sprint0
+    source_refs:
+      - 401
+    story_id: HU-ASC-05
+    title: Apertura de solicitud de ascenso ante Jefatura de Área con recaudos y
+      desempeño
+  - epic_id: EP-ASC-02
+    phase: sprint0
+    source_refs:
+      - 419
+    story_id: HU-ASC-06
+    title: Consignación del trabajo de ascenso ante Jefatura de Departamento e
+      inicio del lapso de 30 días hábiles
+  - epic_id: EP-ASC-02
+    phase: sprint0
+    source_refs:
+      - 435
+    story_id: HU-ASC-07
+    title: Emisión del Acuerdo de ascenso del CAD y propuesta de jurados con
+      síntesis curricular
+  - epic_id: EP-ASC-03
+    phase: sprint0
+    source_refs:
+      - 458
+    story_id: HU-ASC-08
+    title: Postulación de la terna del aspirante para un jurado principal y un
+      suplente
+  - epic_id: EP-ASC-03
+    phase: sprint0
+    source_refs:
+      - 474
+    story_id: HU-ASC-09
+    title:
+      Designación del jurado de ascenso (`2 + 1`, sin Tutor) y del Presidente
+      en `<= 30` días hábiles
+  - epic_id: EP-ASC-03
+    phase: sprint0
+    source_refs:
+      - 491
+    story_id: HU-ASC-10
+    title: Inhibición, recusación y sustitución por imposibilidad (`>= 15 d.c.`)
+      con reasignación de Presidencia
+  - epic_id: EP-ASC-04
+    phase: sprint0
+    source_refs:
+      - 514
+    story_id: HU-ASC-11
+    title: Entrega digital del trabajo, fijación de cronograma y anuncio público
+      de defensa
+  - epic_id: EP-ASC-04
+    phase: sprint0
+    source_refs:
+      - 530
+    story_id: HU-ASC-12
+    title:
+      Devolución del trabajo para mejoras (`30 d.c.`), carga de correcciones
+      y reconvocatoria (`1 mes`)
+  - epic_id: EP-ASC-04
+    phase: sprint0
+    source_refs:
+      - 547
+    story_id: HU-ASC-13
+    title:
+      Vigilancia y reporte de demoras en plazos del jurado al Vicerrectorado
+      Académico
+  - epic_id: EP-ASC-04
+    phase: sprint0
+    source_refs:
+      - 562
+    story_id: HU-ASC-14
+    title: Sustanciación de la defensa pública del trabajo de ascenso (`<= 45
+      min`)
+  - epic_id: EP-ASC-05
+    phase: sprint0
+    source_refs:
+      - 583
+    story_id: HU-ASC-15
+    title:
+      Deliberación en pleno, acta aprobatoria por triplicado (`<= 3 d.h.`) y
+      voto salvado (`<= 3 d.h.`)
+  - epic_id: EP-ASC-05
+    phase: sprint0
+    source_refs:
+      - 599
+    story_id: HU-ASC-16
+    title: Acta razonada de rechazo (`<= 15 d.c.`) e impugnación por vicios de
+      procedimiento/forma (`<= 3 d.h.`)
+  - epic_id: EP-ASC-05
+    phase: sprint0
+    source_refs:
+      - 615
+    story_id: HU-ASC-17
+    title: Nuevo trabajo tras primer rechazo (`<= 6 meses`), ratificación/cambio
+      de jurado y falta grave por segundo rechazo
+  - epic_id: EP-ASC-06
+    phase: sprint0
+    source_refs:
+      - 638
+    story_id: HU-ASC-18
+    title:
+      Depósito paralelo (`<= 15 d.c.`) en UPP y Departamento, verificación y
+      notificación al VRA
+  - epic_id: EP-ASC-06
+    phase: sprint0
+    source_refs:
+      - 656
+    story_id: HU-ASC-19
+    title: Elevación directa del VRA al CU (`<= 30 d.h.`), sanción retroactiva y
+      refrendo rectoral
+  - epic_id: EP-OPO-01
+    phase: sprint0
+    source_refs:
+      - 738
+    story_id: HU-OPO-01
+    title: Evaluación de permanencia por dedicación y elegibilidad especial de
+      auxiliares académicos
+  - epic_id: EP-OPO-01
+    phase: sprint0
+    source_refs:
+      - 755
+    story_id: HU-OPO-02
+    title: Validación de postgrado (`20 UC >= 8,00` + Metodología) y parámetro
+      institucional de exoneración (derogada en 2013)
+  - epic_id: EP-OPO-01
+    phase: sprint0
+    source_refs:
+      - 772
+    story_id: HU-OPO-03
+    title: Prevalidación de vigencia, modalidad y restricciones del trabajo de
+      mérito de oposición
+  - epic_id: EP-OPO-02
+    phase: sprint0
+    source_refs:
+      - 795
+    story_id: HU-OPO-04
+    title:
+      Solicitud del aspirante, aval del CAD y propuesta razonada del Jefe de
+      Departamento
+  - epic_id: EP-OPO-02
+    phase: sprint0
+    source_refs:
+      - 812
+    story_id: HU-OPO-05
+    title:
+      Aprobación en CA, informe presupuestario vinculante, elevación del VRA
+      y sanción del CU
+  - epic_id: EP-OPO-02
+    phase: sprint0
+    source_refs:
+      - 830
+    story_id: HU-OPO-06
+    title: Publicación oficial de fecha de apertura y requisitos por el
+      Departamento Académico
+  - epic_id: EP-OPO-02
+    phase: sprint0
+    source_refs:
+      - 846
+    story_id: HU-OPO-07
+    title:
+      Inscripción de contratados y auxiliares ante Jefatura de Área y chequeo
+      de los 3 recaudos
+  - epic_id: EP-OPO-03
+    phase: sprint0
+    source_refs:
+      - 870
+    story_id: HU-OPO-08
+    title: Elaboración del cronograma departamental y propuesta de 2 jurados
+      ordinarios más Profesor-Tutor nato
+  - epic_id: EP-OPO-03
+    phase: sprint0
+    source_refs:
+      - 886
+    story_id: HU-OPO-09
+    title: Designación del jurado de oposición (`Tutor nato + 2 CAD`) y del
+      Presidente por el Consejo Académico
+  - epic_id: EP-OPO-03
+    phase: sprint0
+    source_refs:
+      - 902
+    story_id: HU-OPO-10
+    title: Incompatibilidades (incluida amistad manifiesta), recusación y
+      designación de suplente por inasistencia
+  - epic_id: EP-OPO-04
+    phase: sprint0
+    source_refs:
+      - 924
+    story_id: HU-OPO-11
+    title:
+      Verificación de enfoque metodológico, normas APA y causales previas de
+      exclusión (`Art. 17`)
+  - epic_id: EP-OPO-04
+    phase: sprint0
+    source_refs:
+      - 940
+    story_id: HU-OPO-12
+    title:
+      Fijación de defensa, sugerencia de mejoras previas (`1 mes`) y defensa
+      pública (`<= 45 min`)
+  - epic_id: EP-OPO-05
+    phase: sprint0
+    source_refs:
+      - 963
+    story_id: HU-OPO-13A
+    title: Deliberación en un solo acto, veredicto con cita obligatoria de
+      artículos y voto salvado (`<= 3 d.h.`)
+  - epic_id: EP-OPO-05
+    phase: sprint0
+    source_refs:
+      - 978
+    story_id: HU-OPO-13B
+    title: Emisión y distribución de las 4 actas del veredicto (`RCO Art. 23` /
+      `ICO Paso 13`)
+  - epic_id: EP-OPO-05
+    phase: sprint0
+    source_refs:
+      - 993
+    story_id: HU-OPO-14
+    title: Impugnación de forma (`<= 3 d.h.`), divergencia de órgano receptor y
+      alerta de antinomia por reprobación
+  - epic_id: EP-OPO-06
+    phase: sprint0
+    source_refs:
+      - 1016
+    story_id: HU-OPO-15
+    title: Depósito paralelo de 3 ejemplares impresos y 1 digital en el
+      Departamento tras aprobación
+  - epic_id: EP-OPO-06
+    phase: sprint0
+    source_refs:
+      - 1031
+    story_id: HU-OPO-16A
+    title: Gobierno interno de la Comisión Clasificadora (presidencia y gestión
+      del Secretario)
+  - epic_id: EP-OPO-06
+    phase: sprint0
+    source_refs:
+      - 1046
+    story_id: HU-OPO-16B
+    title: Remisión inmediata del expediente al VRA y ubicación en categoría
+      inicial por Comisión Clasificadora
+  - epic_id: EP-OPO-06
+    phase: sprint0
+    source_refs:
+      - 1062
+    story_id: HU-OPO-17
+    title:
+      Elevación al CU, sanción del ingreso, cierre de concurso multi-plaza y
+      casos no previstos
+  - epic_id: EP-OPO-06
+    phase: sprint0
+    source_refs:
+      - 1079
+    story_id: HU-OPO-18
+    title: Recurso contra la Comisión Clasificadora ante el CU y revocatoria de
+      nombramiento irregular (`<= 20 d.c.`)
+  - epic_id: EP-OPO-07
+    phase: sprint0
+    source_refs:
+      - 1100
+    story_id: HU-OPO-19
+    title: Traslado o prestación simultánea desde otra Universidad Nacional,
+      reincorporación, mención honorífica y clasificación de libres
+  - epic_id: EP-OPO-07
+    phase: sprint0
+    source_refs:
+      - 1117
+    story_id: HU-OPO-20A
+    title: Denuncia de faltas leves, aviso previo a todo el personal académico y
+      sanción o escalamiento rectoral
+  - epic_id: EP-OPO-07
+    phase: sprint0
+    source_refs:
+      - 1132
+    story_id: HU-OPO-20B
+    title:
+      Apertura formal de averiguación, separación cautelar y frontera externa
+      del sumario (`EN_INSTRUCCION`)
+  - epic_id: EP-OPO-07
+    phase: sprint0
+    source_refs:
+      - 1147
+    story_id: HU-OPO-20C
+    title: Sanción de faltas graves o muy graves, reconsideración rectoral y
+      apelación ante el Consejo de Apelaciones
+  - epic_id: EP-OPO-07
+    phase: sprint0
+    source_refs:
+      - 1162
+    story_id: HU-OPO-20D
+    title: Archivo de resoluciones, prescripción/desestimación, efectos
+      escalafonarios y alertas del Capítulo XIII

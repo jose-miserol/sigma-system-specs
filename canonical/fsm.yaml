@@ -1,0 +1,332 @@
+machines:
+  ASC:
+    initial_state: BORRADOR
+    initial_values:
+      aprobado: false
+      requisitos_completos: false
+    state_column: estado
+    table: solicitud_ascenso
+    terminal_states:
+      - APROBADA
+      - RECHAZADA
+      - EXPIRADA
+      - CANCELADA
+    transitions:
+      - atomic_effects:
+          - set_estado=EN_EVALUACION
+        db_preconditions:
+          - tramite.version_estado >= 1
+        emitted_events:
+          - ascenso.consignado
+        event: CONSIGNAR
+        expiry_rule: null
+        guard_expression: requisitos_completos = true
+        machine: ASC
+        required_permissions:
+          - ascenso:consignar_trabajo
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: BORRADOR
+        target_state: EN_EVALUACION
+        transition_id: ASC-T01
+      - atomic_effects:
+          - set_estado=CANCELADA
+        db_preconditions:
+          - tramite.version_estado >= 1
+        emitted_events:
+          - ascenso.cancelado
+        event: CONSIGNAR
+        expiry_rule: null
+        guard_expression: requisitos_completos = false
+        machine: ASC
+        required_permissions:
+          - ascenso:consignar_trabajo
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: BORRADOR
+        target_state: CANCELADA
+        transition_id: ASC-T02
+      - atomic_effects:
+          - set_estado=APROBADA
+        db_preconditions:
+          - jurado.activo = true
+        emitted_events:
+          - ascenso.aprobado
+        event: EMITIR_VEREDICTO
+        expiry_rule: null
+        guard_expression: aprobado = true
+        machine: ASC
+        required_permissions:
+          - jurado:emitir_veredicto
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_EVALUACION
+        target_state: APROBADA
+        transition_id: ASC-T03
+      - atomic_effects:
+          - set_estado=RECHAZADA
+        db_preconditions:
+          - jurado.activo = true
+        emitted_events:
+          - ascenso.rechazado
+        event: EMITIR_VEREDICTO
+        expiry_rule: null
+        guard_expression: aprobado = false
+        machine: ASC
+        required_permissions:
+          - jurado:emitir_veredicto
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_EVALUACION
+        target_state: RECHAZADA
+        transition_id: ASC-T04
+      - atomic_effects:
+          - set_estado=EXPIRADA
+        db_preconditions:
+          - plazo_vencido = true
+        emitted_events:
+          - ascenso.expirado
+        event: VENCER_PLAZO
+        expiry_rule: PLAZO_RPA_ART_63
+        guard_expression: "true"
+        machine: ASC
+        required_permissions:
+          - calendario:configurar_plazos
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_EVALUACION
+        target_state: EXPIRADA
+        transition_id: ASC-T05
+      - atomic_effects:
+          - set_estado=CANCELADA
+        db_preconditions:
+          - desistimiento = true
+        emitted_events:
+          - ascenso.cancelado
+        event: CANCELAR_TRAMITE
+        expiry_rule: null
+        guard_expression: "true"
+        machine: ASC
+        required_permissions:
+          - ascenso:consignar_trabajo
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_EVALUACION
+        target_state: CANCELADA
+        transition_id: ASC-T06
+  CONV:
+    initial_state: PROPUESTA
+    initial_values:
+      aprobacion_cu: false
+    state_column: estado
+    table: concurso_oposicion
+    terminal_states:
+      - CERRADA
+      - DECLARADA_DESIERTA
+      - EXPIRADA
+      - CANCELADA
+    transitions:
+      - atomic_effects:
+          - set_estado=ABIERTA
+        db_preconditions:
+          - cu_resolucion_vigente = true
+        emitted_events:
+          - convocatoria.abierta
+        event: APROBAR_APERTURA
+        expiry_rule: null
+        guard_expression: aprobacion_cu = true
+        machine: CONV
+        required_permissions:
+          - oposicion:sancionar_apertura
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: PROPUESTA
+        target_state: ABIERTA
+        transition_id: CONV-T01
+      - atomic_effects:
+          - set_estado=CANCELADA
+        db_preconditions:
+          - cu_negativa = true
+        emitted_events:
+          - convocatoria.cancelada
+        event: APROBAR_APERTURA
+        expiry_rule: null
+        guard_expression: aprobacion_cu = false
+        machine: CONV
+        required_permissions:
+          - oposicion:sancionar_apertura
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: PROPUESTA
+        target_state: CANCELADA
+        transition_id: CONV-T02
+      - atomic_effects:
+          - set_estado=CERRADA
+        db_preconditions:
+          - postulantes_evaluados = true
+        emitted_events:
+          - convocatoria.cerrada
+        event: CERRAR_CONCURSO
+        expiry_rule: null
+        guard_expression: aprobacion_cu = true
+        machine: CONV
+        required_permissions:
+          - oposicion:sancionar_nombrar
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ABIERTA
+        target_state: CERRADA
+        transition_id: CONV-T03
+      - atomic_effects:
+          - set_estado=DECLARADA_DESIERTA
+        db_preconditions:
+          - sin_ganador = true
+        emitted_events:
+          - convocatoria.desierta
+        event: CERRAR_CONCURSO
+        expiry_rule: null
+        guard_expression: aprobacion_cu = false
+        machine: CONV
+        required_permissions:
+          - oposicion:sancionar_nombrar
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ABIERTA
+        target_state: DECLARADA_DESIERTA
+        transition_id: CONV-T04
+      - atomic_effects:
+          - set_estado=EXPIRADA
+        db_preconditions:
+          - plazo_vencido = true
+        emitted_events:
+          - convocatoria.expirada
+        event: VENCER_PLAZO
+        expiry_rule: PLAZO_ICO_APERTURA
+        guard_expression: "true"
+        machine: CONV
+        required_permissions:
+          - calendario:configurar_plazos
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ABIERTA
+        target_state: EXPIRADA
+        transition_id: CONV-T05
+      - atomic_effects:
+          - set_estado=CANCELADA
+        db_preconditions:
+          - revocatoria_cu = true
+        emitted_events:
+          - convocatoria.cancelada
+        event: CANCELAR_CONCURSO
+        expiry_rule: null
+        guard_expression: "true"
+        machine: CONV
+        required_permissions:
+          - oposicion:sancionar_apertura
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ABIERTA
+        target_state: CANCELADA
+        transition_id: CONV-T06
+  INSC:
+    initial_state: REGISTRADA
+    initial_values:
+      aprobado: false
+      recaudos_validos: false
+    state_column: estado
+    table: inscripcion_concurso
+    terminal_states:
+      - ADJUDICADA
+      - NO_ADMITIDA
+      - EXPIRADA
+      - CANCELADA
+    transitions:
+      - atomic_effects:
+          - set_estado=ADMITIDA
+        db_preconditions:
+          - convocatoria.abierta = true
+        emitted_events:
+          - inscripcion.admitida
+        event: VERIFICAR_RECAUDOS
+        expiry_rule: null
+        guard_expression: recaudos_validos = true
+        machine: INSC
+        required_permissions:
+          - oposicion:verificar_admisibilidad
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: REGISTRADA
+        target_state: ADMITIDA
+        transition_id: INSC-T01
+      - atomic_effects:
+          - set_estado=NO_ADMITIDA
+        db_preconditions:
+          - convocatoria.abierta = true
+        emitted_events:
+          - inscripcion.no_admitida
+        event: VERIFICAR_RECAUDOS
+        expiry_rule: null
+        guard_expression: recaudos_validos = false
+        machine: INSC
+        required_permissions:
+          - oposicion:verificar_admisibilidad
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: REGISTRADA
+        target_state: NO_ADMITIDA
+        transition_id: INSC-T02
+      - atomic_effects:
+          - set_estado=ADJUDICADA
+        db_preconditions:
+          - defensa_realizada = true
+        emitted_events:
+          - inscripcion.adjudicada
+        event: RESOLVER_OPOSICION
+        expiry_rule: null
+        guard_expression: aprobado = true
+        machine: INSC
+        required_permissions:
+          - jurado:emitir_veredicto
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ADMITIDA
+        target_state: ADJUDICADA
+        transition_id: INSC-T03
+      - atomic_effects:
+          - set_estado=NO_ADMITIDA
+        db_preconditions:
+          - defensa_realizada = true
+        emitted_events:
+          - inscripcion.no_adjudicada
+        event: RESOLVER_OPOSICION
+        expiry_rule: null
+        guard_expression: aprobado = false
+        machine: INSC
+        required_permissions:
+          - jurado:emitir_veredicto
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ADMITIDA
+        target_state: NO_ADMITIDA
+        transition_id: INSC-T04
+      - atomic_effects:
+          - set_estado=EXPIRADA
+        db_preconditions:
+          - plazo_vencido = true
+        emitted_events:
+          - inscripcion.expirada
+        event: VENCER_PLAZO
+        expiry_rule: PLAZO_RCO_DEFENSA
+        guard_expression: "true"
+        machine: INSC
+        required_permissions:
+          - calendario:configurar_plazos
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ADMITIDA
+        target_state: EXPIRADA
+        transition_id: INSC-T05
+      - atomic_effects:
+          - set_estado=CANCELADA
+        db_preconditions:
+          - retiro_solicitado = true
+        emitted_events:
+          - inscripcion.cancelada
+        event: RETIRAR_INSCRIPCION
+        expiry_rule: null
+        guard_expression: "true"
+        machine: INSC
+        required_permissions:
+          - oposicion:inscribirse
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: ADMITIDA
+        target_state: CANCELADA
+        transition_id: INSC-T06
+repository: sigma-system-specs
+schema_version: "1.0"
+source:
+  path: docs/normativa/baseline/sigma-ux-api.md
+  sha256: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
