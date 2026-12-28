@@ -1,0 +1,100 @@
+schema_version: "1.0"
+repository: sigma-system-specs
+source_spec: openspec/changes/sigma-core-specifications/specs/certification-reversibility-and-change-control/spec.md
+risks:
+  - risk_id: RSK-01
+    title: Discrepancias OCR en transcripciones de reglamentos escaneados UNEG
+    owner: AN-01
+    kri_metric: open_ocr_discrepancies
+    kri_threshold: "== 0"
+    mitigation: Cotejo visual cruzado (AN transcribe, LT revisa) sobre las 15 páginas escaneadas con RapidOCR v3 fijado por SHA-256.
+    residual_acceptance_criteria: 0 discrepancias abiertas y CER <= 1 % en páginas patrón.
+    current_status: MITIGATED
+  - risk_id: RSK-02
+    title: Decisiones normativas CLASS_3_FLOW_BLOCKING sin ratificación de la UNEG
+    owner: AN-01
+    kri_metric: unratified_class3_decisions_with_open_branch
+    kri_threshold: "== 0 (en CERT-RELEASE); blocking_gate_active = true (en CERT-SPEC/CERT-BUILD)"
+    mitigation: Dossier temprano a la UNEG (docs/certification/uneg-consultation-dossier.md) y compuertas fail-closed (422 + guarda BD/flag) en ramas no ratificadas.
+    residual_acceptance_criteria: Compuertas bloqueantes activas para CERT-SPEC/CERT-BUILD; 0 CLASS_3 pendientes para CERT-RELEASE.
+    current_status: CONTROLLED_FAIL_CLOSED
+  - risk_id: RSK-03
+    title: Falta de concordancia inter-evaluador en la rúbrica de severidades P0-P3
+    owner: QA-01
+    kri_metric: anchor_exact_agreement
+    kri_threshold: ">= 9/10 (sin RI)"
+    mitigation: Rúbrica determinista versionada (audit/severity-rubric.yaml) con 10 casos ancla y prueba automatizada en test_findings_ledger.py.
+    residual_acceptance_criteria: Acuerdo exacto >= 9/10 entre QA, LT y DBA sin participación de RI.
+    current_status: MITIGATED
+  - risk_id: RSK-04
+    title: Rendimiento insuficiente del pipeline QA-STAGE-2 o muestreo humano OK deficiente
+    owner: QA-01
+    kri_metric: combined_recall_precision_tecn_sfr_and_ok_sample
+    kri_threshold: "Recall >= 90 % (min >= 85 %), Precision >= 80 % (min >= 75 %), TECN <= 15 %, SFR <= 5 %, OK >= 15 %"
+    mitigation: Benchmark K >= 3 sobre holdout externo (audit/benchmark-report.md) y muestreo humano estratificado determinista >= 15 % por RI.
+    residual_acceptance_criteria: Todas las compuertas del benchmark en verde y muestra estratificada OK >= 15 % generada y auditada.
+    current_status: MITIGATED
+  - risk_id: RSK-05
+    title: Correlación de falsos negativos conjuntos entre Modelo A y Modelo B
+    owner: RI-01
+    kri_metric: joint_fn_rate_global_and_per_family
+    kri_threshold: "<= 10 % global y < 2 por familia (sin AC1 ni kappa)"
+    mitigation: Dos proveedores y familias distintas (NVIDIA Nemotron != Google Gemini Helium), tabla 2x2 y escalado a >= 30 % de muestreo OK si se dispara.
+    residual_acceptance_criteria: FN_{A∩B} = 0 % global y 0 en las 6 familias; muestreo OK >= 15 % confirmado.
+    current_status: MITIGATED
+  - risk_id: RSK-06
+    title: Brechas de seguridad PostgreSQL 15, RLS, SAST, SCA, secretos o fuga de PII
+    owner: DBA-01
+    kri_metric: security_gate_failures_or_pii_leaks
+    kri_threshold: "== 0"
+    mitigation: Endurecimiento PG15 (0008..0010), 35 pruebas pgTAP y 8/8 mutaciones de seguridad eliminadas, Bandit, pip-audit, gitleaks y escáner pre-vuelo anti-PII fail-closed.
+    residual_acceptance_criteria: 0 hallazgos P0/P1 de seguridad, 100 % mutaciones detectadas y 0 secretos/PII.
+    current_status: MITIGATED
+  - risk_id: RSK-07
+    title: Alteración o no verificabilidad de evidencias y manifiestos SHA-256/firmas
+    owner: RI-01
+    kri_metric: signature_or_hash_verification_failures
+    kri_threshold: "== 0"
+    mitigation: Repositorio externo sigma-system-specs-evidence-runs protegido contra force-push/borrado, commits y tags SSH/GPG firmados y verificación sha256sum -c + git verify-tag.
+    residual_acceptance_criteria: 100 % de manifiestos y tags firmados verificados sin errores.
+    current_status: MITIGATED
+  - risk_id: RSK-08
+    title: Incumplimiento de RPO/RTO o fallos de archivado WAL en PostgreSQL 15
+    owner: DBA-01
+    kri_metric: pitr_rpo_rto_and_archiver_failed_count
+    kri_threshold: "RPO <= 5 min, RTO <= 30 min, pg_stat_archiver.failed_count == 0"
+    mitigation: Archivado WAL durable, monitoreo continuo de pg_stat_archiver y ensayo cronometrado PITR real antes de cada CERT-BUILD y trimestralmente.
+    residual_acceptance_criteria: Ensayo PITR real aprobado en Fase 7 antes de emitir CERT-BUILD.
+    current_status: TRACKED_FOR_CERT_BUILD
+  - risk_id: RSK-09
+    title: Enlaces de trazabilidad CRITICAL pendientes, sospechosos o impertinentes
+    owner: RI-01
+    kri_metric: unverified_critical_or_suspect_links
+    kri_threshold: "== 0"
+    mitigation: Revisión semántica independiente (author != independent_reviewer), detección de deriva SHA-256 y validador check_citations.py --require-coverage.
+    residual_acceptance_criteria: 100 % enlaces CRITICAL en VERIFIED, 0 enlaces sospechosos y 0 enlaces REJECTED sin remediación.
+    current_status: MITIGATED
+  - risk_id: RSK-10
+    title: Deriva de proveedor o versión de modelo IA externo durante corridas
+    owner: QA-01
+    kri_metric: provider_structural_drift_rate
+    kri_threshold: "<= 5 %"
+    mitigation: Caché RFC 8785 JCS de 12 componentes (provider, exact_model_version, effective_params_hash), cortacircuitos 20/50 y pausa inmediata ante 429 de cuota.
+    residual_acceptance_criteria: SFR observado = 0.0 % <= 5 % y metadatos de modelo registrados en 100 % de corridas.
+    current_status: MITIGATED
+  - risk_id: RSK-11
+    title: Fallos silenciosos en herramientas del catálogo de verificación (13 herramientas)
+    owner: LT-01
+    kri_metric: tool_negative_test_failures
+    kri_threshold: "== 0"
+    mitigation: Catálogo fijado por digest/lockfile (docs/certification/tools-catalog.yaml) con pruebas negativas obligatorias (SQLi, CVE, secreto falso, OpenAPI inválido, mutaciones PG15).
+    residual_acceptance_criteria: 100 % de pruebas positivas y negativas del catálogo en verde en CI.
+    current_status: MITIGATED
+  - risk_id: RSK-12
+    title: Conflicto de recusación (SoD) o contaminación del almacén holdout externo
+    owner: RI-01
+    kri_metric: sod_violations_or_holdout_leakage
+    kri_threshold: "== 0 (exposure_count <= 3)"
+    mitigation: Aislamiento físico de sigma-system-specs-holdout, validación automatizada author != approver / patch_author != closure_reviewer y contador de exposiciones en audit/benchmark-report.md.
+    residual_acceptance_criteria: 0 violaciones SoD, 0 fragmentos holdout en el repo y exposure_count = 1 <= 3.
+    current_status: MITIGATED

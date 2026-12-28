@@ -82,7 +82,7 @@ links:
     source_artifact: canonical/openapi.yaml
     source_hash: 26236f36366bf6c95b777fc7a9aa81ed74c3831953497897b1d617471740d286
     target_artifact: canonical/ux-routes.yaml
-    target_hash: a0d16d0072eb1dc253b09d0d00279e304c945ef5b145df70720dd4bdb3c9a95e
+    target_hash: 2d379518f5ccd0692951723eb70b29de6a57913d8606c20120a19295d4467743
     test_ids:
       - verification/validators/test_citations.py
       - verification/validators/test_referential_integrity.py
@@ -91,10 +91,10 @@ links:
     independent_reviewer: RI-01
     link_id: TRC-007
     rationale: Cobertura de rutas de interfaz frente a las 54 historias de usuario
-    rejection_finding_id: FND-2026-0057
-    semantic_review_status: REJECTED
+    rejection_finding_id:
+    semantic_review_status: VERIFIED
     source_artifact: canonical/ux-routes.yaml
-    source_hash: a0d16d0072eb1dc253b09d0d00279e304c945ef5b145df70720dd4bdb3c9a95e
+    source_hash: 2d379518f5ccd0692951723eb70b29de6a57913d8606c20120a19295d4467743
     target_artifact: canonical/stories.yaml
     target_hash: bea01f526d42cf81b7e010aa90fb4248c304eb3ac820a201b1790ee1c64393e5
     test_ids:
