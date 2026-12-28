@@ -1,3 +1,5 @@
+%YAML 1.2
+---
 coverage_exceptions: []
 links:
   - author: jose-miserol
@@ -46,7 +48,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
     target_artifact: canonical/fsm.yaml
-    target_hash: 9243a54e5778c6661c257dac678b0a6991df24b62dd4ca946020fc93ee186cc1
+    target_hash: 7dd0e412e85edd90f6a63f51e22bfbf7817d9e4155aa8603cc06813e3288ddde
     test_ids: []
   - author: jose-miserol
     criticality: CRITICAL
@@ -82,7 +84,7 @@ links:
     source_artifact: canonical/ux-routes.yaml
     source_hash: a0d16d0072eb1dc253b09d0d00279e304c945ef5b145df70720dd4bdb3c9a95e
     target_artifact: canonical/stories.yaml
-    target_hash: 4c5085da351ad0eb1c75154d69633653928cd882cec4338c100034e5cef2c785
+    target_hash: bea01f526d42cf81b7e010aa90fb4248c304eb3ac820a201b1790ee1c64393e5
     test_ids: []
 repository: sigma-system-specs
 schema_version: "1.0"
