@@ -169,8 +169,18 @@ def _parse_sql(
             tables[tname] = cols
             pks[tname] = pk_set
         for m in re.finditer(
-            r'ALTER TABLE\s+"?(\w+)"?\s+ADD\s+(?:CONSTRAINT\s+"?(\w+)"?\s+)?'
-            r'FOREIGN KEY\s*\(([^)]+)\)\s+REFERENCES\s+"?(\w+)"?\s*\(([^)]+)\)',
+            r'ALTER TABLE\s+(?:[a-zA-Z0-9_]+\.)?"?(\w+)"?\s+ADD\s+COLUMN\s+'
+            r'(?:IF\s+NOT\s+EXISTS\s+)?"?(\w+)"?\s+'
+            r'"?([a-zA-Z_][\w]*(?:\s+with\s+time\s+zone)?)"?',
+            text,
+            re.IGNORECASE,
+        ):
+            tname, col, ctype = m.group(1), m.group(2), _norm_type(m.group(3))
+            if tname in tables:
+                tables[tname][col] = ctype
+        for m in re.finditer(
+            r'ALTER TABLE\s+(?:[a-zA-Z0-9_]+\.)?"?(\w+)"?\s+ADD\s+(?:CONSTRAINT\s+"?(\w+)"?\s+)?'
+            r'FOREIGN KEY\s*\(([^)]+)\)\s+REFERENCES\s+(?:[a-zA-Z0-9_]+\.)?"?(\w+)"?\s*\(([^)]+)\)',
             text,
             re.IGNORECASE,
         ):
