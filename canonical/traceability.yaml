@@ -2,10 +2,10 @@ coverage_exceptions: []
 links:
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer: null
+    independent_reviewer:
     link_id: TRC-001
     rationale: Reglas RPA/RCO/ICO mapeadas al modelo relacional DBML
-    rejection_finding_id: null
+    rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/rule-catalog.yaml
     source_hash: f517d4c59f36383dfe8fe748b267a2c3e98e94cff678815c4a18002bdd9775b7
@@ -14,10 +14,10 @@ links:
     test_ids: []
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer: null
+    independent_reviewer:
     link_id: TRC-002
     rationale: Decisiones DEC-* y aislamiento Fase 2 reflejados en permisos RBAC
-    rejection_finding_id: null
+    rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/institutional-decisions.yaml
     source_hash: 0f19f05c9158427cd7c92e12ab56d28b364e63db84cd1cf46601bac3b5db570f
@@ -26,10 +26,10 @@ links:
     test_ids: []
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer: null
+    independent_reviewer:
     link_id: TRC-003
     rationale: Paridad de tipos enumerados DBML hacia DDL PostgreSQL 15
-    rejection_finding_id: null
+    rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/schema.dbml
     source_hash: 35f59d2e41407c73084a95adcf410c0f72509475ef573f75d82a0360590ecb71
@@ -38,10 +38,10 @@ links:
     test_ids: []
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer: null
+    independent_reviewer:
     link_id: TRC-004
     rationale: Permisos requeridos por transiciones EFSM ASC/CONV/INSC
-    rejection_finding_id: null
+    rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
     source_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
@@ -50,34 +50,34 @@ links:
     test_ids: []
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer: null
+    independent_reviewer:
     link_id: TRC-005
     rationale: Permisos x-required-permission de endpoints /api/v1/*
-    rejection_finding_id: null
+    rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
     source_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
     target_artifact: canonical/openapi.yaml
-    target_hash: 902a0f851ec52b18032e2417e4c58e9c692da95621b583f511f7328e21235d08
+    target_hash: 26236f36366bf6c95b777fc7a9aa81ed74c3831953497897b1d617471740d286
     test_ids: []
   - author: jose-miserol
     criticality: ROUTINE
-    independent_reviewer: null
+    independent_reviewer:
     link_id: TRC-006
     rationale: Consumo de operationId de OpenAPI en rutas frontend
-    rejection_finding_id: null
+    rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/openapi.yaml
-    source_hash: 902a0f851ec52b18032e2417e4c58e9c692da95621b583f511f7328e21235d08
+    source_hash: 26236f36366bf6c95b777fc7a9aa81ed74c3831953497897b1d617471740d286
     target_artifact: canonical/ux-routes.yaml
     target_hash: a0d16d0072eb1dc253b09d0d00279e304c945ef5b145df70720dd4bdb3c9a95e
     test_ids: []
   - author: jose-miserol
     criticality: ROUTINE
-    independent_reviewer: null
+    independent_reviewer:
     link_id: TRC-007
     rationale: Cobertura de rutas de interfaz frente a las 54 historias de usuario
-    rejection_finding_id: null
+    rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/ux-routes.yaml
     source_hash: a0d16d0072eb1dc253b09d0d00279e304c945ef5b145df70720dd4bdb3c9a95e
