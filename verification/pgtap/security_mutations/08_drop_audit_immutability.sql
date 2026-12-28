@@ -1,0 +1,1 @@
+DROP TRIGGER trg_auditoria_inmutable ON sigma_audit.auditoria_cambio;
