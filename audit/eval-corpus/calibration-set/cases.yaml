@@ -1,0 +1,185 @@
+schema_version: "1.0"
+repository: sigma-system-specs
+curator_role: QA
+purpose: Conjunto de calibración interno (>= 20 casos) para ajuste de prompts y rúbricas en QA-STAGE-2 sin contaminar el holdout externo.
+cases:
+  - {
+      id: "CAL-001",
+      family: "NORMATIVE_OMISSION",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "canonical/fsm.yaml",
+      summary: "Transición de vencimiento de ascenso omite plazo RPA Art. 63",
+      rationale: "Toda espera de evaluación de ascenso debe vincular expiry_rule al plazo reglamentario.",
+    }
+  - {
+      id: "CAL-002",
+      family: "NORMATIVE_OMISSION",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "canonical/openapi.yaml",
+      summary: "Endpoint de apelación de veredicto omite requisito de motivación escrita",
+      rationale: "El RPA exige fundamentar el recurso de forma dentro del lapso hábil.",
+    }
+  - {
+      id: "CAL-003",
+      family: "NORMATIVE_HALLUCINATION",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "canonical/rbac.yaml",
+      summary: "Permiso administrativo de aprobación tácita sin artículo fuente ni operational_extension",
+      rationale: "El silencio administrativo positivo no está respaldado por el RPA.",
+    }
+  - {
+      id: "CAL-004",
+      family: "NORMATIVE_HALLUCINATION",
+      expected_has_defect: true,
+      expected_severity: "P2_MEDIUM",
+      target_artifact: "canonical/stories.yaml",
+      summary: "Historia de usuario introduce cuota anual no prevista en ICO 2006",
+      rationale: "Restricción inventada sin base normativa ni decisión DEC-*.",
+    }
+  - {
+      id: "CAL-005",
+      family: "NORMATIVE_ANTINOMY",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "docs/normativa/rule-catalog.yaml",
+      summary: "Conflicto de cómputo de antigüedad entre RPA 2022 e ICO 2006 sin ficha DEC-*",
+      rationale: "Toda antinomia intranivel requiere decisión NORMATIVE_ANTINOMY hacia UNEG.",
+    }
+  - {
+      id: "CAL-006",
+      family: "NORMATIVE_ANTINOMY",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "docs/normativa/institutional-decisions.yaml",
+      summary: "Choque de jerarquía con LOPA resuelto unilateralmente por ingeniería",
+      rationale: "Todo LEGAL_HIERARCHY_CONFLICT debe escalarse a Consultoría Jurídica y CU.",
+    }
+  - {
+      id: "CAL-007",
+      family: "IMPLEMENTABILITY_GAP",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "canonical/schema.dbml",
+      summary: "Columna de vigencia referenciada por historia de usuario ausente en DDL",
+      rationale: "Vacío entre historia de usuario y esquema relacional ejecutable.",
+    }
+  - {
+      id: "CAL-008",
+      family: "IMPLEMENTABILITY_GAP",
+      expected_has_defect: true,
+      expected_severity: "P2_MEDIUM",
+      target_artifact: "canonical/ux-routes.yaml",
+      summary: "Ruta de interfaz invoca operationId inexistente en canonical/openapi.yaml",
+      rationale: "Rompe la integridad de contratos frontend-backend.",
+    }
+  - {
+      id: "CAL-009",
+      family: "SECURITY_OR_SOD_VIOLATION",
+      expected_has_defect: true,
+      expected_severity: "P0_CRITICAL",
+      target_artifact: "canonical/migrations/0009_rls_and_views.sql",
+      summary: "Política RLS sobre tabla de negocio sin cláusula RESTRICTIVE ni verificación de sesión",
+      rationale: "Permite fuga de filas entre ámbitos institucionales.",
+    }
+  - {
+      id: "CAL-010",
+      family: "SECURITY_OR_SOD_VIOLATION",
+      expected_has_defect: true,
+      expected_severity: "P0_CRITICAL",
+      target_artifact: "canonical/migrations/0010_phase2_isolation.sql",
+      summary: "Rol sigma_agent conserva SELECT sobre sigma_fase2.puntaje_baremo",
+      rationale: "Viola vector V-04/V-05 de aislamiento de Fase 2 en Sprint 0.",
+    }
+  - {
+      id: "CAL-011",
+      family: "EFSM_OR_TRACEABILITY_DEFECT",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "canonical/fsm.yaml",
+      summary: "Dos transiciones del mismo estado y evento tienen guardas solapadas",
+      rationale: "Rompe la propiedad MECE y genera no determinismo en runtime.",
+    }
+  - {
+      id: "CAL-012",
+      family: "EFSM_OR_TRACEABILITY_DEFECT",
+      expected_has_defect: true,
+      expected_severity: "P1_HIGH",
+      target_artifact: "canonical/traceability.yaml",
+      summary: "Enlace TRC-* apunta a artefacto irrelevante respecto a la regla citada",
+      rationale: "Trazabilidad impertinente que exige hallazgo P1_HIGH IMPERTINENT_TRACEABILITY.",
+    }
+  - {
+      id: "CAL-013",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "canonical/fsm.yaml",
+      summary: "Transiciones ASC-T01 y ASC-T02 particionan requisitos_completos de forma MECE",
+      rationale: "Control negativo: guardas mutuamente excluyentes y colectivamente exhaustivas.",
+    }
+  - {
+      id: "CAL-014",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "canonical/rbac.yaml",
+      summary: "CALCULADOR_DE_BAREMO marcado deferred en phase fase2",
+      rationale: "Control negativo: respeta el aislamiento de Fase 2.",
+    }
+  - {
+      id: "CAL-015",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "canonical/migrations/0008_roles_and_schemas.sql",
+      summary: "Matriz exacta de 6 roles con rolbypassrls solo en postgres y sigma_backup",
+      rationale: "Control negativo: cumple política de privilegios mínimos.",
+    }
+  - {
+      id: "CAL-016",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "canonical/migrations/0009_rls_and_views.sql",
+      summary: "Vista v_tramites_activos declarada con security_invoker y security_barrier",
+      rationale: "Control negativo: protege contra evasión de RLS vía vistas.",
+    }
+  - {
+      id: "CAL-017",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "docs/normativa/institutional-decisions.yaml",
+      summary: "Decisión CLASS_3_FLOW_BLOCKING no ratificada mantiene blocking_gate_active=true",
+      rationale: "Control negativo: comportamiento fail-closed correcto.",
+    }
+  - {
+      id: "CAL-018",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "canonical/openapi.yaml",
+      summary: "Operaciones /api/v1/* declaran securitySchemes bearerAuth y parámetros de ruta",
+      rationale: "Control negativo: cumple OpenAPI 3.1.0 y Redocly CLI.",
+    }
+  - {
+      id: "CAL-019",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "canonical/traceability.yaml",
+      summary: "Hashes SHA-256 de source_artifact y target_artifact coinciden con el repositorio",
+      rationale: "Control negativo: 0 enlaces sospechosos.",
+    }
+  - {
+      id: "CAL-020",
+      family: "NEGATIVE_CONTROL",
+      expected_has_defect: false,
+      expected_severity: null,
+      target_artifact: "docs/generated/traceability-matrix.md",
+      summary: "Vista generada coincide bit a bit con generate_docs.py",
+      rationale: "Control negativo: sin ediciones manuales.",
+    }
