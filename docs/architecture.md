@@ -1,11 +1,11 @@
-# Arquitectura del Sistema (Next.js 16 + Bun — Frontend-Only)
+# Arquitectura del Sistema (Next.js 16 + Bun y fuentes canónicas)
 
 > Documento vivo de contexto técnico para humanos y agentes. Actualízalo cuando cambien rutas críticas, integraciones con APIs externas, modo de despliegue (Modo A runtime vs Modo B static) o cabeceras de seguridad.
 
-## 1. Propósito y límites del sistema (Frontend-Only)
-Describe en 3–4 líneas el dominio del producto y sus usuarios principales.
-- **Dentro de alcance:** interfaz web en Next.js 16 App Router + Bun, validación en frontera con Zod, consumo tipado de APIs externas (y Thin BFF estrictamente opcional en Modo A).
-- **Fuera de alcance (prohibido en este repo):** bases de datos propias (SQL o vectoriales), ORMs, migraciones, pipelines de ingesta/RAG, colas persistentes o workers de fondo.
+## 1. Propósito y límites del sistema
+La capa de aplicación `src/` es frontend-only: presenta SIGMA y consume APIs externas. El repositorio también conserva fuentes canónicas independientes en `canonical/` para el modelo de datos, RBAC, flujos y contratos del sistema objetivo.
+- **Dentro de alcance:** interfaz web en Next.js 16 App Router + Bun, validación en frontera con Zod, consumo tipado de APIs externas (y Thin BFF estrictamente opcional en Modo A), más especificaciones canónicas versionadas en `canonical/`.
+- **Límite de la capa web:** no alojar bases de datos, SQL, ORM, migraciones, pipelines de ingesta/RAG, colas persistentes ni workers de fondo dentro de `src/`. Las migraciones PostgreSQL del sistema objetivo pertenecen exclusivamente a `canonical/migrations/` y no son infraestructura ejecutada por la aplicación Next.js.
 
 ## 2. Diagrama de contexto (Mermaid)
 ```mermaid

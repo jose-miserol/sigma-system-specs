@@ -21,9 +21,9 @@ tools:
     acceptance_test_positive: "catalogo de mutaciones de seguridad 100 % detectado"
     acceptance_test_negative: "fallo de mutacion de RLS/roles no detectado bloquea QA-STAGE-1"
   - id: TOOL-03
-    name: "@dbml/core / @dbml/cli"
+    name: "@dbml/core"
     requirement_level: MANDATORY
-    version_pinning: "@dbml/core y @dbml/cli fijados en package-lock.json"
+    version_pinning: "@dbml/core==13.1.1 fijado en package.json y bun.lock"
     owner_roles: ["DBA", "LT"]
     approved_substitute: "DBML generado por DBA desde SQL"
     acceptance_test_positive: "paridad DBML<->DDL en tablas, columnas, tipos, PK, FK, enums"
