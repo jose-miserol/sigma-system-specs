@@ -9,6 +9,11 @@ from pathlib import Path
 
 from ruamel.yaml import YAML
 
+from verification.validators.check_schema_invariants import (
+    SchemaInvariantError,
+    run_repo_schema_invariants,
+)
+
 
 class ReferentialIntegrityError(ValueError):
     """Error lanzado al fallar paridad DBML↔DDL, cabeceras SQL, DAG o hashes de fuente."""
@@ -277,6 +282,10 @@ def run_checks(repo_root: Path) -> None:
     check_dbml_ddl_parity(repo_root)
     check_dag_no_cycles(repo_root)
     check_canonical_source_hashes(repo_root)
+    try:
+        run_repo_schema_invariants(repo_root)
+    except SchemaInvariantError as exc:
+        _fail(str(exc))
 
 
 if __name__ == "__main__":
