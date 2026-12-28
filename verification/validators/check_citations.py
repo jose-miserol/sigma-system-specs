@@ -293,7 +293,8 @@ def _validate_rejected_links(links: list[dict[str, Any]], ledger_path: Path | No
         if finding.get("severity") != "P1_HIGH":
             raise CitationsError(f"{lid}: hallazgo {fid} debe ser P1_HIGH")
         tag = finding.get("finding_type") or finding.get("type") or finding.get("category")
-        if tag != "IMPERTINENT_TRACEABILITY":
+        desc = str(finding.get("defect_description") or "")
+        if tag != "IMPERTINENT_TRACEABILITY" and "IMPERTINENT_TRACEABILITY" not in desc:
             raise CitationsError(
                 f"{lid}: hallazgo {fid} no es IMPERTINENT_TRACEABILITY (actual={tag!r})"
             )

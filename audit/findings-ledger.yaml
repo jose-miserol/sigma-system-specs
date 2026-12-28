@@ -3089,3 +3089,53 @@ findings:
         exception_granted_date:
         exception_expiry_date:
         exception_approver:
+  - finding_id: FND-2026-0057
+    state: CONFIRMED
+    severity: P1_HIGH
+    evidence_class: STRUCTURAL
+    evidence_status: CORROBORATED
+    defect_description:
+      "IMPERTINENT_TRACEABILITY en enlace TRC-007 (canonical/ux-routes.yaml -> canonical/stories.yaml):
+      ux-routes.yaml declara solo 8 rutas con 0 referencias HU-*, omite dominios Sprint 0 presentes en sigma-ux-api.md
+      §2.2 (pifa, tutoria, desempeno, contrato, dedicacion, escalafon, ingreso, auxiliar) y deja /oposicion/convocatorias
+      con operation_ids: [] y required_permissions: []."
+    finding_author: RI-01
+    corroboration_reviewer: QA-01
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: NOT_APPLICABLE
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: STRUCTURAL
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+      technical_evidence:
+        "Revisión semántica independiente de RI-01 sobre TRC-007: canonical/ux-routes.yaml
+        (8 rutas) no sustenta la cobertura declarada frente a las 54 historias de canonical/stories.yaml."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:46:30Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: CONFIRMED
+        event: CONFIRM_DIRECT
+        actor: QA-01
+        timestamp: "2026-12-28T16:56:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:

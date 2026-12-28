@@ -354,6 +354,7 @@ def test_blockers_traceability_decisions_and_catalog_negatives() -> None:
     y = YAML(typ="safe", pure=True)
     trc = y.load((REPO_ROOT / "canonical/traceability.yaml").read_text(encoding="utf-8"))
     trc_bad = copy.deepcopy(trc)
+    trc_bad["links"][0]["semantic_review_status"] = "UNREVIEWED"
     trc_bad["links"][0]["independent_reviewer"] = "RI-01"
     assert list(_validator("traceability-matrix.v1.schema.json").iter_errors(trc_bad))
     trc_rej = copy.deepcopy(trc)

@@ -4,87 +4,100 @@ coverage_exceptions: []
 links:
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer:
+    independent_reviewer: RI-01
     link_id: TRC-001
     rationale: Reglas RPA/RCO/ICO mapeadas al modelo relacional DBML
     rejection_finding_id:
-    semantic_review_status: UNREVIEWED
+    semantic_review_status: VERIFIED
     source_artifact: docs/normativa/rule-catalog.yaml
     source_hash: f517d4c59f36383dfe8fe748b267a2c3e98e94cff678815c4a18002bdd9775b7
     target_artifact: canonical/schema.dbml
     target_hash: 35f59d2e41407c73084a95adcf410c0f72509475ef573f75d82a0360590ecb71
-    test_ids: []
+    test_ids:
+      - verification/validators/test_normative_corpus.py
+      - verification/validators/test_referential_integrity.py
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer:
+    independent_reviewer: RI-01
     link_id: TRC-002
     rationale: Decisiones DEC-* y aislamiento Fase 2 reflejados en permisos RBAC
     rejection_finding_id:
-    semantic_review_status: UNREVIEWED
+    semantic_review_status: VERIFIED
     source_artifact: docs/normativa/institutional-decisions.yaml
     source_hash: 0f19f05c9158427cd7c92e12ab56d28b364e63db84cd1cf46601bac3b5db570f
     target_artifact: canonical/rbac.yaml
     target_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
-    test_ids: []
+    test_ids:
+      - verification/validators/test_institutional_decisions.py
+      - verification/validators/test_rbac.py
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer:
+    independent_reviewer: RI-01
     link_id: TRC-003
     rationale: Paridad de tipos enumerados DBML hacia DDL PostgreSQL 15
     rejection_finding_id:
-    semantic_review_status: UNREVIEWED
+    semantic_review_status: VERIFIED
     source_artifact: canonical/schema.dbml
     source_hash: 35f59d2e41407c73084a95adcf410c0f72509475ef573f75d82a0360590ecb71
     target_artifact: canonical/migrations/0001_enums.sql
     target_hash: ebaa62b19aa5da936ad12467449305e4631ae9cab472b52decd0547bb3cdbe01
-    test_ids: []
+    test_ids:
+      - verification/validators/test_referential_integrity.py
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer:
+    independent_reviewer: RI-01
     link_id: TRC-004
     rationale: Permisos requeridos por transiciones EFSM ASC/CONV/INSC
     rejection_finding_id:
-    semantic_review_status: UNREVIEWED
+    semantic_review_status: VERIFIED
     source_artifact: canonical/rbac.yaml
     source_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
     target_artifact: canonical/fsm.yaml
     target_hash: 7dd0e412e85edd90f6a63f51e22bfbf7817d9e4155aa8603cc06813e3288ddde
-    test_ids: []
+    test_ids:
+      - verification/validators/test_rbac.py
+      - verification/validators/test_efsm.py
   - author: jose-miserol
     criticality: CRITICAL
-    independent_reviewer:
+    independent_reviewer: RI-01
     link_id: TRC-005
     rationale: Permisos x-required-permission de endpoints /api/v1/*
     rejection_finding_id:
-    semantic_review_status: UNREVIEWED
+    semantic_review_status: VERIFIED
     source_artifact: canonical/rbac.yaml
     source_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
     target_artifact: canonical/openapi.yaml
     target_hash: 26236f36366bf6c95b777fc7a9aa81ed74c3831953497897b1d617471740d286
-    test_ids: []
+    test_ids:
+      - verification/validators/test_rbac.py
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_qa_stage1.py
   - author: jose-miserol
     criticality: ROUTINE
-    independent_reviewer:
+    independent_reviewer: RI-01
     link_id: TRC-006
     rationale: Consumo de operationId de OpenAPI en rutas frontend
     rejection_finding_id:
-    semantic_review_status: UNREVIEWED
+    semantic_review_status: VERIFIED
     source_artifact: canonical/openapi.yaml
     source_hash: 26236f36366bf6c95b777fc7a9aa81ed74c3831953497897b1d617471740d286
     target_artifact: canonical/ux-routes.yaml
     target_hash: a0d16d0072eb1dc253b09d0d00279e304c945ef5b145df70720dd4bdb3c9a95e
-    test_ids: []
+    test_ids:
+      - verification/validators/test_citations.py
+      - verification/validators/test_referential_integrity.py
   - author: jose-miserol
     criticality: ROUTINE
-    independent_reviewer:
+    independent_reviewer: RI-01
     link_id: TRC-007
     rationale: Cobertura de rutas de interfaz frente a las 54 historias de usuario
-    rejection_finding_id:
-    semantic_review_status: UNREVIEWED
+    rejection_finding_id: FND-2026-0057
+    semantic_review_status: REJECTED
     source_artifact: canonical/ux-routes.yaml
     source_hash: a0d16d0072eb1dc253b09d0d00279e304c945ef5b145df70720dd4bdb3c9a95e
     target_artifact: canonical/stories.yaml
     target_hash: bea01f526d42cf81b7e010aa90fb4248c304eb3ac820a201b1790ee1c64393e5
-    test_ids: []
+    test_ids:
+      - verification/validators/test_citations.py
 repository: sigma-system-specs
 schema_version: "1.0"
