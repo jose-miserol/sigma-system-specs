@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigma-system-specs.uneg.edu.ve/schemas/finding-envelope.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "run_metadata",
+    "envelope_status",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "repository": { "const": "sigma-system-specs" },
+    "run_metadata": {
+      "allOf": [
+        { "$ref": "#/$defs/run_metadata" },
+        { "properties": { "agent_role": { "const": "MICROAUDITOR" } } }
+      ]
+    },
+    "envelope_status": {
+      "type": "string",
+      "enum": ["OK", "FINDINGS_DETECTED", "INSTITUTIONAL_DECISION_REQUIRED"]
+    },
+    "findings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/finding_item" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "envelope_status": { "const": "OK" } } },
+      "then": { "properties": { "findings": { "maxItems": 0 } } }
+    },
+    {
+      "if": {
+        "properties": { "envelope_status": { "const": "FINDINGS_DETECTED" } }
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "suggested_decision_class": { "const": "NOT_APPLICABLE" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "envelope_status": { "const": "INSTITUTIONAL_DECISION_REQUIRED" }
+        }
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "minItems": 1,
+            "contains": {
+              "properties": {
+                "suggested_decision_class": {
+                  "enum": [
+                    "CLASS_1_OPERATIONAL_NEUTRAL",
+                    "CLASS_2_PROVISIONAL_APPROVAL",
+                    "CLASS_3_FLOW_BLOCKING"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "non_blank": { "type": "string", "pattern": "\\S" },
+    "non_blank_or_null": { "type": ["string", "null"], "pattern": "\\S" },
+    "hex64": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "iso_datetime": { "type": "string", "format": "date-time" },
+    "run_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "agent_role",
+        "agent_instance_id",
+        "prompt_template_id",
+        "prompt_version",
+        "executed_at",
+        "corpus_commit_sha",
+        "source_corpus_sha256",
+        "ruleset_version",
+        "schema_version_validated",
+        "model_provider",
+        "model_id",
+        "input_artifact_count",
+        "output_artifact_count",
+        "token_estimate",
+        "latency_ms",
+        "trace_id",
+        "untrusted_data_hash",
+        "nonce",
+        "tool_trace_ref"
+      ],
+      "properties": {
+        "run_id": { "$ref": "#/$defs/non_blank" },
+        "agent_role": { "type": "string", "enum": ["MICROAUDITOR", "REFUTER"] },
+        "agent_instance_id": { "$ref": "#/$defs/non_blank" },
+        "prompt_template_id": { "$ref": "#/$defs/non_blank" },
+        "prompt_version": { "$ref": "#/$defs/non_blank" },
+        "executed_at": { "$ref": "#/$defs/iso_datetime" },
+        "corpus_commit_sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "source_corpus_sha256": { "$ref": "#/$defs/hex64" },
+        "ruleset_version": { "$ref": "#/$defs/non_blank" },
+        "schema_version_validated": { "const": "1.0" },
+        "model_provider": { "$ref": "#/$defs/non_blank" },
+        "model_id": { "$ref": "#/$defs/non_blank" },
+        "input_artifact_count": { "type": "integer", "minimum": 0 },
+        "output_artifact_count": { "type": "integer", "minimum": 0 },
+        "token_estimate": { "type": "integer", "minimum": 0 },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "trace_id": { "$ref": "#/$defs/non_blank" },
+        "untrusted_data_hash": { "$ref": "#/$defs/hex64" },
+        "nonce": { "$ref": "#/$defs/non_blank" },
+        "tool_trace_ref": { "$ref": "#/$defs/non_blank_or_null" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_class",
+        "verification_method",
+        "execution_status",
+        "normative_citation",
+        "technical_evidence",
+        "reproducibility",
+        "test_id"
+      ],
+      "properties": {
+        "evidence_class": {
+          "type": "string",
+          "enum": [
+            "NORMATIVE",
+            "STRUCTURAL",
+            "CONTRACTUAL",
+            "SECURITY",
+            "OPERATIONAL"
+          ]
+        },
+        "verification_method": {
+          "type": "string",
+          "enum": [
+            "DOCUMENTARY",
+            "STATIC_ANALYSIS",
+            "COMPILATION",
+            "SQL_UNIT_TEST",
+            "MOCK_CONTRACT",
+            "REAL_INTEGRATION",
+            "E2E_SYSTEM",
+            "MANUAL_REVIEW"
+          ]
+        },
+        "execution_status": {
+          "type": "string",
+          "enum": [
+            "NOT_EXECUTED",
+            "PASSED",
+            "FAILED",
+            "BLOCKED",
+            "INCONCLUSIVE"
+          ]
+        },
+        "normative_citation": { "$ref": "#/$defs/non_blank_or_null" },
+        "technical_evidence": { "$ref": "#/$defs/non_blank_or_null" },
+        "reproducibility": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "environment",
+            "expected_result",
+            "actual_result"
+          ],
+          "properties": {
+            "command": { "$ref": "#/$defs/non_blank" },
+            "environment": { "$ref": "#/$defs/non_blank" },
+            "expected_result": { "$ref": "#/$defs/non_blank" },
+            "actual_result": { "$ref": "#/$defs/non_blank" }
+          }
+        },
+        "test_id": { "$ref": "#/$defs/non_blank_or_null" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "evidence_class": { "const": "NORMATIVE" } }
+          },
+          "then": {
+            "properties": {
+              "normative_citation": { "$ref": "#/$defs/non_blank" }
+            }
+          },
+          "else": {
+            "properties": {
+              "technical_evidence": { "$ref": "#/$defs/non_blank" }
+            }
+          }
+        }
+      ]
+    },
+    "finding_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_artifact",
+        "defect_description",
+        "evidence_status",
+        "suggested_decision_class",
+        "evidence"
+      ],
+      "properties": {
+        "target_artifact": { "$ref": "#/$defs/non_blank" },
+        "defect_description": { "$ref": "#/$defs/non_blank" },
+        "evidence_status": {
+          "type": "string",
+          "enum": ["OBSERVED", "HYPOTHESIS", "INCONCLUSIVE"]
+        },
+        "suggested_decision_class": {
+          "type": "string",
+          "enum": [
+            "NOT_APPLICABLE",
+            "CLASS_1_OPERATIONAL_NEUTRAL",
+            "CLASS_2_PROVISIONAL_APPROVAL",
+            "CLASS_3_FLOW_BLOCKING"
+          ]
+        },
+        "evidence": {
+          "allOf": [
+            { "$ref": "#/$defs/evidence" },
+            {
+              "properties": {
+                "verification_method": { "const": "DOCUMENTARY" },
+                "execution_status": { "const": "NOT_EXECUTED" },
+                "test_id": { "const": null },
+                "reproducibility": { "const": null }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
