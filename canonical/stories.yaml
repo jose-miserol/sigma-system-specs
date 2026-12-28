@@ -5,7 +5,7 @@ source:
   sha256: 944b8c73b39eef2f79f4194a6fc401bb6475f2c0a7744392321d3d43bdafec82
 stories:
   - epic_id: EP-TR-01
-    phase: fase2
+    phase: sprint0
     source_refs:
       - 108
     story_id: HU-TR-01

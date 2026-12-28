@@ -29,7 +29,7 @@ Cada grupo de tareas se entrega en PRs acotados a `<= 400` líneas netas de cód
 
 ## 5. Fase 5 (Ola 2) — Expansión Sprint 0 y remediación verificada
 
-- [ ] 5.1 Ejecutar `QA-STAGE-2` sobre el total activo de unidades derivadas de `documents[]` y las fuentes canónicas (`417` unidades en la línea base de Sprint 0) aprovechando el caché JCS, remediar hallazgos mediante PRs acotados (`<= 400` líneas netas) con recusación `author != approver`, y completar el muestreo humano de `OK` (`>= 15 %`, o `>= 30 %` si aplica `RSK-05`) junto al cierre independiente de todo `P0_CRITICAL`/`P1_HIGH` por `RI`.
+- [x] 5.1 Ejecutar `QA-STAGE-2` sobre el total activo de unidades derivadas de `documents[]` y las fuentes canónicas (`417` unidades en la línea base de Sprint 0) aprovechando el caché JCS, remediar hallazgos mediante PRs acotados (`<= 400` líneas netas) con recusación `author != approver`, y completar el muestreo humano de `OK` (`>= 15 %`, o `>= 30 %` si aplica `RSK-05`) junto al cierre independiente de todo `P0_CRITICAL`/`P1_HIGH` por `RI`.
 - [ ] 5.2 Completar la revisión semántica de `canonical/traceability.yaml` (`100 %` de enlaces `CRITICAL` en `VERIFIED`, `>= 20 %` de `ROUTINE` con escalado a `100 %` ante rechazo y SoD en `coverage_exceptions`); verificar apertura automática de hallazgo `P1_HIGH` ante enlace `REJECTED` y `0` enlaces sospechosos abiertos.
 
 ## 6. Fase 6 — Certificación técnica de especificaciones (CERT-SPEC)

@@ -23,6 +23,7 @@ machines:
         guard_expression: requisitos_completos = true
         machine: ASC
         required_permissions:
+          - ascenso:iniciar_solicitud
           - ascenso:consignar_trabajo
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: BORRADOR
@@ -39,6 +40,7 @@ machines:
         guard_expression: requisitos_completos = false
         machine: ASC
         required_permissions:
+          - ascenso:iniciar_solicitud
           - ascenso:consignar_trabajo
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: BORRADOR
@@ -103,7 +105,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         required_permissions:
-          - ascenso:consignar_trabajo
+          - ascenso:iniciar_solicitud
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_EVALUACION
         target_state: CANCELADA
