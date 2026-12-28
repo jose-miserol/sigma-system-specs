@@ -1,0 +1,12 @@
+schema_version: "1.0"
+repository: sigma-system-specs
+governance_source: docs/governance.md
+actors:
+  LT-01: LT
+  DBA-01: DBA
+  AN-01: AN
+  QA-01: QA
+  QA-02: QA
+  RI-01: RI
+  RI-02: RI
+  UNEG-01: UNEG
