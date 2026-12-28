@@ -5,7 +5,7 @@ tools:
   - id: TOOL-01
     name: "PostgreSQL 15 + PgBouncer"
     requirement_level: MANDATORY
-    version_pinning: "postgres:15-bookworm@sha256:<digest>; PgBouncer pinned"
+    version_pinning: "postgres:15.20-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7 (linux/amd64, glibc); PgBouncer pinned"
     owner_roles: ["LT", "DBA"]
     approved_substitute: "PostgreSQL 16/17 via RFC en CCB antes de 2027-Q3"
     acceptance_test_positive: "pgTAP 100 % mutaciones de seguridad; ensayo PITR RPO <= 5 min / RTO <= 30 min"
