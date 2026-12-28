@@ -147,6 +147,35 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           /tmp/gitleaks git . --config .gitleaks.toml --ignore-gitleaks-allow --redact --verbose
 
+  pgtap:
+    name: pgtap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (SHA inmutable, sin persistir credenciales)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ejecutar migraciones, pgTAP (11 escenarios) y catálogo de mutaciones sobre PostgreSQL 15.20 inmutable
+        run: |
+          set -euo pipefail
+          docker run --rm -i \
+            -v "${GITHUB_WORKSPACE}:/work:ro" \
+            -w /work \
+            postgres:15.20-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7 \
+            bash -s <<'EOF'
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends postgresql-15-pgtap libtap-parser-sourcehandler-pgtap-perl >/dev/null
+          printf "sigma_pg_ci\n" > /tmp/pgpw && chown postgres:postgres /tmp/pgpw && chmod 600 /tmp/pgpw
+          su - postgres -c "/usr/lib/postgresql/15/bin/initdb -D /tmp/pgdata --auth-host=scram-sha-256 --auth-local=scram-sha-256 --pwfile=/tmp/pgpw >/dev/null"
+          su - postgres -c "/usr/lib/postgresql/15/bin/pg_ctl -D /tmp/pgdata -l /tmp/pg.log start >/dev/null"
+          export PGPASSWORD=sigma_pg_ci
+          psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE sigma_test;" >/dev/null
+          PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres PGDATABASE=sigma_test bash verification/pgtap/run_pgtap.sh
+          EOF
+
   sbom:
     name: sbom
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
