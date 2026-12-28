@@ -27,8 +27,13 @@ flowchart LR
 ## 4. Integraciones externas y resiliencia
 | Proveedor / API externa | Uso | Estrategia de resiliencia (timeout, retry, fallback) |
 | :--- | :--- | :--- |
-| API de producto / RAG externo | Lecturas, mutaciones y streaming HTTP/SSE | `AbortSignal.timeout`, validación Zod en frontera, `error.tsx` sin fuga de trazas |
+| API de producto `/api/v1/*` / RAG externo | Lecturas, mutaciones y streaming HTTP/SSE | `AbortSignal.timeout`, validación Zod en frontera, `error.tsx` sin fuga de trazas |
 | Proveedor de identidad (IdP) | AuthN / SSO | Cookies `HttpOnly; Secure` emitidas por API/IdP; fallo cerrado (*fail-closed*) |
+
+### Contrato HTTP en el consumo de `/api/v1/*` (ADR-0003)
+- **Errores uniformes (RFC 9457):** Toda respuesta `4xx`/`5xx` se procesa como `application/problem+json` con `requestId` y `errorCode` canónico, sin exponer trazas ni códigos `SQLSTATE`.
+- **Concurrencia e idempotencia (RFC 9110 §13.2.1):** Las operaciones mutantes `POST` envían `Idempotency-Key` (retención `>= 24 h`, evaluada antes de `If-Match`); las actualizaciones con precondición envían `If-Match` con `ETag` fuerte (`428`/`412`/`409`), y `PATCH` usa exclusivamente `application/merge-patch+json` (RFC 7396).
+- **Aislamiento de Fase 2 y compuertas UNEG:** Los stubs de Fase 2 (`/api/v1/admin-rsi/*`) devuelven `501 PHASE2_MODULE_NOT_IMPLEMENTED` con `Cache-Control: no-store`; las ramas `CLASS_3_FLOW_BLOCKING` no ratificadas devuelven `422 BLOCKED_PENDING_UNEG_RESOLUTION` fail-closed. La capa `src/` permanece estrictamente *frontend-only* (prohibido BD, ORM, migraciones o RAG en `src/`).
 
 ## 5. Objetivos no funcionales (SLOs y Web Vitals iniciales)
 - **Disponibilidad:** Definir (ej. 99.9% mensual en rutas críticas).

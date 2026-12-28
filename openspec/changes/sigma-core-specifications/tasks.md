@@ -44,7 +44,7 @@ Cada grupo de tareas se entrega en PRs acotados a `<= 400` líneas netas de cód
 
 ## 8. Cierre documental y verificación del repositorio
 
-- [ ] 8.1 Redactar los ADRs `ADR-0001` a `ADR-0004` en `docs/adr/`, actualizar `docs/architecture.md` y `docs/threat-model.md` según `design.md`, y ejecutar `openspec validate --all --strict --no-interactive` junto a `make verify` comprobando salida en verde sin errores ni advertencias.
+- [x] 8.1 Redactar los ADRs `ADR-0001` a `ADR-0004` en `docs/adr/`, actualizar `docs/architecture.md` y `docs/threat-model.md` según `design.md`, y ejecutar `openspec validate --all --strict --no-interactive` junto a `make verify` comprobando salida en verde sin errores ni advertencias.
 
 ## Workflow follow-up
 
