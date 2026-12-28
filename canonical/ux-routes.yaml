@@ -262,6 +262,7 @@ routes:
       - HU-TR-02
       - HU-TR-03
       - HU-TR-07
+      - HU-TR-10
     operation_ids:
       - getEscalafonCambiosDedicacion
       - getEscalafonFuncionesAdministrativas
@@ -284,6 +285,7 @@ routes:
       - postEscalafonTrasladosActoadministrativoidAprobacionCa
       - postEscalafonTrasladosActoadministrativoidSancionCu
       - postSituacionesAdministrativas
+      - postSituacionesAdministrativasPermisosLaborExterna
     required_permissions:
       - antiguedad:mantener_situaciones
       - antiguedad:solicitar_exclusion_adm
@@ -305,6 +307,7 @@ routes:
       - HU-OPO-20B
       - HU-OPO-20C
       - HU-OPO-20D
+      - HU-OPO-20E
     operation_ids:
       - getDisciplinaDomiciliosPersonaid
       - getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
@@ -317,6 +320,7 @@ routes:
       - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
       - postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
       - postDisciplinaExpedientesFaltadisciplinariaidInstructor
+      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
       - postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
       - postDisciplinaExpedientesFaltadisciplinariaidReconsideracion
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
@@ -393,6 +397,7 @@ routes:
       - postDesempenoInformesEvaluacionidObservacionDecisionCu
       - postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
       - postDesempenoInformesEvaluacionidObservacionOpinionCa
+      - putDesempenoInformesEvaluacionidCargaAcademica
       - putDesempenoPonderacionesAnio
     required_permissions:
       - desempeno:activar_observacion
@@ -409,10 +414,13 @@ routes:
     phase: sprint0
     story_ids:
       - HU-TR-08
+      - HU-TR-11
     operation_ids:
+      - postContratosAsesoresAcademicos
       - postContratosContratoacademicoidConsideracionCa
       - postContratosContratoacademicoidInformesRenovacion
       - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
     required_permissions:
       - contrato:considerar_renovacion_alta
       - contrato:informar_renovacion
@@ -437,6 +445,7 @@ routes:
       - HU-TR-09
     operation_ids:
       - getAuxiliaresActividades
+      - getAuxiliaresDedicacion
       - getAuxiliaresMiSupervisor
       - postAuxiliaresActividades
     required_permissions:
