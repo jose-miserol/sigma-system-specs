@@ -1,0 +1,1 @@
+DROP TRIGGER trg_enforce_rbac_sod_usuario_rol ON sigma_sec.usuario_rol;

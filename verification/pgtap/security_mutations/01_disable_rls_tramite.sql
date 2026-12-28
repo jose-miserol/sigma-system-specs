@@ -1,0 +1,1 @@
+ALTER TABLE sigma_core.tramite DISABLE ROW LEVEL SECURITY;
