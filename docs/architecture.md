@@ -39,3 +39,4 @@ flowchart LR
 - **Disponibilidad:** Definir (ej. 99.9% mensual en rutas críticas).
 - **Core Web Vitals (RUM):** `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1`.
 - **Accesibilidad:** WCAG 2.2 AA (0 violaciones `critical`/`serious` en `@axe-core/playwright`).
+- **Trazabilidad normativa atómica (`ADR-0005`):** `canonical/rule-matrix.yaml` (esquema `rule-matrix.v1.schema.json`) y las `4` vistas derivadas en `docs/generated/` (`traceability-matrix.{md,csv}` y `rule-coverage-matrix.{md,csv}`) garantizan cobertura bidireccional `1:1` entre `docs/normativa/rule-catalog.yaml` y los `6` archivos de `canonical/` en Sprint 0, verificada en `qa-stage-1` junto a `audit/hard-parameters-expected.yaml` (`test_hard_parameters.py`).
