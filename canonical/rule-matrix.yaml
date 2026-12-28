@@ -1423,7 +1423,6 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions:
-      - CONV-T10
       - CONV-T11
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
@@ -1522,9 +1521,7 @@ rules:
     decision_refs: []
     external_refs:
       - EXT-NORMAS-APA
-    fsm_transitions:
-      - INSC-T05
-      - INSC-T06
+    fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
     rationale:
@@ -1547,8 +1544,7 @@ rules:
       - DEC-17
     external_refs: []
     fsm_transitions:
-      - INSC-T07
-      - INSC-T08
+      - INSC-T14
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDepositos
     rationale:
@@ -1597,10 +1593,7 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - INSC-T09
-      - INSC-T10
-      - INSC-T11
+    fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDefensaPresentacion
     rationale:
@@ -1656,9 +1649,7 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - INSC-T12
-      - INSC-T13
+    fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidJuradoRecusaciones
       - postJuradosOposicionJuradoidImpedimentos
@@ -1711,6 +1702,11 @@ rules:
     fsm_transitions:
       - INSC-T03
       - INSC-T04
+      - INSC-T09
+      - INSC-T10
+      - INSC-T11
+      - INSC-T12
+      - INSC-T13
     openapi_operations:
       - postInscripcionesOposicionInscripcionidImpugnaciones
       - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
@@ -1741,7 +1737,9 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions:
-      - INSC-T14
+      - INSC-T09
+      - INSC-T10
+      - INSC-T11
     openapi_operations:
       - getInscripcionesOposicionInscripcionidActasCa
       - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
@@ -1770,9 +1768,7 @@ rules:
     decision_refs:
       - DEC-01
     external_refs: []
-    fsm_transitions:
-      - CONV-T12
-      - INSC-T17
+    fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale:
@@ -1799,7 +1795,9 @@ rules:
       - DEC-07
       - DEC-08
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - CONV-T12
+      - INSC-T17
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidUbicacion
       - postInscripcionesOposicionInscripcionidElevacionCu
@@ -2761,6 +2759,10 @@ rules:
     fsm_transitions:
       - INSC-T03
       - INSC-T04
+      - INSC-T05
+      - INSC-T06
+      - INSC-T07
+      - INSC-T08
     openapi_operations:
       - getJuradosOposicionJuradoid
       - postInscripcionesOposicionInscripcionidJurado
@@ -3304,7 +3306,8 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - ASC-T06
     openapi_operations:
       - postAscensosTramiteidCandidatosJurado
       - postAscensosTramiteidJurado
@@ -3373,8 +3376,7 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - ASC-T06
+    fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidJuradoRecusaciones
       - postJuradosAscensoJuradoidImpedimentos
@@ -3404,7 +3406,9 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - ASC-T07
+      - ASC-T09
     openapi_operations:
       - postJuradosAscensoJuradoidDefensas
       - postJuradosAscensoJuradoidInicioRevision
@@ -3437,8 +3441,7 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - ASC-T07
+    fsm_transitions: []
     openapi_operations:
       - postJuradosAscensoJuradoidImposibilidades
       - postJuradosAscensoJuradoidReasignacionPresidencia
@@ -3505,7 +3508,6 @@ rules:
     external_refs: []
     fsm_transitions:
       - ASC-T05
-      - ASC-T09
     openapi_operations:
       - getAdminReglasPlazo
       - postAscensosTramiteidDemoras
@@ -3535,9 +3537,7 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - ASC-T11
-      - ASC-T12
+    fsm_transitions: []
     openapi_operations:
       - postJuradosAscensoJuradoidDefensasDefensaidEvaluacion
       - postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
@@ -3568,12 +3568,8 @@ rules:
     fsm_transitions:
       - ASC-T03
       - ASC-T04
-      - ASC-T13
-      - ASC-T14
-      - ASC-T15
-      - ASC-T16
-      - ASC-T17
-      - ASC-T18
+      - ASC-T11
+      - ASC-T12
       - INSC-T03
       - INSC-T04
     openapi_operations:
@@ -3612,8 +3608,12 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions:
-      - ASC-T19
-      - ASC-T35
+      - ASC-T13
+      - ASC-T14
+      - ASC-T15
+      - ASC-T16
+      - ASC-T17
+      - ASC-T18
     openapi_operations:
       - postAscensosTramiteidImpugnaciones
       - postAscensosTramiteidImpugnacionesVeredictoidResolucion
@@ -3652,8 +3652,8 @@ rules:
       - DEC-09
     external_refs: []
     fsm_transitions:
-      - ASC-T20
-      - ASC-T36
+      - ASC-T19
+      - ASC-T35
     openapi_operations:
       - postAscensosTramiteidJuradoRatificacionOReemplazo
       - postAscensosTramiteidReintentoTrabajo
@@ -3709,11 +3709,8 @@ rules:
       - DEC-11
     external_refs: []
     fsm_transitions:
-      - ASC-T21
-      - ASC-T22
-      - ASC-T23
-      - ASC-T24
-      - ASC-T37
+      - ASC-T20
+      - ASC-T36
     openapi_operations:
       - postAscensosTramiteidDepositos
       - postAscensosTramiteidDepositosDepositotrabajoidValidacionUpp
@@ -3754,6 +3751,11 @@ rules:
     fsm_transitions:
       - ASC-T03
       - ASC-T04
+      - ASC-T21
+      - ASC-T22
+      - ASC-T23
+      - ASC-T24
+      - ASC-T37
     openapi_operations:
       - getAscensosTramiteidVeredicto
       - postAscensosTramiteidElevacionCu
@@ -6256,19 +6258,10 @@ rules:
     ux_routes: []
   - amendment_note: null
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: DECLARATIVE_NO_SOFTWARE_FLOW
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - ASC-T25
-      - ASC-T26
-      - ASC-T27
-      - ASC-T28
-      - ASC-T29
-      - ASC-T30
-      - ASC-T31
-      - ASC-T32
-      - ASC-T33
+    fsm_transitions: []
     openapi_operations: []
     rationale:
       "Cubierta en artefactos canónicos de Sprint 0: A partir de la entrada en vigencia de este Reglamento, todos los
@@ -6299,7 +6292,16 @@ rules:
     decision_refs:
       - DEC-11
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - ASC-T25
+      - ASC-T26
+      - ASC-T27
+      - ASC-T28
+      - ASC-T29
+      - ASC-T30
+      - ASC-T31
+      - ASC-T32
+      - ASC-T33
     openapi_operations:
       - getReglamentoCasosNoPrevistos
       - postReglamentoCasosNoPrevistos

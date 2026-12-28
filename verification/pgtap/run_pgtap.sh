@@ -17,7 +17,8 @@ done
 echo "[2/4] Ejecutando suite pgTAP base (debe pasar 100 %)..."
 pg_prove --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" --dbname "$PGDATABASE" \
   verification/pgtap/01_roles_and_schemas.sql \
-  verification/pgtap/02_rls_and_exploits.sql
+  verification/pgtap/02_rls_and_exploits.sql \
+  verification/pgtap/03_hard_parameters_seeds.sql
 
 echo "[3/4] Verificando InitPlan real en EXPLAIN y backfill real de sigma_migrator..."
 EXPLAIN_OUT=$(psql -At -v ON_ERROR_STOP=1 -c "
