@@ -11,8 +11,11 @@ from verification.validators.generate_docs import (
     DEFAULT_GENERATED_DIR,
     DEFAULT_TRACE_PATH,
     MD_FILENAME,
+    RULE_CSV_FILENAME,
+    RULE_MD_FILENAME,
     GenerateDocsError,
     generate_matrix,
+    generate_rule_matrix,
     main,
     verify_generated_docs,
     write_generated_docs,
@@ -86,3 +89,38 @@ def test_deterministic_sorting_by_record_id() -> None:
     md, csv_text = generate_matrix(data)
     assert md.index("TRC-001") < md.index("TRC-010")
     assert csv_text.index("TRC-001") < csv_text.index("TRC-010")
+
+
+def test_generates_and_verifies_four_views_when_rule_matrix_exists(tmp_path: Path) -> None:
+    trace = tmp_path / "traceability.yaml"
+    trace.write_text(DEFAULT_TRACE_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+    rm = tmp_path / "rule-matrix.yaml"
+    rm.write_text(
+        """schema_version: "1.0"
+repository: sigma-system-specs
+rules:
+  - rule_id: REG-RPA-ART-041
+    coverage_status: IMPLEMENTED
+    rationale: "Cubierta | completa"
+    tables: ["solicitud_ascenso"]
+    columns: []
+    stories: ["HU-ASC-01"]
+    openapi_operations: []
+    fsm_transitions: ["ASC-T01"]
+    rbac_permissions: []
+    ux_routes: []
+    decision_refs: []
+    external_refs: []
+    amendment_note: null
+""",
+        encoding="utf-8",
+    )
+    gen_dir = tmp_path / "generated"
+    write_generated_docs(trace, gen_dir)
+    assert (gen_dir / RULE_MD_FILENAME).is_file() and (gen_dir / RULE_CSV_FILENAME).is_file()
+    verify_generated_docs(trace, gen_dir)
+    md, csv_txt = generate_rule_matrix({"rules": [{"rule_id": "REG-B"}, {"rule_id": "REG-A"}]})
+    assert md.index("REG-A") < md.index("REG-B") and csv_txt.index("REG-A") < csv_txt.index("REG-B")
+    (gen_dir / RULE_MD_FILENAME).write_text("tampered\n", encoding="utf-8")
+    with pytest.raises(GenerateDocsError, match="Edición manual"):
+        verify_generated_docs(trace, gen_dir)

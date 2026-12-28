@@ -157,6 +157,15 @@ def test_rejects_real_fsm_to_openapi_cycle(tmp_path: Path) -> None:
         run_checks(repo)
 
 
+def test_rejects_canonical_import_of_rule_matrix_cycle(tmp_path: Path) -> None:
+    repo = _seed_mini_repo(tmp_path)
+    (repo / "canonical/fsm.yaml").write_text(
+        "schema_version: '1.0'\nref: rule-matrix.yaml\n", encoding="utf-8"
+    )
+    with pytest.raises(ReferentialIntegrityError, match="ciclo detectado"):
+        run_checks(repo)
+
+
 def test_rejects_tampered_source_sha256(tmp_path: Path) -> None:
     repo = _seed_mini_repo(tmp_path)
     (repo / "canonical/rbac.yaml").write_text(
