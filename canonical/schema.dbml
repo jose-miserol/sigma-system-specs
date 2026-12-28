@@ -876,7 +876,7 @@ Table division_territorial {
   checks {
     `id_division_padre is null or id_division_padre <> id_division_territorial` [name: 'ck_division_no_ciclo_propio']
   }
-  Note: 'Entidad fuerte en 3FN. Elimina la dependencia transitiva parroquia -> municipio -> estado en sedes y domicilios. En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT (id_division_padre, nombre) para uq_division_padre_nombre a fin de impedir entidades raíz (ESTADO con id_division_padre IS NULL) duplicadas.'
+  Note: 'Entidad fuerte en 3FN. Elimina la dependencia transitiva parroquia -> municipio -> estado en sedes y domicilios. En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT (id_division_padre, nombre) para uq_division_padre_nombre a fin de impedir entidades raíz (ESTADO con id_division_padre IS NULL) duplicadas. [REG-RPA-ART-002]'
 }
 
 Table sede {
@@ -888,7 +888,7 @@ Table sede {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
-  Note: 'Entidad fuerte. Modela la estructura multicampus y regionalizada de la UNEG (MDC Introducción).'
+  Note: 'Entidad fuerte. Modela la estructura multicampus y regionalizada de la UNEG (MDC Introducción). [REG-RCO-ART-018] [REG-RPA-ART-065]'
 }
 
 Table unidad_organizativa {
@@ -905,7 +905,7 @@ Table unidad_organizativa {
   checks {
     `id_unidad_padre is null or id_unidad_padre <> id_unidad_organizativa` [name: 'ck_unidad_no_auto_padre']
   }
-  Note: 'Entidad fuerte. Adscribe las plazas del RAC y representa unidades solicitantes de personal (RSI-Recl. Norma 2).'
+  Note: 'Entidad fuerte. Adscribe las plazas del RAC y representa unidades solicitantes de personal (RSI-Recl. Norma 2). [REG-RPA-ART-002]'
 }
 
 Table departamento_academico {
@@ -917,7 +917,7 @@ Table departamento_academico {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
-  Note: 'Entidad fuerte. Unidad académica base para adscripción docente, concursos y ascensos (RPA Arts. 20, 38, 46).'
+  Note: 'Entidad fuerte. Unidad académica base para adscripción docente, concursos y ascensos (RPA Arts. 20, 38, 46). [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-RPA-ART-011] [REG-RPA-ART-012] [REG-RPA-ART-013] [REG-RPA-ART-014] [REG-RPA-ART-046] [REG-RPA-ART-095]'
 }
 
 Table area_conocimiento {
@@ -933,7 +933,7 @@ Table area_conocimiento {
     (id_departamento_academico, codigo) [unique, name: 'uq_area_departamento_codigo']
     (id_departamento_academico, nombre) [unique, name: 'uq_area_departamento_nombre']
   }
-  Note: 'Entidad débil de departamento_academico. Su Jefatura recibe solicitudes de ascenso (RPA Art. 46) e inscripciones de oposición (ICO Norma 9).'
+  Note: 'Entidad débil de departamento_academico. Su Jefatura recibe solicitudes de ascenso (RPA Art. 46) e inscripciones de oposición (ICO Norma 9). [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-RPA-ART-046]'
 }
 
 Table instancia {
@@ -951,7 +951,7 @@ Table instancia {
   checks {
     `num_nonnulls(id_departamento_academico, id_area_conocimiento, id_unidad_organizativa) <= 1` [name: 'ck_instancia_un_solo_ambito']
   }
-  Note: 'Entidad fuerte. Modela órganos colegiados y autoridades que emiten actos administrativos o reciben impugnaciones (RPA Arts. 17, 38, 46, 58, 67, 71; ICO Norma 22; RSI).'
+  Note: 'Entidad fuerte. Modela órganos colegiados y autoridades que emiten actos administrativos o reciben impugnaciones (RPA Arts. 17, 38, 46, 58, 67, 71; ICO Norma 22; RSI). [REG-RCO-ART-002] [REG-RCO-ART-016] [REG-RCO-ART-026] [REG-RPA-ART-038] [REG-RPA-ART-046] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-064] [REG-RPA-ART-067] [REG-RPA-ART-070] [REG-RPA-ART-073] [REG-RPA-ART-095] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-185] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-191]'
 }
 
 Table integrante_instancia {
@@ -972,7 +972,7 @@ Table integrante_instancia {
   checks {
     `fecha_fin is null or fecha_fin >= fecha_inicio` [name: 'ck_integrante_fechas_validas']
   }
-  Note: 'Tabla asociativa N:M instancia-persona con vigencia histórica. Cubre también representantes de cogobierno inhabilitables por suspensión (RPA Art. 172 P2).'
+  Note: 'Tabla asociativa N:M instancia-persona con vigencia histórica. Cubre también representantes de cogobierno inhabilitables por suspensión (RPA Art. 172 P2). [REG-RPA-ART-038] [REG-RPA-ART-058] [REG-RPA-ART-073] [REG-RPA-ART-092] [REG-RPA-ART-172]'
 }
 
 Table acto_administrativo {
@@ -992,7 +992,7 @@ Table acto_administrativo {
     (id_instancia, tipo_acto, numero) [unique, name: 'uq_acto_instancia_tipo_numero']
     fecha_emision [name: 'ix_acto_fecha_emision']
   }
-  Note: 'Entidad fuerte. Sustenta legalmente nombramientos, ascensos, jurados, contratos, situaciones administrativas y sanciones.'
+  Note: 'Entidad fuerte. Sustenta legalmente nombramientos, ascensos, jurados, contratos, situaciones administrativas y sanciones. [REG-ICO-NOR-026] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-019] [REG-RCO-ART-026] [REG-RPA-ART-038] [REG-RPA-ART-042] [REG-RPA-ART-046] [REG-RPA-ART-048] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-062] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-177] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-195] [REG-RPA-ART-201]'
 }
 
 // =====================================================================
@@ -1018,7 +1018,7 @@ Table persona {
     (tipo_documento, numero_documento) [unique, name: 'uq_persona_documento']
     (primer_apellido, primer_nombre) [name: 'ix_persona_nombre_completo']
   }
-  Note: 'SUPERTIPO RAÍZ. Especialización Solapada [o] y Parcial hacia personal_academico y empleado_administrativo (Estrategia Estándar PK=FK 1:1). Aloja también jurados externos, oferentes y familiares.'
+  Note: 'SUPERTIPO RAÍZ. Especialización Solapada [o] y Parcial hacia personal_academico y empleado_administrativo (Estrategia Estándar PK=FK 1:1). Aloja también jurados externos, oferentes y familiares. [REG-ICO-NOR-012] [REG-RPA-ART-035]'
 }
 
 Table persona_telefono {
@@ -1035,7 +1035,7 @@ Table persona_telefono {
   indexes {
     (id_persona, codigo_pais, codigo_area, numero) [unique, name: 'uq_persona_telefono']
   }
-  Note: 'Entidad débil de persona. Extrae el atributo multivalorado teléfono de forma independiente al correo y dirección (1FN y 4FN).'
+  Note: 'Entidad débil de persona. Extrae el atributo multivalorado teléfono de forma independiente al correo y dirección (1FN y 4FN). [REG-RCO-ART-007]'
 }
 
 Table persona_correo {
@@ -1051,7 +1051,7 @@ Table persona_correo {
   indexes {
     (id_persona, tipo) [name: 'ix_correo_persona_tipo']
   }
-  Note: 'Entidad débil de persona. Extrae el atributo multivalorado correo electrónico (1FN y 4FN).'
+  Note: 'Entidad débil de persona. Extrae el atributo multivalorado correo electrónico (1FN y 4FN). [REG-RCO-ART-007]'
 }
 
 Table persona_direccion {
@@ -1071,7 +1071,7 @@ Table persona_direccion {
   indexes {
     (id_persona, tipo) [name: 'ix_direccion_persona_tipo']
   }
-  Note: 'Entidad débil de persona. Descompone el atributo compuesto dirección y extrae su multivaloración en 1FN, 3FN y 4FN.'
+  Note: 'Entidad débil de persona. Descompone el atributo compuesto dirección y extrae su multivaloración en 1FN, 3FN y 4FN. [REG-RPA-ART-182] [REG-RPA-ART-192] [REG-RPA-ART-193]'
 }
 
 Table institucion_educativa {
@@ -1087,7 +1087,7 @@ Table institucion_educativa {
   indexes {
     (nombre, codigo_pais) [unique, name: 'uq_institucion_nombre_pais']
   }
-  Note: 'Catálogo maestro en 3FN. Evita repetir país, carácter oficial, aval CNU y convenio en títulos, créditos de postgrado, experiencia externa, traslados y jurados externos.'
+  Note: 'Catálogo maestro en 3FN. Evita repetir país, carácter oficial, aval CNU y convenio en títulos, créditos de postgrado, experiencia externa, traslados y jurados externos. [REG-ICO-NOR-004] [REG-ICO-NOR-006] [REG-RCO-ART-006] [REG-RPA-ART-030] [REG-RPA-ART-033] [REG-RPA-ART-055] [REG-RPA-ART-057] [REG-RPA-ART-075]'
 }
 
 Table titulo_academico {
@@ -1119,7 +1119,7 @@ Table titulo_academico {
     `porcentaje_reprobadas is null or porcentaje_reprobadas between 0 and 100` [name: 'ck_titulo_pct_reprobadas']
     `reprobadas_en_area is null or reprobadas_en_area >= 0` [name: 'ck_titulo_reprobadas_area']
   }
-  Note: 'Entidad débil de persona (1FN/3FN/4FN). Respalda requisitos de ascenso (RPA Arts. 50-51), exoneración de postgrado en oposición y perfil MDC Bloque 5.'
+  Note: 'Entidad débil de persona (1FN/3FN/4FN). Respalda requisitos de ascenso (RPA Arts. 50-51), exoneración de postgrado en oposición y perfil MDC Bloque 5. [REG-ICO-NOR-004] [REG-ICO-NOR-011] [REG-ICO-NOR-013] [REG-RCO-ART-011] [REG-RCO-ART-013] [REG-RPA-ART-029] [REG-RPA-ART-033] [REG-RPA-ART-035] [REG-RPA-ART-040] [REG-RPA-ART-048] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-055] [REG-RPA-ART-075]'
 }
 
 Table credito_postgrado {
@@ -1145,7 +1145,7 @@ Table credito_postgrado {
     `unidades_credito > 0` [name: 'ck_credito_uc_positivas']
     `escala_maxima > 0 and calificacion_obtenida > 0 and calificacion_obtenida <= escala_maxima` [name: 'ck_credito_calificacion_escala']
   }
-  Note: 'Entidad débil multivalorada en 4FN. Permite calcular sin redundancia el total de UC, promedio ponderado en escala 1-10 (>= 8.00) y presencia de Metodología (RPA Art. 33; ICO Norma 4).'
+  Note: 'Entidad débil multivalorada en 4FN. Permite calcular sin redundancia el total de UC, promedio ponderado en escala 1-10 (>= 8.00) y presencia de Metodología (RPA Art. 33; ICO Norma 4). [REG-ICO-NOR-004] [REG-ICO-NOR-009] [REG-RCO-ART-004] [REG-RPA-ART-033]'
 }
 
 Table credencial_investigador {
@@ -1164,7 +1164,7 @@ Table credencial_investigador {
   checks {
     `fecha_vencimiento is null or fecha_vencimiento >= fecha_emision` [name: 'ck_credencial_fechas']
   }
-  Note: 'Entidad débil multivalorada en 4FN. Indispensable para evaluar la exoneración de postgrado del Art. 37 Parágrafo Tercero [RPA 2004] exigida en normativa institucional UNEG y el recaudo de RPA Art. 23.h.'
+  Note: 'Entidad débil multivalorada en 4FN. Indispensable para evaluar la exoneración de postgrado del Art. 37 Parágrafo Tercero [RPA 2004] exigida en normativa institucional UNEG y el recaudo de RPA Art. 23.h. [REG-RPA-ART-097]'
 }
 
 Table experiencia_laboral {
@@ -1186,7 +1186,7 @@ Table experiencia_laboral {
   checks {
     `fecha_fin is null or fecha_fin >= fecha_inicio` [name: 'ck_experiencia_fechas']
   }
-  Note: 'Entidad débil de persona (4FN). Registra experiencia EXTERNA a la UNEG (RPA Art. 33.c; MDC 3.1 Bloque 5). La antigüedad interna UNEG se deriva de contratos, historial de categoría y asignaciones RAC.'
+  Note: 'Entidad débil de persona (4FN). Registra experiencia EXTERNA a la UNEG (RPA Art. 33.c; MDC 3.1 Bloque 5). La antigüedad interna UNEG se deriva de contratos, historial de categoría y asignaciones RAC. [REG-ICO-NOR-006] [REG-RCO-ART-006] [REG-RPA-ART-033] [REG-RPA-ART-035] [REG-RPA-ART-075]'
 }
 
 Table capacitacion_persona {
@@ -1204,7 +1204,7 @@ Table capacitacion_persona {
   checks {
     `horas_academicas > 0` [name: 'ck_capacitacion_horas_positivas']
   }
-  Note: 'Entidad débil multivalorada independiente de títulos y experiencia (4FN). Sustenta la Alternativa B compensatoria (MDC 3.1 Bloque 5) y formación continua (MDC 4.1.4).'
+  Note: 'Entidad débil multivalorada independiente de títulos y experiencia (4FN). Sustenta la Alternativa B compensatoria (MDC 3.1 Bloque 5) y formación continua (MDC 4.1.4). [REG-RPA-ART-078]'
 }
 
 Table impedimento_persona {
@@ -1224,7 +1224,7 @@ Table impedimento_persona {
     `id_persona_aspirante <> id_persona_relacionada` [name: 'ck_impedimento_no_reflexivo']
     `(causal = 'CONSANGUINIDAD' and grado_parentesco is not null and grado_parentesco between 1 and 4) or (causal = 'AFINIDAD' and grado_parentesco is not null and grado_parentesco between 1 and 2) or (causal not in ('CONSANGUINIDAD', 'AFINIDAD') and grado_parentesco is null)` [name: 'ck_impedimento_grado_por_causal']
   }
-  Note: 'Relación unaria N:M sobre persona en 2FN. Permite al Agente Gestor de Jurado detectar proactivamente inhabilidades en jurados de ascenso/oposición y tutores (RPA Art. 60 [2004: 58]; ICO Normas 12.2 y 20).'
+  Note: 'Relación unaria N:M sobre persona en 2FN. Permite al Agente Gestor de Jurado detectar proactivamente inhabilidades en jurados de ascenso/oposición y tutores (RPA Art. 60 [2004: 58]; ICO Normas 12.2 y 20). [REG-ICO-NOR-012] [REG-ICO-NOR-020] [REG-RCO-ART-012] [REG-RCO-ART-020] [REG-RPA-ART-041] [REG-RPA-ART-057] [REG-RPA-ART-059] [REG-RPA-ART-060]'
 }
 
 // =====================================================================
@@ -1246,7 +1246,7 @@ Table personal_academico {
     `(fecha_egreso is null) = (causa_egreso is null)` [name: 'ck_academico_egreso_consistente']
     `fecha_egreso is null or fecha_egreso >= fecha_ingreso_uneg` [name: 'ck_academico_fechas_validas']
   }
-  Note: 'SUBTIPO de persona y SUPERTIPO de academico_ordinario y academico_especial. Especialización Solapada históricamente [o] (un contratado que gana oposición conserva su historial especial, RPA Art. 20 P1) y Parcial (HONORARIO y JUBILADO no generan tabla hija).'
+  Note: 'SUBTIPO de persona y SUPERTIPO de academico_ordinario y academico_especial. Especialización Solapada históricamente [o] (un contratado que gana oposición conserva su historial especial, RPA Art. 20 P1) y Parcial (HONORARIO y JUBILADO no generan tabla hija). [REG-RCO-ART-012] [REG-RPA-ART-001] [REG-RPA-ART-004] [REG-RPA-ART-007] [REG-RPA-ART-008] [REG-RPA-ART-015] [REG-RPA-ART-028] [REG-RPA-ART-034] [REG-RPA-ART-039] [REG-RPA-ART-167] [REG-RPA-ART-168]'
 }
 
 Table academico_ordinario {
@@ -1261,7 +1261,7 @@ Table academico_ordinario {
   checks {
     `modalidad_ingreso not in ('TRASLADO', 'PRESTACION_SIMULTANEA') or id_institucion_procedencia is not null` [name: 'ck_ordinario_traslado_institucion']
   }
-  Note: 'SUBTIPO de personal_academico (RPA Arts. 5 y 28). La categoría y dedicación actuales NO se persisten aquí: se derivan de historial_categoria e historial_dedicacion (fecha_fin IS NULL).'
+  Note: 'SUBTIPO de personal_academico (RPA Arts. 5 y 28). La categoría y dedicación actuales NO se persisten aquí: se derivan de historial_categoria e historial_dedicacion (fecha_fin IS NULL). [REG-ICO-NOR-012] [REG-ICO-NOR-025] [REG-RCO-ART-025] [REG-RPA-ART-005] [REG-RPA-ART-028] [REG-RPA-ART-029] [REG-RPA-ART-030] [REG-RPA-ART-031] [REG-RPA-ART-032] [REG-RPA-ART-034] [REG-RPA-ART-035] [REG-RPA-ART-042]'
 }
 
 Table academico_especial {
@@ -1276,7 +1276,7 @@ Table academico_especial {
     `id_persona_supervisor is null or id_persona_supervisor <> id_persona` [name: 'ck_especial_supervisor_distinto']
     `tipo_especial <> 'AUXILIAR_ACADEMICO' or id_persona_supervisor is not null` [name: 'ck_auxiliar_requiere_supervisor']
   }
-  Note: 'SUBTIPO de personal_academico (RPA Arts. 6 y 72-81). Sus lapsos contractuales se registran en contrato_academico y computan para ingreso al escalafón y jubilación, NO para ascenso (RPA Art. 20 P1).'
+  Note: 'SUBTIPO de personal_academico (RPA Arts. 6 y 72-81). Sus lapsos contractuales se registran en contrato_academico y computan para ingreso al escalafón y jubilación, NO para ascenso (RPA Art. 20 P1). [REG-ICO-PAS-007] [REG-RPA-ART-006] [REG-RPA-ART-009] [REG-RPA-ART-014] [REG-RPA-ART-039] [REG-RPA-ART-072] [REG-RPA-ART-073] [REG-RPA-ART-074] [REG-RPA-ART-076] [REG-RPA-ART-081]'
 }
 
 Table categoria_escalafon {
@@ -1291,7 +1291,7 @@ Table categoria_escalafon {
   checks {
     `orden between 1 and 5` [name: 'ck_categoria_orden_1_5']
   }
-  Note: 'Catálogo maestro en 3FN del escalafón universitario (RPA Art. 5).'
+  Note: 'Catálogo maestro en 3FN del escalafón universitario (RPA Art. 5). [REG-ICO-NOR-005] [REG-ICO-NOR-019] [REG-ICO-NOR-025] [REG-ICO-PAS-015] [REG-RCO-ART-005] [REG-RPA-ART-005] [REG-RPA-ART-031] [REG-RPA-ART-045] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-054] [REG-RPA-ART-057] [REG-RPA-ART-072]'
 }
 
 Table dedicacion {
@@ -1310,7 +1310,7 @@ Table dedicacion {
     `horas_semanales between 1 and 40` [name: 'ck_dedicacion_horas']
     `factor_equivalencia_tiempo > 0 and factor_equivalencia_tiempo <= 1` [name: 'ck_dedicacion_factor']
   }
-  Note: 'Catálogo maestro de regímenes de dedicación académica (RPA Arts. 10-15).'
+  Note: 'Catálogo maestro de regímenes de dedicación académica (RPA Arts. 10-15). [REG-ICO-NOR-004] [REG-ICO-NOR-006] [REG-RCO-ART-004] [REG-RPA-ART-010] [REG-RPA-ART-011] [REG-RPA-ART-012] [REG-RPA-ART-013] [REG-RPA-ART-014] [REG-RPA-ART-015] [REG-RPA-ART-029] [REG-RPA-ART-033] [REG-RPA-ART-049] [REG-RPA-ART-072] [REG-RPA-ART-079] [REG-RPA-ART-093]'
 }
 
 Table regla_ascenso {
@@ -1336,7 +1336,7 @@ Table regla_ascenso {
     `anios_minimos_permanencia > 0` [name: 'ck_regla_ascenso_anios']
     `vigente_hasta is null or vigente_hasta >= vigente_desde` [name: 'ck_regla_ascenso_vigencia']
   }
-  Note: 'Relación unaria parametrizada sobre categoria_escalafon (RPA Arts. 49-56 y 98). Permite al Agente Evaluador verificar elegibilidad sin codificar valores fijos.'
+  Note: 'Relación unaria parametrizada sobre categoria_escalafon (RPA Arts. 49-56 y 98). Permite al Agente Evaluador verificar elegibilidad sin codificar valores fijos. [REG-RPA-ART-045] [REG-RPA-ART-048] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-053] [REG-RPA-ART-054] [REG-RPA-ART-055] [REG-RPA-ART-056] [REG-RPA-ART-098]'
 }
 
 Table regla_ingreso_escalafon {
@@ -1366,7 +1366,7 @@ Table regla_ingreso_escalafon {
     `orden_categoria_contratado_requerida is null or orden_categoria_contratado_requerida between 1 and 3` [name: 'ck_regla_ingreso_cat_contratado']
     `vigente_hasta is null or vigente_hasta >= vigente_desde` [name: 'ck_regla_ingreso_vigencia']
   }
-  Note: 'Parametriza las condiciones de ubicación de la Comisión Clasificadora al ganar Concurso de Oposición, incluyendo contratados Cat. I-III (RPA Art. 33; ICO Normas 4-6) y Auxiliares Académicos (RPA Art. 81 PU). En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT en uq_regla_ingreso_variante para impedir reglas duplicadas cuando orden_categoria_contratado_requerida IS NULL.'
+  Note: 'Parametriza las condiciones de ubicación de la Comisión Clasificadora al ganar Concurso de Oposición, incluyendo contratados Cat. I-III (RPA Art. 33; ICO Normas 4-6) y Auxiliares Académicos (RPA Art. 81 PU). En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT en uq_regla_ingreso_variante para impedir reglas duplicadas cuando orden_categoria_contratado_requerida IS NULL. [REG-ICO-NOR-004] [REG-ICO-NOR-005] [REG-ICO-NOR-006] [REG-ICO-NOR-025] [REG-RCO-ART-004] [REG-RCO-ART-006] [REG-RPA-ART-031] [REG-RPA-ART-032] [REG-RPA-ART-033] [REG-RPA-ART-081]'
 }
 
 Table contrato_academico {
@@ -1397,7 +1397,7 @@ Table contrato_academico {
     `via <> 'NECESIDAD_IMPOSTERGABLE' or extract(year from fecha_fin) = extract(year from fecha_inicio)` [name: 'ck_contrato_cierre_ejercicio_fiscal']
     `(via = 'NECESIDAD_IMPOSTERGABLE' and causal_necesidad_impostergable is not null) or (via <> 'NECESIDAD_IMPOSTERGABLE' and causal_necesidad_impostergable is null)` [name: 'ck_contrato_causal_impostergable']
   }
-  Note: 'Entidad débil de academico_especial. Permite computar años ininterrumpidos para optar al Concurso de Oposición (RPA Arts. 20 y 29.a); NO computa para ascensos posteriores (RPA Art. 20 P1).'
+  Note: 'Entidad débil de academico_especial. Permite computar años ininterrumpidos para optar al Concurso de Oposición (RPA Arts. 20 y 29.a); NO computa para ascensos posteriores (RPA Art. 20 P1). [REG-RPA-ART-027] [REG-RPA-ART-072] [REG-RPA-ART-073] [REG-RPA-ART-074] [REG-RPA-ART-076] [REG-RPA-ART-079]'
 }
 
 Table historial_categoria {
@@ -1421,7 +1421,7 @@ Table historial_categoria {
   checks {
     `fecha_fin is null or fecha_fin > fecha_inicio` [name: 'ck_historial_categoria_fechas']
   }
-  Note: 'Entidad débil de academico_ordinario (4FN). Los años requeridos en cada categoría se cumplen separada y sucesivamente (RPA Art. 56).'
+  Note: 'Entidad débil de academico_ordinario (4FN). Los años requeridos en cada categoría se cumplen separada y sucesivamente (RPA Art. 56). [REG-ICO-NOR-005] [REG-ICO-NOR-025] [REG-ICO-PAS-015] [REG-ICO-PAS-018] [REG-RCO-ART-025] [REG-RPA-ART-005] [REG-RPA-ART-034] [REG-RPA-ART-035] [REG-RPA-ART-042] [REG-RPA-ART-045] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-053] [REG-RPA-ART-054] [REG-RPA-ART-055] [REG-RPA-ART-056] [REG-RPA-ART-071]'
 }
 
 Table historial_dedicacion {
@@ -1441,7 +1441,7 @@ Table historial_dedicacion {
   checks {
     `fecha_fin is null or fecha_fin > fecha_inicio` [name: 'ck_historial_dedicacion_fechas']
   }
-  Note: 'Entidad débil de academico_ordinario independiente de categoría (4FN). Base para ponderar el tiempo equivalente en MT y TCV (RPA Arts. 49-52).'
+  Note: 'Entidad débil de academico_ordinario independiente de categoría (4FN). Base para ponderar el tiempo equivalente en MT y TCV (RPA Arts. 49-52). [REG-RPA-ART-010] [REG-RPA-ART-011] [REG-RPA-ART-012] [REG-RPA-ART-013] [REG-RPA-ART-014] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-056]'
 }
 
 Table adscripcion_departamento {
@@ -1461,7 +1461,7 @@ Table adscripcion_departamento {
   checks {
     `fecha_fin is null or fecha_fin > fecha_inicio` [name: 'ck_adscripcion_fechas']
   }
-  Note: 'Tabla asociativa N:M academico_ordinario <-> area_conocimiento con vigencia (4FN). Determina la Jefatura de Área y Consejo Departamental competentes (RPA Art. 46).'
+  Note: 'Tabla asociativa N:M academico_ordinario <-> area_conocimiento con vigencia (4FN). Determina la Jefatura de Área y Consejo Departamental competentes (RPA Art. 46). [REG-RPA-ART-046]'
 }
 
 Table funcion_administrativa_academico {
@@ -1482,7 +1482,7 @@ Table funcion_administrativa_academico {
   checks {
     `fecha_fin is null or fecha_fin >= fecha_inicio` [name: 'ck_funcion_adm_docente_fechas']
   }
-  Note: 'Entidad débil de academico_ordinario (4FN). Controla la exención del límite máximo de permanencia por ejercicio de cargos administrativos (RPA Arts. 1 y 53 P1).'
+  Note: 'Entidad débil de academico_ordinario (4FN). Controla la exención del límite máximo de permanencia por ejercicio de cargos administrativos (RPA Arts. 1 y 53 P1). [REG-RPA-ART-001] [REG-RPA-ART-053]'
 }
 
 // =====================================================================
@@ -1509,7 +1509,7 @@ Table plan_formacion {
   checks {
     `fecha_fin_prevista > fecha_inicio` [name: 'ck_plan_formacion_fechas']
   }
-  Note: 'Entidad débil de personal_academico. Plan Individual de Formación Académica revisado por el Departamento (RPA Arts. 26, 39, 40, 82, 95 y 98).'
+  Note: 'Entidad débil de personal_academico. Plan Individual de Formación Académica revisado por el Departamento (RPA Arts. 26, 39, 40, 82, 95 y 98). [REG-ICO-NOR-004] [REG-RPA-ART-026] [REG-RPA-ART-039] [REG-RPA-ART-040] [REG-RPA-ART-082] [REG-RPA-ART-083] [REG-RPA-ART-087] [REG-RPA-ART-092] [REG-RPA-ART-093] [REG-RPA-ART-094] [REG-RPA-ART-095] [REG-RPA-ART-096] [REG-RPA-ART-097] [REG-RPA-ART-098] [REG-RPA-ART-099]'
 }
 
 Table actividad_plan_formacion {
@@ -1528,7 +1528,7 @@ Table actividad_plan_formacion {
     (id_plan_formacion) [name: 'ix_actividad_plan_formacion_plan']
     (id_credito_postgrado) [name: 'ix_actividad_plan_formacion_credito']
   }
-  Note: 'Entidad débil de plan_formacion (RPA Art. 40; ICO Norma 4).'
+  Note: 'Entidad débil de plan_formacion (RPA Art. 40; ICO Norma 4). [REG-RPA-ART-026] [REG-RPA-ART-033] [REG-RPA-ART-040] [REG-RPA-ART-094]'
 }
 
 Table tutoria_academica {
@@ -1551,7 +1551,7 @@ Table tutoria_academica {
     `id_persona_tutorado <> id_persona_tutor` [name: 'ck_tutoria_distintas_personas']
     `(fecha_fin is null) = (causa_fin is null)` [name: 'ck_tutoria_fin_consistente']
   }
-  Note: 'Relación unaria N:M entre personal_academico y academico_ordinario. El Tutor es miembro nato obligatorio del jurado en Oposición (ICO Norma 19), pero NO participa en jurados de Ascenso.'
+  Note: 'Relación unaria N:M entre personal_academico y academico_ordinario. El Tutor es miembro nato obligatorio del jurado en Oposición (ICO Norma 19), pero NO participa en jurados de Ascenso. [REG-ICO-NOR-012] [REG-RCO-ART-004] [REG-RCO-ART-012] [REG-RPA-ART-015] [REG-RPA-ART-026] [REG-RPA-ART-039] [REG-RPA-ART-040] [REG-RPA-ART-092] [REG-RPA-ART-097]'
 }
 
 Table evaluacion_desempeno_academico {
@@ -1590,7 +1590,7 @@ Table evaluacion_desempeno_academico {
     `(firmado_por_jefe_departamento = false or fecha_firma_jefe_departamento is not null) and (firmado_por_tutor = false or fecha_firma_tutor is not null) and (firmado_por_evaluado = false or fecha_firma_evaluado is not null)` [name: 'ck_eval_acad_firmas_fechas']
     `sellado_y_elevado_cad = false or (firmado_por_jefe_departamento = true and firmado_por_evaluado = true and (id_persona_tutor is null or firmado_por_tutor = true) and fecha_elevacion_cad is not null)` [name: 'ck_eval_acad_sellado_completo']
   }
-  Note: 'Entidad débil de personal_academico (RPA Arts. 82-87 [2004: 80-84]). Sustenta renovación de contratos en octubre (RPA Art. 20 P2), concursos (RPA Art. 39) y ascensos (RPA Art. 47) sin FK redundante en solicitud_ascenso (3FN).'
+  Note: 'Entidad débil de personal_academico (RPA Arts. 82-87 [2004: 80-84]). Sustenta renovación de contratos en octubre (RPA Art. 20 P2), concursos (RPA Art. 39) y ascensos (RPA Art. 47) sin FK redundante en solicitud_ascenso (3FN). [REG-ICO-NOR-004] [REG-ICO-NOR-009] [REG-RPA-ART-015] [REG-RPA-ART-039] [REG-RPA-ART-040] [REG-RPA-ART-047] [REG-RPA-ART-082] [REG-RPA-ART-083] [REG-RPA-ART-084] [REG-RPA-ART-085] [REG-RPA-ART-086] [REG-RPA-ART-087] [REG-RPA-ART-092]'
 }
 
 Table actividad_auxiliar_academico {
@@ -1614,7 +1614,7 @@ Table actividad_auxiliar_academico {
     `id_persona_auxiliar <> id_persona_supervisor` [name: 'ck_actividad_auxiliar_sup_dist']
     `validado_por_supervisor = false or fecha_validacion is not null` [name: 'ck_actividad_auxiliar_val_fecha']
   }
-  Note: 'Entidad débil de academico_especial para persistir las actividades y horas de colaboración del Auxiliar Académico bajo supervisión docente (RPA Arts. 76-77; permiso auxiliar:registrar_actividades).'
+  Note: 'Entidad débil de academico_especial para persistir las actividades y horas de colaboración del Auxiliar Académico bajo supervisión docente (RPA Arts. 76-77; permiso auxiliar:registrar_actividades). [REG-RPA-ART-076] [REG-RPA-ART-077]'
 }
 
 Table evaluacion_desempeno_detalle {
@@ -1635,7 +1635,7 @@ Table evaluacion_desempeno_detalle {
     `calificacion between 1 and 10` [name: 'ck_eval_det_calificacion_1_10']
     `ponderacion > 0 and ponderacion <= 100` [name: 'ck_eval_det_ponderacion_100']
   }
-  Note: 'Entidad débil en 2FN con PK compuesta. Todos sus atributos no clave dependen de la totalidad de (evaluación, dimensión).'
+  Note: 'Entidad débil en 2FN con PK compuesta. Todos sus atributos no clave dependen de la totalidad de (evaluación, dimensión). [REG-RPA-ART-015] [REG-RPA-ART-084]'
 }
 
 Table periodo_observacion_desempeno {
@@ -1651,7 +1651,7 @@ Table periodo_observacion_desempeno {
   checks {
     `fecha_fin > fecha_inicio` [name: 'ck_observacion_desempeno_fechas']
   }
-  Note: 'Entidad débil 1:0..1 de evaluacion_desempeno_academico cuando indice_academico < 7.5 (RPA Arts. 85-86).'
+  Note: 'Entidad débil 1:0..1 de evaluacion_desempeno_academico cuando indice_academico < 7.5 (RPA Arts. 85-86). [REG-RPA-ART-083] [REG-RPA-ART-085] [REG-RPA-ART-086]'
 }
 
 // =====================================================================
@@ -1686,7 +1686,7 @@ Table situacion_administrativa {
     `tipo = 'EVENTO_ESTANCIA_ACADEMICA' or es_evento_internacional = false` [name: 'ck_situacion_evento_internacional']
     `computa_antiguedad_escalafon = false or aprobada_consejo_universitario = true or (tipo = 'EVENTO_ESTANCIA_ACADEMICA' and es_evento_internacional = false)` [name: 'ck_situacion_antiguedad_cu_art56']
   }
-  Note: 'SUPERTIPO MERE. Especialización Disjunta [d] y Parcial impuesta mediante uq_situacion_admin_id_tipo y FKs compuestas hacia permiso_licencia, comision_servicio y excedencia; los procesos EXCLUIDOS (BECA_POSTGRADO, ANIO_SABATICO, EVENTO_ESTANCIA_ACADEMICA) NO tienen subtipo ni alertas. Trigger PG15+ fn_validate_computo_antiguedad_situacion prohíbe computa_antiguedad_escalafon = true cuando excedencia.tipo = PASIVA (RPA Arts. 165-166) o permiso_licencia.finalidad = ACTIVIDAD_NO_ACADEMICA (RPA Art. 53 P2). El permiso antiguedad:mantener_situaciones solo habilita registro y mantenimiento histórico (nunca aprobar ni conceder permisos, licencias, comisiones o excedencias en SIGMA); toda modificación retroactiva exige id_acto_administrativo u observacion justificativa con trazabilidad inmutable OLD/NEW en auditoria_cambio.'
+  Note: 'SUPERTIPO MERE. Especialización Disjunta [d] y Parcial impuesta mediante uq_situacion_admin_id_tipo y FKs compuestas hacia permiso_licencia, comision_servicio y excedencia; los procesos EXCLUIDOS (BECA_POSTGRADO, ANIO_SABATICO, EVENTO_ESTANCIA_ACADEMICA) NO tienen subtipo ni alertas. Trigger PG15+ fn_validate_computo_antiguedad_situacion prohíbe computa_antiguedad_escalafon = true cuando excedencia.tipo = PASIVA (RPA Arts. 165-166) o permiso_licencia.finalidad = ACTIVIDAD_NO_ACADEMICA (RPA Art. 53 P2). El permiso antiguedad:mantener_situaciones solo habilita registro y mantenimiento histórico (nunca aprobar ni conceder permisos, licencias, comisiones o excedencias en SIGMA); toda modificación retroactiva exige id_acto_administrativo u observacion justificativa con trazabilidad inmutable OLD/NEW en auditoria_cambio. [REG-RPA-ART-053] [REG-RPA-ART-056] [REG-RPA-ART-143] [REG-RPA-ART-145] [REG-RPA-ART-146] [REG-RPA-ART-148] [REG-RPA-ART-149] [REG-RPA-ART-150] [REG-RPA-ART-151] [REG-RPA-ART-152] [REG-RPA-ART-153] [REG-RPA-ART-154] [REG-RPA-ART-155] [REG-RPA-ART-156] [REG-RPA-ART-157] [REG-RPA-ART-158] [REG-RPA-ART-159] [REG-RPA-ART-160] [REG-RPA-ART-161] [REG-RPA-ART-163] [REG-RPA-ART-164] [REG-RPA-ART-165] [REG-RPA-ART-166]'
 }
 
 Table permiso_licencia {
@@ -1704,7 +1704,7 @@ Table permiso_licencia {
   checks {
     `tipo_situacion = 'PERMISO_LICENCIA'` [name: 'ck_permiso_licencia_tipo']
   }
-  Note: 'SUBTIPO parcialmente excluido (RPA Arts. 143-154 [2004: 142-153]). Sin flujos de aprobación automatizados en SIGMA.'
+  Note: 'SUBTIPO parcialmente excluido (RPA Arts. 143-154 [2004: 142-153]). Sin flujos de aprobación automatizados en SIGMA. [REG-RPA-ART-012] [REG-RPA-ART-053] [REG-RPA-ART-143] [REG-RPA-ART-144] [REG-RPA-ART-145] [REG-RPA-ART-146] [REG-RPA-ART-147] [REG-RPA-ART-148] [REG-RPA-ART-149] [REG-RPA-ART-150] [REG-RPA-ART-151] [REG-RPA-ART-152] [REG-RPA-ART-153] [REG-RPA-ART-154]'
 }
 
 Table comision_servicio {
@@ -1721,7 +1721,7 @@ Table comision_servicio {
   checks {
     `tipo_situacion = 'COMISION_SERVICIO'` [name: 'ck_comision_servicio_tipo']
   }
-  Note: 'SUBTIPO parcialmente excluido exclusivo para miembros ordinarios (RPA Arts. 155-160 [2004: 154-159]). Computa para antigüedad en el escalafón (RPA Art. 56 PU).'
+  Note: 'SUBTIPO parcialmente excluido exclusivo para miembros ordinarios (RPA Arts. 155-160 [2004: 154-159]). Computa para antigüedad en el escalafón (RPA Art. 56 PU). [REG-RPA-ART-056] [REG-RPA-ART-155] [REG-RPA-ART-156] [REG-RPA-ART-157] [REG-RPA-ART-158] [REG-RPA-ART-159] [REG-RPA-ART-160]'
 }
 
 Table excedencia {
@@ -1737,7 +1737,7 @@ Table excedencia {
     `tipo_situacion = 'EXCEDENCIA'` [name: 'ck_excedencia_tipo_situacion']
     `(tipo = 'ACTIVA' and causal in ('INVESTIGACION_EXCEPCIONAL', 'DOCENCIA_CONDICIONES_ESPECIALES', 'MISION_OFICIAL_EDUCACION')) or (tipo = 'PASIVA' and causal in ('CARGO_DE_ELECCION_POPULAR', 'ALTO_CARGO_ADMINISTRACION_PUBLICA'))` [name: 'ck_excedencia_tipo_causal']
   }
-  Note: 'SUBTIPO parcialmente excluido (RPA Arts. 161-167 [2004: 160-166]). El trigger fn_enforce_excedencia_pasiva_limit valida tanto el tope de 6 años por designación en ALTO_CARGO_ADMINISTRACION_PUBLICA (RPA Art. 165 b) pág. 51) como el máximo acumulado de 12 años en excedencia pasiva (RPA Art. 167 pág. 51).'
+  Note: 'SUBTIPO parcialmente excluido (RPA Arts. 161-167 [2004: 160-166]). El trigger fn_enforce_excedencia_pasiva_limit valida tanto el tope de 6 años por designación en ALTO_CARGO_ADMINISTRACION_PUBLICA (RPA Art. 165 b) pág. 51) como el máximo acumulado de 12 años en excedencia pasiva (RPA Art. 167 pág. 51). [REG-RPA-ART-161] [REG-RPA-ART-162] [REG-RPA-ART-163] [REG-RPA-ART-164] [REG-RPA-ART-165] [REG-RPA-ART-166] [REG-RPA-ART-167]'
 }
 
 Table falta_disciplinaria {
@@ -1761,7 +1761,7 @@ Table falta_disciplinaria {
     (id_persona, fecha_conocimiento) [name: 'ix_falta_persona_fecha']
     id_tramite [name: 'ix_falta_tramite']
   }
-  Note: 'Entidad débil de personal_academico. Registra faltas detectables por agentes y su desenlace sin modelar la sustanciación procesal externa.'
+  Note: 'Entidad débil de personal_academico. Registra faltas detectables por agentes y su desenlace sin modelar la sustanciación procesal externa. [REG-ICO-NOR-024] [REG-RCO-ART-024] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-053] [REG-RPA-ART-069] [REG-RPA-ART-080] [REG-RPA-ART-086] [REG-RPA-ART-093] [REG-RPA-ART-144] [REG-RPA-ART-152] [REG-RPA-ART-168] [REG-RPA-ART-169] [REG-RPA-ART-170] [REG-RPA-ART-171] [REG-RPA-ART-172] [REG-RPA-ART-173] [REG-RPA-ART-174] [REG-RPA-ART-175] [REG-RPA-ART-176] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-181] [REG-RPA-ART-182] [REG-RPA-ART-183] [REG-RPA-ART-184] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-187] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-190] [REG-RPA-ART-191] [REG-RPA-ART-196]'
 }
 
 Table sancion_disciplinaria {
@@ -1783,7 +1783,7 @@ Table sancion_disciplinaria {
     `tipo <> 'SUSPENSION' or fecha_fin is not null` [name: 'ck_sancion_suspension_fin']
     `fecha_fin is null or fecha_fin > fecha_inicio` [name: 'ck_sancion_fechas']
   }
-  Note: 'Entidad débil 1:0..1 de falta_disciplinaria. Permite descontar lapsos de suspensión del cálculo de antigüedad efectiva e inhabilitar cargos de cogobierno (RPA Art. 172 P2).'
+  Note: 'Entidad débil 1:0..1 de falta_disciplinaria. Permite descontar lapsos de suspensión del cálculo de antigüedad efectiva e inhabilitar cargos de cogobierno (RPA Art. 172 P2). [REG-RPA-ART-080] [REG-RPA-ART-086] [REG-RPA-ART-144] [REG-RPA-ART-172] [REG-RPA-ART-175] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-186] [REG-RPA-ART-187] [REG-RPA-ART-188] [REG-RPA-ART-195] [REG-RPA-ART-196]'
 }
 
 Table evaluacion_elegibilidad {
@@ -1822,7 +1822,7 @@ Table evaluacion_elegibilidad {
     `(tipo_proceso = 'ASCENSO' and id_regla_ascenso is not null and id_regla_ingreso_escalafon is null) or (tipo_proceso = 'OPOSICION' and id_regla_ingreso_escalafon is not null and id_regla_ascenso is null)` [name: 'ck_elegibilidad_regla_excluyente']
     `(tipo_proceso = 'ASCENSO' and cumple_postgrado_o_exoneracion is null and cumple_tutoria is null) or (tipo_proceso = 'OPOSICION' and cumple_postgrado_o_exoneracion is not null and cumple_tutoria is not null)` [name: 'ck_elegibilidad_campos_oposicion']
   }
-  Note: 'EXCEPCIÓN DOCUMENTADA DE ATRIBUTOS DERIVADOS: persiste la instantánea inmutable de auditoría histórica emitida por IA para sustentar admisión de solicitudes de Ascenso (RPA Fase 1) e Inscripciones a Concurso de Oposición (RCO Fase 1) o alertas de permanencia.'
+  Note: 'EXCEPCIÓN DOCUMENTADA DE ATRIBUTOS DERIVADOS: persiste la instantánea inmutable de auditoría histórica emitida por IA para sustentar admisión de solicitudes de Ascenso (RPA Fase 1) e Inscripciones a Concurso de Oposición (RCO Fase 1) o alertas de permanencia. [REG-ICO-NOR-004] [REG-RCO-ART-004] [REG-RCO-ART-005] [REG-RCO-ART-006] [REG-RCO-ART-012] [REG-RPA-ART-026] [REG-RPA-ART-029] [REG-RPA-ART-030] [REG-RPA-ART-031] [REG-RPA-ART-032] [REG-RPA-ART-033] [REG-RPA-ART-046] [REG-RPA-ART-047] [REG-RPA-ART-053] [REG-RPA-ART-098]'
 }
 
 // =====================================================================
@@ -1849,7 +1849,7 @@ Table tramite {
   checks {
     `fecha_cierre is null or fecha_cierre >= fecha_apertura` [name: 'ck_tramite_fechas']
   }
-  Note: 'SUPERTIPO MERE. Especialización Disjunta [d] y Total en 4 subtipos con Estrategia Estándar (PK=FK 1:1). Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes.'
+  Note: 'SUPERTIPO MERE. Especialización Disjunta [d] y Total en 4 subtipos con Estrategia Estándar (PK=FK 1:1). Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes. [REG-ICO-NOR-001] [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-ICO-PAS-002] [REG-RCO-ART-002] [REG-RCO-ART-007] [REG-RCO-ART-008] [REG-RCO-ART-009] [REG-RCO-ART-010] [REG-RCO-ART-011] [REG-RCO-ART-013] [REG-RCO-ART-014] [REG-RCO-ART-015] [REG-RCO-ART-016] [REG-RCO-ART-017] [REG-RCO-ART-018] [REG-RCO-ART-022] [REG-RCO-ART-024] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-035] [REG-RPA-ART-037] [REG-RPA-ART-038] [REG-RPA-ART-046]'
 }
 
 Table decision_instancia {
@@ -1872,7 +1872,7 @@ Table decision_instancia {
   checks {
     `secuencia > 0` [name: 'ck_decision_secuencia_positiva']
   }
-  Note: 'AGREGACIÓN MATERIALIZADA de tramite <-> acto_administrativo. Traza la ruta colegiada completa en RPA (Arts. 46, 48, 71), ICO (Sec. V) y RSI.'
+  Note: 'AGREGACIÓN MATERIALIZADA de tramite <-> acto_administrativo. Traza la ruta colegiada completa en RPA (Arts. 46, 48, 71), ICO (Sec. V) y RSI. [REG-ICO-NOR-002] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-003] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-046] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-201]'
 }
 
 Table tipo_recaudo {
@@ -1883,7 +1883,7 @@ Table tipo_recaudo {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
-  Note: 'Catálogo maestro en 3FN de recaudos documentales (RPA Arts. 35, 46.a; ICO Norma 9; RSI-Recl. Pasos 20-21; RSI-Sel. Norma 3; RSI-Ing. Norma 10).'
+  Note: 'Catálogo maestro en 3FN de recaudos documentales (RPA Arts. 35, 46.a; ICO Norma 9; RSI-Recl. Pasos 20-21; RSI-Sel. Norma 3; RSI-Ing. Norma 10). [REG-ICO-NOR-009] [REG-RCO-ART-009] [REG-RPA-ART-035]'
 }
 
 Table requisito_recaudo {
@@ -1897,7 +1897,7 @@ Table requisito_recaudo {
   indexes {
     (tipo_tramite, id_tipo_recaudo) [pk]
   }
-  Note: 'Tabla asociativa N:M en 2FN entre el dominio tipo_tramite y tipo_recaudo.'
+  Note: 'Tabla asociativa N:M en 2FN entre el dominio tipo_tramite y tipo_recaudo. [REG-ICO-NOR-009] [REG-ICO-PAS-008] [REG-RCO-ART-009]'
 }
 
 Table recaudo_tramite {
@@ -1935,7 +1935,7 @@ Table recaudo_tramite {
     `(numero_version = 1) = (id_recaudo_anterior is null)` [name: 'ck_recaudo_cadena_version']
     `verificado is null or fecha_verificacion is not null` [name: 'ck_recaudo_verificacion_fecha']
   }
-  Note: 'Entidad débil de tramite. Soporta verificación híbrida por agente documental (RAG), cotejo humano, recaudos multiejemplar (numero_item) y cadena versionada de subsanación. Complementar en PG15+ con índice único parcial CREATE UNIQUE INDEX uq_recaudo_tramite_vigente ON recaudo_tramite (id_tramite, id_tipo_recaudo, numero_item) WHERE es_vigente = true.'
+  Note: 'Entidad débil de tramite. Soporta verificación híbrida por agente documental (RAG), cotejo humano, recaudos multiejemplar (numero_item) y cadena versionada de subsanación. Complementar en PG15+ con índice único parcial CREATE UNIQUE INDEX uq_recaudo_tramite_vigente ON recaudo_tramite (id_tramite, id_tipo_recaudo, numero_item) WHERE es_vigente = true. [REG-ICO-NOR-009] [REG-ICO-PAS-008] [REG-RCO-ART-009] [REG-RPA-ART-035] [REG-RPA-ART-046]'
 }
 
 Table evento_tramite {
@@ -1961,7 +1961,7 @@ Table evento_tramite {
   checks {
     `(tipo_actor = 'HUMANO' and id_usuario is not null and id_ejecucion_agente is null) or (tipo_actor = 'AGENTE' and id_ejecucion_agente is not null and id_usuario is null) or (tipo_actor = 'SISTEMA' and id_usuario is null and id_ejecucion_agente is null)` [name: 'ck_evento_tramite_actor']
   }
-  Note: 'Entidad débil append-only de tramite particionada mensualmente por fecha_evento en PG15+ (PK compuesta compatible). Bitácora inmutable de estados con hash encadenado SHA-256 por expediente y atribución estricta HUMANO / AGENTE / SISTEMA.'
+  Note: 'Entidad débil append-only de tramite particionada mensualmente por fecha_evento en PG15+ (PK compuesta compatible). Bitácora inmutable de estados con hash encadenado SHA-256 por expediente y atribución estricta HUMANO / AGENTE / SISTEMA. [OPERATIONAL_EXTENSION] [ADR-0003]'
 }
 
 // =====================================================================
@@ -1991,7 +1991,7 @@ Table solicitud_ascenso {
     `tipo_tramite = 'SOLICITUD_ASCENSO'` [name: 'ck_solicitud_ascenso_tipo_tramite']
     `estado in ('BORRADOR', 'DESISTIDA') or fecha_consignacion is not null` [name: 'ck_solicitud_ascenso_consignacion']
   }
-  Note: 'SUBTIPO de tramite regido exclusivamente por el RPA (Arts. 45-71; tensión interna RPA Art. 18.c intervención de Comisión Clasificadora vs Art. 71 elevación directa VRA->CU [VERIFICAR CON LA UNIVERSIDAD]). Trigger PG15+ fn_validate_transicion_solicitud_ascenso garantiza que DESISTIDA con fecha_consignacion IS NULL solo proceda desde BORRADOR. Complementar en PG15+ con índice único parcial uq_solicitud_ascenso_intento ON solicitud_ascenso(id_academico_ordinario, id_regla_ascenso, fecha_consignacion) WHERE fecha_consignacion IS NOT NULL.'
+  Note: 'SUBTIPO de tramite regido exclusivamente por el RPA (Arts. 45-71; tensión interna RPA Art. 18.c intervención de Comisión Clasificadora vs Art. 71 elevación directa VRA->CU [VERIFICAR CON LA UNIVERSIDAD]). Trigger PG15+ fn_validate_transicion_solicitud_ascenso garantiza que DESISTIDA con fecha_consignacion IS NULL solo proceda desde BORRADOR. Complementar en PG15+ con índice único parcial uq_solicitud_ascenso_intento ON solicitud_ascenso(id_academico_ordinario, id_regla_ascenso, fecha_consignacion) WHERE fecha_consignacion IS NOT NULL. [REG-RPA-ART-045] [REG-RPA-ART-046] [REG-RPA-ART-047] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-063] [REG-RPA-ART-068] [REG-RPA-ART-069] [REG-RPA-ART-070] [REG-RPA-ART-071]'
 }
 
 Table concurso_oposicion {
@@ -2024,7 +2024,7 @@ Table concurso_oposicion {
     `tipo_tramite = 'APERTURA_CONCURSO_OPOSICION'` [name: 'ck_concurso_tipo_tramite']
     `fecha_fin_inscripcion is null or (fecha_inicio_inscripcion is not null and fecha_fin_inscripcion >= fecha_inicio_inscripcion)` [name: 'ck_concurso_lapso_inscripcion']
   }
-  Note: 'Secuencia post-Comisión Clasificadora -> Vicerrectorado Académico -> CU sujeta a confirmación formal UNEG (ICO Norma 26 vs Paso 17; RCO Art. 25). SUBTIPO de tramite para ingreso ordinario regido por RPA Arts. 36-38 e ICO. En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_concurso_activo_periodo_area_ded_cat ON concurso_oposicion (anio, numero_convocatoria, id_area_conocimiento, id_dedicacion_ofertada, id_categoria_convocada) NULLS NOT DISTINCT WHERE estado NOT IN (NEGADO, DECLARADO_DESIERTO); admite convocatorias simultáneas de distinta categoría (RPA Art. 32.a) y repropuestas tras negativa o declaratoria de desierto.'
+  Note: 'Secuencia post-Comisión Clasificadora -> Vicerrectorado Académico -> CU sujeta a confirmación formal UNEG (ICO Norma 26 vs Paso 17; RCO Art. 25). SUBTIPO de tramite para ingreso ordinario regido por RPA Arts. 36-38 e ICO. En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_concurso_activo_periodo_area_ded_cat ON concurso_oposicion (anio, numero_convocatoria, id_area_conocimiento, id_dedicacion_ofertada, id_categoria_convocada) NULLS NOT DISTINCT WHERE estado NOT IN (NEGADO, DECLARADO_DESIERTO); admite convocatorias simultáneas de distinta categoría (RPA Art. 32.a) y repropuestas tras negativa o declaratoria de desierto. [REG-ICO-NOR-001] [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-002] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-006] [REG-ICO-PAS-009] [REG-ICO-PAS-017] [REG-RCO-ART-001] [REG-RCO-ART-002] [REG-RCO-ART-007] [REG-RCO-ART-008] [REG-RCO-ART-025] [REG-RPA-ART-029] [REG-RPA-ART-032] [REG-RPA-ART-036] [REG-RPA-ART-037] [REG-RPA-ART-038] [REG-RPA-ART-042]'
 }
 
 Table inscripcion_concurso {
@@ -2055,7 +2055,7 @@ Table inscripcion_concurso {
     `tipo_tramite = 'INSCRIPCION_CONCURSO'` [name: 'ck_inscripcion_tipo_tramite']
     `(exonerado_requisito_postgrado = false and causal_exoneracion = 'NINGUNA' and id_titulo_exoneracion is null and id_credencial_exoneracion is null) or (exonerado_requisito_postgrado = true and causal_exoneracion = 'PPI_PEII_NIVEL_I_O_SUPERIOR' and id_credencial_exoneracion is not null and id_titulo_exoneracion is null) or (exonerado_requisito_postgrado = true and causal_exoneracion not in ('NINGUNA', 'PPI_PEII_NIVEL_I_O_SUPERIOR') and id_titulo_exoneracion is not null and id_credencial_exoneracion is null)` [name: 'ck_inscripcion_exoneracion_coherente']
   }
-  Note: 'SUBTIPO de tramite y AGREGACIÓN N:M concurso_oposicion <-> academico_especial. Las UC aprobadas, promedio >= 8.00 y Metodología (RCO Art. 4.1; ICO Norma 4) se derivan de credito_postgrado; la exoneración requiere regla_ingreso_escalafon.permite_exoneracion_postgrado = true (desactivada por defecto tras derogatoria Res. CU-O-14-812).'
+  Note: 'SUBTIPO de tramite y AGREGACIÓN N:M concurso_oposicion <-> academico_especial. Las UC aprobadas, promedio >= 8.00 y Metodología (RCO Art. 4.1; ICO Norma 4) se derivan de credito_postgrado; la exoneración requiere regla_ingreso_escalafon.permite_exoneracion_postgrado = true (desactivada por defecto tras derogatoria Res. CU-O-14-812). [REG-ICO-NOR-009] [REG-ICO-NOR-025] [REG-ICO-NOR-026] [REG-ICO-PAS-007] [REG-ICO-PAS-008] [REG-ICO-PAS-015] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-003] [REG-RCO-ART-004] [REG-RCO-ART-005] [REG-RCO-ART-009] [REG-RCO-ART-017] [REG-RCO-ART-024] [REG-RCO-ART-025] [REG-RPA-ART-029] [REG-RPA-ART-031] [REG-RPA-ART-037] [REG-RPA-ART-040] [REG-RPA-ART-042] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-055] [REG-RPA-ART-081]'
 }
 
 Table trabajo_merito {
@@ -2091,7 +2091,7 @@ Table trabajo_merito {
     `(modalidad = 'TRABAJO_ORIGINAL') = (id_titulo_academico is null)` [name: 'ck_trabajo_modalidad_titulo']
     `not (es_producto_proyecto_institucional_obligatorio and es_derivado_autonomo_proyecto_institucional)` [name: 'ck_trabajo_proyecto_derivado_excluyente']
   }
-  Note: 'Entidad débil de tramite (RPA Arts. 40-41, 48, 54-55, 68-70; RCO Arts. 10-17). Los depósitos físicos/digitales paralelos se normalizan en deposito_trabajo_merito (1FN/4FN). Trigger fn_prevent_reuso_trabajo_merito impide reutilizar un trabajo de mérito de ingreso para ascenso posterior (RCO Art. 13 P2; ICO Norma 13.2).'
+  Note: 'Entidad débil de tramite (RPA Arts. 40-41, 48, 54-55, 68-70; RCO Arts. 10-17). Los depósitos físicos/digitales paralelos se normalizan en deposito_trabajo_merito (1FN/4FN). Trigger fn_prevent_reuso_trabajo_merito impide reutilizar un trabajo de mérito de ingreso para ascenso posterior (RCO Art. 13 P2; ICO Norma 13.2). [REG-ICO-NOR-003] [REG-ICO-NOR-010] [REG-ICO-NOR-011] [REG-ICO-NOR-013] [REG-ICO-NOR-014] [REG-ICO-NOR-015] [REG-ICO-NOR-016] [REG-ICO-NOR-017] [REG-ICO-PAS-011] [REG-RCO-ART-003] [REG-RCO-ART-010] [REG-RCO-ART-011] [REG-RCO-ART-012] [REG-RCO-ART-013] [REG-RCO-ART-014] [REG-RCO-ART-015] [REG-RCO-ART-016] [REG-RCO-ART-017] [REG-RCO-ART-018] [REG-RCO-ART-019] [REG-RCO-ART-024] [REG-RPA-ART-040] [REG-RPA-ART-041] [REG-RPA-ART-043] [REG-RPA-ART-046] [REG-RPA-ART-048] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-054] [REG-RPA-ART-055] [REG-RPA-ART-058] [REG-RPA-ART-063] [REG-RPA-ART-065] [REG-RPA-ART-068] [REG-RPA-ART-069] [REG-RPA-ART-070]'
 }
 
 Table deposito_trabajo_merito {
@@ -2114,7 +2114,7 @@ Table deposito_trabajo_merito {
     `ejemplares_impresos >= 1` [name: 'ck_deposito_ejemplares_positivos']
     `fecha_verificacion is null or fecha_verificacion >= fecha_deposito` [name: 'ck_deposito_fecha_verificacion']
   }
-  Note: 'Entidad débil en 1FN/4FN de trabajo_merito. Registra en paralelo el depósito obligatorio en Departamento Académico y Unidad de Publicaciones Periódicas (RPA Art. 70: 1 impreso + 1 digital en cada uno) y el depósito en Departamento para Oposición (RCO Art. 16: 3 impresos + 1 digital).'
+  Note: 'Entidad débil en 1FN/4FN de trabajo_merito. Registra en paralelo el depósito obligatorio en Departamento Académico y Unidad de Publicaciones Periódicas (RPA Art. 70: 1 impreso + 1 digital en cada uno) y el depósito en Departamento para Oposición (RCO Art. 16: 3 impresos + 1 digital). [REG-ICO-NOR-016] [REG-RCO-ART-016] [REG-RPA-ART-070]'
 }
 
 Table coautor_trabajo_merito {
@@ -2134,7 +2134,7 @@ Table coautor_trabajo_merito {
   checks {
     `porcentaje_participacion > 0 and porcentaje_participacion < 100` [name: 'ck_coautor_pct_0_100']
   }
-  Note: 'Tabla asociativa N:M en 2FN. Valida que todo trabajo mancomunado posea deslinde expreso de autoría (ICO Norma 17).'
+  Note: 'Tabla asociativa N:M en 2FN. Valida que todo trabajo mancomunado posea deslinde expreso de autoría (ICO Norma 17). [REG-ICO-NOR-017] [REG-RCO-ART-017]'
 }
 
 Table postulacion_jurado {
@@ -2153,7 +2153,7 @@ Table postulacion_jurado {
   checks {
     `(origen = 'TERNA_ASPIRANTE' and orden_terna is not null and orden_terna between 1 and 3) or (origen <> 'TERNA_ASPIRANTE' and orden_terna is null)` [name: 'ck_postulacion_orden_terna']
   }
-  Note: 'Tabla asociativa N:M en 2FN. Separa limpiamente la fase de postulación (CAD / Terna del aspirante / Tutor nato) de la designación formal en miembro_jurado.'
+  Note: 'Tabla asociativa N:M en 2FN. Separa limpiamente la fase de postulación (CAD / Terna del aspirante / Tutor nato) de la designación formal en miembro_jurado. [REG-ICO-NOR-019] [REG-ICO-PAS-009] [REG-ICO-PAS-010] [REG-RCO-ART-019] [REG-RPA-ART-048] [REG-RPA-ART-057] [REG-RPA-ART-058]'
 }
 
 Table jurado {
@@ -2175,7 +2175,7 @@ Table jurado {
     `fecha_fijacion_cronograma is null or fecha_entrega_trabajo is null or fecha_fijacion_cronograma >= fecha_entrega_trabajo` [name: 'ck_jurado_cronograma_post_entrega']
     `fecha_remision_expediente_vra is null or fecha_entrega_trabajo is null or fecha_remision_expediente_vra >= fecha_entrega_trabajo` [name: 'ck_jurado_remision_post_entrega']
   }
-  Note: 'AGREGACIÓN MATERIALIZADA (trabajo_merito + acto del Consejo Académico). Trigger fn_validate_composicion_jurado valida composición según regimen y SoD aspirante/coautor (RPA Art. 58 vs RCO Art. 19 / ICO Norma 19).'
+  Note: 'AGREGACIÓN MATERIALIZADA (trabajo_merito + acto del Consejo Académico). Trigger fn_validate_composicion_jurado valida composición según regimen y SoD aspirante/coautor (RPA Art. 58 vs RCO Art. 19 / ICO Norma 19). [REG-ICO-NOR-003] [REG-ICO-NOR-019] [REG-ICO-PAS-010] [REG-ICO-PAS-011] [REG-ICO-PAS-012] [REG-ICO-PAS-014] [REG-RCO-ART-003] [REG-RCO-ART-004] [REG-RCO-ART-019] [REG-RCO-ART-020] [REG-RCO-ART-021] [REG-RCO-ART-025] [REG-RPA-ART-041] [REG-RPA-ART-048] [REG-RPA-ART-057] [REG-RPA-ART-058] [REG-RPA-ART-059] [REG-RPA-ART-060] [REG-RPA-ART-061] [REG-RPA-ART-062] [REG-RPA-ART-068] [REG-RPA-ART-092]'
 }
 
 Table miembro_jurado {
@@ -2207,7 +2207,7 @@ Table miembro_jurado {
     `destinatario_notificacion_imposibilidad is null or fecha_notificacion_imposibilidad is not null` [name: 'ck_miembro_imposibilidad_fecha']
     `id_acto_reasignacion_presidencia is null or es_presidente = true` [name: 'ck_miembro_reasignacion_presidente']
   }
-  Note: 'Tabla asociativa N:M jurado <-> persona con atributos propios. Trigger fn_validate_impedimento_miembro_jurado valida ausencia de impedimento_persona y prohibición de TUTOR_NATO_OPOSICION cuando jurado.regimen = ASCENSO_RPA.'
+  Note: 'Tabla asociativa N:M jurado <-> persona con atributos propios. Trigger fn_validate_impedimento_miembro_jurado valida ausencia de impedimento_persona y prohibición de TUTOR_NATO_OPOSICION cuando jurado.regimen = ASCENSO_RPA. [REG-ICO-NOR-019] [REG-ICO-NOR-020] [REG-ICO-NOR-021] [REG-ICO-PAS-010] [REG-ICO-PAS-012] [REG-RCO-ART-019] [REG-RCO-ART-020] [REG-RCO-ART-021] [REG-RPA-ART-041] [REG-RPA-ART-048] [REG-RPA-ART-057] [REG-RPA-ART-058] [REG-RPA-ART-059] [REG-RPA-ART-060] [REG-RPA-ART-061] [REG-RPA-ART-062] [REG-RPA-ART-063] [REG-RPA-ART-068] [REG-RPA-ART-092]'
 }
 
 Table devolucion_mejora {
@@ -2227,7 +2227,7 @@ Table devolucion_mejora {
   checks {
     `fecha_consignacion_correccion is null or fecha_consignacion_correccion >= fecha_entrega_observaciones` [name: 'ck_devolucion_fechas']
   }
-  Note: 'Entidad débil de trabajo_merito (RPA Arts. 41 y 63).'
+  Note: 'Entidad débil de trabajo_merito (RPA Arts. 41 y 63). [REG-RPA-ART-041] [REG-RPA-ART-063]'
 }
 
 Table defensa {
@@ -2255,7 +2255,7 @@ Table defensa {
     `(fecha_hora_programada at time zone 'America/Caracas')::date >= fecha_anuncio_publico + 7` [name: 'ck_defensa_post_anuncio_7d']
     `estado <> 'REALIZADA' or (fecha_hora_realizacion is not null and duracion_exposicion_min is not null)` [name: 'ck_defensa_realizada_completa']
   }
-  Note: 'Entidad débil de trabajo_merito. Modela las convocatorias públicas vigiladas por el Vicerrectorado Académico (RPA Arts. 61, 63-65; ICO Norma 18).'
+  Note: 'Entidad débil de trabajo_merito. Modela las convocatorias públicas vigiladas por el Vicerrectorado Académico (RPA Arts. 61, 63-65; ICO Norma 18). [REG-ICO-NOR-003] [REG-ICO-NOR-018] [REG-ICO-PAS-011] [REG-RCO-ART-003] [REG-RCO-ART-018] [REG-RCO-ART-022] [REG-RCO-ART-023] [REG-RPA-ART-041] [REG-RPA-ART-061] [REG-RPA-ART-063] [REG-RPA-ART-065] [REG-RPA-ART-066]'
 }
 
 Table veredicto {
@@ -2274,7 +2274,7 @@ Table veredicto {
   checks {
     `resultado = 'APROBADO' or razonamiento is not null` [name: 'ck_veredicto_rechazo_motivado']
   }
-  Note: 'Entidad débil 1:1 de defensa. Acta emitida por triplicado en ascenso (RPA Art. 66) o en original y tres copias con motivación y cita expresa de artículos en oposición (RCO Arts. 22-23; ICO Norma 22). Triggers PG15+: (1) fn_validate_veredicto_oposicion_citas exige razonamiento IS NOT NULL y articulos_normativos_citados IS NOT NULL en APROBADO y RECHAZADO cuando jurado.regimen = OPOSICION_RCO; (2) fn_validate_veredicto_mayoria_votos (CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED) verifica que existan exactamente 3 votos en voto_jurado emitidos por miembros PRINCIPAL del jurado y que la mayoría de voto_jurado.sentido coincida estrictamente con veredicto.resultado (RPA Art. 66; RCO Art. 23).'
+  Note: 'Entidad débil 1:1 de defensa. Acta emitida por triplicado en ascenso (RPA Art. 66) o en original y tres copias con motivación y cita expresa de artículos en oposición (RCO Arts. 22-23; ICO Norma 22). Triggers PG15+: (1) fn_validate_veredicto_oposicion_citas exige razonamiento IS NOT NULL y articulos_normativos_citados IS NOT NULL en APROBADO y RECHAZADO cuando jurado.regimen = OPOSICION_RCO; (2) fn_validate_veredicto_mayoria_votos (CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED) verifica que existan exactamente 3 votos en voto_jurado emitidos por miembros PRINCIPAL del jurado y que la mayoría de voto_jurado.sentido coincida estrictamente con veredicto.resultado (RPA Art. 66; RCO Art. 23). [REG-ICO-NOR-022] [REG-ICO-NOR-023] [REG-ICO-PAS-012] [REG-ICO-PAS-013] [REG-RCO-ART-003] [REG-RCO-ART-022] [REG-RCO-ART-023] [REG-RPA-ART-041] [REG-RPA-ART-066] [REG-RPA-ART-067] [REG-RPA-ART-071]'
 }
 
 Table voto_jurado {
@@ -2294,7 +2294,7 @@ Table voto_jurado {
   checks {
     `(voto_salvado = false and razonamiento_voto_salvado is null and fecha_consignacion_voto_salvado is null) or (voto_salvado = true and (razonamiento_voto_salvado is null) = (fecha_consignacion_voto_salvado is null))` [name: 'ck_voto_salvado_motivado']
   }
-  Note: 'Tabla asociativa N:M en 2FN entre veredicto y miembro_jurado. Trigger PG15+ fn_validate_veredicto_mayoria_votos garantiza exactamente 3 votos de miembros PRINCIPAL y coincidencia con veredicto.resultado (RPA Art. 66; RCO Art. 23). Permite registrar voto_salvado = true en el acto de defensa y consignar razonamiento_voto_salvado + fecha_consignacion_voto_salvado en conjunto dentro de los 3 días hábiles posteriores (RPA Art. 66 PU; RCO Art. 23 PU; ICO Norma 23 Nota).'
+  Note: 'Tabla asociativa N:M en 2FN entre veredicto y miembro_jurado. Trigger PG15+ fn_validate_veredicto_mayoria_votos garantiza exactamente 3 votos de miembros PRINCIPAL y coincidencia con veredicto.resultado (RPA Art. 66; RCO Art. 23). Permite registrar voto_salvado = true en el acto de defensa y consignar razonamiento_voto_salvado + fecha_consignacion_voto_salvado en conjunto dentro de los 3 días hábiles posteriores (RPA Art. 66 PU; RCO Art. 23 PU; ICO Norma 23 Nota). [REG-ICO-NOR-023] [REG-RCO-ART-022] [REG-RCO-ART-023] [REG-RPA-ART-041] [REG-RPA-ART-066]'
 }
 
 Table distribucion_acta_veredicto {
@@ -2309,7 +2309,7 @@ Table distribucion_acta_veredicto {
   indexes {
     (id_veredicto, destinatario) [pk]
   }
-  Note: 'Entidad débil en 2FN de veredicto. Garantiza trazabilidad de la distribución obligatoria de ejemplares del acta. Complementar en PG15+ con índice único parcial uq_distribucion_acta_unico_original ON distribucion_acta_veredicto(id_veredicto) WHERE es_original = true.'
+  Note: 'Entidad débil en 2FN de veredicto. Garantiza trazabilidad de la distribución obligatoria de ejemplares del acta. Complementar en PG15+ con índice único parcial uq_distribucion_acta_unico_original ON distribucion_acta_veredicto(id_veredicto) WHERE es_original = true. [REG-ICO-NOR-023] [REG-ICO-PAS-013] [REG-RCO-ART-023] [REG-RPA-ART-066]'
 }
 
 Table impugnacion_veredicto {
@@ -2331,7 +2331,7 @@ Table impugnacion_veredicto {
   checks {
     `(decision is null) = (fecha_decision is null)` [name: 'ck_impugnacion_resolucion_completa']
   }
-  Note: 'Entidad débil 1:0..1 de veredicto. Contempla la diferencia normativa de instancia receptora entre RPA Art. 67 PU e ICO Norma 22 Nota.'
+  Note: 'Entidad débil 1:0..1 de veredicto. Contempla la diferencia normativa de instancia receptora entre RPA Art. 67 PU e ICO Norma 22 Nota. [REG-ICO-NOR-022] [REG-RCO-ART-022] [REG-RPA-ART-067]'
 }
 
 // =====================================================================
@@ -2767,7 +2767,7 @@ Table usuario {
     `mfa_habilitado = false or mfa_secreto_cifrado is not null` [name: 'ck_usuario_mfa_secreto']
     `credencial_expira_en is null or credencial_actualizada_at is null or credencial_expira_en > credencial_actualizada_at` [name: 'ck_usuario_credencial_expira']
   }
-  Note: 'Entidad fuerte de identidad digital humana en SIGMA; soporta autenticación local Argon2id o federación SSO/IdP con MFA y bloqueo anti-fuerza bruta.'
+  Note: 'Entidad fuerte de identidad digital humana en SIGMA; soporta autenticación local Argon2id o federación SSO/IdP con MFA y bloqueo anti-fuerza bruta. [OPERATIONAL_EXTENSION] [ADR-0002]'
 }
 
 Table sesion_usuario {
@@ -2790,7 +2790,7 @@ Table sesion_usuario {
     `expira_en > emitida_en` [name: 'ck_sesion_expiracion_valida']
     `revocada_en is null or revocada_en >= emitida_en` [name: 'ck_sesion_revocacion_valida']
   }
-  Note: 'Entidad débil de usuario para gestión de sesiones activas y revocación inmediata de tokens JWT/refresh.'
+  Note: 'Entidad débil de usuario para gestión de sesiones activas y revocación inmediata de tokens JWT/refresh. [OPERATIONAL_EXTENSION] [ADR-0002]'
 }
 
 Table rol_sistema {
@@ -2801,7 +2801,7 @@ Table rol_sistema {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
-  Note: 'Catálogo maestro en 3FN de roles de control de acceso.'
+  Note: 'Catálogo maestro en 3FN de roles de control de acceso. [REG-RPA-ART-064]'
 }
 
 Table permiso_sistema {
@@ -2812,7 +2812,7 @@ Table permiso_sistema {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
-  Note: 'Catálogo maestro en 3FN de permisos atómicos del sistema.'
+  Note: 'Catálogo maestro en 3FN de permisos atómicos del sistema. [OPERATIONAL_EXTENSION] [ADR-0002]'
 }
 
 Table rol_permiso {
@@ -2826,7 +2826,7 @@ Table rol_permiso {
   indexes {
     (id_rol_sistema, id_permiso_sistema) [pk]
   }
-  Note: 'Tabla asociativa N:M en 2FN y 4FN entre rol_sistema y permiso_sistema. La modificación del catálogo (rol_sistema, permiso_sistema, rol_permiso) está separada de rbac:gestionar_usuarios_roles y reservada exclusivamente a migraciones controladas con aprobación dual (nunca editable en tiempo de ejecución por ROLE_ADMIN_SISTEMA).'
+  Note: 'Tabla asociativa N:M en 2FN y 4FN entre rol_sistema y permiso_sistema. La modificación del catálogo (rol_sistema, permiso_sistema, rol_permiso) está separada de rbac:gestionar_usuarios_roles y reservada exclusivamente a migraciones controladas con aprobación dual (nunca editable en tiempo de ejecución por ROLE_ADMIN_SISTEMA). [OPERATIONAL_EXTENSION] [ADR-0002]'
 }
 
 Table usuario_rol {
@@ -2873,7 +2873,7 @@ Table usuario_rol {
     `id_usuario_aprobador is null or (id_usuario_aprobador <> id_usuario and (id_usuario_asignador is null or id_usuario_aprobador <> id_usuario_asignador))` [name: 'ck_usuario_rol_doble_aprobacion_sod']
     `requiere_doble_aprobacion = false or fecha_aprobacion is null or id_acto_autorizacion is not null` [name: 'ck_usuario_rol_critico_acto']
   }
-  Note: 'Tabla asociativa N:M en 2FN y 4FN entre usuario y rol_sistema con PK subrogada id_usuario_rol, historial de vigencias, data scoping organizacional exclusivo, suplencia auditada y endurecimiento SoD (H-04). En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_usuario_rol_activo_ambito ON usuario_rol (id_usuario, id_rol_sistema, id_sede, id_departamento_academico, id_area_conocimiento, id_unidad_organizativa) NULLS NOT DISTINCT WHERE fecha_revocacion IS NULL. Arranque y contingencia (bootstrap): la migración inicial debe sembrar obligatoriamente >= 2 cuentas técnicas ROLE_ADMIN_SISTEMA, la instancia emisora y un acto administrativo semilla; cualquier contingencia con 1 solo admin activo exige protocolo auditado break-glass respaldado por acto CU. Trigger PG15+ fn_enforce_rbac_sod_usuario_rol exige: (1) id_usuario_asignador NOT NULL y <> id_usuario en toda operación runtime/API (NULL prohibido fuera de siembra inicial de migración); (2) incompatibilidad SoD exhaustiva entre ROLE_ADMIN_SISTEMA (cuenta técnica dedicada) y los 32 roles restantes del sistema —órganos colegiados/autoridades MVP (ROLE_CONSEJO_UNIVERSITARIO, ROLE_CONSEJO_ACADEMICO, ROLE_RECTOR, ROLE_VICERRECTOR_ACADEMICO, ROLE_CAD, ROLE_COMISION_CLASIFICADORA, ROLE_JURADO, ROLE_PRESIDENTE_JURADO), instancias disciplinarias (ROLE_INSTRUCTOR_AVERIGUACION, ROLE_CONSULTORIA_JURIDICA, ROLE_CONSEJO_APELACIONES), jefaturas y roles académicos (ROLE_JEFE_AREA, ROLE_JEFE_DEPARTAMENTO, ROLE_COORD_PROYECTO_CARRERA, ROLE_UNIDAD_PUBLICACIONES, ROLE_PROFESOR_TUTOR, ROLE_PROFESOR_ORDINARIO, ROLE_PROFESOR_CONTRATADO, ROLE_AUXILIAR_ACADEMICO), presupuesto/RRHH transversales (ROLE_FORMULACION_PRESUPUESTO, ROLE_DIRECCION_PERSONAL), los 9 roles exclusivos de Fase 2 RSI/MDC (ROLE_PERSONAL_ADMINISTRATIVO, ROLE_PERSONAL_OBRERO, ROLE_SUPERVISOR_UNIDAD, ROLE_JEFE_SELECCION_CLASIF, ROLE_ANALISTA_PERSONAL, ROLE_PLANIFICACION_EVALUACION, ROLE_VICERRECTOR_ADMINISTRATIVO, ROLE_SECRETARIO, ROLE_SECRETARIA_ACTAS) e históricos (ROLE_HONORARIO, ROLE_JUBILADO); (3) requiere_doble_aprobacion = true obligatorio en roles críticos, validando que la aprobación recaiga sobre una fila pendiente no revocada (fecha_aprobacion IS NULL AND fecha_revocacion IS NULL) con id_acto_autorizacion válido correspondiente al rol asignado; y (4) bloqueo de asignación operativa de los 9 roles exclusivos de Fase 2 mientras SIGMA_MODULE_RSI_MDC_ENABLED=false.'
+  Note: 'Tabla asociativa N:M en 2FN y 4FN entre usuario y rol_sistema con PK subrogada id_usuario_rol, historial de vigencias, data scoping organizacional exclusivo, suplencia auditada y endurecimiento SoD (H-04). En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_usuario_rol_activo_ambito ON usuario_rol (id_usuario, id_rol_sistema, id_sede, id_departamento_academico, id_area_conocimiento, id_unidad_organizativa) NULLS NOT DISTINCT WHERE fecha_revocacion IS NULL. Arranque y contingencia (bootstrap): la migración inicial debe sembrar obligatoriamente >= 2 cuentas técnicas ROLE_ADMIN_SISTEMA, la instancia emisora y un acto administrativo semilla; cualquier contingencia con 1 solo admin activo exige protocolo auditado break-glass respaldado por acto CU. Trigger PG15+ fn_enforce_rbac_sod_usuario_rol exige: (1) id_usuario_asignador NOT NULL y <> id_usuario en toda operación runtime/API (NULL prohibido fuera de siembra inicial de migración); (2) incompatibilidad SoD exhaustiva entre ROLE_ADMIN_SISTEMA (cuenta técnica dedicada) y los 32 roles restantes del sistema —órganos colegiados/autoridades MVP (ROLE_CONSEJO_UNIVERSITARIO, ROLE_CONSEJO_ACADEMICO, ROLE_RECTOR, ROLE_VICERRECTOR_ACADEMICO, ROLE_CAD, ROLE_COMISION_CLASIFICADORA, ROLE_JURADO, ROLE_PRESIDENTE_JURADO), instancias disciplinarias (ROLE_INSTRUCTOR_AVERIGUACION, ROLE_CONSULTORIA_JURIDICA, ROLE_CONSEJO_APELACIONES), jefaturas y roles académicos (ROLE_JEFE_AREA, ROLE_JEFE_DEPARTAMENTO, ROLE_COORD_PROYECTO_CARRERA, ROLE_UNIDAD_PUBLICACIONES, ROLE_PROFESOR_TUTOR, ROLE_PROFESOR_ORDINARIO, ROLE_PROFESOR_CONTRATADO, ROLE_AUXILIAR_ACADEMICO), presupuesto/RRHH transversales (ROLE_FORMULACION_PRESUPUESTO, ROLE_DIRECCION_PERSONAL), los 9 roles exclusivos de Fase 2 RSI/MDC (ROLE_PERSONAL_ADMINISTRATIVO, ROLE_PERSONAL_OBRERO, ROLE_SUPERVISOR_UNIDAD, ROLE_JEFE_SELECCION_CLASIF, ROLE_ANALISTA_PERSONAL, ROLE_PLANIFICACION_EVALUACION, ROLE_VICERRECTOR_ADMINISTRATIVO, ROLE_SECRETARIO, ROLE_SECRETARIA_ACTAS) e históricos (ROLE_HONORARIO, ROLE_JUBILADO); (3) requiere_doble_aprobacion = true obligatorio en roles críticos, validando que la aprobación recaiga sobre una fila pendiente no revocada (fecha_aprobacion IS NULL AND fecha_revocacion IS NULL) con id_acto_autorizacion válido correspondiente al rol asignado; y (4) bloqueo de asignación operativa de los 9 roles exclusivos de Fase 2 mientras SIGMA_MODULE_RSI_MDC_ENABLED=false. [REG-RPA-ART-064]'
 }
 
 Table agente {
@@ -2887,7 +2887,7 @@ Table agente {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
-  Note: 'Catálogo maestro de agentes autónomos de SIGMA.'
+  Note: 'Catálogo maestro de agentes autónomos de SIGMA. [OPERATIONAL_EXTENSION] [ADR-0004]'
 }
 
 Table ejecucion_agente {
@@ -2918,7 +2918,7 @@ Table ejecucion_agente {
     `latencia_ms is null or latencia_ms >= 0` [name: 'ck_ejec_agente_latencia_no_neg']
     `fecha_fin is null or fecha_fin >= fecha_inicio` [name: 'ck_ejecucion_agente_fechas']
   }
-  Note: 'Entidad débil/transaccional de agente vinculada limpiamente al supertipo tramite. Excluida explícitamente de particionamiento declarativo PG15+ por mantener PK simple id_ejecucion_agente referenciada por 11 FKs (10 externas + autorreferencia); gestionar crecimiento histórico mediante política de archivado.'
+  Note: 'Entidad débil/transaccional de agente vinculada limpiamente al supertipo tramite. Excluida explícitamente de particionamiento declarativo PG15+ por mantener PK simple id_ejecucion_agente referenciada por 11 FKs (10 externas + autorreferencia); gestionar crecimiento histórico mediante política de archivado. [OPERATIONAL_EXTENSION] [ADR-0004]'
 }
 
 Table mensaje_agente {
@@ -2934,7 +2934,7 @@ Table mensaje_agente {
     (id_agente_receptor, fecha_envio) [name: 'ix_mensaje_receptor_fecha']
     id_ejecucion_emisora [name: 'ix_mensaje_ejecucion_emisora']
   }
-  Note: 'Bitácora inmutable de comunicación inter-agente libre de redundancia transitiva (3FN).'
+  Note: 'Bitácora inmutable de comunicación inter-agente libre de redundancia transitiva (3FN). [OPERATIONAL_EXTENSION] [ADR-0004]'
 }
 
 Table coleccion_normativa {
@@ -2967,7 +2967,7 @@ Table coleccion_normativa {
     `id_usuario_indexador is null or id_usuario_aprobador is null or id_usuario_aprobador <> id_usuario_indexador` [name: 'ck_coleccion_sod_indexador_aprobador']
   }
 
-  Note: 'Catálogo maestro de colecciones normativas indexadas para auditoría RAG. Separa estrictamente la indexación técnica (activa = false) de la aprobación 4-eyes (id_usuario_aprobador <> id_usuario_indexador e id_acto_aprobacion del CU; en el contrato API vigente el aprobador es un segundo ROLE_ADMIN_SISTEMA con permiso rag:gestionar_colecciones — definir con la universidad si se traslada a un rol institucional no técnico [VERIFICAR CON LA UNIVERSIDAD]). Trigger PG15+ fn_enforce_coleccion_normativa_inmutable congela toda fila aprobada (OLD.fecha_aprobacion IS NOT NULL) impidiendo modificar contenido, metadatos normativos, modelo/dimensión, hash_sha256 o campos de aprobación —solo admite desactivación activa: true -> false—; cualquier cambio o reindexación exige insertar una nueva versión enlazada por id_coleccion_anterior en estado activa = false sometida a nueva aprobación 4-eyes y del CU.'
+  Note: 'Catálogo maestro de colecciones normativas indexadas para auditoría RAG. Separa estrictamente la indexación técnica (activa = false) de la aprobación 4-eyes (id_usuario_aprobador <> id_usuario_indexador e id_acto_aprobacion del CU; en el contrato API vigente el aprobador es un segundo ROLE_ADMIN_SISTEMA con permiso rag:gestionar_colecciones — definir con la universidad si se traslada a un rol institucional no técnico [VERIFICAR CON LA UNIVERSIDAD]). Trigger PG15+ fn_enforce_coleccion_normativa_inmutable congela toda fila aprobada (OLD.fecha_aprobacion IS NOT NULL) impidiendo modificar contenido, metadatos normativos, modelo/dimensión, hash_sha256 o campos de aprobación —solo admite desactivación activa: true -> false—; cualquier cambio o reindexación exige insertar una nueva versión enlazada por id_coleccion_anterior en estado activa = false sometida a nueva aprobación 4-eyes y del CU. [OPERATIONAL_EXTENSION] [ADR-0004]'
 }
 
 Table evidencia_normativa_ejecucion {
@@ -2983,7 +2983,7 @@ Table evidencia_normativa_ejecucion {
     (id_ejecucion_agente, articulo_referencia) [name: 'ix_evidencia_ejecucion_articulo']
     id_coleccion_normativa [name: 'ix_evidencia_coleccion']
   }
-  Note: 'Entidad débil inmutable de ejecucion_agente. Garantiza explicabilidad jurídica verificable ante auditorías.'
+  Note: 'Entidad débil inmutable de ejecucion_agente. Garantiza explicabilidad jurídica verificable ante auditorías. [REG-RPA-ART-058]'
 }
 
 Table solicitud_intervencion_humana {
@@ -3010,7 +3010,7 @@ Table solicitud_intervencion_humana {
   checks {
     `estado <> 'RESPONDIDA' or (id_usuario_emisor is not null and fecha_respuesta is not null and payload_respuesta is not null)` [name: 'ck_intervencion_respondida_completa']
   }
-  Note: 'Entidad débil de ejecucion_agente para gobernanza Human-in-the-Loop.'
+  Note: 'Entidad débil de ejecucion_agente para gobernanza Human-in-the-Loop. [OPERATIONAL_EXTENSION] [ADR-0004]'
 }
 
 Table regla_plazo {
@@ -3029,7 +3029,7 @@ Table regla_plazo {
     `cantidad > 0` [name: 'ck_regla_plazo_cantidad_0']
   }
 
-  Note: 'Catálogo maestro en 3FN de plazos procedimentales vigilados por el Agente Gestor de Plazos.'
+  Note: 'Catálogo maestro en 3FN de plazos procedimentales vigilados por el Agente Gestor de Plazos. [REG-ICO-NOR-001] [REG-RCO-ART-017] [REG-RPA-ART-058] [REG-RPA-ART-063] [REG-RPA-ART-068] [REG-RPA-ART-070] [REG-RPA-ART-071] [REG-RPA-ART-179] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-198]'
 }
 
 Table dia_no_habil {
@@ -3044,7 +3044,7 @@ Table dia_no_habil {
   indexes {
     (fecha, id_sede) [unique, name: 'uq_dia_no_habil_fecha_sede']
   }
-  Note: 'Calendario institucional para cómputo exacto de plazos expresados en DIAS_HABILES. En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT (fecha, id_sede) para impedir feriados nacionales duplicados con id_sede IS NULL.'
+  Note: 'Calendario institucional para cómputo exacto de plazos expresados en DIAS_HABILES. En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT (fecha, id_sede) para impedir feriados nacionales duplicados con id_sede IS NULL. [REG-RPA-ART-198]'
 }
 
 Table plazo_tramite {
@@ -3075,7 +3075,7 @@ Table plazo_tramite {
     `dias_suspendidos_acumulados >= 0` [name: 'ck_plazo_dias_susp_no_neg']
     `estado <> 'SUSPENDIDO' or fecha_suspension is not null` [name: 'ck_plazo_suspension_coherente']
   }
-  Note: 'Tabla asociativa N:M tramite <-> regla_plazo supervisada por el Vicerrectorado Académico (RPA Art. 64) y el Agente Gestor de Plazos.'
+  Note: 'Tabla asociativa N:M tramite <-> regla_plazo supervisada por el Vicerrectorado Académico (RPA Art. 64) y el Agente Gestor de Plazos. [REG-RPA-ART-058] [REG-RPA-ART-064] [REG-RPA-ART-071] [REG-RPA-ART-154]'
 }
 
 Table notificacion {
@@ -3105,7 +3105,7 @@ Table notificacion {
   checks {
     `num_nonnulls(id_tramite, id_plazo_tramite) <= 1` [name: 'ck_notificacion_sin_redundancia_tramite']
   }
-  Note: 'Entidad débil de persona particionada mensualmente por fecha_envio en PG15+ (PK compuesta compatible). Los procesos excluidos y parcialmente excluidos NO generan alertas ni flujos de aprobación en SIGMA.'
+  Note: 'Entidad débil de persona particionada mensualmente por fecha_envio en PG15+ (PK compuesta compatible). Los procesos excluidos y parcialmente excluidos NO generan alertas ni flujos de aprobación en SIGMA. [REG-RPA-ART-179] [REG-RPA-ART-192] [REG-RPA-ART-193]'
 }
 
 Table auditoria_cambio {
@@ -3133,7 +3133,7 @@ Table auditoria_cambio {
   checks {
     `(tipo_actor = 'HUMANO' and id_usuario is not null and id_ejecucion_agente is null) or (tipo_actor = 'AGENTE' and id_ejecucion_agente is not null and id_usuario is null) or (tipo_actor = 'SISTEMA' and id_usuario is null and id_ejecucion_agente is null)` [name: 'ck_auditoria_cambio_actor']
   }
-  Note: 'Bitácora general append-only con hash encadenado SHA-256 particionada mensualmente por fecha_operacion en PG15+ (PK compuesta compatible; evita bloqueo global); excluye hash_credencial y mfa_secreto_cifrado de OLD/NEW y soporta ACCESO_DENEGADO desde middleware.'
+  Note: 'Bitácora general append-only con hash encadenado SHA-256 particionada mensualmente por fecha_operacion en PG15+ (PK compuesta compatible; evita bloqueo global); excluye hash_credencial y mfa_secreto_cifrado de OLD/NEW y soporta ACCESO_DENEGADO desde middleware. [OPERATIONAL_EXTENSION] [ADR-0003]'
 }
 
 Table transicion_estado_permitida {
@@ -3153,7 +3153,7 @@ Table transicion_estado_permitida {
   checks {
     `estado_origen <> estado_destino` [name: 'ck_transicion_estado_no_reflexiva']
   }
-  Note: 'Catálogo maestro en 3FN de aristas válidas de las máquinas de estados de SIGMA (sembrado desde sigma-epicas.md para ASC, CONV, INSC y Fase 2 RSI). Consumido por triggers de transición de estado (incluido fn_validate_transicion_solicitud_ascenso).'
+  Note: 'Catálogo maestro en 3FN de aristas válidas de las máquinas de estados de SIGMA (sembrado desde sigma-epicas.md para ASC, CONV, INSC y Fase 2 RSI). Consumido por triggers de transición de estado (incluido fn_validate_transicion_solicitud_ascenso). [OPERATIONAL_EXTENSION] [ADR-0003]'
 }
 
 // =====================================================================
