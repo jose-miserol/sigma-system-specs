@@ -1,0 +1,823 @@
+%YAML 1.2
+---
+schema_version: "1.0"
+repository: sigma-system-specs
+findings:
+  - finding_id: FND-2026-0001
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "La transición ASC-T05 (VENCER_PLAZO, EN_EVALUACION -> EXPIRADA) declara expiry_rule
+      PLAZO_RPA_ART_63, pero REG-RPA-ART-063 no figura en el inventario de reglas de ascenso (ascenso-units.json,
+      estrato norm). Ademas, DEC-11 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) cita
+      a ART-063 como regla en conflicto para cierres excepcionales y vencimiento sin subsanacion de mejoras,
+      y permanece sin ratificar por UNEG. El FSM referencia una regla que el catálogo de ascenso no inventaria
+      ni la decision asociada ratifica."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "canonical/fsm.yaml#ASC-T05, docs/normativa/rule-catalog.yaml#REG-RPA-ART-063,
+        docs/normativa/institutional-decisions.yaml#DEC-11 — ASC-T05 declara expiry_rule: PLAZO_RPA_ART_63
+        no definido en canonical/ ni docs/normativa/*.yaml; DEC-11 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG)
+        incluye REG-RPA-ART-063."
+      technical_evidence:
+        "ASC-T05 declara expiry_rule: PLAZO_RPA_ART_63 no definido en canonical/ ni docs/normativa/*.yaml;
+        DEC-11 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG) incluye REG-RPA-ART-063."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0002
+    state: CONFIRMED
+    severity: P2_MEDIUM
+    evidence_class: CONTRACTUAL
+    evidence_status: CORROBORATED
+    defect_description:
+      "Discrepancia contractual de permisos en Ascenso: canonical/fsm.yaml exige ascenso:consignar_trabajo
+      en ASC-T01, ASC-T02 y ASC-T06, mientras canonical/openapi.yaml declara ascenso:iniciar_solicitud en
+      /consignacion, /desistimiento y /recaudos (mientras /trabajos sí usa ascenso:consignar_trabajo)."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: NOT_APPLICABLE
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: CONTRACTUAL
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+      technical_evidence:
+        "canonical/fsm.yaml#ASC-T01, canonical/openapi.yaml#/api/v1/ascensos/{tramiteId}/consignacion,
+        canonical/openapi.yaml#/api/v1/ascensos/{tramiteId}/desistimiento, canonical/openapi.yaml#/api/v1/ascensos/{tramiteId}/recaudos,
+        canonical/openapi.yaml#/api/v1/ascensos/{tramiteId}/trabajos — Discrepancia contractual verificada:
+        canonical/fsm.yaml exige ascenso:consignar_trabajo en ASC-T01/ASC-T02/ASC-T06 mientras canonical/openapi.yaml
+        declara ascenso:iniciar_solicitud en /consignacion, /desistimiento y /recaudos (mientras /trabajos
+        si declara ascenso:consignar_trabajo)."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: IN_REFUTATION
+        event: SEND_TO_REFUTATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:11:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: IN_REFUTATION
+        new_state: CONFIRMED
+        event: REFUTER_CONFIRMED
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0003
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "DEC-10 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) detecta
+      antinomia: RPA Art. 18.c atribuye a la Comision Clasificadora la opinion sobre trabajos de merito
+      para ingreso o ascenso al escalafon, mientras RPA Art. 71 permite elevacion directa VRA -> CU. REG-RPA-ART-018
+      esta en el inventario norm y su contenido (emision de recomendacion de la Comision Clasificadora ante
+      el CU por el VRA) entra en conflicto sin ratificar con la elevacion directa modelada en el FSM y en
+      HU-ASC-19."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-018, docs/normativa/institutional-decisions.yaml#DEC-10
+        — DEC-10 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra antinomia entre
+        REG-RPA-ART-018 y REG-RPA-ART-071."
+      technical_evidence:
+        "DEC-10 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra
+        antinomia entre REG-RPA-ART-018 y REG-RPA-ART-071."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0004
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "DEC-02 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) detecta
+      antinomia de umbral de unidades credito de postgrado: RPA Art. 33.a exige 10 UC para ubicacion como
+      Instructor, mientras RCO Art. 4.1 e ICO Norma 4 exigen 20 UC mas Metodologia. REG-RPA-ART-033 esta
+      en el inventario norm y su literal a) (10 UC para Instructor) esta implicado en el conflicto sin ratificar."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-033, docs/normativa/institutional-decisions.yaml#DEC-02
+        — DEC-02 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra antinomia 10
+        UC vs 20 UC en REG-RPA-ART-033 vs REG-RCO-ART-004/REG-ICO-NOR-004."
+      technical_evidence:
+        "DEC-02 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra
+        antinomia 10 UC vs 20 UC en REG-RPA-ART-033 vs REG-RCO-ART-004/REG-ICO-NOR-004."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0005
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "DEC-11 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) cubre
+      cierres excepcionales, desistimiento y vencimiento sin subsanacion de mejoras conforme a RPA Arts.
+      63, 70 y 201, y cita a REG-RPA-ART-041 como regla en conflicto. La regla no esta ratificada y el FSM/modelo
+      no resuelve el tratamiento de cierres excepcionales ni de la subsanacion de mejoras en ascenso."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-041, docs/normativa/institutional-decisions.yaml#DEC-11
+        — DEC-11 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) incluye REG-RPA-ART-041
+        por silencio normativo sobre cierres excepcionales."
+      technical_evidence:
+        "DEC-11 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) incluye
+        REG-RPA-ART-041 por silencio normativo sobre cierres excepcionales."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0006
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "DEC-08 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) detecta
+      antinomia sobre la fecha de vigencia efectiva del ingreso al escalafon: RCO Art. 25 PU fija la aprobacion
+      de la defensa, mientras ICO Norma 25 Nota y RPA Art. 42 PU exigen el cumplimiento de todos los requisitos.
+      REG-RPA-ART-042 esta en el inventario norm y su paragrafo unico (fecha de ingreso al cumplir todos
+      los requisitos) esta implicado en el conflicto sin ratificar."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-042, docs/normativa/institutional-decisions.yaml#DEC-08
+        — DEC-08 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra antinomia de
+        fecha efectiva entre REG-RPA-ART-042, REG-RCO-ART-025 y REG-ICO-NOR-025."
+      technical_evidence:
+        "DEC-08 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra
+        antinomia de fecha efectiva entre REG-RPA-ART-042, REG-RCO-ART-025 y REG-ICO-NOR-025."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0007
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "DEC-01 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) detecta
+      antinomia de calificacion disciplinaria por reprobacion/rechazo en Concurso de Oposicion: RPA Arts.
+      43, 170.9 y 172.b tipifican falta grave, mientras RPA Arts. 44, 169.11 y 172.a e ICO Norma 24 tipifican
+      falta muy grave. REG-RPA-ART-044 esta en el inventario norm y figura entre las reglas en conflicto
+      de DEC-01, sin ratificar."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-044, docs/normativa/institutional-decisions.yaml#DEC-01
+        — DEC-01 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra antinomia falta
+        grave vs falta muy grave en REG-RPA-ART-044 y reglas relacionadas."
+      technical_evidence:
+        "DEC-01 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra
+        antinomia falta grave vs falta muy grave en REG-RPA-ART-044 y reglas relacionadas."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0008
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      'DEC-09 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) detecta
+      antinomia sobre el numero de rechazos del trabajo de ascenso para configurar falta grave: RPA Art.
+      69 exige dos rechazos (tras Art. 68), mientras RPA Art. 170.9 omite la expresion "en dos oportunidades".
+      REG-RPA-ART-068 y REG-RPA-ART-069 estan en el inventario norm y figuran entre las reglas en conflicto
+      de DEC-09, sin ratificar.'
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-068, docs/normativa/rule-catalog.yaml#REG-RPA-ART-069,
+        docs/normativa/institutional-decisions.yaml#DEC-09 — DEC-09 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG,
+        blocking_gate_active: true) registra antinomia sobre dos rechazos vs uno entre REG-RPA-ART-068,
+        REG-RPA-ART-069 y REG-RPA-ART-170."
+      technical_evidence:
+        "DEC-09 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) registra
+        antinomia sobre dos rechazos vs uno entre REG-RPA-ART-068, REG-RPA-ART-069 y REG-RPA-ART-170."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0009
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      'DEC-09 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) detecta
+      antinomia: RPA Art. 69 exige dos rechazos del trabajo de ascenso para falta grave, mientras RPA Art.
+      170.9 omite "en dos oportunidades". REG-RPA-ART-069 esta en el inventario norm y figura en conflicting_rules
+      de DEC-09 sin ratificar.'
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-069, docs/normativa/institutional-decisions.yaml#DEC-09
+        — DEC-09 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) permanece sin ratificar
+        para REG-RPA-ART-069 frente a REG-RPA-ART-170.9."
+      technical_evidence:
+        "DEC-09 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) permanece
+        sin ratificar para REG-RPA-ART-069 frente a REG-RPA-ART-170.9."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0010
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "REG-RPA-ART-169 (faltas muy graves) figura en conflicting_rules de DEC-01 (antinomia
+      falta grave vs muy grave por rechazo en concurso) y de DEC-19 (conflicto de jerarquia legal con fuentes
+      externas). Ambas decisiones son CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true, sin
+      ratificar. La regla esta en el inventario norm y su punto 11 (reprobacion del concurso de oposicion
+      para ingresar al escalafon como falta muy grave) choca con ART-170.9 (falta grave)."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation: docs/normativa/rule-catalog.yaml#REG-RPA-ART-169,
+        docs/normativa/institutional-decisions.yaml#DEC-01,
+        docs/normativa/institutional-decisions.yaml#DEC-19 — REG-RPA-ART-169 integra DEC-01 y DEC-19
+        (ambas CLASS_3_FLOW_BLOCKING, PENDING_UNEG) y remite a fuente externa no auditada EXT-CRBV.
+      technical_evidence:
+        REG-RPA-ART-169 integra DEC-01 y DEC-19 (ambas CLASS_3_FLOW_BLOCKING,
+        PENDING_UNEG) y remite a fuente externa no auditada EXT-CRBV.
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0011
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "REG-RPA-ART-170 (faltas graves) figura en conflicting_rules de DEC-01, DEC-03 y
+      DEC-09, todas CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true. Punto 1 (permanencia
+      en categoria mas del doble del tiempo), punto 2 (indice academico inferior a 7,5) y punto 9 (rechazado
+      trabajo de ascenso) entran en antinomia sin ratificar con ART-169, ART-86, ART-172 y ART-177."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+        "docs/normativa/rule-catalog.yaml#REG-RPA-ART-170, docs/normativa/institutional-decisions.yaml#DEC-01,
+        docs/normativa/institutional-decisions.yaml#DEC-03, docs/normativa/institutional-decisions.yaml#DEC-09
+        — REG-RPA-ART-170 integra DEC-01, DEC-03 y DEC-09 (todas CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active:
+        true)."
+      technical_evidence:
+        "REG-RPA-ART-170 integra DEC-01, DEC-03 y DEC-09 (todas CLASS_3_FLOW_BLOCKING,
+        PENDING_UNEG, blocking_gate_active: true)."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0012
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      "REG-RPA-ART-005 (categorias Asociado y Titular solo se obtienen por ascenso) figura
+      en conflicting_rules de DEC-19 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true),
+      que declara conflicto de jerarquia legal con fuentes externas de nivel 1 (CRBV, Ley de Universidades,
+      LOPA, Reglamento General UNEG) no auditadas. La regla esta en el inventario norm y su base legal externa
+      no esta confirmada ni ratificada."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation: docs/normativa/rule-catalog.yaml#REG-RPA-ART-005,
+        docs/normativa/institutional-decisions.yaml#DEC-19 — REG-RPA-ART-005 integra DEC-19
+        (CLASS_3_FLOW_BLOCKING, PENDING_UNEG) y remite a fuentes externas no auditadas EXT-LU y
+        EXT-RG-UNEG.
+      technical_evidence:
+        REG-RPA-ART-005 integra DEC-19 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG) y
+        remite a fuentes externas no auditadas EXT-LU y EXT-RG-UNEG.
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0013
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      'HU-ASC-17 cubre "Nuevo trabajo tras primer rechazo (<= 6 meses), ratificacion/cambio
+      de jurado y falta grave por segundo rechazo", apoyada en RPA Arts. 68 y 69. Ambas reglas tienen DEC-09
+      (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active: true) pendiente de ratificacion sobre
+      si falta grave requiere dos rechazos o uno. La historia depende de una decision no ratificada y por
+      tanto su implementacion de falta grave por segundo rechazo esta bloqueada.'
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation: canonical/stories.yaml#HU-ASC-17,
+        docs/normativa/rule-catalog.yaml#REG-RPA-ART-068,
+        docs/normativa/rule-catalog.yaml#REG-RPA-ART-069,
+        docs/normativa/institutional-decisions.yaml#DEC-09 — HU-ASC-17 depende directamente de
+        REG-RPA-ART-068/069 bloqueadas por DEC-09 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG).
+      technical_evidence:
+        HU-ASC-17 depende directamente de REG-RPA-ART-068/069 bloqueadas por DEC-09
+        (CLASS_3_FLOW_BLOCKING, PENDING_UNEG).
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0014
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: NORMATIVE
+    evidence_status: CORROBORATED
+    defect_description:
+      'HU-ASC-19 cubre "Elevacion directa del VRA al CU (<= 30 d.h.), sancion retroactiva
+      y refrendo rectoral", apoyada en RPA Art. 71. DEC-10 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG, blocking_gate_active:
+      true) detecta antinomia: RPA Art. 18.c atribuye opinion a la Comision Clasificadora en ascenso, mientras
+      RPA Art. 71 permite elevacion directa VRA -> CU. La historia implementa la elevacion directa sin que
+      la decision este ratificada, y schema.dbml solicitud_ascenso anota la misma tension como por verificar.'
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: NORMATIVE
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation: canonical/stories.yaml#HU-ASC-19,
+        docs/normativa/institutional-decisions.yaml#DEC-10, canonical/schema.dbml#solicitud_ascenso —
+        HU-ASC-19 depende de DEC-10 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG) sobre elevacion directa
+        VRA->CU vs Comision Clasificadora.
+      technical_evidence:
+        HU-ASC-19 depende de DEC-10 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG) sobre
+        elevacion directa VRA->CU vs Comision Clasificadora.
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0015
+    state: INSTITUTIONAL_DECISION
+    severity: P1_HIGH
+    evidence_class: STRUCTURAL
+    evidence_status: CORROBORATED
+    defect_description:
+      'La tabla solicitud_ascenso (schema.dbml) anota en su note una "tension interna
+      RPA Art. 18.c intervencion de Comision Clasificadora vs Art. 71 elevacion directa VRA->CU [VERIFICAR
+      CON LA UNIVERSIDAD]". Esto es el reflejo estructural de DEC-10 (CLASS_3_FLOW_BLOCKING, PENDING_UNEG,
+      blocking_gate_active: true), decision no ratificada que bloquea la definicion del flujo de aprobacion
+      de solicitudes de ascenso en BD.'
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author:
+    closure_reviewer:
+    remediation_pr:
+    closure_test_id:
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: CLASS_3_FLOW_BLOCKING
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: STRUCTURAL
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+      technical_evidence: canonical/schema.dbml#solicitud_ascenso,
+        docs/normativa/institutional-decisions.yaml#DEC-10,
+        docs/normativa/rule-catalog.yaml#REG-RPA-ART-018 — Table solicitud_ascenso en
+        canonical/schema.dbml:1961 anota explicitamente la tension interna RPA Art. 18.c vs Art. 71
+        [VERIFICAR CON LA UNIVERSIDAD] vinculada a DEC-10.
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T16:10:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: INSTITUTIONAL_DECISION
+        event: ESCALATE_DECISION
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T16:13:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:

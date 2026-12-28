@@ -191,3 +191,19 @@ def test_rubric_calibration_requires_9_of_10_without_ri() -> None:
 
     with pytest.raises(FindingsLedgerError, match="sin RI"):
         validate_rubric_calibration(RUBRIC_PATH, {**evals, "RI": dict(perfect)})
+
+
+def test_repo_findings_ledger_is_valid_against_fsm_and_schema() -> None:
+    from ruamel.yaml import YAML
+
+    from verification.validators.check_schema_invariants import run_repo_schema_invariants
+
+    repo_root = Path(__file__).resolve().parents[2]
+    ledger_path = repo_root / "audit/findings-ledger.yaml"
+    assert ledger_path.is_file()
+    yaml = YAML(typ="safe", pure=True)
+    yaml.version = (1, 2)
+    yaml.allow_duplicate_keys = False
+    payload = yaml.load(ledger_path.read_text(encoding="utf-8"))
+    assert validate_ledger(payload) >= 1
+    run_repo_schema_invariants(repo_root)
