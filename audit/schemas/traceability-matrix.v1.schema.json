@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigma-system-specs.uneg.edu.ve/schemas/traceability-matrix.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "repository", "links", "coverage_exceptions"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "repository": { "const": "sigma-system-specs" },
+    "links": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/traceability_link" }
+    },
+    "coverage_exceptions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/coverage_exception" }
+    }
+  },
+  "$defs": {
+    "non_blank": { "type": "string", "pattern": "\\S" },
+    "hex64": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "traceability_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "link_id",
+        "source_artifact",
+        "source_hash",
+        "target_artifact",
+        "target_hash",
+        "criticality",
+        "semantic_review_status",
+        "author",
+        "independent_reviewer",
+        "rejection_finding_id",
+        "test_ids",
+        "rationale"
+      ],
+      "properties": {
+        "link_id": { "type": "string", "pattern": "^TRC-[A-Z0-9-]+$" },
+        "source_artifact": { "$ref": "#/$defs/non_blank" },
+        "source_hash": { "$ref": "#/$defs/hex64" },
+        "target_artifact": { "$ref": "#/$defs/non_blank" },
+        "target_hash": { "$ref": "#/$defs/hex64" },
+        "criticality": { "type": "string", "enum": ["CRITICAL", "ROUTINE"] },
+        "semantic_review_status": {
+          "type": "string",
+          "enum": ["UNREVIEWED", "VERIFIED", "REJECTED"]
+        },
+        "author": { "$ref": "#/$defs/non_blank" },
+        "independent_reviewer": {
+          "type": ["string", "null"],
+          "pattern": "\\S"
+        },
+        "rejection_finding_id": {
+          "type": ["string", "null"],
+          "pattern": "^FND-[0-9]{4}-[0-9]{4}$"
+        },
+        "test_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_blank" }
+        },
+        "rationale": { "$ref": "#/$defs/non_blank" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "semantic_review_status": { "const": "UNREVIEWED" }
+            }
+          },
+          "then": {
+            "properties": {
+              "independent_reviewer": { "const": null },
+              "rejection_finding_id": { "const": null }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "semantic_review_status": { "const": "VERIFIED" } }
+          },
+          "then": {
+            "properties": {
+              "independent_reviewer": { "$ref": "#/$defs/non_blank" },
+              "rejection_finding_id": { "const": null }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "semantic_review_status": { "const": "REJECTED" } }
+          },
+          "then": {
+            "properties": {
+              "independent_reviewer": { "$ref": "#/$defs/non_blank" },
+              "rejection_finding_id": {
+                "type": "string",
+                "pattern": "^FND-[0-9]{4}-[0-9]{4}$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coverage_exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exception_id",
+        "target_artifact",
+        "exception_type",
+        "justification",
+        "requester",
+        "approver",
+        "approved_at"
+      ],
+      "properties": {
+        "exception_id": { "type": "string", "pattern": "^EXC-[A-Z0-9-]+$" },
+        "target_artifact": { "$ref": "#/$defs/non_blank" },
+        "exception_type": {
+          "type": "string",
+          "enum": ["INTERNAL_NO_CRUD", "AGENT_ONLY", "EXCLUDED_WITH_BASIS"]
+        },
+        "justification": { "$ref": "#/$defs/non_blank" },
+        "requester": { "$ref": "#/$defs/non_blank" },
+        "approver": { "$ref": "#/$defs/non_blank" },
+        "approved_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

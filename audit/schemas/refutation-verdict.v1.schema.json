@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigma-system-specs.uneg.edu.ve/schemas/refutation-verdict.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "finding_id",
+    "run_metadata",
+    "verdict",
+    "severity",
+    "decision_class",
+    "affected_owner_artifacts",
+    "rationale",
+    "evidence",
+    "verified_artifact_hashes",
+    "context_audit_manifest"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "repository": { "const": "sigma-system-specs" },
+    "finding_id": { "type": "string", "pattern": "^FND-[0-9]{4}-[0-9]{4}$" },
+    "run_metadata": {
+      "allOf": [
+        {
+          "$ref": "https://sigma-system-specs.uneg.edu.ve/schemas/finding-envelope.v1.schema.json#/$defs/run_metadata"
+        },
+        {
+          "properties": {
+            "agent_role": { "const": "REFUTER" },
+            "tool_trace_ref": { "type": "string", "pattern": "\\S" }
+          }
+        }
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["CONFIRMED", "REFUTED", "INSTITUTIONAL_DECISION", "INCONCLUSIVE"]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "P0_CRITICAL",
+        "P1_HIGH",
+        "P2_MEDIUM",
+        "P3_LOW",
+        "PENDING_CALIBRATION",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "decision_class": {
+      "type": "string",
+      "enum": [
+        "NOT_APPLICABLE",
+        "CLASS_1_OPERATIONAL_NEUTRAL",
+        "CLASS_2_PROVISIONAL_APPROVAL",
+        "CLASS_3_FLOW_BLOCKING"
+      ]
+    },
+    "affected_owner_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "\\S" }
+    },
+    "rationale": { "type": "string", "pattern": "\\S" },
+    "evidence": {
+      "$ref": "https://sigma-system-specs.uneg.edu.ve/schemas/finding-envelope.v1.schema.json#/$defs/evidence"
+    },
+    "verified_artifact_hashes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "sha256"],
+        "properties": {
+          "file": { "type": "string", "pattern": "\\S" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "context_audit_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inspected_files", "executed_queries"],
+      "properties": {
+        "inspected_files": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "\\S" }
+        },
+        "executed_queries": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "\\S" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "verdict": { "const": "CONFIRMED" } } },
+      "then": {
+        "properties": {
+          "severity": {
+            "enum": ["P0_CRITICAL", "P1_HIGH", "P2_MEDIUM", "P3_LOW"]
+          },
+          "decision_class": { "const": "NOT_APPLICABLE" },
+          "affected_owner_artifacts": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "verdict": { "const": "INSTITUTIONAL_DECISION" } }
+      },
+      "then": {
+        "properties": {
+          "severity": { "const": "NOT_APPLICABLE" },
+          "decision_class": {
+            "enum": [
+              "CLASS_1_OPERATIONAL_NEUTRAL",
+              "CLASS_2_PROVISIONAL_APPROVAL",
+              "CLASS_3_FLOW_BLOCKING"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "verdict": { "const": "REFUTED" } } },
+      "then": {
+        "properties": {
+          "severity": { "const": "NOT_APPLICABLE" },
+          "decision_class": { "const": "NOT_APPLICABLE" },
+          "affected_owner_artifacts": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "verdict": { "const": "INCONCLUSIVE" } } },
+      "then": {
+        "properties": {
+          "severity": { "const": "PENDING_CALIBRATION" },
+          "decision_class": { "const": "NOT_APPLICABLE" }
+        }
+      }
+    }
+  ]
+}
