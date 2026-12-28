@@ -46,6 +46,17 @@ def test_esquema_rechaza_clave_desconocida(data):
         validate_schema(data)
 
 
+def test_esquema_permite_anclajes_y_rechaza_claves_arbitrarias_en_permiso(data):
+    perm = next(p for p in data["permissions"] if p["phase"] == "sprint0")
+    perm["normative_refs"] = ["REG-RPA-ART-041", "OPERATIONAL_EXTENSION"]
+    perm["decision_refs"] = ["DEC-01"]
+    perm["adr_refs"] = ["ADR-0002"]
+    validate_schema(data)
+    perm["clave_arbitraria"] = True
+    with pytest.raises(RbacError, match="rbac invalido"):
+        validate_schema(data)
+
+
 def test_esquema_rechaza_revision_no_sha1(data):
     data["source"]["revision"] = "main"
     with pytest.raises(RbacError, match="rbac invalido"):
