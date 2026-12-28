@@ -1,3 +1,5 @@
+%YAML 1.2
+---
 components:
   responses:
     ProblemError:
@@ -6613,6 +6615,140 @@ paths:
         schema:
           type: string
           minLength: 1
+  /api/v1/contratos/necesidad-impostergable:
+    post:
+      operationId: postContratosNecesidadImpostergable
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/contratos/necesidad-impostergable
+      x-phase: sprint0
+      x-required-permission: contrato:considerar_renovacion_alta
+      x-source-line: 0
+  /api/v1/contratos/asesores-academicos:
+    post:
+      operationId: postContratosAsesoresAcademicos
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/contratos/asesores-academicos
+      x-phase: sprint0
+      x-required-permission: contrato:considerar_renovacion_alta
+      x-source-line: 0
+  /api/v1/situaciones-administrativas/permisos-labor-externa:
+    post:
+      operationId: postSituacionesAdministrativasPermisosLaborExterna
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/situaciones-administrativas/permisos-labor-externa
+      x-phase: sprint0
+      x-required-permission: dedicacion:solicitar_cambio
+      x-source-line: 0
+  /api/v1/desempeno/informes/{evaluacionId}/carga-academica:
+    parameters:
+      - name: evaluacionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    put:
+      operationId: putDesempenoInformesEvaluacionidCargaAcademica
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: PUT /api/v1/desempeno/informes/{evaluacionId}/carga-academica
+      x-phase: sprint0
+      x-required-permission: desempeno:elaborar_informe
+      x-source-line: 0
+  /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/notificaciones-cartel:
+    parameters:
+      - name: faltaDisciplinariaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    post:
+      operationId: postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
+      responses:
+        "201":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/notificaciones-cartel
+      x-phase: sprint0
+      x-required-permission: disciplina:custodiar_domicilio_sancion
+      x-source-line: 0
+  /api/v1/auxiliares/dedicacion:
+    get:
+      operationId: getAuxiliaresDedicacion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: GET /api/v1/auxiliares/dedicacion
+      x-phase: sprint0
+      x-required-permission: auxiliar:consultar_supervisor
+      x-source-line: 0
 servers:
   - url: https://api.sigma.uneg.edu.ve
 security:

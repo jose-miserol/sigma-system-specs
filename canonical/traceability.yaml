@@ -67,7 +67,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: f93c13f248bab17ba0a54d371b776ec215935eea3b437f54401a0334ee33e45f
     target_artifact: canonical/openapi.yaml
-    target_hash: 26236f36366bf6c95b777fc7a9aa81ed74c3831953497897b1d617471740d286
+    target_hash: 202f886ea7a904baac84ab1292e08820ba0a4918d431e65513471e88e336d7e5
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_referential_integrity.py
@@ -80,9 +80,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/openapi.yaml
-    source_hash: 26236f36366bf6c95b777fc7a9aa81ed74c3831953497897b1d617471740d286
+    source_hash: 202f886ea7a904baac84ab1292e08820ba0a4918d431e65513471e88e336d7e5
     target_artifact: canonical/ux-routes.yaml
-    target_hash: 2d379518f5ccd0692951723eb70b29de6a57913d8606c20120a19295d4467743
+    target_hash: 8a782199f4f1f98ef59b54500209c915fbbcc0222967a36007df8f493c025319
     test_ids:
       - verification/validators/test_citations.py
       - verification/validators/test_referential_integrity.py
@@ -94,9 +94,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/ux-routes.yaml
-    source_hash: 2d379518f5ccd0692951723eb70b29de6a57913d8606c20120a19295d4467743
+    source_hash: 8a782199f4f1f98ef59b54500209c915fbbcc0222967a36007df8f493c025319
     target_artifact: canonical/stories.yaml
-    target_hash: bea01f526d42cf81b7e010aa90fb4248c304eb3ac820a201b1790ee1c64393e5
+    target_hash: 8e9441d8e2c166a90a1f438a5086dc1b273c08155c2f4bdd7da7eceaf36dc41c
     test_ids:
       - verification/validators/test_citations.py
 repository: sigma-system-specs
