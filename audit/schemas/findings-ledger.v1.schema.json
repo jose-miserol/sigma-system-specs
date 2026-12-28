@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigma-system-specs.uneg.edu.ve/schemas/findings-ledger.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "repository", "findings"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "repository": { "const": "sigma-system-specs" },
+    "findings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/finding_record" }
+    }
+  },
+  "$defs": {
+    "non_blank": { "type": "string", "pattern": "\\S" },
+    "non_blank_or_null": { "type": ["string", "null"], "pattern": "\\S" },
+    "iso_date_or_null": { "type": ["string", "null"], "format": "date" },
+    "ledger_state": {
+      "type": "string",
+      "enum": [
+        "DETECTED",
+        "VALIDATING_EVIDENCE",
+        "IN_REFUTATION",
+        "INSTITUTIONAL_DECISION",
+        "INCONCLUSIVE",
+        "CONFIRMED",
+        "TEMPORARY_EXCEPTION",
+        "IN_REMEDIATION",
+        "REMEDIATED_PENDING_VERIFICATION",
+        "REOPENED",
+        "REFUTED",
+        "CLOSED_VERIFIED",
+        "DISCARDED_NO_EVIDENCE",
+        "DUPLICATE"
+      ]
+    },
+    "reopen_reason_value": {
+      "type": ["string", "null"],
+      "enum": [
+        "VERIFICATION_FAILURE",
+        "REGRESSION",
+        "EXCEPTION_EXPIRED",
+        "SOURCE_CHANGED",
+        "NEW_EVIDENCE",
+        null
+      ]
+    },
+    "transition_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous_state",
+        "new_state",
+        "event",
+        "actor",
+        "timestamp",
+        "exception_granted_date",
+        "exception_expiry_date",
+        "exception_approver"
+      ],
+      "properties": {
+        "previous_state": { "$ref": "#/$defs/ledger_state" },
+        "new_state": { "$ref": "#/$defs/ledger_state" },
+        "event": { "$ref": "#/$defs/non_blank" },
+        "actor": { "$ref": "#/$defs/non_blank" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "exception_granted_date": { "$ref": "#/$defs/iso_date_or_null" },
+        "exception_expiry_date": { "$ref": "#/$defs/iso_date_or_null" },
+        "exception_approver": { "$ref": "#/$defs/non_blank_or_null" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "previous_state": { "const": "TEMPORARY_EXCEPTION" }
+            }
+          },
+          "then": {
+            "properties": {
+              "exception_granted_date": { "type": "string", "format": "date" },
+              "exception_expiry_date": { "type": "string", "format": "date" },
+              "exception_approver": { "$ref": "#/$defs/non_blank" }
+            }
+          },
+          "else": {
+            "properties": {
+              "exception_granted_date": { "const": null },
+              "exception_expiry_date": { "const": null },
+              "exception_approver": { "const": null }
+            }
+          }
+        }
+      ]
+    },
+    "finding_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "state",
+        "severity",
+        "evidence_class",
+        "evidence_status",
+        "defect_description",
+        "finding_author",
+        "corroboration_reviewer",
+        "patch_author",
+        "closure_reviewer",
+        "remediation_pr",
+        "closure_test_id",
+        "reopen_reason",
+        "is_deadlock_or_db_integrity",
+        "decision_class",
+        "exception_granted_date",
+        "exception_expiry_date",
+        "exception_approver",
+        "exception_renewal_count",
+        "evidence",
+        "transition_history"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "pattern": "^FND-[0-9]{4}-[0-9]{4}$"
+        },
+        "state": { "$ref": "#/$defs/ledger_state" },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "P0_CRITICAL",
+            "P1_HIGH",
+            "P2_MEDIUM",
+            "P3_LOW",
+            "PENDING_CALIBRATION"
+          ]
+        },
+        "evidence_class": {
+          "type": "string",
+          "enum": [
+            "NORMATIVE",
+            "STRUCTURAL",
+            "CONTRACTUAL",
+            "SECURITY",
+            "OPERATIONAL"
+          ]
+        },
+        "evidence_status": {
+          "type": "string",
+          "enum": [
+            "OBSERVED",
+            "HYPOTHESIS",
+            "INCONCLUSIVE",
+            "CORROBORATED",
+            "REPRODUCED"
+          ]
+        },
+        "defect_description": { "$ref": "#/$defs/non_blank" },
+        "finding_author": { "$ref": "#/$defs/non_blank" },
+        "corroboration_reviewer": { "$ref": "#/$defs/non_blank_or_null" },
+        "patch_author": { "$ref": "#/$defs/non_blank_or_null" },
+        "closure_reviewer": { "$ref": "#/$defs/non_blank_or_null" },
+        "remediation_pr": { "$ref": "#/$defs/non_blank_or_null" },
+        "closure_test_id": { "$ref": "#/$defs/non_blank_or_null" },
+        "reopen_reason": { "$ref": "#/$defs/reopen_reason_value" },
+        "is_deadlock_or_db_integrity": { "type": "boolean" },
+        "decision_class": {
+          "type": "string",
+          "enum": [
+            "NOT_APPLICABLE",
+            "CLASS_1_OPERATIONAL_NEUTRAL",
+            "CLASS_2_PROVISIONAL_APPROVAL",
+            "CLASS_3_FLOW_BLOCKING"
+          ]
+        },
+        "exception_granted_date": { "$ref": "#/$defs/iso_date_or_null" },
+        "exception_expiry_date": { "$ref": "#/$defs/iso_date_or_null" },
+        "exception_approver": { "$ref": "#/$defs/non_blank_or_null" },
+        "exception_renewal_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "$ref": "https://sigma-system-specs.uneg.edu.ve/schemas/finding-envelope.v1.schema.json#/$defs/evidence"
+        },
+        "transition_history": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/transition_entry" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "evidence_status": { "const": "REPRODUCED" } }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "properties": {
+                  "verification_method": {
+                    "enum": [
+                      "STATIC_ANALYSIS",
+                      "COMPILATION",
+                      "SQL_UNIT_TEST",
+                      "MOCK_CONTRACT",
+                      "REAL_INTEGRATION",
+                      "E2E_SYSTEM"
+                    ]
+                  },
+                  "execution_status": { "const": "FAILED" },
+                  "reproducibility": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_status": { "const": "REPRODUCED" },
+              "evidence": {
+                "properties": {
+                  "verification_method": {
+                    "enum": ["SQL_UNIT_TEST", "REAL_INTEGRATION", "E2E_SYSTEM"]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "properties": { "test_id": { "$ref": "#/$defs/non_blank" } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "state": { "const": "TEMPORARY_EXCEPTION" } }
+          },
+          "then": {
+            "properties": {
+              "severity": { "const": "P1_HIGH" },
+              "evidence_class": { "not": { "const": "SECURITY" } },
+              "is_deadlock_or_db_integrity": { "const": false },
+              "decision_class": { "not": { "const": "CLASS_3_FLOW_BLOCKING" } },
+              "exception_granted_date": { "type": "string", "format": "date" },
+              "exception_expiry_date": { "type": "string", "format": "date" },
+              "exception_approver": { "$ref": "#/$defs/non_blank" }
+            }
+          },
+          "else": {
+            "properties": {
+              "exception_granted_date": { "const": null },
+              "exception_expiry_date": { "const": null },
+              "exception_approver": { "const": null }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": { "enum": ["DETECTED", "VALIDATING_EVIDENCE"] }
+            }
+          },
+          "then": {
+            "properties": {
+              "reopen_reason": { "const": null },
+              "patch_author": { "const": null },
+              "closure_reviewer": { "const": null },
+              "remediation_pr": { "const": null },
+              "closure_test_id": { "const": null }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "state": { "const": "REOPENED" } } },
+          "then": {
+            "properties": {
+              "reopen_reason": {
+                "enum": [
+                  "VERIFICATION_FAILURE",
+                  "REGRESSION",
+                  "EXCEPTION_EXPIRED",
+                  "SOURCE_CHANGED",
+                  "NEW_EVIDENCE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
