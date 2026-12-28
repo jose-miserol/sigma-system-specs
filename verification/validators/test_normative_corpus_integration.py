@@ -88,7 +88,7 @@ def test_real_corpus_full_integrity_with_assets() -> None:
 def test_real_decisions_and_boundary_full_integrity() -> None:
     """Valida decisiones institucionales y frontera externa reales con cross-check."""
     result = run_decisions_checks(REPO_ROOT, require_files=True, require_rule_cross_check=True)
-    assert result["decisions"] == 20
+    assert result["decisions"] == 22
     assert result["external_sources"] == 11
 
 

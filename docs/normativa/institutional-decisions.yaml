@@ -83,13 +83,12 @@ decisions:
     reclassification_history: []
   - decision_id: "DEC-06"
     title: "Órgano competente para designar el jurado de Oposición"
-    summary: "Antinomia sobre el órgano competente para designar el jurado de Oposición: RCO Art. 4.2 asigna al Vicerrector Académico, mientras RCO Art. 19, ICO Norma 19, ICO Paso 10 y RPA Art. 48 asignan al Consejo Académico. Pendiente de ratificación UNEG."
+    summary: "Antinomia sobre el órgano competente para designar el jurado de Oposición: RCO Art. 4.2 asigna al Vicerrector Académico, mientras RCO Art. 19, ICO Norma 19 e ICO Paso 10 asignan al Consejo Académico. Pendiente de ratificación UNEG."
     decision_class: "CLASS_3_FLOW_BLOCKING"
     conflict_type: "NORMATIVE_ANTINOMY"
     ratification_status: "PENDING_UNEG"
     blocking_gate_active: true
     conflicting_rules:
-      - "REG-RPA-ART-048"
       - "REG-RCO-ART-004"
       - "REG-RCO-ART-019"
       - "REG-ICO-NOR-019"
@@ -157,7 +156,7 @@ decisions:
     reclassification_history: []
   - decision_id: "DEC-11"
     title: "Cierres excepcionales no previstos en los reglamentos"
-    summary: "Silencio normativo sobre cierres excepcionales no previstos: desistimiento en ascenso, retiro de inscripción en oposición, declaratoria de desierto en oposición, negativa en apertura y vencimientos sin subsanación de mejoras/depósitos bajo RPA Art. 201 y RCO Art. 26. Pendiente de ratificación UNEG."
+    summary: "Silencio normativo sobre cierres excepcionales no previstos en ambos flujos: en ascenso, desistimiento y vencimiento sin subsanación de mejoras conforme a RPA Arts. 63, 70 y 201; en ingreso por Oposición, retiro de inscripción, declaratoria de desierto, negativa en apertura y vencimiento sin subsanación de depósitos conforme a RPA Art. 41 y RCO Art. 26. Pendiente de ratificación UNEG."
     decision_class: "CLASS_3_FLOW_BLOCKING"
     conflict_type: "NORMATIVE_SILENCE"
     ratification_status: "PENDING_UNEG"
@@ -172,16 +171,14 @@ decisions:
     uneg_minutes_ref: null
     reclassification_history: []
   - decision_id: "DEC-12"
-    title: "Admisibilidad del Trabajo de Grado de Especialización en Oposición y ascenso a Asistente"
-    summary: "Antinomia sobre la admisibilidad del Trabajo de Grado de Especialización en Oposición: RPA Art. 40 P2 versus RCO Art. 13 P3 e ICO Norma 13.3, además de la aplicación del Trabajo de Grado para ascenso a Asistente (RPA Arts. 48 PU y 55). Pendiente de ratificación UNEG."
+    title: "Admisibilidad del Trabajo de Grado de Especialización en Oposición"
+    summary: "Antinomia sobre la admisibilidad del Trabajo de Grado de Especialización como trabajo de mérito en el ingreso por Oposición: RPA Art. 40 P2 frente a RCO Arts. 11 y 13 P3 e ICO Normas 11 y 13.3. Pendiente de ratificación UNEG."
     decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
     conflict_type: "NORMATIVE_ANTINOMY"
     ratification_status: "PENDING_UNEG"
     blocking_gate_active: true
     conflicting_rules:
       - "REG-RPA-ART-040"
-      - "REG-RPA-ART-048"
-      - "REG-RPA-ART-055"
       - "REG-RCO-ART-011"
       - "REG-RCO-ART-013"
       - "REG-ICO-NOR-011"
@@ -245,22 +242,21 @@ decisions:
     reclassification_history: []
   - decision_id: "DEC-17"
     title: "Efecto del refrendo rectoral y plazo operativo de depósito de ejemplares 3+1 en Oposición"
-    summary: "Extensión operativa: efecto jurídico del refrendo rectoral sobre la vigencia en escalafón/nómina y plazo operativo de seguimiento (15 días continuos) para el depósito de ejemplares 3+1 en Oposición (RCO Art. 16 e ICO Norma 16); RPA Art. 71 regula la sanción del Consejo Universitario y la vigencia en ascenso frente al refrendo rectoral. Pendiente de ratificación UNEG."
+    summary: "Extensión operativa en el ingreso por Oposición: efecto jurídico del refrendo rectoral sobre la vigencia en escalafón y nómina, y plazo operativo de seguimiento de 15 días continuos para el depósito de los ejemplares 3+1 exigidos por RCO Art. 16 e ICO Norma 16. RPA Art. 42 prevé la sanción del Concurso por el Consejo Universitario y la fecha de ingreso al escalafón al cumplirse todos los requisitos, sin regular el refrendo ni el plazo de depósito. Pendiente de ratificación UNEG."
     decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
     conflict_type: "OPERATIONAL_EXTENSION"
     ratification_status: "PENDING_UNEG"
     blocking_gate_active: true
     conflicting_rules:
-      - "REG-RPA-ART-071"
+      - "REG-RPA-ART-042"
       - "REG-RCO-ART-016"
       - "REG-ICO-NOR-016"
-      - "REG-ICO-PAS-018"
     endorsement_expiry_date: null
     uneg_minutes_ref: null
     reclassification_history: []
   - decision_id: "DEC-18"
     title: "Extensión operativa de suplentes y presidencia inicial en jurado de Oposición"
-    summary: "Extensión operativa de suplentes y presidencia inicial en jurado de Oposición por analogía con RPA Art. 61, y definición del rol institucional aprobador de colecciones normativas RAG. Pendiente de ratificación UNEG."
+    summary: "Extensión operativa de suplencias y presidencia inicial en jurado de ingreso por Oposición, por analogía cross-flow con RPA Art. 61, que regula el jurado de ascenso y no es una regla aplicable a Oposición. La analogía queda pendiente de ratificación UNEG."
     decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
     conflict_type: "OPERATIONAL_EXTENSION"
     ratification_status: "PENDING_UNEG"
@@ -298,6 +294,35 @@ decisions:
     ratification_status: "ENGINEERING_DEFINED"
     blocking_gate_active: false
     conflicting_rules: []
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-21"
+    title: "Autoridad sustituta para evaluación de desempeño cuando el evaluado es Jefe de Departamento"
+    summary: "Silencio normativo en RPA Art. 82: el Jefe de Departamento es responsable, junto con el tutor correspondiente, del informe de evaluación del desempeño, pero ck_eval_acad_jefe_distinto prohíbe la autoevaluación y no existe autoridad sustituta definida; prohibido asignar competencia al VRA sin respaldo normativo. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_SILENCE"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-082"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []
+  - decision_id: "DEC-22"
+    title: "Fórmula oficial de equivalencia de tiempo de servicio para dedicación Medio Tiempo y Tiempo Convencional"
+    summary: "Silencio normativo sobre el método oficial de cálculo del tiempo equivalente en Medio Tiempo y Tiempo Convencional (RPA Arts. 14, 33 PU y 49-52), donde RPA Art. 14 fija hasta 7 horas semanales sin especificar si la equivalencia se deriva de horas asignadas o de un factor fijo. Pendiente de ratificación UNEG."
+    decision_class: "CLASS_2_PROVISIONAL_APPROVAL"
+    conflict_type: "NORMATIVE_SILENCE"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-014"
+      - "REG-RPA-ART-033"
+      - "REG-RPA-ART-049"
+      - "REG-RPA-ART-050"
+      - "REG-RPA-ART-051"
+      - "REG-RPA-ART-052"
     endorsement_expiry_date: null
     uneg_minutes_ref: null
     reclassification_history: []
