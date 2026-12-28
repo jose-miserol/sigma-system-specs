@@ -2771,7 +2771,7 @@ findings:
         exception_expiry_date:
         exception_approver:
   - finding_id: FND-2026-0052
-    state: CONFIRMED
+    state: CLOSED_VERIFIED
     severity: P2_MEDIUM
     evidence_class: CONTRACTUAL
     evidence_status: CORROBORATED
@@ -2781,10 +2781,10 @@ findings:
       queda sin vínculo normativo concreto.
     finding_author: model-a-nemotron-3.5-super
     corroboration_reviewer: model-b-gemini-helium
-    patch_author:
-    closure_reviewer:
-    remediation_pr:
-    closure_test_id:
+    patch_author: LT-01
+    closure_reviewer: QA-01
+    remediation_pr: PR#73 (feat/schema-completeness-migrations-and-seeds)
+    closure_test_id: verification/validators/test_referential_integrity.py
     reopen_reason:
     is_deadlock_or_db_integrity: false
     decision_class: NOT_APPLICABLE
@@ -2829,8 +2829,32 @@ findings:
         exception_granted_date:
         exception_expiry_date:
         exception_approver:
+      - previous_state: CONFIRMED
+        new_state: IN_REMEDIATION
+        event: START_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:51:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: IN_REMEDIATION
+        new_state: REMEDIATED_PENDING_VERIFICATION
+        event: SUBMIT_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:52:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: REMEDIATED_PENDING_VERIFICATION
+        new_state: CLOSED_VERIFIED
+        event: VERIFY_CLOSE
+        actor: QA-01
+        timestamp: "2026-12-28T19:53:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
   - finding_id: FND-2026-0053
-    state: CONFIRMED
+    state: CLOSED_VERIFIED
     severity: P2_MEDIUM
     evidence_class: CONTRACTUAL
     evidence_status: CORROBORATED
@@ -2840,10 +2864,10 @@ findings:
       queda sin vínculo normativo concreto.
     finding_author: model-a-nemotron-3.5-super
     corroboration_reviewer: model-b-gemini-helium
-    patch_author:
-    closure_reviewer:
-    remediation_pr:
-    closure_test_id:
+    patch_author: LT-01
+    closure_reviewer: QA-01
+    remediation_pr: PR#73 (feat/schema-completeness-migrations-and-seeds)
+    closure_test_id: verification/validators/test_referential_integrity.py
     reopen_reason:
     is_deadlock_or_db_integrity: false
     decision_class: NOT_APPLICABLE
@@ -2885,6 +2909,30 @@ findings:
         event: REFUTER_CONFIRMED
         actor: model-b-gemini-helium
         timestamp: "2026-12-28T16:46:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: CONFIRMED
+        new_state: IN_REMEDIATION
+        event: START_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:51:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: IN_REMEDIATION
+        new_state: REMEDIATED_PENDING_VERIFICATION
+        event: SUBMIT_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:52:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: REMEDIATED_PENDING_VERIFICATION
+        new_state: CLOSED_VERIFIED
+        event: VERIFY_CLOSE
+        actor: QA-01
+        timestamp: "2026-12-28T19:53:00Z"
         exception_granted_date:
         exception_expiry_date:
         exception_approver:
@@ -3160,6 +3208,160 @@ findings:
         event: VERIFY_CLOSE
         actor: RI-01
         timestamp: "2026-12-28T17:12:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0058
+    state: CLOSED_VERIFIED
+    severity: P1_HIGH
+    evidence_class: STRUCTURAL
+    evidence_status: CORROBORATED
+    defect_description:
+      "Desalineación estructural en canonical/fsm.yaml detectada en auditoría 276/276:
+      solo 2 de 18 estados coincidían con 0001_enums.sql; remediado en PR #72 cubriendo 41/41 estados SQL
+      (77 transiciones MECE) más guarda bloqueante en check_efsm.py."
+    finding_author: model-b-gemini-helium
+    corroboration_reviewer: RI-01
+    patch_author: LT-01
+    closure_reviewer: RI-01
+    remediation_pr: PR#72 (fix/fsm-sql-enum-alignment)
+    closure_test_id: verification/validators/test_efsm.py
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: NOT_APPLICABLE
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: STRUCTURAL
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+      technical_evidence:
+        "Auditoría 276/276 (Pasada 2 Gemini Helium) y verificación determinista en PR
+        #72 (41/41 estados SQL, 77 transiciones MECE, 11/11 pruebas test_efsm.py)."
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T19:37:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: CONFIRMED
+        event: CONFIRM_DIRECT
+        actor: RI-01
+        timestamp: "2026-12-28T19:38:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: CONFIRMED
+        new_state: IN_REMEDIATION
+        event: START_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:41:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: IN_REMEDIATION
+        new_state: REMEDIATED_PENDING_VERIFICATION
+        event: SUBMIT_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:42:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: REMEDIATED_PENDING_VERIFICATION
+        new_state: CLOSED_VERIFIED
+        event: VERIFY_CLOSE
+        actor: RI-01
+        timestamp: "2026-12-28T19:43:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+  - finding_id: FND-2026-0059
+    state: CLOSED_VERIFIED
+    severity: P2_MEDIUM
+    evidence_class: STRUCTURAL
+    evidence_status: CORROBORATED
+    defect_description:
+      "Brechas confirmadas P2_MEDIUM y P3_LOW en auditoría de completitud 276/276 (enums
+      tipo_tramite y causal_falta, 14 columnas y FK disciplinaria en schema.dbml/0011-0012, 10 semillas
+      regla_plazo, 6 endpoints OpenAPI, 3 historias y rutas UX); remediadas en PRs #73 y #74."
+    finding_author: model-a-nemotron-3.5-super
+    corroboration_reviewer: model-b-gemini-helium
+    patch_author: LT-01
+    closure_reviewer: QA-01
+    remediation_pr: PR#73, PR#74
+    closure_test_id: verification/validators/test_referential_integrity.py
+    reopen_reason:
+    is_deadlock_or_db_integrity: false
+    decision_class: NOT_APPLICABLE
+    exception_granted_date:
+    exception_expiry_date:
+    exception_approver:
+    exception_renewal_count: 0
+    evidence:
+      evidence_class: STRUCTURAL
+      verification_method: DOCUMENTARY
+      execution_status: NOT_EXECUTED
+      normative_citation:
+      technical_evidence:
+        Auditoría 276/276 (8 shards Nemotron 3.5 Super + 3 lotes Gemini Helium);
+        remediación verificada con pgTAP PG15 (12 migraciones), 220/220 FK y Redocly CLI 0/0.
+      reproducibility:
+      test_id:
+    transition_history:
+      - previous_state: DETECTED
+        new_state: VALIDATING_EVIDENCE
+        event: START_VALIDATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T19:38:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: VALIDATING_EVIDENCE
+        new_state: IN_REFUTATION
+        event: SEND_TO_REFUTATION
+        actor: qa-orchestrator
+        timestamp: "2026-12-28T19:38:10Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: IN_REFUTATION
+        new_state: CONFIRMED
+        event: REFUTER_CONFIRMED
+        actor: model-b-gemini-helium
+        timestamp: "2026-12-28T19:38:20Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: CONFIRMED
+        new_state: IN_REMEDIATION
+        event: START_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:51:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: IN_REMEDIATION
+        new_state: REMEDIATED_PENDING_VERIFICATION
+        event: SUBMIT_REMEDIATION
+        actor: LT-01
+        timestamp: "2026-12-28T19:52:00Z"
+        exception_granted_date:
+        exception_expiry_date:
+        exception_approver:
+      - previous_state: REMEDIATED_PENDING_VERIFICATION
+        new_state: CLOSED_VERIFIED
+        event: VERIFY_CLOSE
+        actor: QA-01
+        timestamp: "2026-12-28T19:53:00Z"
         exception_granted_date:
         exception_expiry_date:
         exception_approver:
