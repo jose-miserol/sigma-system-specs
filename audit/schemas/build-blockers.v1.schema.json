@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigma-system-specs.uneg.edu.ve/schemas/build-blockers.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "repository", "blockers"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "repository": { "const": "sigma-system-specs" },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/build_blocker" }
+    }
+  },
+  "$defs": {
+    "non_blank": { "type": "string", "pattern": "\\S" },
+    "blocker_id": { "type": "string", "pattern": "^BLK-[0-9]{3}$" },
+    "decision_id": { "type": "string", "pattern": "^DEC-[0-9]{2,4}$" },
+    "build_blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocker_id",
+        "status",
+        "severity",
+        "description",
+        "source_file",
+        "source_line",
+        "requires_institutional_decision",
+        "institutional_decision_id"
+      ],
+      "properties": {
+        "blocker_id": { "$ref": "#/$defs/blocker_id" },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "RESOLVED", "DEFERRED_DEC"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "P0_CRITICAL",
+            "P1_HIGH",
+            "P2_MEDIUM",
+            "P3_LOW",
+            "PENDING_CALIBRATION"
+          ]
+        },
+        "description": { "$ref": "#/$defs/non_blank" },
+        "source_file": { "$ref": "#/$defs/non_blank" },
+        "source_line": { "type": "integer", "minimum": 1 },
+        "requires_institutional_decision": { "type": "boolean" },
+        "institutional_decision_id": {
+          "type": ["string", "null"],
+          "pattern": "^DEC-[0-9]{2,4}$"
+        },
+        "resolved_at": { "type": ["string", "null"], "format": "date-time" },
+        "resolved_by": { "type": ["string", "null"], "pattern": "\\S" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "DEFERRED_DEC" } } },
+          "then": {
+            "properties": {
+              "requires_institutional_decision": { "const": true },
+              "institutional_decision_id": { "$ref": "#/$defs/decision_id" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "enum": ["OPEN", "RESOLVED"] } }
+          },
+          "then": {
+            "properties": {
+              "institutional_decision_id": { "const": null }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
