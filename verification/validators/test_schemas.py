@@ -1,4 +1,4 @@
-"""Suite integral de los 7 JSON Schemas Draft 2020-12 y matriz mínima negativa."""
+"""Suite integral de los 8 JSON Schemas Draft 2020-12 y matriz mínima negativa."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ EXPECTED_SCHEMAS = (
     "reg-rule-catalog.v1.schema.json",
     "institutional-decisions.v1.schema.json",
     "traceability-matrix.v1.schema.json",
+    "rule-matrix.v1.schema.json",
 )
 HEX64 = "a" * 64
 SHA40 = "b" * 40
@@ -397,3 +398,129 @@ def test_blockers_traceability_decisions_and_catalog_negatives() -> None:
     cat["rules"][0]["rule_id"] = "REG-ZZZ-ART-001"
     with pytest.raises(NormativeCorpusError):
         validate_rules_and_sequences(cat, docs_index)
+
+
+def _rule_entry(rule_id: str = "REG-RPA-ART-041", **overrides: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "rule_id": rule_id,
+        "coverage_status": "IMPLEMENTED",
+        "rationale": "Regla cubierta en modelo de datos y transición EFSM.",
+        "tables": ["solicitud_ascenso"],
+        "columns": ["solicitud_ascenso.categoria_destino"],
+        "stories": ["HU-ASC-01"],
+        "openapi_operations": ["postAscensosSolicitudes"],
+        "fsm_transitions": ["ASC-T01"],
+        "rbac_permissions": ["ascenso:registrar_solicitud"],
+        "ux_routes": ["/ascenso"],
+        "decision_refs": [],
+        "external_refs": [],
+        "amendment_note": None,
+    }
+    base.update(overrides)
+    return base
+
+
+def _valid_rule_matrix() -> dict[str, Any]:
+    return {
+        "schema_version": "1.0",
+        "repository": "sigma-system-specs",
+        "rules": [
+            _rule_entry("REG-RPA-ART-041"),
+            _rule_entry(
+                "REG-RPA-ART-143",
+                coverage_status="PARTIALLY_IMPLEMENTED_SENIORITY_ONLY",
+                tables=["historial_situacion_docente"],
+                columns=[],
+                stories=[],
+                openapi_operations=[],
+                fsm_transitions=[],
+                rbac_permissions=[],
+                ux_routes=[],
+            ),
+            _rule_entry(
+                "REG-RPA-ART-005",
+                coverage_status="BLOCKED_BY_DECISION",
+                tables=[],
+                columns=[],
+                stories=[],
+                openapi_operations=[],
+                fsm_transitions=[],
+                rbac_permissions=[],
+                ux_routes=[],
+                decision_refs=["DEC-01"],
+            ),
+            _rule_entry(
+                "REG-RPA-ART-088",
+                coverage_status="EXTERNAL_LAW_BOUNDARY",
+                tables=[],
+                columns=[],
+                stories=[],
+                openapi_operations=[],
+                fsm_transitions=[],
+                rbac_permissions=[],
+                ux_routes=[],
+                external_refs=["EXT-CRBV"],
+            ),
+            _rule_entry(
+                "REG-RPA-PRE-001",
+                coverage_status="DECLARATIVE_NO_SOFTWARE_FLOW",
+                tables=[],
+                columns=[],
+                stories=[],
+                openapi_operations=[],
+                fsm_transitions=[],
+                rbac_permissions=[],
+                ux_routes=[],
+            ),
+            _rule_entry(
+                "REG-RPA-ART-106",
+                coverage_status="OUT_OF_SPRINT0_SCOPE",
+                tables=[],
+                columns=[],
+                stories=[],
+                openapi_operations=[],
+                fsm_transitions=[],
+                rbac_permissions=[],
+                ux_routes=[],
+            ),
+        ],
+    }
+
+
+def test_rule_matrix_schema_positive() -> None:
+    _validator("rule-matrix.v1.schema.json").validate(_valid_rule_matrix())
+
+
+_RULE_MATRIX_NEG: list[tuple[str, Any]] = [
+    ("invalid-status", lambda d: d["rules"][0].update({"coverage_status": "UNKNOWN"})),
+    (
+        "implemented-empty-artifacts",
+        lambda d: d["rules"][0].update(
+            {
+                "tables": [],
+                "columns": [],
+                "stories": [],
+                "openapi_operations": [],
+                "fsm_transitions": [],
+                "rbac_permissions": [],
+                "ux_routes": [],
+            }
+        ),
+    ),
+    ("seniority-with-fsm", lambda d: d["rules"][1].update({"fsm_transitions": ["ASC-T01"]})),
+    ("blocked-without-dec", lambda d: d["rules"][2].update({"decision_refs": []})),
+    ("external-without-ext", lambda d: d["rules"][3].update({"external_refs": []})),
+    ("out-of-scope-with-table", lambda d: d["rules"][5].update({"tables": ["tramite"]})),
+    ("qualified-table-rejected", lambda d: d["rules"][0].update({"tables": ["sigma_core.x"]})),
+    ("bad-column-format", lambda d: d["rules"][0].update({"columns": ["solo_tabla"]})),
+    ("extra-property", lambda d: d["rules"][0].update({"unexpected": True})),
+    ("blank-amendment-note", lambda d: d["rules"][0].update({"amendment_note": "   "})),
+]
+
+
+@pytest.mark.parametrize(("cid", "mut"), _RULE_MATRIX_NEG, ids=[c[0] for c in _RULE_MATRIX_NEG])
+def test_rule_matrix_schema_negatives(cid: str, mut: Any) -> None:
+    assert cid
+    payload = _valid_rule_matrix()
+    mut(payload)
+    assert list(_validator("rule-matrix.v1.schema.json").iter_errors(payload))
