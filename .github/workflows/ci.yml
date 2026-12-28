@@ -222,7 +222,7 @@ jobs:
           uv run python -X utf8 -m verification.validators.check_rule_matrix
           uv run python -X utf8 -m verification.validators.generate_docs --check
           uv run python -X utf8 -m verification.validators.check_citations
-          uv run pytest -q verification/validators/test_qa_stage1.py verification/validators/test_efsm.py verification/validators/test_rbac.py verification/validators/test_rule_matrix.py verification/validators/test_citations.py verification/validators/test_generate_docs.py verification/validators/test_schemas.py verification/validators/test_schema_invariants.py verification/validators/test_referential_integrity.py
+          uv run pytest -q verification/validators/test_qa_stage1.py verification/validators/test_efsm.py verification/validators/test_rbac.py verification/validators/test_rule_matrix.py verification/validators/test_hard_parameters.py verification/validators/test_citations.py verification/validators/test_generate_docs.py verification/validators/test_schemas.py verification/validators/test_schema_invariants.py verification/validators/test_referential_integrity.py
 
   sbom:
     name: sbom

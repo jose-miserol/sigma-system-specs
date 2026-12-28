@@ -161,7 +161,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-060
+          - REG-RPA-ART-058
         required_permissions:
           - jurado:designar
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -179,7 +179,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-062
+          - REG-RPA-ART-061
         required_permissions:
           - jurado:acceder_trabajo
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -215,7 +215,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-064
+          - REG-RPA-ART-061
         required_permissions:
           - ascenso:fijar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -252,7 +252,7 @@ machines:
         guard_expression: aprobado = true
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-065
+          - REG-RPA-ART-066
         required_permissions:
           - jurado:emitir_veredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -270,7 +270,7 @@ machines:
         guard_expression: aprobado = false
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-065
+          - REG-RPA-ART-066
         required_permissions:
           - jurado:emitir_veredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -288,7 +288,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-066
+          - REG-RPA-ART-067
         required_permissions:
           - ascenso:apelar_forma
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -306,7 +306,7 @@ machines:
         guard_expression: primer_intento = true
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-066
+          - REG-RPA-ART-067
         required_permissions:
           - calendario:configurar_plazos
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -324,7 +324,7 @@ machines:
         guard_expression: primer_intento = false
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-066
+          - REG-RPA-ART-067
         required_permissions:
           - calendario:configurar_plazos
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -342,7 +342,7 @@ machines:
         guard_expression: resolucion_impugnacion = 'CON_LUGAR'
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-066
+          - REG-RPA-ART-067
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -360,7 +360,7 @@ machines:
         guard_expression: resolucion_impugnacion = 'SIN_LUGAR_INTENTO_1'
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-066
+          - REG-RPA-ART-067
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -378,7 +378,7 @@ machines:
         guard_expression: resolucion_impugnacion = 'SIN_LUGAR_INTENTO_2'
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-066
+          - REG-RPA-ART-067
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -396,7 +396,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-067
+          - REG-RPA-ART-068
         required_permissions:
           - ascenso:consignar_nuevo_trabajo
           - ascenso:recibir_trabajo
@@ -415,7 +415,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-068
+          - REG-RPA-ART-070
         required_permissions:
           - ascenso:verificar_depositos
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -433,7 +433,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-070
+          - REG-RPA-ART-071
         required_permissions:
           - ascenso:recibir_acta_elevar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -451,7 +451,7 @@ machines:
         guard_expression: decision_cu = 'APROBADO'
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-070
+          - REG-RPA-ART-071
         required_permissions:
           - ascenso:sancionar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -469,7 +469,7 @@ machines:
         guard_expression: decision_cu = 'DEVUELTO'
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-070
+          - REG-RPA-ART-071
         required_permissions:
           - ascenso:sancionar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -487,7 +487,7 @@ machines:
         guard_expression: decision_cu = 'NEGADO'
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-070
+          - REG-RPA-ART-071
         required_permissions:
           - ascenso:sancionar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -505,7 +505,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -525,7 +525,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -545,7 +545,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -565,7 +565,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -585,7 +585,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -605,7 +605,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -625,7 +625,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -645,7 +645,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -665,7 +665,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-199
+          - REG-RPA-ART-201
         required_permissions:
           - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
@@ -703,7 +703,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-067
+          - REG-RPA-ART-068
         required_permissions:
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -721,7 +721,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-068
+          - REG-RPA-ART-070
         required_permissions:
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -739,7 +739,7 @@ machines:
         guard_expression: "true"
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-070
+          - REG-RPA-ART-071
         required_permissions:
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -939,6 +939,8 @@ machines:
           - set_estado=INSCRIPCIONES_CERRADAS
         db_preconditions:
           - fecha_fin_inscripcion_vencida = true
+        decision_refs:
+          - DEC-11
         emitted_events:
           - concurso.inscripciones_cerradas
         event: CERRAR_INSCRIPCIONES
@@ -946,7 +948,7 @@ machines:
         guard_expression: "true"
         machine: CONV
         normative_refs:
-          - REG-RCO-ART-011
+          - OPERATIONAL_EXTENSION
         required_permissions:
           - calendario:configurar_plazos
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -982,7 +984,7 @@ machines:
         guard_expression: "true"
         machine: CONV
         normative_refs:
-          - REG-RCO-ART-024
+          - REG-RCO-ART-025
         required_permissions:
           - oposicion:sancionar_nombrar
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1190,7 +1192,7 @@ machines:
         guard_expression: admisibilidad = 'MEJORAS'
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-015
+          - REG-RPA-ART-041
         required_permissions:
           - oposicion:sugerir_mejoras
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1208,7 +1210,7 @@ machines:
         guard_expression: admisibilidad = 'CONVOCAR_DEFENSA'
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-015
+          - REG-RPA-ART-041
         required_permissions:
           - oposicion:fijar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1226,7 +1228,7 @@ machines:
         guard_expression: "true"
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-016
+          - REG-RPA-ART-041
         required_permissions:
           - oposicion:cargar_mejoras
           - oposicion:fijar_defensa
@@ -1245,7 +1247,7 @@ machines:
         guard_expression: "true"
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-016
+          - REG-RPA-ART-041
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -1264,7 +1266,8 @@ machines:
         guard_expression: resultado_veredicto = 'APROBADO'
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-018
+          - REG-RCO-ART-022
+          - REG-RCO-ART-023
         required_permissions:
           - jurado:emitir_veredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1282,7 +1285,8 @@ machines:
         guard_expression: resultado_veredicto = 'RECHAZADO_IMPUGNADO'
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-018
+          - REG-RCO-ART-022
+          - REG-RCO-ART-023
         required_permissions:
           - jurado:emitir_veredicto
           - oposicion:apelar_forma
@@ -1301,7 +1305,8 @@ machines:
         guard_expression: resultado_veredicto = 'RECHAZADO_FIRME'
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-018
+          - REG-RCO-ART-022
+          - REG-RCO-ART-023
         required_permissions:
           - jurado:emitir_veredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1319,7 +1324,7 @@ machines:
         guard_expression: con_lugar = true
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-020
+          - REG-RCO-ART-022
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1337,7 +1342,7 @@ machines:
         guard_expression: con_lugar = false
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-020
+          - REG-RCO-ART-022
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1355,7 +1360,7 @@ machines:
         guard_expression: "true"
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-023
+          - REG-RCO-ART-016
         required_permissions:
           - oposicion:depositar_ejemplares
           - oposicion:recibir_acta_deposito
@@ -1410,7 +1415,7 @@ machines:
         guard_expression: "true"
         machine: INSC
         normative_refs:
-          - REG-RCO-ART-024
+          - REG-RCO-ART-025
         required_permissions:
           - oposicion:elevar_cu
           - oposicion:sancionar_nombrar
