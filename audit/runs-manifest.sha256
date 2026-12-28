@@ -1,0 +1,6 @@
+# Promoted signed QA-STAGE-2 evidence runs (jose-miserol/sigma-system-specs-evidence-runs)
+# certified_specs_commit: f33c73d4f5ee978ac25c3e5427914447189ff36a
+# evidence_repo_commit:   e1b4af41dec819e9bd2c7699be8374222c11fd7b
+# evidence_repo_tag:      cert-spec-v1.0.0
+# ssh_key_fingerprint:    SHA256:zK8uLT/8V6ucUyHDl/K9pKzgZLCRGfhFA9Tx5VM+iY4
+50649119e7f9351739cf65fc9c3659a53b93782a125ac4d7757bddddb7089564  runs/cert-spec-v1.0.0/SHA256SUMS.txt
