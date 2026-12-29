@@ -619,7 +619,6 @@ grants:
       - REG-ICO-PAS-005
       - REG-RCO-ART-002
       - REG-RPA-ART-038
-      - REG-RPA-ART-039
   - permission: oposicion:sancionar_nombrar
     role: ROLE_CONSEJO_UNIVERSITARIO
     source_refs:
@@ -1777,8 +1776,8 @@ grants:
 permissions:
   - id: academico:refrendar_resolucion
     normative_refs:
-      - REG-RPA-ART-042
       - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-042
     operational_extension: true
     phase: sprint0
     source_refs:
@@ -3017,7 +3016,6 @@ permissions:
       - REG-ICO-PAS-005
       - REG-RCO-ART-002
       - REG-RPA-ART-038
-      - REG-RPA-ART-039
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -3851,7 +3849,6 @@ roles:
       - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-038
-      - REG-RPA-ART-039
       - REG-RPA-ART-042
       - REG-RPA-ART-046
       - REG-RPA-ART-071

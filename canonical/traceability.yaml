@@ -26,7 +26,7 @@ links:
     source_artifact: docs/normativa/institutional-decisions.yaml
     source_hash: 0f19f05c9158427cd7c92e12ab56d28b364e63db84cd1cf46601bac3b5db570f
     target_artifact: canonical/rbac.yaml
-    target_hash: 751c9851079d2e8898d7c7e52bc88c94c51a3fdaeffced18c183be53ad8db7bf
+    target_hash: 97587e1224013bdb53b62b1d1277f395a73caccb3aeec18fad7845ac86e860fe
     test_ids:
       - verification/validators/test_institutional_decisions.py
       - verification/validators/test_rbac.py
@@ -51,9 +51,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/rbac.yaml
-    source_hash: 751c9851079d2e8898d7c7e52bc88c94c51a3fdaeffced18c183be53ad8db7bf
+    source_hash: 97587e1224013bdb53b62b1d1277f395a73caccb3aeec18fad7845ac86e860fe
     target_artifact: canonical/fsm.yaml
-    target_hash: 7ff4314557076db174ee403e7227fc0ad37bffd84227748c8a9db765edbab437
+    target_hash: 8a800612fb3d18a665c7b825bdb1462bff1a3b229b2a92466d24c68b72383fad
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_efsm.py
@@ -65,9 +65,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/rbac.yaml
-    source_hash: 751c9851079d2e8898d7c7e52bc88c94c51a3fdaeffced18c183be53ad8db7bf
+    source_hash: 97587e1224013bdb53b62b1d1277f395a73caccb3aeec18fad7845ac86e860fe
     target_artifact: canonical/openapi.yaml
-    target_hash: 37e17c765b0d41e0ca9a20116475ee35fe7b03f4dbd2e49eb6a19b3611cfbdcf
+    target_hash: 51af07c27902fc1c70214b1f0b0ec9b3911d8c830668725ec52997ab1edc0b81
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_referential_integrity.py
@@ -80,9 +80,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/openapi.yaml
-    source_hash: 37e17c765b0d41e0ca9a20116475ee35fe7b03f4dbd2e49eb6a19b3611cfbdcf
+    source_hash: 51af07c27902fc1c70214b1f0b0ec9b3911d8c830668725ec52997ab1edc0b81
     target_artifact: canonical/ux-routes.yaml
-    target_hash: 67be5f02f39d2aaf8d6e0262d96782f09299506b125ed021901894ae6cbb4b2d
+    target_hash: caa2a4d4407042d00d41517832f84c99d9533ffa0461f1a9a1b3ad7a73fec184
     test_ids:
       - verification/validators/test_citations.py
       - verification/validators/test_referential_integrity.py
@@ -94,7 +94,7 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/ux-routes.yaml
-    source_hash: 67be5f02f39d2aaf8d6e0262d96782f09299506b125ed021901894ae6cbb4b2d
+    source_hash: caa2a4d4407042d00d41517832f84c99d9533ffa0461f1a9a1b3ad7a73fec184
     target_artifact: canonical/stories.yaml
     target_hash: 40c4dc08ae673a299fc7321a697584e68c934c6d6d7796352b689d18cf62e15b
     test_ids:

@@ -880,7 +880,6 @@ machines:
         machine: CONV
         normative_refs:
           - REG-ICO-PAS-002
-          - REG-ICO-PAS-003
           - REG-RCO-ART-002
           - REG-RPA-ART-038
         required_permissions:
@@ -901,7 +900,6 @@ machines:
         machine: CONV
         normative_refs:
           - REG-ICO-PAS-002
-          - REG-ICO-PAS-003
           - REG-RCO-ART-002
           - REG-RPA-ART-038
         required_permissions:
@@ -940,6 +938,7 @@ machines:
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-001
+          - REG-ICO-PAS-003
         required_permissions:
           - oposicion:autorizar_apertura
           - oposicion:presentar_apertura_cu
@@ -1410,15 +1409,16 @@ machines:
           - dias_habiles_desde_defensa > 3
         emitted_events:
           - inscripcion.trabajo_rechazado
+          - inscripcion.alerta_disciplinaria_pendiente_auditoria
         event: VENCER_PLAZO_IMPUGNACION
         expiry_rule: PLAZO_RCO_IMPUGNACION
         guard_expression: "true"
         machine: INSC
         normative_refs:
+          - REG-ICO-NOR-022
           - REG-RCO-ART-022
-          - REG-RCO-ART-023
         required_permissions:
-          - jurado:emitir_veredicto
+          - calendario:configurar_plazos
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: RECHAZADO_IMPUGNABLE
         target_state: TRABAJO_RECHAZADO

@@ -507,6 +507,7 @@ rules:
     external_refs: []
     fsm_transitions:
       - INSC-T11
+      - INSC-T11B
     openapi_operations:
       - getInscripcionesOposicionInscripcionidVeredicto
       - postInscripcionesOposicionInscripcionidImpugnaciones
@@ -679,8 +680,7 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions:
-      - CONV-T03
-      - CONV-T04
+      - CONV-T06
     openapi_operations:
       - postOposicionesConcursoidAprobacionCa
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Consejo Académico | 3.- Aprueba la apertura del Concurso de Oposición."
@@ -1636,7 +1636,6 @@ rules:
     fsm_transitions:
       - INSC-T09
       - INSC-T10
-      - INSC-T11B
     openapi_operations:
       - getInscripcionesOposicionInscripcionidActasCa
       - getInscripcionesOposicionInscripcionidVeredicto
@@ -2546,7 +2545,6 @@ rules:
     rbac_permissions:
       - desempeno:cofirmar_informe
       - desempeno:elaborar_informe
-      - oposicion:sancionar_apertura
       - tutoria:aceptar_o_impedimento
       - tutoria:designar_sustituir
     rule_id: REG-RPA-ART-039
@@ -2561,7 +2559,6 @@ rules:
       - tutoria_academica
     ux_routes:
       - /desempeno
-      - /oposicion/convocatorias
       - /tutorias
   - amendment_note: Parágrafo Tercero (exoneración de postgrado) derogado por Resolución CU-O-14-812 del 07-10-2013 e incorporado sin dicho parágrafo en CU-O-11-249 del 20-06-2022.
     columns: []

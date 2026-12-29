@@ -20,6 +20,8 @@ components:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/ProblemDetails"
+    NotModified:
+      description: Recurso sin modificaciones respecto al ETag enviado en If-None-Match (304 Not Modified)
   schemas:
     AcuseRecepcionRequest:
       type: object
@@ -1065,6 +1067,8 @@ components:
               maxItems: 3
               items:
                 $ref: "#/components/schemas/VotoJuradoEmisionItem"
+              uniqueItems: true
+              description: Arreglo exacto de 3 votos firmados correspondientes a los 3 miembros PRINCIPALES distintos del jurado asignado a la defensa (un voto único por integrante del quórum pleno).
         - type: object
           required:
             - resultado
@@ -1298,51 +1302,66 @@ components:
           type: string
           maxLength: 500
     RecaudoVersionResponse:
-      type: object
-      required:
-        - idRecaudoTramite
-        - idTramite
-        - idTipoRecaudo
-        - nombreArchivo
-        - hashSha256
-        - numeroVersion
-        - esVigente
-        - verificado
-      properties:
-        idRecaudoTramite:
-          type: string
-          format: uuid
-        idTramite:
-          type: string
-          format: uuid
-        idTipoRecaudo:
-          type: string
-          format: uuid
-        nombreArchivo:
-          type: string
-          minLength: 1
-        hashSha256:
-          type: string
-          pattern: ^[a-f0-9]{64}$
-        numeroVersion:
-          type: integer
-          minimum: 1
-        idRecaudoAnterior:
-          type:
-            - string
-            - "null"
-          format: uuid
-        esVigente:
-          type: boolean
-        verificado:
-          type:
-            - boolean
-            - "null"
-        fechaVerificacion:
-          type:
-            - string
-            - "null"
-          format: date-time
+      oneOf:
+        - type: object
+          required: &id006
+            - idRecaudoTramite
+            - idTramite
+            - idTipoRecaudo
+            - nombreArchivo
+            - hashSha256
+            - numeroVersion
+            - esVigente
+            - verificado
+            - fechaVerificacion
+          additionalProperties: false
+          properties:
+            idRecaudoTramite: &id007
+              type: string
+              format: uuid
+            idTramite: &id008
+              type: string
+              format: uuid
+            idTipoRecaudo: &id009
+              type: string
+              format: uuid
+            nombreArchivo: &id010
+              type: string
+              minLength: 1
+            hashSha256: &id011
+              type: string
+              pattern: ^[a-f0-9]{64}$
+            numeroVersion: &id012
+              type: integer
+              minimum: 1
+            idRecaudoAnterior: &id013
+              type:
+                - string
+                - "null"
+              format: uuid
+            esVigente: &id014
+              type: boolean
+            verificado:
+              type: "null"
+            fechaVerificacion:
+              type: "null"
+        - type: object
+          required: *id006
+          additionalProperties: false
+          properties:
+            idRecaudoTramite: *id007
+            idTramite: *id008
+            idTipoRecaudo: *id009
+            nombreArchivo: *id010
+            hashSha256: *id011
+            numeroVersion: *id012
+            idRecaudoAnterior: *id013
+            esVigente: *id014
+            verificado:
+              type: boolean
+            fechaVerificacion:
+              type: string
+              format: date-time
     TrabajoMeritoMultipartRequest:
       type: object
       required:
@@ -1443,6 +1462,8 @@ components:
       required:
         - idMiembroJurado
         - sentido
+        - firmaDigitalHash
+      additionalProperties: false
       properties:
         idMiembroJurado:
           type: string
@@ -1497,6 +1518,8 @@ components:
           maxItems: 3
           items:
             $ref: "#/components/schemas/VotoJuradoEmisionItem"
+          uniqueItems: true
+          description: Arreglo exacto de 3 votos firmados correspondientes a los 3 miembros PRINCIPALES distintos del jurado asignado a la defensa (un voto único por integrante del quórum pleno).
     ActoAdministrativoInlineRequest:
       type: object
       required:
@@ -1540,23 +1563,23 @@ components:
             - actoAdministrativo
           additionalProperties: false
           properties:
-            resultado: &id006
+            resultado: &id015
               type: string
               enum:
                 - APROBADO
                 - RECHAZADO
                 - DEVUELTO
                 - RESUELTO
-            tipoDecision: &id007
+            tipoDecision: &id016
               type: string
               minLength: 3
-            nombreSenal: &id008
+            nombreSenal: &id017
               type: string
               minLength: 2
-            observacion: &id009
+            observacion: &id018
               type: string
               maxLength: 1000
-            payloadRespuesta: &id010
+            payloadRespuesta: &id019
               type: object
               additionalProperties: true
             actoAdministrativo:
@@ -1569,11 +1592,11 @@ components:
             - idActoAdministrativo
           additionalProperties: false
           properties:
-            resultado: *id006
-            tipoDecision: *id007
-            nombreSenal: *id008
-            observacion: *id009
-            payloadRespuesta: *id010
+            resultado: *id015
+            tipoDecision: *id016
+            nombreSenal: *id017
+            observacion: *id018
+            payloadRespuesta: *id019
             idActoAdministrativo:
               type: string
               format: uuid
@@ -1740,18 +1763,6 @@ components:
         actualizadoEn:
           type: string
           format: date-time
-    MergePatchGenericRequest:
-      type: object
-      minProperties: 1
-      additionalProperties: true
-      properties:
-        observacion:
-          type:
-            - string
-            - "null"
-          maxLength: 500
-        activo:
-          type: boolean
     VotoSalvadoPatchRequest:
       type: object
       required:
@@ -1778,6 +1789,172 @@ components:
           type: boolean
         observacion:
           type: string
+          maxLength: 500
+    ParametroInstitucionalPatchRequest:
+      type: object
+      required:
+        - idActoAdministrativo
+        - clave
+      additionalProperties: false
+      properties:
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        clave:
+          type: string
+          enum:
+            - permiteExoneracionPostgrado
+            - diasHabilesInscripcionOposicion
+            - diasHabilesImpugnacion
+            - maxConcursosAnuales
+        valorBooleano:
+          type:
+            - boolean
+            - "null"
+        valorNumerico:
+          type:
+            - number
+            - "null"
+        valorTexto:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        observacion:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+    ColeccionNormativaPatchRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        activa:
+          type: boolean
+        observacion:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+    UsuarioAdminPatchRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        correoInstitucional:
+          type: string
+          format: email
+        mfaHabilitado:
+          type: boolean
+        estadoCuenta:
+          type: string
+          enum:
+            - ACTIVA
+            - BLOQUEADA
+            - SUSPENDIDA
+        observacion:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+    DesempenoPatchRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        estado:
+          type: string
+          enum:
+            - BORRADOR
+            - EN_REVISION
+            - CONSOLIDADO
+            - CERRADO
+        calificacionGlobal:
+          type: number
+          minimum: 1
+          maximum: 10
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        observacion:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+    PifaSeguimientoPatchRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        porcentajeAvance:
+          type: number
+          minimum: 0
+          maximum: 100
+        estado:
+          type: string
+          enum:
+            - EN_EJECUCION
+            - CUMPLIDO
+            - CON_CORRECTIVOS
+        evidenciaUri:
+          type:
+            - string
+            - "null"
+          format: uri
+        observacion:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+    SituacionAdministrativaPatchRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        fechaFinPrevista:
+          type:
+            - string
+            - "null"
+          format: date
+        fechaFinReal:
+          type:
+            - string
+            - "null"
+          format: date
+        estado:
+          type: string
+          enum:
+            - SOLICITADO
+            - APROBADO
+            - CULMINADO
+            - REVOCADO
+        observacion:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+    TutoriaSustitucionPatchRequest:
+      type: object
+      required:
+        - idPersonaTutorNuevo
+        - motivo
+      additionalProperties: false
+      properties:
+        idPersonaTutorNuevo:
+          type: string
+          format: uuid
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        observacion:
+          type:
+            - string
+            - "null"
           maxLength: 500
   securitySchemes:
     bearerAuth:
@@ -1814,6 +1991,12 @@ components:
       schema:
         type: string
         minLength: 1
+    ContentDispositionInline:
+      description: Disposición en línea para visualización segura de documento PDF
+      required: true
+      schema:
+        type: string
+        const: inline
   parameters:
     IfMatchHeader:
       name: If-Match
@@ -1830,8 +2013,7 @@ components:
       description: Clave única de idempotencia generada por el cliente para reintentos seguros
       schema:
         type: string
-        minLength: 8
-        maxLength: 128
+        format: uuid
     CursorQueryParam:
       name: cursor
       in: query
@@ -1850,6 +2032,14 @@ components:
         minimum: 1
         maximum: 100
         default: 20
+    IfNoneMatchHeader:
+      name: If-None-Match
+      in: header
+      required: false
+      description: ETag previamente recibido para validación condicional (retorna 304 si no hubo cambios)
+      schema:
+        type: string
+        minLength: 1
 info:
   license:
     name: UNEG SIGMA Institutional License
@@ -3549,7 +3739,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/ColeccionNormativaPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
   /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion:
@@ -3685,6 +3875,10 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
       summary: DELETE /api/v1/admin/dias-no-habiles/{diaNoHabilId}
       x-adr-refs:
         - ADR-0003
@@ -3693,6 +3887,8 @@ paths:
       x-phase: sprint0
       x-required-permission: calendario:configurar_plazos
       x-source-line: 463
+      parameters:
+        - $ref: "#/components/parameters/IfMatchHeader"
     parameters:
       - in: path
         name: diaNoHabilId
@@ -3710,6 +3906,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ColeccionPaginadaResponse"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3720,6 +3919,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/admin/parametros-institucionales
       x-adr-refs:
         - ADR-0003
@@ -3731,6 +3932,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CursorQueryParam"
         - $ref: "#/components/parameters/LimitQueryParam"
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     patch:
       operationId: patchAdminParametrosInstitucionales
       responses:
@@ -3767,9 +3969,10 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/ParametroInstitucionalPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
   /api/v1/admin/reglas-plazo:
     get:
       operationId: getAdminReglasPlazo
@@ -3941,6 +4144,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/admin/usuarios/{usuarioId}
       x-adr-refs:
         - ADR-0002
@@ -3949,6 +4154,8 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 451
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: usuarioId
@@ -3992,7 +4199,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/UsuarioAdminPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
   /api/v1/admin/usuarios/{usuarioId}/roles:
@@ -4092,6 +4299,10 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
       summary: DELETE /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}
       x-adr-refs:
         - ADR-0002
@@ -4100,6 +4311,8 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 457
+      parameters:
+        - $ref: "#/components/parameters/IfMatchHeader"
     parameters:
       - in: path
         name: usuarioId
@@ -5574,12 +5787,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/ascensos/{tramiteId}/veredicto
       x-normative-refs:
         - REG-RPA-ART-066
       x-phase: sprint0
       x-required-permission: ascenso:consultar_veredicto
       x-source-line: 276
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: tramiteId
@@ -5760,6 +5977,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/auxiliares/dedicacion
       x-adr-refs:
         - ADR-0003
@@ -5768,6 +5987,8 @@ paths:
       x-phase: sprint0
       x-required-permission: auxiliar:consultar_supervisor
       x-source-line: 236
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/auxiliares/mi-supervisor:
     get:
       operationId: getAuxiliaresMiSupervisor
@@ -6095,12 +6316,18 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
       summary: DELETE /api/v1/clasificadora/secretario
       x-normative-refs:
         - REG-RPA-ART-017
       x-phase: sprint0
       x-required-permission: clasificadora:gestionar_secretario
       x-source-line: 398
+      parameters:
+        - $ref: "#/components/parameters/IfMatchHeader"
     get:
       operationId: getClasificadoraSecretario
       responses:
@@ -6123,12 +6350,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/clasificadora/secretario
       x-normative-refs:
         - REG-RPA-ART-017
       x-phase: sprint0
       x-required-permission: clasificadora:gestionar_secretario
       x-source-line: 396
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     put:
       operationId: putClasificadoraSecretario
       responses:
@@ -6698,7 +6929,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/DesempenoPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
     get:
@@ -6724,12 +6955,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 231
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/desempeno/informes/{evaluacionId}/carga-academica:
     parameters:
       - in: path
@@ -6947,12 +7182,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 240
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre:
     parameters:
       - in: path
@@ -6995,9 +7234,10 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/DesempenoPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu:
     parameters:
       - in: path
@@ -7184,7 +7424,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/DesempenoPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
   /api/v1/desempeno/ponderaciones/{anio}:
@@ -7210,12 +7450,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/desempeno/ponderaciones/{anio}
       x-normative-refs:
         - REG-RPA-ART-084
       x-phase: sprint0
       x-required-permission: desempeno:conocer_ponderar
       x-source-line: 237
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: anio
@@ -7321,6 +7565,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/disciplina/domicilios/{personaId}
       x-normative-refs:
         - REG-RPA-ART-182
@@ -7329,6 +7575,8 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:custodiar_domicilio_sancion
       x-source-line: 437
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: personaId
@@ -8566,6 +8814,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}
       x-adr-refs:
         - ADR-0003
@@ -8574,6 +8824,8 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:consultar_propio
       x-source-line: 199
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: funcionAdministrativaId
@@ -8729,6 +8981,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ColeccionPaginadaResponse"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -8739,6 +8994,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/escalafon/mi-expediente
       x-normative-refs:
         - REG-RPA-ART-053
@@ -8749,6 +9006,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CursorQueryParam"
         - $ref: "#/components/parameters/LimitQueryParam"
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/escalafon/mi-expediente/evaluaciones-elegibilidad:
     post:
       operationId: postEscalafonMiExpedienteEvaluacionesElegibilidad
@@ -8822,7 +9080,7 @@ paths:
     post:
       operationId: postEscalafonReincorporaciones
       responses:
-        "201": &id011
+        "201": &id020
           description: Operación exitosa
           content:
             application/json:
@@ -8831,15 +9089,15 @@ paths:
           headers:
             Location:
               $ref: "#/components/headers/Location"
-        "400": &id012
+        "400": &id021
           $ref: "#/components/responses/ProblemError"
-        "401": &id013
+        "401": &id022
           $ref: "#/components/responses/ProblemError"
-        "403": &id014
+        "403": &id023
           $ref: "#/components/responses/ProblemError"
-        "409": &id015
+        "409": &id024
           $ref: "#/components/responses/ProblemError"
-        "422": &id016
+        "422": &id025
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/escalafon/reincorporaciones
       x-normative-refs:
@@ -10171,6 +10429,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/inscripciones-oposicion/{inscripcionId}/veredicto
       x-normative-refs:
         - REG-ICO-NOR-022
@@ -10181,6 +10441,8 @@ paths:
       x-source-line: 325
       x-decision-refs:
         - DEC-05
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: inscripcionId
@@ -10307,6 +10569,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/jurados/ascenso/{juradoId}
       x-normative-refs:
         - REG-RPA-ART-057
@@ -10314,6 +10578,8 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 357
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: juradoId
@@ -10723,6 +10989,8 @@ paths:
               $ref: "#/components/headers/XContentSha256"
             Cache-Control:
               $ref: "#/components/headers/CacheControlNoStore"
+            Content-Disposition:
+              $ref: "#/components/headers/ContentDispositionInline"
           content:
             application/pdf:
               schema:
@@ -10896,6 +11164,7 @@ paths:
               $ref: "#/components/schemas/VotoSalvadoPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
   /api/v1/jurados/oposicion/{juradoId}:
     get:
       operationId: getJuradosOposicionJuradoid
@@ -10919,6 +11188,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/jurados/oposicion/{juradoId}
       x-normative-refs:
         - REG-RPA-ART-041
@@ -10928,6 +11199,8 @@ paths:
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
       x-authorization-condition: miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en juradoId con regimen = 'OPOSICION_RCO'
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: juradoId
@@ -11368,6 +11641,8 @@ paths:
               $ref: "#/components/headers/XContentSha256"
             Cache-Control:
               $ref: "#/components/headers/CacheControlNoStore"
+            Content-Disposition:
+              $ref: "#/components/headers/ContentDispositionInline"
           content:
             application/pdf:
               schema:
@@ -11560,16 +11835,17 @@ paths:
       x-authorization-condition: miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en juradoId con regimen = 'OPOSICION_RCO'
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
   /api/v1/oposicion/inscripciones/postulacion-auxiliar:
     post:
       operationId: postOposicionInscripcionesPostulacionAuxiliar
       responses:
-        "201": *id011
-        "400": *id012
-        "401": *id013
-        "403": *id014
-        "409": *id015
-        "422": *id016
+        "201": *id020
+        "400": *id021
+        "401": *id022
+        "403": *id023
+        "409": *id024
+        "422": *id025
       summary: POST /api/v1/oposicion/inscripciones/postulacion-auxiliar
       x-normative-refs:
         - REG-RPA-ART-081
@@ -12568,7 +12844,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/PifaSeguimientoPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
   /api/v1/reglamento/casos-no-previstos:
@@ -12581,6 +12857,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ColeccionPaginadaResponse"
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -12591,6 +12870,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/reglamento/casos-no-previstos
       x-normative-refs:
         - REG-RCO-ART-026
@@ -12601,6 +12882,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CursorQueryParam"
         - $ref: "#/components/parameters/LimitQueryParam"
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     post:
       operationId: postReglamentoCasosNoPrevistos
       responses:
@@ -12763,6 +13045,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       summary: GET /api/v1/situaciones-administrativas/{situacionId}
       x-adr-refs:
         - ADR-0003
@@ -12771,6 +13055,8 @@ paths:
       x-phase: sprint0
       x-required-permission: antiguedad:mantener_situaciones
       x-source-line: 440
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
     parameters:
       - in: path
         name: situacionId
@@ -12814,7 +13100,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/SituacionAdministrativaPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
   /api/v1/tableros/ascensos-plazos:
@@ -13066,9 +13352,10 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/MergePatchGenericRequest"
+              $ref: "#/components/schemas/TutoriaSustitucionPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
   /api/v1/auth/login:
     post:
       operationId: postAuthLogin
@@ -13160,6 +13447,10 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
       x-phase: sprint0
       x-source-line: 151
       x-normative-refs:
@@ -13172,6 +13463,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AuthMfaConfirmacionRequest"
+      parameters:
+        - $ref: "#/components/parameters/IfMatchHeader"
   /api/v1/auth/refresh:
     post:
       operationId: postAuthRefresh
@@ -13298,12 +13591,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 156
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0002
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/auth/contexto:
     patch:
       operationId: patchAuthContexto
@@ -13486,12 +13783,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 169
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/tramites/{tramiteId}:
     parameters:
       - in: path
@@ -13523,12 +13824,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 171
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/tramites/{tramiteId}/recaudos:
     parameters:
       - in: path
@@ -13591,6 +13896,8 @@ paths:
               $ref: "#/components/headers/XContentSha256"
             Cache-Control:
               $ref: "#/components/headers/CacheControlNoStore"
+            Content-Disposition:
+              $ref: "#/components/headers/ContentDispositionInline"
           content:
             application/pdf:
               schema:
@@ -13795,12 +14102,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 193
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/escalafon/traslados/{actoAdministrativoId}:
     parameters:
       - in: path
@@ -13832,12 +14143,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 203
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/tutorias/{tutoriaId}:
     parameters:
       - in: path
@@ -13869,12 +14184,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 219
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/planes-formacion/{planId}:
     parameters:
       - in: path
@@ -13906,12 +14225,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 225
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/desempeno/observaciones:
     get:
       operationId: getDesempenoObservaciones
@@ -14003,12 +14326,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 247
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/ascensos/{tramiteId}:
     parameters:
       - in: path
@@ -14040,12 +14367,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 257
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/oposiciones/{concursoId}:
     parameters:
       - in: path
@@ -14077,12 +14408,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 295
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/inscripciones-oposicion/{inscripcionId}:
     parameters:
       - in: path
@@ -14114,12 +14449,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 316
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/jurados:
     get:
       operationId: getJurados
@@ -14181,12 +14520,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 394
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
   /api/v1/disciplina/expedientes:
     get:
       operationId: getDisciplinaExpedientes
@@ -14248,12 +14591,16 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "304":
+          $ref: "#/components/responses/NotModified"
       x-phase: sprint0
       x-source-line: 418
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-adr-refs:
         - ADR-0003
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatchHeader"
 security:
   - bearerAuth: []
 servers:
