@@ -15,5 +15,5 @@
 
 ## Fase 4 — Iteración Dual de Convergencia y Recertificación
 
-- [ ] 4.1 Ejecutar olas iterativas del enjambre dual (Familia A `Nemotron` + Familia B `Gemini Helium`) sobre `canonical/*` frente a los PDFs oficiales, remediando en PRs acotados cualquier hallazgo técnico verdadero confirmado hasta alcanzar `0` hallazgos `P0`/`P1`/`P2` reales pendientes.
-- [ ] 4.2 Cerrar los hallazgos del enjambre en `audit/findings-ledger.yaml`, actualizar `docs/certification/CERT-SPEC-MANIFEST.sha256`, `audit/runs-manifest.sha256` y `docs/certification/technical-certification-report.md` para emitir `CERT-SPEC v1.3.0` con evidencia firmada y todos los checks de CI en verde.
+- [x] 4.1 Ejecutar olas iterativas del enjambre dual (Familia A `Nemotron` + Familia B `Gemini Helium`) sobre `canonical/*` frente a los PDFs oficiales, remediando en PRs acotados cualquier hallazgo técnico verdadero confirmado hasta alcanzar `0` hallazgos `P0`/`P1`/`P2` reales pendientes.
+- [x] 4.2 Cerrar los hallazgos del enjambre en `audit/findings-ledger.yaml`, actualizar `docs/certification/CERT-SPEC-MANIFEST.sha256`, `audit/runs-manifest.sha256` y `docs/certification/technical-certification-report.md` para emitir `CERT-SPEC v1.3.0` con evidencia firmada y todos los checks de CI en verde.
