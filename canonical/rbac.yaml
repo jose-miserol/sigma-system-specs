@@ -409,6 +409,7 @@ grants:
       - 431
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
   - permission: hitl:responder_intervencion
     role: ROLE_CONSEJO_ACADEMICO
@@ -720,6 +721,8 @@ grants:
       - 619
     normative_refs:
       - REG-RPA-ART-179
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
   - permission: ascenso:recibir_jefatura_area
     role: ROLE_JEFE_AREA
     source_refs:
@@ -1410,6 +1413,7 @@ grants:
       - 173
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
   - permission: ingreso:solicitar_revocatoria
     role: ROLE_PROFESOR_ORDINARIO
@@ -2389,6 +2393,8 @@ permissions:
   - id: disciplina:sustanciar_sumario
     normative_refs:
       - REG-RPA-ART-179
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2397,6 +2403,7 @@ permissions:
   - id: escalafon:aprobar_traslado
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
     operational_extension: false
     phase: sprint0
@@ -2432,6 +2439,7 @@ permissions:
   - id: escalafon:solicitar_traslado
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
     operational_extension: false
     phase: sprint0
@@ -3357,6 +3365,7 @@ roles:
       - REG-RPA-ART-018
       - REG-RPA-ART-030
       - REG-RPA-ART-033
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-039
       - REG-RPA-ART-045
@@ -3658,6 +3667,7 @@ roles:
       - REG-RPA-ART-011
       - REG-RPA-ART-012
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-037
       - REG-RPA-ART-038
@@ -3875,6 +3885,8 @@ roles:
       - REG-RPA-ART-183
       - REG-RPA-ART-184
       - REG-RPA-ART-185
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
   - id: ROLE_CONSULTORIA_JURIDICA
     phase: sprint0
     source_refs:

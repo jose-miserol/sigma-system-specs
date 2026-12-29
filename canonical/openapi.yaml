@@ -3043,7 +3043,7 @@ paths:
         - OPERATIONAL_EXTENSION
       x-phase: sprint0
       x-required-permission: auxiliar:consultar_supervisor
-      x-source-line: 0
+      x-source-line: 236
   /api/v1/auxiliares/mi-supervisor:
     get:
       operationId: getAuxiliaresMiSupervisor
@@ -3453,7 +3453,7 @@ paths:
         - OPERATIONAL_EXTENSION
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
-      x-source-line: 0
+      x-source-line: 302
   /api/v1/contratos/necesidad-impostergable:
     post:
       operationId: postContratosNecesidadImpostergable
@@ -3477,7 +3477,7 @@ paths:
         - OPERATIONAL_EXTENSION
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
-      x-source-line: 0
+      x-source-line: 302
   /api/v1/contratos/{contratoAcademicoId}/consideracion-ca:
     parameters:
       - in: path
@@ -3652,7 +3652,7 @@ paths:
         - OPERATIONAL_EXTENSION
       x-phase: sprint0
       x-required-permission: desempeno:elaborar_informe
-      x-source-line: 0
+      x-source-line: 356
   /api/v1/desempeno/informes/{evaluacionId}/cofirma:
     parameters:
       - in: path
@@ -4272,10 +4272,11 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/notificaciones-cartel
       x-normative-refs:
-        - REG-RPA-ART-179
+        - REG-RPA-ART-192
+        - REG-RPA-ART-193
       x-phase: sprint0
-      x-required-permission: disciplina:custodiar_domicilio_sancion
-      x-source-line: 0
+      x-required-permission: disciplina:sustanciar_sumario
+      x-source-line: 420
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/observaciones-juridicas:
     parameters:
       - in: path
@@ -4962,6 +4963,57 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:consultar_general
       x-source-line: 187
+  /api/v1/escalafon/reincorporaciones:
+    post:
+      operationId: postEscalafonReincorporaciones
+      responses:
+        "201": &id001
+          description: Operación exitosa
+        "400": &id002
+          $ref: "#/components/responses/ProblemError"
+        "401": &id003
+          $ref: "#/components/responses/ProblemError"
+        "403": &id004
+          $ref: "#/components/responses/ProblemError"
+        "409": &id005
+          $ref: "#/components/responses/ProblemError"
+        "422": &id006
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/escalafon/reincorporaciones
+      x-normative-refs:
+        - REG-RPA-ART-034
+      x-phase: sprint0
+      x-required-permission: escalafon:solicitar_traslado
+      x-source-line: 204
+  /api/v1/escalafon/reincorporaciones/{tramiteId}/resolucion:
+    parameters:
+      - in: path
+        name: tramiteId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+    post:
+      operationId: postEscalafonReincorporacionesTramiteidResolucion
+      responses:
+        "200":
+          description: Operación exitosa
+        "400":
+          $ref: "#/components/responses/ProblemError"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+        "422":
+          $ref: "#/components/responses/ProblemError"
+      summary: POST /api/v1/escalafon/reincorporaciones/{tramiteId}/resolucion
+      x-normative-refs:
+        - REG-RPA-ART-034
+      x-phase: sprint0
+      x-required-permission: escalafon:aprobar_traslado
+      x-source-line: 205
   /api/v1/escalafon/traslados:
     post:
       operationId: postEscalafonTraslados
@@ -6630,6 +6682,22 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:salvar_voto
       x-source-line: 386
+  /api/v1/oposicion/inscripciones/postulacion-auxiliar:
+    post:
+      operationId: postOposicionInscripcionesPostulacionAuxiliar
+      responses:
+        "201": *id001
+        "400": *id002
+        "401": *id003
+        "403": *id004
+        "409": *id005
+        "422": *id006
+      summary: POST /api/v1/oposicion/inscripciones/postulacion-auxiliar
+      x-normative-refs:
+        - REG-RPA-ART-081
+      x-phase: sprint0
+      x-required-permission: oposicion:postular_auxiliar
+      x-source-line: 236
   /api/v1/oposiciones:
     post:
       operationId: postOposiciones
@@ -7319,7 +7387,7 @@ paths:
         - OPERATIONAL_EXTENSION
       x-phase: sprint0
       x-required-permission: dedicacion:solicitar_cambio
-      x-source-line: 0
+      x-source-line: 388
   /api/v1/situaciones-administrativas/{situacionId}:
     get:
       operationId: getSituacionesAdministrativasSituacionid

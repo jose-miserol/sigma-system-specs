@@ -275,9 +275,7 @@ stories:
     source_refs:
       - 615
     story_id: HU-ASC-17
-    title:
-      Nuevo trabajo tras primer rechazo (`<= 6 meses`), ratificación/cambio de jurado y falta grave por segundo
-      rechazo
+    title: Nuevo trabajo tras primer rechazo (`<= 6 meses`), ratificación/cambio de jurado y falta grave por segundo rechazo
   - epic_id: EP-ASC-06
     normative_refs:
       - REG-RPA-ART-070
@@ -319,9 +317,7 @@ stories:
     source_refs:
       - 755
     story_id: HU-OPO-02
-    title:
-      Validación de postgrado (`20 UC >= 8,00` + Metodología) y parámetro institucional de exoneración (derogada en
-      2013)
+    title: Validación de postgrado (`20 UC >= 8,00` + Metodología) y parámetro institucional de exoneración (derogada en 2013)
   - epic_id: EP-OPO-01
     normative_refs:
       - REG-ICO-NOR-010
@@ -576,6 +572,7 @@ stories:
     normative_refs:
       - REG-ICO-NOR-005
       - REG-RCO-ART-005
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-073
       - REG-RPA-ART-081
@@ -584,9 +581,7 @@ stories:
     source_refs:
       - 1100
     story_id: HU-OPO-19
-    title:
-      Traslado o prestación simultánea desde otra Universidad Nacional, reincorporación, mención honorífica y
-      clasificación de libres
+    title: Traslado o prestación simultánea desde otra Universidad Nacional, reincorporación, mención honorífica y clasificación de libres
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-RPA-ART-080
@@ -666,7 +661,8 @@ stories:
     title: Propuesta inicial de contratación por necesidad impostergable y autorización de asesores académicos
   - epic_id: EP-OPO-07
     normative_refs:
-      - REG-RPA-ART-179
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
     phase: sprint0
     source_refs:
       - 192

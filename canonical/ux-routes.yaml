@@ -283,6 +283,7 @@ routes:
       - postInscripcionesOposicionInscripcionidTrabajos
       - postInscripcionesOposicionInscripcionidVerificacionArea
       - postInscripcionesOposicionInscripcionidVerificacionDeposito
+      - postOposicionInscripcionesPostulacionAuxiliar
       - putClasificadoraSecretario
     phase: sprint0
     required_permissions:
@@ -305,6 +306,7 @@ routes:
       - oposicion:depositar_ejemplares
       - oposicion:elevar_cu
       - oposicion:inscribirse
+      - oposicion:postular_auxiliar
       - oposicion:presentar_clasificadora
       - oposicion:recibir_acta_deposito
       - oposicion:recibir_impugnacion
@@ -690,16 +692,21 @@ routes:
   - normative_refs:
       - REG-ICO-NOR-005
       - REG-RCO-ART-005
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-073
       - REG-RPA-ART-081
       - REG-RPA-ART-093
     operation_ids:
+      - postEscalafonReincorporaciones
+      - postEscalafonReincorporacionesTramiteidResolucion
       - postIngresosActosActoadministrativoidRevocatoria
       - postIngresosActosActoadministrativoidRevocatoriaResolucion
       - postIngresosActosActoadministrativoidRevocatoriaSustanciacion
     phase: sprint0
     required_permissions:
+      - escalafon:aprobar_traslado
+      - escalafon:solicitar_traslado
       - ingreso:procesar_revocatoria
       - ingreso:revocar_nombramiento
       - ingreso:solicitar_revocatoria
@@ -766,6 +773,18 @@ routes:
     story_ids:
       - HU-TR-01
     title: Administración RBAC, plazos, reglamento, HITL y auditoría
+  - adr_refs:
+      - ADR-0002
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    operation_ids:
+      - postAuthMfaVerificacion
+    phase: sprint0
+    required_permissions: []
+    route: /auth
+    story_ids:
+      - HU-TR-01
+    title: Autenticación y verificación MFA
 schema_version: "1.0"
 source:
   path: docs/normativa/baseline/sigma-ux-api.md

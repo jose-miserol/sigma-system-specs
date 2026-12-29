@@ -10,7 +10,7 @@
 
 ## Fase 3 — Flujos Sprint 0 y Contratos OpenAPI 3.1.0 Tipados
 
-- [ ] 3.1 Corregir la trazabilidad y autorización de notificaciones disciplinarias y carteles (`RPA Arts. 192–193`) en `canonical/openapi.yaml`, `canonical/stories.yaml` (`HU-OPO-20E`) y `canonical/rule-matrix.yaml`, incorporar el flujo de reincorporación (`REG-RPA-ART-034`), conectar el permiso huérfano `oposicion:postular_auxiliar` (`REG-RPA-ART-081`), mapear `postAuthMfaVerificacion` en `canonical/ux-routes.yaml`, subsanar los seis `x-source-line: 0` y resincronizar `canonical/traceability.yaml` y `docs/generated/`.
+- [x] 3.1 Corregir la trazabilidad y autorización de notificaciones disciplinarias y carteles (`RPA Arts. 192–193`) en `canonical/openapi.yaml`, `canonical/stories.yaml` (`HU-OPO-20E`) y `canonical/rule-matrix.yaml`, incorporar el flujo de reincorporación (`REG-RPA-ART-034`), conectar el permiso huérfano `oposicion:postular_auxiliar` (`REG-RPA-ART-081`), mapear `postAuthMfaVerificacion` en `canonical/ux-routes.yaml`, subsanar los seis `x-source-line: 0` y resincronizar `canonical/traceability.yaml` y `docs/generated/`.
 - [ ] 3.2 Tipificar `components.schemas`, `requestBody` para las `166` operaciones de escritura de Sprint 0 y esquemas de respuesta `2xx` para las `207` operaciones activas de Sprint 0 en `canonical/openapi.yaml`, validando `0` errores y `0` advertencias en Redocly CLI, paridad con `check_rule_matrix` y pruebas de contrato.
 
 ## Fase 4 — Iteración Dual de Convergencia y Recertificación

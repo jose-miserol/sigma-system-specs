@@ -2333,18 +2333,24 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
+    openapi_operations:
+      - postEscalafonReincorporaciones
+      - postEscalafonReincorporacionesTramiteidResolucion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Los miembros del personal académico ordinario que se hayan separado de la Universidad Nacional Experimental de Guayana por renuncia o traslado a otras universid"
-    rbac_permissions: []
+    rbac_permissions:
+      - escalafon:aprobar_traslado
+      - escalafon:solicitar_traslado
     rule_id: REG-RPA-ART-034
     stories:
       - HU-OPO-07
       - HU-OPO-18
+      - HU-OPO-19
     tables:
       - academico_ordinario
       - historial_categoria
       - personal_academico
     ux_routes:
+      - /ingresos
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -3653,6 +3659,7 @@ rules:
       - INSC-T04
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
+      - postOposicionInscripcionesPostulacionAuxiliar
       - postOposicionesConcursoidInscripciones
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Auxiliares Académicos de la Universidad Nacional Experimental de Guayana, podrán optar al cambio de su condición académica por la vía del Concurso de Oposic"
     rbac_permissions:
@@ -5250,7 +5257,6 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
       - postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
       - postDisciplinaExpedientesFaltadisciplinariaidInstructor
-      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
       - postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
       - postDisciplinaExpedientesFaltadisciplinariaidReconsideracion
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
@@ -5269,7 +5275,6 @@ rules:
     rule_id: REG-RPA-ART-179
     stories:
       - HU-OPO-20B
-      - HU-OPO-20E
     tables:
       - falta_disciplinaria
       - instancia
@@ -5545,11 +5550,14 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - getDisciplinaDomiciliosPersonaid
+      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La notificación deberá practicarse personalmente mediante comunicación escrita que será entregada en cualquiera de los siguientes lugares: 1. Las instalaciones "
     rbac_permissions:
       - disciplina:custodiar_domicilio_sancion
+      - disciplina:sustanciar_sumario
     rule_id: REG-RPA-ART-192
-    stories: []
+    stories:
+      - HU-OPO-20E
     tables:
       - notificacion
       - persona_direccion
@@ -5563,11 +5571,14 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - getDisciplinaDomiciliosPersonaid
+      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Todas las notificaciones que sea necesario practicar en aplicación de estas normas deberán ser ejecutadas conforme al procedimiento establecido en el anterior a"
     rbac_permissions:
       - disciplina:custodiar_domicilio_sancion
+      - disciplina:sustanciar_sumario
     rule_id: REG-RPA-ART-193
-    stories: []
+    stories:
+      - HU-OPO-20E
     tables:
       - notificacion
       - persona_direccion
