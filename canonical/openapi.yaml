@@ -9,6 +9,431 @@ components:
             $ref: "#/components/schemas/ProblemDetails"
       description: Error canónico RFC 9457 (application/problem+json)
   schemas:
+    AdminConfiguracionRequest:
+      type: object
+      required:
+        - motivo
+      properties:
+        idUsuario:
+          type: string
+          format: uuid
+        idRolSistema:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        hashSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        motivo:
+          type: string
+          minLength: 3
+    AscensoSolicitudRequest:
+      type: object
+      required:
+        - idAcademicoOrdinario
+        - idReglaAscenso
+        - idAreaConocimiento
+      properties:
+        idAcademicoOrdinario:
+          type: string
+          format: uuid
+        idReglaAscenso:
+          type: string
+          format: uuid
+        idAreaConocimiento:
+          type: string
+          format: uuid
+        observacion:
+          type: string
+          maxLength: 500
+    AuthMfaRequest:
+      type: object
+      required:
+        - codigoTotp
+      properties:
+        codigoTotp:
+          type: string
+          pattern: ^[0-9]{6}$
+        sesionJti:
+          type: string
+          minLength: 1
+    AuthMfaResponse:
+      type: object
+      required:
+        - verificado
+        - sesionId
+        - expiraEn
+      properties:
+        verificado:
+          type: boolean
+        sesionId:
+          type: string
+          format: uuid
+        expiraEn:
+          type: string
+          format: date-time
+    AuxiliarPostulacionRequest:
+      type: object
+      required:
+        - idTramiteConcurso
+        - idPersonaAuxiliar
+        - aniosAntiguedad
+      properties:
+        idTramiteConcurso:
+          type: string
+          format: uuid
+        idPersonaAuxiliar:
+          type: string
+          format: uuid
+        aniosAntiguedad:
+          type: number
+          minimum: 6
+        uriRecaudos:
+          type: array
+          items:
+            type: string
+            format: uri
+    CargaAcademicaRequest:
+      type: object
+      required:
+        - horasCargaSemanal
+      properties:
+        horasCargaSemanal:
+          type: number
+          minimum: 0
+          maximum: 40
+        observacion:
+          type: string
+          maxLength: 500
+    ColeccionPaginadaResponse:
+      type: object
+      required:
+        - items
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecursoDetalleResponse"
+        total:
+          type: integer
+          minimum: 0
+    ContratoAcademicoRequest:
+      type: object
+      required:
+        - idPersona
+        - idAreaConocimiento
+        - fechaInicio
+        - fechaFin
+      properties:
+        idPersona:
+          type: string
+          format: uuid
+        idAreaConocimiento:
+          type: string
+          format: uuid
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+        montoRemuneracion:
+          type: number
+          minimum: 0
+        causalNecesidadImpostergable:
+          type: string
+    DepositoTrabajoMeritoRequest:
+      type: object
+      required:
+        - idInstanciaReceptora
+        - ejemplaresImpresos
+        - copiaDigital
+        - uriConstancia
+      properties:
+        idInstanciaReceptora:
+          type: string
+          format: uuid
+        ejemplaresImpresos:
+          type: integer
+          minimum: 1
+        copiaDigital:
+          type: boolean
+          const: true
+        uriConstancia:
+          type: string
+          format: uri
+    DesempenoEvaluacionRequest:
+      type: object
+      required:
+        - periodoAcademico
+        - calificacionGlobal
+      properties:
+        periodoAcademico:
+          type: string
+          minLength: 4
+        calificacionGlobal:
+          type: number
+          minimum: 1
+          maximum: 10
+        horasCargaSemanal:
+          type: number
+          minimum: 0
+          maximum: 40
+        observaciones:
+          type: string
+          maxLength: 1000
+    DisciplinaAperturaRequest:
+      type: object
+      required:
+        - idPersona
+        - gravedad
+        - fechaConocimiento
+        - descripcion
+      properties:
+        idPersona:
+          type: string
+          format: uuid
+        gravedad:
+          type: string
+          enum:
+            - LEVE
+            - GRAVE
+            - MUY_GRAVE
+        fechaConocimiento:
+          type: string
+          format: date
+        fechaAcuerdoApertura:
+          type: string
+          format: date
+        contraPatrimonioNacional:
+          type: boolean
+        descripcion:
+          type: string
+          minLength: 10
+    DisciplinaNotificacionCartelRequest:
+      type: object
+      required:
+        - modalidad
+        - fechaEmision
+      properties:
+        modalidad:
+          type: string
+          enum:
+            - BOLETA_PERSONAL
+            - DOMICILIO_FAMILIAR
+            - CARTEL_UNEG
+        numeroCartel:
+          type: integer
+          minimum: 1
+          maximum: 3
+        fechaEmision:
+          type: string
+          format: date
+        receptorIdentificacion:
+          type: string
+          maxLength: 120
+        uriConstancia:
+          type: string
+          format: uri
+    DisciplinaSancionRequest:
+      type: object
+      required:
+        - tipoSancion
+        - fechaInicio
+        - fundamentacion
+      properties:
+        tipoSancion:
+          type: string
+          minLength: 1
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+        circunstanciasAtenuantesAgravantes:
+          type: string
+        notificadaOtrasIes:
+          type: boolean
+        fundamentacion:
+          type: string
+          minLength: 10
+    InstitucionalActoDecisionRequest:
+      type: object
+      required:
+        - decision
+        - fundamentacion
+      properties:
+        decision:
+          type: string
+          minLength: 1
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        fundamentacion:
+          type: string
+          minLength: 5
+        hitlConfirmado:
+          type: boolean
+    JuradoDesignacionRequest:
+      type: object
+      required:
+        - idActoDesignacion
+        - regimen
+        - miembros
+      properties:
+        idActoDesignacion:
+          type: string
+          format: uuid
+        regimen:
+          type: string
+          enum:
+            - ASCENSO_RPA
+            - OPOSICION_RCO
+        miembros:
+          type: array
+          minItems: 3
+          items:
+            type: object
+            required:
+              - idPersona
+              - tipo
+              - origenDesignacion
+            properties:
+              idPersona:
+                type: string
+                format: uuid
+              tipo:
+                type: string
+                enum:
+                  - PRINCIPAL
+                  - SUPLENTE
+              origenDesignacion:
+                type: string
+                enum:
+                  - CA_DESDE_PROPUESTA_CAD
+                  - CA_DESDE_TERNA_ASPIRANTE
+                  - TUTOR_NATO_OPOSICION
+              esPresidente:
+                type: boolean
+    JuradoRecusacionRequest:
+      type: object
+      required:
+        - idPersonaRelacionada
+        - causal
+        - motivo
+      properties:
+        idPersonaRelacionada:
+          type: string
+          format: uuid
+        causal:
+          type: string
+          minLength: 1
+        gradoParentesco:
+          type: integer
+          minimum: 1
+          maximum: 4
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+    OposicionConvocatoriaRequest:
+      type: object
+      required:
+        - idAreaConocimiento
+        - idCategoriaConvocada
+        - idDedicacionOfertada
+        - anio
+        - numeroCargos
+        - justificacionNecesidad
+      properties:
+        idAreaConocimiento:
+          type: string
+          format: uuid
+        idCategoriaConvocada:
+          type: string
+          format: uuid
+        idDedicacionOfertada:
+          type: string
+          format: uuid
+        anio:
+          type: integer
+          minimum: 2020
+        numeroCargos:
+          type: integer
+          minimum: 1
+        justificacionNecesidad:
+          type: string
+          minLength: 10
+        disponibilidadPresupuestaria:
+          type: boolean
+    OposicionInscripcionRequest:
+      type: object
+      required:
+        - idTramiteConcurso
+        - idAcademicoEspecial
+      properties:
+        idTramiteConcurso:
+          type: string
+          format: uuid
+        idAcademicoEspecial:
+          type: string
+          format: uuid
+        recaudosUri:
+          type: array
+          items:
+            type: string
+            format: uri
+        observacion:
+          type: string
+          maxLength: 500
+    PermisoLaborExternaRequest:
+      type: object
+      required:
+        - fechaInicio
+        - fechaFinPrevista
+        - horasSemanalesExternas
+        - finalidad
+      properties:
+        fechaInicio:
+          type: string
+          format: date
+        fechaFinPrevista:
+          type: string
+          format: date
+        horasSemanalesExternas:
+          type: integer
+          minimum: 0
+          maximum: 40
+        finalidad:
+          type: string
+          minLength: 5
+          maxLength: 300
+        aprobadaConsejoUniversitario:
+          type: boolean
+    PifaTutoriaRequest:
+      type: object
+      required:
+        - idPersonaTutorado
+      properties:
+        idPersonaTutorado:
+          type: string
+          format: uuid
+        idPersonaTutor:
+          type: string
+          format: uuid
+        mesesCompromisoServicio:
+          type: integer
+          minimum: 0
+        requiereResarcimiento:
+          type: boolean
+        medidasFacilitacion:
+          type: string
+        observacion:
+          type: string
+          maxLength: 500
     ProblemDetails:
       properties:
         detail:
@@ -48,6 +473,166 @@ components:
         - errorCode
         - requestId
       type: object
+    RecursoDetalleResponse:
+      type: object
+      required:
+        - id
+        - estado
+        - actualizadoEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+        resumen:
+          type: string
+        actualizadoEn:
+          type: string
+          format: date-time
+    TrabajoMeritoRequest:
+      type: object
+      required:
+        - titulo
+        - resumen
+        - modalidad
+        - hashSha256
+        - uriDocumento
+        - declaracionOriginalidad
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 400
+        resumen:
+          type: string
+          minLength: 10
+        modalidad:
+          type: string
+          minLength: 1
+        hashSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        uriDocumento:
+          type: string
+          format: uri
+        declaracionOriginalidad:
+          type: boolean
+          const: true
+        esReproduccionPublicacionPrevia:
+          type: boolean
+          const: false
+    TramiteOperationResponse:
+      type: object
+      required:
+        - id
+        - estado
+        - actualizadoEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        tipoTramite:
+          type: string
+        estado:
+          type: string
+        actoAdministrativoId:
+          type: string
+          format: uuid
+        actualizadoEn:
+          type: string
+          format: date-time
+    TrasladoReincorporacionRequest:
+      type: object
+      required:
+        - modalidadIngreso
+        - recaudosTrasladoCompletos
+      properties:
+        modalidadIngreso:
+          type: string
+          enum:
+            - TRASLADO
+            - REINCORPORACION
+            - PRESTACION_SIMULTANEA
+            - MENCION_HONORIFICA
+        idInstitucionProcedencia:
+          type: string
+          format: uuid
+        recaudosTrasladoCompletos:
+          type: boolean
+        recaudosUri:
+          type: array
+          items:
+            type: string
+            format: uri
+        motivo:
+          type: string
+          maxLength: 500
+    VeredictoEmisionRequest:
+      type: object
+      required:
+        - resultado
+        - numeroActa
+        - fechaActa
+        - uriActa
+      properties:
+        resultado:
+          type: string
+          enum:
+            - APROBADO
+            - RECHAZADO
+        numeroActa:
+          type: string
+          minLength: 1
+          maxLength: 30
+        fechaActa:
+          type: string
+          format: date
+        razonamiento:
+          type: string
+        articulosNormativosCitados:
+          type: string
+          maxLength: 200
+        uriActa:
+          type: string
+          format: uri
+    VeredictoResponse:
+      type: object
+      required:
+        - idVeredicto
+        - resultado
+        - numeroActa
+        - fechaActa
+      properties:
+        idVeredicto:
+          type: string
+          format: uuid
+        resultado:
+          type: string
+          enum:
+            - APROBADO
+            - RECHAZADO
+        numeroActa:
+          type: string
+        fechaActa:
+          type: string
+          format: date
+        articulosNormativosCitados:
+          type: string
+    VotoJuradoRequest:
+      type: object
+      required:
+        - sentido
+      properties:
+        sentido:
+          type: string
+          enum:
+            - APROBAR
+            - RECHAZAR
+        votoSalvado:
+          type: boolean
+        razonamientoVotoSalvado:
+          type: string
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT
@@ -1471,6 +2056,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1495,6 +2084,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1519,6 +2112,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1542,6 +2139,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1560,6 +2161,12 @@ paths:
       x-phase: sprint0
       x-required-permission: rag:gestionar_colecciones
       x-source-line: 465
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/colecciones-normativas/{coleccionId}:
     parameters:
       - in: path
@@ -1573,6 +2180,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1591,6 +2202,12 @@ paths:
       x-phase: sprint0
       x-required-permission: rag:gestionar_colecciones
       x-source-line: 467
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion:
     parameters:
       - in: path
@@ -1604,6 +2221,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1622,12 +2243,22 @@ paths:
       x-phase: sprint0
       x-required-permission: rag:aprobar_coleccion
       x-source-line: 466
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/dias-no-habiles:
     get:
       operationId: getAdminDiasNoHabiles
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1651,6 +2282,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1669,6 +2304,12 @@ paths:
       x-phase: sprint0
       x-required-permission: calendario:configurar_plazos
       x-source-line: 462
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/dias-no-habiles/{diaNoHabilId}:
     delete:
       operationId: deleteAdminDiasNoHabilesDianohabilid
@@ -1706,6 +2347,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1729,6 +2374,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1747,12 +2396,22 @@ paths:
       x-phase: sprint0
       x-required-permission: calendario:configurar_plazos
       x-source-line: 469
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/reglas-plazo:
     get:
       operationId: getAdminReglasPlazo
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1782,6 +2441,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1800,12 +2463,22 @@ paths:
       x-phase: sprint0
       x-required-permission: calendario:configurar_plazos
       x-source-line: 460
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/usuarios:
     get:
       operationId: getAdminUsuarios
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1829,6 +2502,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1847,12 +2524,22 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 452
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/usuarios/{usuarioId}:
     get:
       operationId: getAdminUsuariosUsuarioid
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1883,6 +2570,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1901,12 +2592,22 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 453
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/usuarios/{usuarioId}/roles:
     get:
       operationId: getAdminUsuariosUsuarioidRoles
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1937,6 +2638,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -1955,6 +2660,12 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 455
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidRolesUsuariorolid
@@ -2011,6 +2722,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2029,6 +2744,12 @@ paths:
       x-phase: sprint0
       x-required-permission: rbac:gestionar_usuarios_roles
       x-source-line: 456
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminConfiguracionRequest"
   /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
@@ -2072,6 +2793,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2093,12 +2818,22 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:iniciar_solicitud
       x-source-line: 259
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AscensoSolicitudRequest"
   /api/v1/ascensos/{tramiteId}/actas-ca:
     get:
       operationId: getAscensosTramiteidActasCa
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2137,6 +2872,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2155,6 +2894,12 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 278
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/acuerdo-cad:
     parameters:
       - in: path
@@ -2168,6 +2913,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2184,6 +2933,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:emitir_acuerdo
       x-source-line: 267
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/candidatos-jurado:
     parameters:
       - in: path
@@ -2197,6 +2952,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2214,6 +2973,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:proponer_candidatos
       x-source-line: 268
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/ascensos/{tramiteId}/cierre-excepcional:
     parameters:
       - in: path
@@ -2227,6 +2992,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2245,6 +3014,12 @@ paths:
       x-phase: sprint0
       x-required-permission: reglamento:resolver_no_previsto
       x-source-line: 281
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/consignacion:
     parameters:
       - in: path
@@ -2258,6 +3033,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2276,6 +3055,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:iniciar_solicitud
       x-source-line: 261
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrabajoMeritoRequest"
   /api/v1/ascensos/{tramiteId}/defensa/presentacion:
     parameters:
       - in: path
@@ -2289,6 +3074,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2307,6 +3096,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:defender_trabajo
       x-source-line: 274
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/demoras:
     parameters:
       - in: path
@@ -2320,6 +3115,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2336,6 +3135,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:reportar_demora_vra
       x-source-line: 275
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/depositos:
     parameters:
       - in: path
@@ -2349,6 +3154,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2365,6 +3174,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:registrar_depositos
       x-source-line: 282
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
   /api/v1/ascensos/{tramiteId}/depositos/{depositoTrabajoId}/validacion-upp:
     parameters:
       - in: path
@@ -2384,6 +3199,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2400,6 +3219,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recibir_deposito_upp
       x-source-line: 283
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
   /api/v1/ascensos/{tramiteId}/desistimiento:
     parameters:
       - in: path
@@ -2413,6 +3238,10 @@ paths:
       responses:
         "202":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2431,6 +3260,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:iniciar_solicitud
       x-source-line: 262
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/elevacion-cu:
     parameters:
       - in: path
@@ -2444,6 +3279,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2460,6 +3299,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recibir_acta_elevar_cu
       x-source-line: 285
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/impugnaciones:
     parameters:
       - in: path
@@ -2473,6 +3318,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2489,6 +3338,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:apelar_forma
       x-source-line: 279
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion:
     parameters:
       - in: path
@@ -2508,6 +3363,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2524,6 +3383,12 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:resolver_impugnacion
       x-source-line: 280
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeredictoEmisionRequest"
   /api/v1/ascensos/{tramiteId}/jurado:
     parameters:
       - in: path
@@ -2537,6 +3402,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2555,6 +3424,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:designar
       x-source-line: 270
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/ascensos/{tramiteId}/jurado/ratificacion-o-reemplazo:
     parameters:
       - in: path
@@ -2568,6 +3443,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2584,6 +3463,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:ratificar_o_reemplazar
       x-source-line: 271
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/ascensos/{tramiteId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -2597,6 +3482,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2613,6 +3502,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recusar_jurado
       x-source-line: 272
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoRecusacionRequest"
   /api/v1/ascensos/{tramiteId}/mejoras:
     parameters:
       - in: path
@@ -2626,6 +3521,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2644,6 +3543,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:cargar_mejoras
       x-source-line: 273
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrabajoMeritoRequest"
   /api/v1/ascensos/{tramiteId}/recaudos:
     parameters:
       - in: path
@@ -2657,6 +3562,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2674,6 +3583,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:iniciar_solicitud
       x-source-line: 260
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/recepcion-area:
     parameters:
       - in: path
@@ -2687,6 +3602,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2703,6 +3622,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recibir_jefatura_area
       x-source-line: 263
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/refrendo:
     parameters:
       - in: path
@@ -2716,6 +3641,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2732,6 +3661,12 @@ paths:
       x-phase: sprint0
       x-required-permission: academico:refrendar_resolucion
       x-source-line: 287
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/reintento-trabajo:
     parameters:
       - in: path
@@ -2745,6 +3680,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2761,6 +3700,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:consignar_nuevo_trabajo
       x-source-line: 265
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrabajoMeritoRequest"
   /api/v1/ascensos/{tramiteId}/sancion-cu:
     parameters:
       - in: path
@@ -2774,6 +3719,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2790,6 +3739,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:sancionar_cu
       x-source-line: 286
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/terna:
     parameters:
       - in: path
@@ -2803,6 +3758,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2820,6 +3779,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:proponer_terna
       x-source-line: 269
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/ascensos/{tramiteId}/trabajos:
     parameters:
       - in: path
@@ -2833,6 +3798,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2857,6 +3826,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:consignar_trabajo
       x-source-line: 264
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrabajoMeritoRequest"
   /api/v1/ascensos/{tramiteId}/trabajos/{trabajoId}/recepcion-departamento:
     parameters:
       - in: path
@@ -2876,6 +3851,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2894,12 +3873,22 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:recibir_trabajo
       x-source-line: 266
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrabajoMeritoRequest"
   /api/v1/ascensos/{tramiteId}/veredicto:
     get:
       operationId: getAscensosTramiteidVeredicto
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2936,6 +3925,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2952,12 +3945,22 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:verificar_depositos
       x-source-line: 284
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
   /api/v1/auth/mfa/verificacion:
     post:
       operationId: postAuthMfaVerificacion
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMfaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -2975,12 +3978,22 @@ paths:
         - OPERATIONAL_EXTENSION
       x-phase: sprint0
       x-source-line: 152
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthMfaRequest"
   /api/v1/auxiliares/actividades:
     get:
       operationId: getAuxiliaresActividades
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3003,6 +4016,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3020,12 +4037,22 @@ paths:
       x-phase: sprint0
       x-required-permission: auxiliar:registrar_actividades
       x-source-line: 190
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContratoAcademicoRequest"
   /api/v1/auxiliares/dedicacion:
     get:
       operationId: getAuxiliaresDedicacion
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3050,6 +4077,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3072,6 +4103,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3103,6 +4138,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3121,6 +4160,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:evaluar_recaudos
       x-source-line: 399
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu:
     parameters:
       - in: path
@@ -3134,6 +4179,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3152,6 +4201,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:recurrir_cu
       x-source-line: 401
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion:
     parameters:
       - in: path
@@ -3165,6 +4220,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3183,6 +4242,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:resolver_recurso
       x-source-line: 402
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/clasificadora/inscripciones/{inscripcionId}/ubicacion:
     parameters:
       - in: path
@@ -3196,6 +4261,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3219,6 +4288,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:ubicar_postveredicto
       x-source-line: 400
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/clasificadora/libres/{personaId}/clasificacion:
     parameters:
       - in: path
@@ -3232,6 +4307,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3249,6 +4328,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:clasificar_libres
       x-source-line: 406
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/clasificadora/secretario:
     delete:
       operationId: deleteClasificadoraSecretario
@@ -3278,6 +4363,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3301,6 +4390,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3319,12 +4412,22 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:gestionar_secretario
       x-source-line: 397
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/clasificadora/sesiones:
     post:
       operationId: postClasificadoraSesiones
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3343,6 +4446,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:presidir
       x-source-line: 395
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/dictamen:
     parameters:
       - in: path
@@ -3356,6 +4465,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3372,6 +4485,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:opinar_traslados
       x-source-line: 403
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu:
     parameters:
       - in: path
@@ -3385,6 +4504,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3401,6 +4524,12 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:recurrir_cu
       x-source-line: 404
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion:
     parameters:
       - in: path
@@ -3414,6 +4543,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3430,12 +4563,22 @@ paths:
       x-phase: sprint0
       x-required-permission: clasificadora:resolver_recurso
       x-source-line: 405
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/contratos/asesores-academicos:
     post:
       operationId: postContratosAsesoresAcademicos
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3454,12 +4597,22 @@ paths:
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 302
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContratoAcademicoRequest"
   /api/v1/contratos/necesidad-impostergable:
     post:
       operationId: postContratosNecesidadImpostergable
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3478,6 +4631,12 @@ paths:
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 302
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContratoAcademicoRequest"
   /api/v1/contratos/{contratoAcademicoId}/consideracion-ca:
     parameters:
       - in: path
@@ -3491,6 +4650,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3507,6 +4670,12 @@ paths:
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 249
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContratoAcademicoRequest"
   /api/v1/contratos/{contratoAcademicoId}/informes-renovacion:
     parameters:
       - in: path
@@ -3520,6 +4689,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3536,6 +4709,12 @@ paths:
       x-phase: sprint0
       x-required-permission: contrato:informar_renovacion
       x-source-line: 248
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContratoAcademicoRequest"
   /api/v1/contratos/{contratoAcademicoId}/sancion-cu:
     parameters:
       - in: path
@@ -3549,6 +4728,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3565,12 +4748,22 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:sancionar_traslado
       x-source-line: 250
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContratoAcademicoRequest"
   /api/v1/desempeno/informes:
     post:
       operationId: postDesempenoInformes
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3591,6 +4784,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:elaborar_informe
       x-source-line: 232
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}:
     parameters:
       - in: path
@@ -3604,6 +4803,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3622,6 +4825,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:elaborar_informe
       x-source-line: 233
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/carga-academica:
     parameters:
       - in: path
@@ -3635,6 +4844,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3653,6 +4866,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:elaborar_informe
       x-source-line: 356
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CargaAcademicaRequest"
   /api/v1/desempeno/informes/{evaluacionId}/cofirma:
     parameters:
       - in: path
@@ -3666,6 +4885,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3684,6 +4907,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:cofirmar_informe
       x-source-line: 234
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/conocimiento-cad:
     parameters:
       - in: path
@@ -3697,6 +4926,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3714,6 +4947,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:conocer_elevar
       x-source-line: 235
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion:
     parameters:
       - in: path
@@ -3727,6 +4966,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3745,6 +4988,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:activar_observacion
       x-source-line: 241
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre:
     parameters:
       - in: path
@@ -3758,6 +5007,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3774,6 +5027,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:activar_observacion
       x-source-line: 242
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu:
     parameters:
       - in: path
@@ -3787,6 +5046,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3803,6 +5066,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:ponderar_y_remover
       x-source-line: 244
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion:
     parameters:
       - in: path
@@ -3816,6 +5085,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3832,6 +5105,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:expedir_remocion
       x-source-line: 245
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca:
     parameters:
       - in: path
@@ -3845,6 +5124,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3863,6 +5146,12 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:opinar_remocion
       x-source-line: 243
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/revision-aspectos:
     parameters:
       - in: path
@@ -3876,6 +5165,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3894,12 +5187,22 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:evaluar_aspectos
       x-source-line: 236
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/desempeno/ponderaciones/{anio}:
     get:
       operationId: getDesempenoPonderacionesAnio
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3928,6 +5231,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3944,12 +5251,22 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:conocer_ponderar
       x-source-line: 238
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
   /api/v1/disciplina/denuncias-leves:
     post:
       operationId: postDisciplinaDenunciasLeves
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3966,12 +5283,22 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:reportar_falta_leve
       x-source-line: 419
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/domicilios/{personaId}:
     get:
       operationId: getDisciplinaDomiciliosPersonaid
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4010,6 +5337,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4028,6 +5359,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:recibir_apelacion
       x-source-line: 434
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion:
     parameters:
       - in: path
@@ -4041,6 +5378,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4059,6 +5400,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:resolver_apelacion
       x-source-line: 435
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apertura:
     parameters:
       - in: path
@@ -4072,6 +5419,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4094,6 +5445,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:ordenar_apertura
       x-source-line: 421
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-apelaciones:
     parameters:
       - in: path
@@ -4107,6 +5464,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4125,6 +5486,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:archivar_copia_sancion
       x-source-line: 436
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-rrhh:
     parameters:
       - in: path
@@ -4138,6 +5505,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4158,12 +5529,22 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:custodiar_domicilio_sancion
       x-source-line: 438
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/auditoria-juridica:
     get:
       operationId: getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4200,6 +5581,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4217,6 +5602,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:emitir_informe_legal
       x-source-line: 431
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/instructor:
     parameters:
       - in: path
@@ -4230,6 +5621,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4247,6 +5642,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:designar_instructor
       x-source-line: 422
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/notificaciones-cartel:
     parameters:
       - in: path
@@ -4260,6 +5661,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4277,6 +5682,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:sustanciar_sumario
       x-source-line: 420
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaNotificacionCartelRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/observaciones-juridicas:
     parameters:
       - in: path
@@ -4290,6 +5701,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4306,6 +5721,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:cooperar_instruccion
       x-source-line: 430
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/reconsideracion:
     parameters:
       - in: path
@@ -4319,6 +5740,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4336,6 +5761,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:decidir_reconsideracion
       x-source-line: 433
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion:
     parameters:
       - in: path
@@ -4349,6 +5780,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4377,6 +5812,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:sancionar_grave
       x-source-line: 432
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaSancionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve:
     parameters:
       - in: path
@@ -4390,6 +5831,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4413,6 +5858,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:sancionar_leve
       x-source-line: 420
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaSancionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/acuerdo:
     parameters:
       - in: path
@@ -4426,6 +5877,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4443,6 +5898,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:acordar_separacion
       x-source-line: 424
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud:
     parameters:
       - in: path
@@ -4456,6 +5917,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4473,6 +5938,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:solicitar_separacion
       x-source-line: 423
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/apertura:
     parameters:
       - in: path
@@ -4486,6 +5957,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4502,6 +5977,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:sustanciar_sumario
       x-source-line: 425
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/cargos:
     parameters:
       - in: path
@@ -4515,6 +5996,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4534,6 +6019,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:formular_cargos
       x-source-line: 426
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/propuesta:
     parameters:
       - in: path
@@ -4547,6 +6038,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4564,6 +6059,12 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:proponer_responsabilidad
       x-source-line: 428
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/pruebas:
     parameters:
       - in: path
@@ -4577,6 +6078,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4596,12 +6101,22 @@ paths:
       x-phase: sprint0
       x-required-permission: disciplina:evacuar_pruebas
       x-source-line: 427
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisciplinaAperturaRequest"
   /api/v1/disciplina/mis-avisos:
     get:
       operationId: getDisciplinaMisAvisos
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4624,6 +6139,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4648,6 +6167,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4667,6 +6190,12 @@ paths:
       x-phase: sprint0
       x-required-permission: dedicacion:solicitar_cambio
       x-source-line: 194
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-ca:
     parameters:
       - in: path
@@ -4680,6 +6209,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4696,6 +6229,12 @@ paths:
       x-phase: sprint0
       x-required-permission: dedicacion:evaluar_ca
       x-source-line: 196
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad:
     parameters:
       - in: path
@@ -4709,6 +6248,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4725,6 +6268,12 @@ paths:
       x-phase: sprint0
       x-required-permission: dedicacion:evaluar_cad
       x-source-line: 195
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu:
     parameters:
       - in: path
@@ -4738,6 +6287,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4754,12 +6307,22 @@ paths:
       x-phase: sprint0
       x-required-permission: dedicacion:sancionar_cambio
       x-source-line: 197
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/funciones-administrativas:
     get:
       operationId: getEscalafonFuncionesAdministrativas
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4784,6 +6347,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4822,6 +6389,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4840,6 +6411,12 @@ paths:
       x-phase: sprint0
       x-required-permission: dedicacion:evaluar_cad
       x-source-line: 201
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/funciones-administrativas/{funcionAdministrativaId}/exclusion:
     parameters:
       - in: path
@@ -4853,6 +6430,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4869,12 +6450,22 @@ paths:
       x-phase: sprint0
       x-required-permission: antiguedad:solicitar_exclusion_adm
       x-source-line: 200
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/ingresos-mencion-honorifica:
     post:
       operationId: postEscalafonIngresosMencionHonorifica
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4893,12 +6484,22 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:sancionar_traslado
       x-source-line: 207
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/mi-expediente:
     get:
       operationId: getEscalafonMiExpediente
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4922,6 +6523,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4939,12 +6544,22 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:consultar_propio
       x-source-line: 185
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/nomina-general:
     get:
       operationId: getEscalafonNominaGeneral
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4969,6 +6584,10 @@ paths:
       responses:
         "201": &id001
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400": &id002
           $ref: "#/components/responses/ProblemError"
         "401": &id003
@@ -4985,6 +6604,12 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:solicitar_traslado
       x-source-line: 204
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/escalafon/reincorporaciones/{tramiteId}/resolucion:
     parameters:
       - in: path
@@ -4998,6 +6623,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5014,12 +6643,22 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:aprobar_traslado
       x-source-line: 205
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/escalafon/traslados:
     post:
       operationId: postEscalafonTraslados
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5037,6 +6676,12 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:solicitar_traslado
       x-source-line: 204
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/escalafon/traslados/{actoAdministrativoId}/aprobacion-ca:
     parameters:
       - in: path
@@ -5050,6 +6695,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5067,6 +6716,12 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:aprobar_traslado
       x-source-line: 205
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/escalafon/traslados/{actoAdministrativoId}/sancion-cu:
     parameters:
       - in: path
@@ -5080,6 +6735,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5097,12 +6756,22 @@ paths:
       x-phase: sprint0
       x-required-permission: escalafon:sancionar_traslado
       x-source-line: 206
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/expedientes/mi-historico:
     get:
       operationId: getExpedientesMiHistorico
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5132,6 +6801,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5150,6 +6823,12 @@ paths:
       x-phase: sprint0
       x-required-permission: hitl:responder_intervencion
       x-source-line: 170
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria:
     parameters:
       - in: path
@@ -5163,6 +6842,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5179,6 +6862,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ingreso:solicitar_revocatoria
       x-source-line: 208
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/resolucion:
     parameters:
       - in: path
@@ -5192,6 +6881,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5210,6 +6903,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ingreso:revocar_nombramiento
       x-source-line: 210
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/sustanciacion:
     parameters:
       - in: path
@@ -5223,6 +6922,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5241,12 +6944,22 @@ paths:
       x-phase: sprint0
       x-required-permission: ingreso:procesar_revocatoria
       x-source-line: 209
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/actas-ca:
     get:
       operationId: getInscripcionesOposicionInscripcionidActasCa
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5285,6 +6998,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5303,6 +7020,12 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 327
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado:
     parameters:
       - in: path
@@ -5316,6 +7039,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5334,6 +7061,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:proponer_candidatos
       x-source-line: 319
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/defensa/presentacion:
     parameters:
       - in: path
@@ -5347,6 +7080,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5366,6 +7103,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:defender_trabajo
       x-source-line: 324
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/depositos:
     parameters:
       - in: path
@@ -5379,6 +7122,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5397,6 +7144,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:depositar_ejemplares
       x-source-line: 331
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/elevacion-cu:
     parameters:
       - in: path
@@ -5410,6 +7163,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5428,6 +7185,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:elevar_cu
       x-source-line: 334
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones:
     parameters:
       - in: path
@@ -5441,6 +7204,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5459,6 +7226,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:apelar_forma
       x-source-line: 328
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento:
     parameters:
       - in: path
@@ -5478,6 +7251,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5495,6 +7272,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:recibir_impugnacion
       x-source-line: 329
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeredictoEmisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion:
     parameters:
       - in: path
@@ -5514,6 +7297,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5532,6 +7319,12 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:resolver_impugnacion
       x-source-line: 330
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeredictoEmisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado:
     parameters:
       - in: path
@@ -5545,6 +7338,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5564,6 +7361,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:designar
       x-source-line: 320
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -5577,6 +7380,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5595,6 +7402,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:recusar_jurado
       x-source-line: 322
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoRecusacionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/mejoras:
     parameters:
       - in: path
@@ -5608,6 +7421,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5626,6 +7443,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:cargar_mejoras
       x-source-line: 323
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrabajoMeritoRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora:
     parameters:
       - in: path
@@ -5639,6 +7462,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5656,6 +7483,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:presentar_clasificadora
       x-source-line: 333
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/refrendo:
     parameters:
       - in: path
@@ -5669,6 +7502,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5687,6 +7524,12 @@ paths:
       x-phase: sprint0
       x-required-permission: academico:refrendar_resolucion
       x-source-line: 336
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/retiro:
     parameters:
       - in: path
@@ -5700,6 +7543,10 @@ paths:
       responses:
         "202":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5718,6 +7565,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:inscribirse
       x-source-line: 317
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento:
     parameters:
       - in: path
@@ -5731,6 +7584,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5749,6 +7606,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:sancionar_nombrar
       x-source-line: 335
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos:
     parameters:
       - in: path
@@ -5762,6 +7625,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5794,12 +7661,22 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:consignar_trabajo
       x-source-line: 321
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrabajoMeritoRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/veredicto:
     get:
       operationId: getInscripcionesOposicionInscripcionidVeredicto
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5838,6 +7715,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5855,6 +7736,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:recibir_inscripciones
       x-source-line: 318
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito:
     parameters:
       - in: path
@@ -5868,6 +7755,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5885,12 +7776,22 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:recibir_acta_deposito
       x-source-line: 332
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
   /api/v1/jurados/ascenso/{juradoId}:
     get:
       operationId: getJuradosAscensoJuradoid
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5928,6 +7829,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5944,6 +7849,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:fijar_defensa
       x-source-line: 363
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -5963,6 +7874,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -5979,6 +7894,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:evaluar_defensa
       x-source-line: 366
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/devoluciones-mejoras:
     parameters:
       - in: path
@@ -5992,6 +7913,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6008,6 +7933,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:devolver_mejoras
       x-source-line: 364
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/impedimentos:
     parameters:
       - in: path
@@ -6021,6 +7952,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6038,6 +7973,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:declarar_impedimento
       x-source-line: 360
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoRecusacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/imposibilidades:
     parameters:
       - in: path
@@ -6051,6 +7992,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6067,6 +8012,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:notificar_imposibilidad
       x-source-line: 361
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/inicio-revision:
     parameters:
       - in: path
@@ -6080,6 +8031,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6096,6 +8051,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 359
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/reasignacion-presidencia:
     parameters:
       - in: path
@@ -6109,6 +8070,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6126,6 +8091,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:reasignar_presidencia
       x-source-line: 362
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/reconvocatoria-defensa:
     parameters:
       - in: path
@@ -6139,6 +8110,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6155,12 +8130,22 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:reconvocar_defensa
       x-source-line: 365
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/trabajo:
     get:
       operationId: getJuradosAscensoJuradoidTrabajo
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6199,6 +8184,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6215,6 +8204,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:emitir_veredicto
       x-source-line: 367
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeredictoEmisionRequest"
   /api/v1/jurados/ascenso/{juradoId}/veredicto/actas:
     parameters:
       - in: path
@@ -6228,6 +8223,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6244,6 +8243,12 @@ paths:
       x-phase: sprint0
       x-required-permission: ascenso:remitir_actas
       x-source-line: 369
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeredictoEmisionRequest"
   /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado:
     parameters:
       - in: path
@@ -6257,6 +8262,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6273,12 +8282,22 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:salvar_voto
       x-source-line: 368
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VotoJuradoRequest"
   /api/v1/jurados/oposicion/{juradoId}:
     get:
       operationId: getJuradosOposicionJuradoid
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6315,6 +8334,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6332,6 +8355,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:integrar_jurado_nato
       x-source-line: 376
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/admisibilidad:
     parameters:
       - in: path
@@ -6345,6 +8374,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6363,6 +8396,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:verificar_admisibilidad
       x-source-line: 378
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/defensas:
     parameters:
       - in: path
@@ -6376,6 +8415,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6395,6 +8438,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:fijar_defensa
       x-source-line: 383
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -6414,6 +8463,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6431,6 +8484,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:evaluar_defensa
       x-source-line: 384
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/impedimentos:
     parameters:
       - in: path
@@ -6444,6 +8503,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6464,6 +8527,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:declarar_impedimento
       x-source-line: 379
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoRecusacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/inasistencias:
     parameters:
       - in: path
@@ -6477,6 +8546,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6495,6 +8568,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:notificar_imposibilidad
       x-source-line: 380
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/sugerencias-mejoras:
     parameters:
       - in: path
@@ -6508,6 +8587,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6525,6 +8608,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:sugerir_mejoras
       x-source-line: 382
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/suplentes:
     parameters:
       - in: path
@@ -6538,6 +8627,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6554,12 +8647,22 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:designar_suplente
       x-source-line: 381
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/trabajo:
     get:
       operationId: getJuradosOposicionJuradoidTrabajo
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6598,6 +8701,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6620,6 +8727,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:emitir_veredicto
       x-source-line: 385
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeredictoEmisionRequest"
   /api/v1/jurados/oposicion/{juradoId}/veredicto/remision-vra:
     parameters:
       - in: path
@@ -6633,6 +8746,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6651,6 +8768,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:remitir_expediente_vra
       x-source-line: 387
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeredictoEmisionRequest"
   /api/v1/jurados/oposicion/{juradoId}/veredicto/votos/mi-voto-salvado:
     parameters:
       - in: path
@@ -6664,6 +8787,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VeredictoResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6682,6 +8809,12 @@ paths:
       x-phase: sprint0
       x-required-permission: jurado:salvar_voto
       x-source-line: 386
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VotoJuradoRequest"
   /api/v1/oposicion/inscripciones/postulacion-auxiliar:
     post:
       operationId: postOposicionInscripcionesPostulacionAuxiliar
@@ -6698,12 +8831,22 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:postular_auxiliar
       x-source-line: 236
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuxiliarPostulacionRequest"
   /api/v1/oposiciones:
     post:
       operationId: postOposiciones
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6729,6 +8872,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:proponer_apertura
       x-source-line: 296
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/aprobacion-ca:
     parameters:
       - in: path
@@ -6742,6 +8891,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6762,6 +8915,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:autorizar_apertura
       x-source-line: 299
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/aval-cad:
     parameters:
       - in: path
@@ -6775,6 +8934,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6795,6 +8958,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:autorizar_apertura
       x-source-line: 297
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria:
     parameters:
       - in: path
@@ -6808,6 +8977,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6825,6 +8998,12 @@ paths:
       x-phase: sprint0
       x-required-permission: presupuesto:certificar_oposicion
       x-source-line: 301
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/cronograma:
     parameters:
       - in: path
@@ -6838,6 +9017,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6854,6 +9037,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:elaborar_cronograma
       x-source-line: 305
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/declaratoria-desierto:
     parameters:
       - in: path
@@ -6867,6 +9056,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6885,6 +9078,12 @@ paths:
       x-phase: sprint0
       x-required-permission: reglamento:resolver_no_previsto
       x-source-line: 306
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/elevacion-ca:
     parameters:
       - in: path
@@ -6898,6 +9097,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6916,6 +9119,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:proponer_apertura
       x-source-line: 298
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/inscripciones:
     parameters:
       - in: path
@@ -6929,6 +9138,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6948,12 +9161,22 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:inscribirse
       x-source-line: 315
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/mi-elegibilidad:
     get:
       operationId: getOposicionesConcursoidMiElegibilidad
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6993,6 +9216,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7010,6 +9237,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:consultar_elegibilidad
       x-source-line: 313
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/presentacion-cu:
     parameters:
       - in: path
@@ -7023,6 +9256,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7044,6 +9281,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:presentar_apertura_cu
       x-source-line: 302
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/publicacion:
     parameters:
       - in: path
@@ -7057,6 +9300,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7074,6 +9321,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:publicar_convocatoria
       x-source-line: 304
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto:
     parameters:
       - in: path
@@ -7087,6 +9340,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7105,6 +9362,12 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:gestionar_presupuesto
       x-source-line: 300
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/oposiciones/{concursoId}/sancion-apertura:
     parameters:
       - in: path
@@ -7118,6 +9381,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7138,12 +9405,22 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:sancionar_apertura
       x-source-line: 303
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/peticiones-apertura-oposicion:
     post:
       operationId: postPeticionesAperturaOposicion
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7162,12 +9439,22 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:solicitar_apertura
       x-source-line: 293
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
   /api/v1/planes-formacion:
     post:
       operationId: postPlanesFormacion
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7187,6 +9474,12 @@ paths:
       x-phase: sprint0
       x-required-permission: pifa:formular
       x-source-line: 226
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PifaTutoriaRequest"
   /api/v1/planes-formacion/{planId}/aprobacion-cad:
     parameters:
       - in: path
@@ -7200,6 +9493,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7216,6 +9513,12 @@ paths:
       x-phase: sprint0
       x-required-permission: pifa:aprobar
       x-source-line: 227
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PifaTutoriaRequest"
   /api/v1/planes-formacion/{planId}/correctivos:
     parameters:
       - in: path
@@ -7229,6 +9532,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7247,6 +9554,12 @@ paths:
       x-phase: sprint0
       x-required-permission: pifa:aplicar_correctivos
       x-source-line: 229
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PifaTutoriaRequest"
   /api/v1/planes-formacion/{planId}/seguimiento:
     parameters:
       - in: path
@@ -7260,6 +9573,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7276,12 +9593,22 @@ paths:
       x-phase: sprint0
       x-required-permission: pifa:registrar_seguimiento
       x-source-line: 228
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PifaTutoriaRequest"
   /api/v1/reglamento/casos-no-previstos:
     get:
       operationId: getReglamentoCasosNoPrevistos
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7304,6 +9631,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7321,12 +9652,22 @@ paths:
       x-phase: sprint0
       x-required-permission: reglamento:resolver_no_previsto
       x-source-line: 408
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/situaciones-administrativas:
     get:
       operationId: getSituacionesAdministrativas
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7348,6 +9689,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7364,12 +9709,22 @@ paths:
       x-phase: sprint0
       x-required-permission: antiguedad:mantener_situaciones
       x-source-line: 441
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PermisoLaborExternaRequest"
   /api/v1/situaciones-administrativas/permisos-labor-externa:
     post:
       operationId: postSituacionesAdministrativasPermisosLaborExterna
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7388,12 +9743,22 @@ paths:
       x-phase: sprint0
       x-required-permission: dedicacion:solicitar_cambio
       x-source-line: 388
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoDesignacionRequest"
   /api/v1/situaciones-administrativas/{situacionId}:
     get:
       operationId: getSituacionesAdministrativasSituacionid
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7424,6 +9789,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7442,12 +9811,22 @@ paths:
       x-phase: sprint0
       x-required-permission: antiguedad:mantener_situaciones
       x-source-line: 442
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PermisoLaborExternaRequest"
   /api/v1/tableros/ascensos-plazos:
     get:
       operationId: getTablerosAscensosPlazos
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7472,6 +9851,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7492,6 +9875,12 @@ paths:
       x-phase: sprint0
       x-required-permission: tutoria:designar_sustituir
       x-source-line: 220
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PifaTutoriaRequest"
   /api/v1/tutorias/{tutoriaId}/aceptacion:
     parameters:
       - in: path
@@ -7505,6 +9894,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7526,6 +9919,12 @@ paths:
       x-phase: sprint0
       x-required-permission: tutoria:aceptar_o_impedimento
       x-source-line: 221
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PifaTutoriaRequest"
   /api/v1/tutorias/{tutoriaId}/impedimentos:
     parameters:
       - in: path
@@ -7539,6 +9938,10 @@ paths:
       responses:
         "201":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7558,6 +9961,12 @@ paths:
       x-phase: sprint0
       x-required-permission: tutoria:aceptar_o_impedimento
       x-source-line: 222
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JuradoRecusacionRequest"
   /api/v1/tutorias/{tutoriaId}/sustitucion:
     parameters:
       - in: path
@@ -7571,6 +9980,10 @@ paths:
       responses:
         "200":
           description: Operación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7590,6 +10003,12 @@ paths:
       x-phase: sprint0
       x-required-permission: tutoria:designar_sustituir
       x-source-line: 223
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PifaTutoriaRequest"
 security:
   - bearerAuth: []
 servers:

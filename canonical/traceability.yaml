@@ -67,7 +67,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: 0fefdd9abbac5957fb0e3870df27d483250f6af3215ea201c8e3831eaeaf234b
     target_artifact: canonical/openapi.yaml
-    target_hash: 7893c6c69a16d2cd10af40887ea90655d3c083239bf4bbd581a063a3a5466c21
+    target_hash: 2438af55e208197788029c48fb9f8b711443c3b87944542f1c9118b4bf5b556e
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_referential_integrity.py
@@ -80,7 +80,7 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/openapi.yaml
-    source_hash: 7893c6c69a16d2cd10af40887ea90655d3c083239bf4bbd581a063a3a5466c21
+    source_hash: 2438af55e208197788029c48fb9f8b711443c3b87944542f1c9118b4bf5b556e
     target_artifact: canonical/ux-routes.yaml
     target_hash: 4d7689198113e7b267e65c88c4c3d9aa71fb36450ab7d37c97f626f63f0a9b06
     test_ids:
