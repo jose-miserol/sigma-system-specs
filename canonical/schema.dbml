@@ -1246,7 +1246,7 @@ Table personal_academico {
     `(fecha_egreso is null) = (causa_egreso is null)` [name: 'ck_academico_egreso_consistente']
     `fecha_egreso is null or fecha_egreso >= fecha_ingreso_uneg` [name: 'ck_academico_fechas_validas']
   }
-  Note: 'SUBTIPO de persona y SUPERTIPO de academico_ordinario y academico_especial. Especialización Solapada históricamente [o] (un contratado que gana oposición conserva su historial especial, RPA Art. 20 P1) y Parcial (HONORARIO y JUBILADO no generan tabla hija). [REG-RCO-ART-012] [REG-RPA-ART-001] [REG-RPA-ART-004] [REG-RPA-ART-007] [REG-RPA-ART-008] [REG-RPA-ART-015] [REG-RPA-ART-028] [REG-RPA-ART-034] [REG-RPA-ART-039] [REG-RPA-ART-167] [REG-RPA-ART-168]'
+  Note: 'SUBTIPO de persona y SUPERTIPO de academico_ordinario y academico_especial. Especialización Solapada históricamente [o] (un contratado que gana oposición conserva su historial especial, RPA Art. 20 P1) y Parcial (HONORARIO y JUBILADO no generan tabla hija). [REG-RCO-ART-012] [REG-RPA-ART-001] [REG-RPA-ART-004] [REG-RPA-ART-007] [REG-RPA-ART-008] [REG-RPA-ART-015] [REG-RPA-ART-028] [REG-RPA-ART-034] [REG-RPA-ART-039] [REG-RPA-ART-167]'
 }
 
 Table academico_ordinario {
@@ -1761,7 +1761,7 @@ Table falta_disciplinaria {
     (id_persona, fecha_conocimiento) [name: 'ix_falta_persona_fecha']
     id_tramite [name: 'ix_falta_tramite']
   }
-  Note: 'Entidad débil de personal_academico. Registra faltas detectables por agentes y su desenlace sin modelar la sustanciación procesal externa. [REG-ICO-NOR-024] [REG-RCO-ART-024] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-053] [REG-RPA-ART-069] [REG-RPA-ART-080] [REG-RPA-ART-086] [REG-RPA-ART-093] [REG-RPA-ART-144] [REG-RPA-ART-152] [REG-RPA-ART-168] [REG-RPA-ART-169] [REG-RPA-ART-170] [REG-RPA-ART-171] [REG-RPA-ART-172] [REG-RPA-ART-173] [REG-RPA-ART-174] [REG-RPA-ART-175] [REG-RPA-ART-176] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-181] [REG-RPA-ART-182] [REG-RPA-ART-183] [REG-RPA-ART-184] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-187] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-190] [REG-RPA-ART-191] [REG-RPA-ART-196]'
+  Note: 'Entidad débil de personal_academico. Registra faltas detectables por agentes y su desenlace sin modelar la sustanciación procesal externa. [REG-ICO-NOR-024] [REG-RCO-ART-024] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-053] [REG-RPA-ART-069] [REG-RPA-ART-080] [REG-RPA-ART-086] [REG-RPA-ART-093] [REG-RPA-ART-144] [REG-RPA-ART-152] [REG-RPA-ART-168] [REG-RPA-ART-169] [REG-RPA-ART-170] [REG-RPA-ART-171] [REG-RPA-ART-172] [REG-RPA-ART-173] [REG-RPA-ART-174] [REG-RPA-ART-175] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-181] [REG-RPA-ART-182] [REG-RPA-ART-183] [REG-RPA-ART-184] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-187] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-190] [REG-RPA-ART-191] [REG-RPA-ART-196]'
 }
 
 Table sancion_disciplinaria {
@@ -3029,7 +3029,7 @@ Table regla_plazo {
     `cantidad > 0` [name: 'ck_regla_plazo_cantidad_0']
   }
 
-  Note: 'Catálogo maestro en 3FN de plazos procedimentales vigilados por el Agente Gestor de Plazos. [REG-ICO-NOR-001] [REG-RCO-ART-017] [REG-RPA-ART-058] [REG-RPA-ART-063] [REG-RPA-ART-068] [REG-RPA-ART-070] [REG-RPA-ART-071] [REG-RPA-ART-179] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-198]'
+  Note: 'Catálogo maestro en 3FN de plazos procedimentales vigilados por el Agente Gestor de Plazos. [REG-ICO-NOR-001] [REG-RCO-ART-017] [REG-RPA-ART-058] [REG-RPA-ART-063] [REG-RPA-ART-068] [REG-RPA-ART-070] [REG-RPA-ART-071] [REG-RPA-ART-179] [REG-RPA-ART-185] [REG-RPA-ART-186]'
 }
 
 Table dia_no_habil {
@@ -3044,7 +3044,7 @@ Table dia_no_habil {
   indexes {
     (fecha, id_sede) [unique, name: 'uq_dia_no_habil_fecha_sede']
   }
-  Note: 'Calendario institucional para cómputo exacto de plazos expresados en DIAS_HABILES. En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT (fecha, id_sede) para impedir feriados nacionales duplicados con id_sede IS NULL. [REG-RPA-ART-198]'
+  Note: 'Calendario institucional para cómputo exacto de plazos expresados en DIAS_HABILES. En DDL PostgreSQL 15+ emitir UNIQUE NULLS NOT DISTINCT (fecha, id_sede) para impedir feriados nacionales duplicados con id_sede IS NULL. [OPERATIONAL_EXTENSION] [ADR-0001]'
 }
 
 Table plazo_tramite {

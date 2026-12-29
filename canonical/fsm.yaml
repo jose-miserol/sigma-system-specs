@@ -47,7 +47,7 @@ machines:
         emitted_events:
           - ascenso.consignado
         event: CONSIGNAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -72,7 +72,7 @@ machines:
         emitted_events:
           - ascenso.recibido_area
         event: RECIBIR_AREA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -90,7 +90,7 @@ machines:
         emitted_events:
           - ascenso.elevado_ca
         event: EMITIR_ACUERDO_CAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: acuerdo_cad = 'APROBADO'
         machine: ASC
         normative_refs:
@@ -114,7 +114,7 @@ machines:
         emitted_events:
           - ascenso.devuelto_borrador
         event: EMITIR_ACUERDO_CAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: acuerdo_cad = 'DEVUELTO'
         machine: ASC
         normative_refs:
@@ -139,7 +139,7 @@ machines:
         emitted_events:
           - ascenso.negado
         event: EMITIR_ACUERDO_CAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: acuerdo_cad = 'NEGADO'
         machine: ASC
         normative_refs:
@@ -157,7 +157,7 @@ machines:
         emitted_events:
           - ascenso.jurado_designado
         event: DESIGNAR_JURADO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -175,7 +175,7 @@ machines:
         emitted_events:
           - ascenso.revision_iniciada
         event: INICIAR_REVISION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -211,7 +211,7 @@ machines:
         emitted_events:
           - ascenso.defensa_convocada
         event: CONVOCAR_DEFENSA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -229,7 +229,7 @@ machines:
         emitted_events:
           - ascenso.defensa_reconvocada
         event: RECONVOCAR_DEFENSA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -248,7 +248,7 @@ machines:
         emitted_events:
           - ascenso.aprobado_jurado
         event: EMITIR_VEREDICTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = true
         machine: ASC
         normative_refs:
@@ -266,7 +266,7 @@ machines:
         emitted_events:
           - ascenso.rechazado_jurado
         event: EMITIR_VEREDICTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = false
         machine: ASC
         normative_refs:
@@ -284,7 +284,7 @@ machines:
         emitted_events:
           - ascenso.impugnado
         event: IMPUGNAR_VEREDICTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -302,7 +302,7 @@ machines:
         emitted_events:
           - ascenso.habilitado_reintento
         event: VENCER_IMPUGNACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: primer_intento = true
         machine: ASC
         normative_refs:
@@ -320,7 +320,7 @@ machines:
         emitted_events:
           - ascenso.negado_segundo_rechazo
         event: VENCER_IMPUGNACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: primer_intento = false
         machine: ASC
         normative_refs:
@@ -338,7 +338,7 @@ machines:
         emitted_events:
           - ascenso.impugnacion_con_lugar
         event: RESOLVER_IMPUGNACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: resolucion_impugnacion = 'CON_LUGAR'
         machine: ASC
         normative_refs:
@@ -356,7 +356,7 @@ machines:
         emitted_events:
           - ascenso.impugnacion_sin_lugar_1
         event: RESOLVER_IMPUGNACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: resolucion_impugnacion = 'SIN_LUGAR_INTENTO_1'
         machine: ASC
         normative_refs:
@@ -374,7 +374,7 @@ machines:
         emitted_events:
           - ascenso.impugnacion_sin_lugar_2
         event: RESOLVER_IMPUGNACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: resolucion_impugnacion = 'SIN_LUGAR_INTENTO_2'
         machine: ASC
         normative_refs:
@@ -392,7 +392,7 @@ machines:
         emitted_events:
           - ascenso.nuevo_trabajo_consignado
         event: CONSIGNAR_NUEVO_TRABAJO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -411,7 +411,7 @@ machines:
         emitted_events:
           - ascenso.depositos_verificados
         event: VERIFICAR_DEPOSITOS
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -429,7 +429,7 @@ machines:
         emitted_events:
           - ascenso.elevado_cu
         event: ELEVAR_CU
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -447,7 +447,7 @@ machines:
         emitted_events:
           - ascenso.sancionado
         event: SANCIONAR_CU
-        expiry_rule: null
+        expiry_rule:
         guard_expression: decision_cu = 'APROBADO'
         machine: ASC
         normative_refs:
@@ -465,7 +465,7 @@ machines:
         emitted_events:
           - ascenso.devuelto_cu
         event: SANCIONAR_CU
-        expiry_rule: null
+        expiry_rule:
         guard_expression: decision_cu = 'DEVUELTO'
         machine: ASC
         normative_refs:
@@ -483,7 +483,7 @@ machines:
         emitted_events:
           - ascenso.negado_cu
         event: SANCIONAR_CU
-        expiry_rule: null
+        expiry_rule:
         guard_expression: decision_cu = 'NEGADO'
         machine: ASC
         normative_refs:
@@ -501,7 +501,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -514,6 +514,8 @@ machines:
         source_state: BORRADOR
         target_state: DESISTIDA
         transition_id: ASC-T25
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -521,7 +523,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -534,6 +536,8 @@ machines:
         source_state: CONSIGNADA
         target_state: DESISTIDA
         transition_id: ASC-T26
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -541,7 +545,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -554,6 +558,8 @@ machines:
         source_state: EN_CONSEJO_DEPARTAMENTAL
         target_state: DESISTIDA
         transition_id: ASC-T27
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -561,7 +567,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -574,6 +580,8 @@ machines:
         source_state: EN_CONSEJO_ACADEMICO
         target_state: DESISTIDA
         transition_id: ASC-T28
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -581,7 +589,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -594,6 +602,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: DESISTIDA
         transition_id: ASC-T29
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -601,7 +611,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -614,6 +624,8 @@ machines:
         source_state: EN_REVISION_JURADO
         target_state: DESISTIDA
         transition_id: ASC-T30
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -621,7 +633,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -634,6 +646,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: DESISTIDA
         transition_id: ASC-T31
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -641,7 +655,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -654,6 +668,8 @@ machines:
         source_state: DEFENSA_CONVOCADA
         target_state: DESISTIDA
         transition_id: ASC-T32
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -661,7 +677,7 @@ machines:
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -674,6 +690,8 @@ machines:
         source_state: ESPERANDO_NUEVO_TRABAJO
         target_state: DESISTIDA
         transition_id: ASC-T33
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -692,6 +710,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: NEGADA
         transition_id: ASC-T34
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -710,6 +730,8 @@ machines:
         source_state: ESPERANDO_NUEVO_TRABAJO
         target_state: NEGADA
         transition_id: ASC-T35
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -728,6 +750,8 @@ machines:
         source_state: APROBADA_POR_JURADO
         target_state: NEGADA
         transition_id: ASC-T36
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -746,6 +770,8 @@ machines:
         source_state: DEPOSITADA_PUBLICACIONES
         target_state: NEGADA
         transition_id: ASC-T37
+        decision_refs:
+          - DEC-11
   CONV:
     expiry_exit_states:
       - DECLARADO_DESIERTO
@@ -769,7 +795,7 @@ machines:
         emitted_events:
           - concurso.avalado_cad
         event: AVALAR_CAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = true
         machine: CONV
         normative_refs:
@@ -794,7 +820,7 @@ machines:
         emitted_events:
           - concurso.negado_cad
         event: AVALAR_CAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = false
         machine: CONV
         normative_refs:
@@ -814,7 +840,7 @@ machines:
         emitted_events:
           - concurso.elevado_ca
         event: ELEVAR_CA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: elevar = true
         machine: CONV
         normative_refs:
@@ -832,7 +858,7 @@ machines:
         emitted_events:
           - concurso.devuelto_propuesto
         event: ELEVAR_CA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: elevar = false
         machine: CONV
         normative_refs:
@@ -850,7 +876,7 @@ machines:
         emitted_events:
           - concurso.negado_desde_cad
         event: NEGAR_APERTURA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -868,7 +894,7 @@ machines:
         emitted_events:
           - concurso.elevado_cu
         event: APROBAR_CA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = true
         machine: CONV
         normative_refs:
@@ -887,7 +913,7 @@ machines:
         emitted_events:
           - concurso.negado_ca
         event: APROBAR_CA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = false
         machine: CONV
         normative_refs:
@@ -905,7 +931,7 @@ machines:
         emitted_events:
           - concurso.publicado
         event: SANCIONAR_APERTURA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = true
         machine: CONV
         normative_refs:
@@ -924,7 +950,7 @@ machines:
         emitted_events:
           - concurso.negado_cu
         event: SANCIONAR_APERTURA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: aprobado = false
         machine: CONV
         normative_refs:
@@ -962,7 +988,7 @@ machines:
         emitted_events:
           - concurso.en_evaluacion
         event: INICIAR_EVALUACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -980,7 +1006,7 @@ machines:
         emitted_events:
           - concurso.concluido
         event: CONCLUIR_CONCURSO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -1009,6 +1035,8 @@ machines:
         source_state: PUBLICADO
         target_state: DECLARADO_DESIERTO
         transition_id: CONV-T13
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
@@ -1016,7 +1044,7 @@ machines:
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -1027,6 +1055,8 @@ machines:
         source_state: INSCRIPCIONES_CERRADAS
         target_state: DECLARADO_DESIERTO
         transition_id: CONV-T14
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
@@ -1034,7 +1064,7 @@ machines:
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -1045,6 +1075,8 @@ machines:
         source_state: EN_EVALUACION
         target_state: DECLARADO_DESIERTO
         transition_id: CONV-T15
+        decision_refs:
+          - DEC-11
   INSC:
     domains:
       admisibilidad:
@@ -1085,7 +1117,7 @@ machines:
         emitted_events:
           - inscripcion.recaudos_verificados
         event: VERIFICAR_RECAUDOS
-        expiry_rule: null
+        expiry_rule:
         guard_expression: recaudos_validos = true
         machine: INSC
         normative_refs:
@@ -1112,7 +1144,7 @@ machines:
         emitted_events:
           - inscripcion.no_admitida
         event: VERIFICAR_RECAUDOS
-        expiry_rule: null
+        expiry_rule:
         guard_expression: recaudos_validos = false
         machine: INSC
         normative_refs:
@@ -1136,7 +1168,7 @@ machines:
         emitted_events:
           - inscripcion.jurado_designado
         event: DESIGNAR_JURADO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1163,7 +1195,7 @@ machines:
         emitted_events:
           - inscripcion.inadmitida_admisibilidad
         event: EVALUAR_ADMISIBILIDAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: admisibilidad = 'INADMITIDA'
         machine: INSC
         normative_refs:
@@ -1188,7 +1220,7 @@ machines:
         emitted_events:
           - inscripcion.devuelta_mejoras
         event: EVALUAR_ADMISIBILIDAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: admisibilidad = 'MEJORAS'
         machine: INSC
         normative_refs:
@@ -1206,7 +1238,7 @@ machines:
         emitted_events:
           - inscripcion.defensa_convocada
         event: EVALUAR_ADMISIBILIDAD
-        expiry_rule: null
+        expiry_rule:
         guard_expression: admisibilidad = 'CONVOCAR_DEFENSA'
         machine: INSC
         normative_refs:
@@ -1224,7 +1256,7 @@ machines:
         emitted_events:
           - inscripcion.defensa_tras_mejoras
         event: CONVOCAR_DEFENSA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1255,6 +1287,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: TRABAJO_RECHAZADO
         transition_id: INSC-T08
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=TRABAJO_APROBADO
         db_preconditions:
@@ -1262,7 +1296,7 @@ machines:
         emitted_events:
           - inscripcion.trabajo_aprobado
         event: EMITIR_VEREDICTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: resultado_veredicto = 'APROBADO'
         machine: INSC
         normative_refs:
@@ -1281,7 +1315,7 @@ machines:
         emitted_events:
           - inscripcion.impugnada
         event: EMITIR_VEREDICTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: resultado_veredicto = 'RECHAZADO_IMPUGNADO'
         machine: INSC
         normative_refs:
@@ -1301,7 +1335,7 @@ machines:
         emitted_events:
           - inscripcion.trabajo_rechazado
         event: EMITIR_VEREDICTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: resultado_veredicto = 'RECHAZADO_FIRME'
         machine: INSC
         normative_refs:
@@ -1320,7 +1354,7 @@ machines:
         emitted_events:
           - inscripcion.impugnacion_con_lugar
         event: RESOLVER_IMPUGNACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: con_lugar = true
         machine: INSC
         normative_refs:
@@ -1338,7 +1372,7 @@ machines:
         emitted_events:
           - inscripcion.impugnacion_sin_lugar
         event: RESOLVER_IMPUGNACION
-        expiry_rule: null
+        expiry_rule:
         guard_expression: con_lugar = false
         machine: INSC
         normative_refs:
@@ -1356,7 +1390,7 @@ machines:
         emitted_events:
           - inscripcion.trabajo_depositado
         event: VERIFICAR_DEPOSITO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1375,7 +1409,7 @@ machines:
         emitted_events:
           - inscripcion.ubicada
         event: UBICAR_CLASIFICADORA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1393,7 +1427,7 @@ machines:
         emitted_events:
           - inscripcion.ubicada_tras_deposito
         event: UBICAR_CLASIFICADORA
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1411,7 +1445,7 @@ machines:
         emitted_events:
           - inscripcion.ingreso_sancionado
         event: SANCIONAR_NOMBRAMIENTO
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1430,7 +1464,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1443,6 +1477,8 @@ machines:
         source_state: INSCRITA
         target_state: RETIRADA
         transition_id: INSC-T18
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -1450,7 +1486,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1463,6 +1499,8 @@ machines:
         source_state: RECAUDOS_VERIFICADOS
         target_state: RETIRADA
         transition_id: INSC-T19
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -1470,7 +1508,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1483,6 +1521,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: RETIRADA
         transition_id: INSC-T20
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -1490,7 +1530,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1503,6 +1543,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: RETIRADA
         transition_id: INSC-T21
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -1510,7 +1552,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1523,6 +1565,8 @@ machines:
         source_state: DEFENSA_CONVOCADA
         target_state: RETIRADA
         transition_id: INSC-T22
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -1530,7 +1574,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1543,6 +1587,8 @@ machines:
         source_state: TRABAJO_APROBADO
         target_state: RETIRADA
         transition_id: INSC-T23
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -1550,7 +1596,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1563,6 +1609,8 @@ machines:
         source_state: TRABAJO_DEPOSITADO
         target_state: RETIRADA
         transition_id: INSC-T24
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -1570,7 +1618,7 @@ machines:
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule: null
+        expiry_rule:
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1583,6 +1631,8 @@ machines:
         source_state: UBICADA_POR_COMISION
         target_state: RETIRADA
         transition_id: INSC-T25
+        decision_refs:
+          - DEC-11
 repository: sigma-system-specs
 schema_version: "1.0"
 source:

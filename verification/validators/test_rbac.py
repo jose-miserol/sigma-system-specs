@@ -170,3 +170,39 @@ def test_load_yaml_strict_rechaza_utf8_invalido(tmp_path):
     bad.write_bytes(b"\xff\xfe\x00")
     with pytest.raises(RbacError, match="no se puede leer"):
         load_yaml_strict(bad)
+
+
+def test_esquema_permite_anclajes_en_roles_y_grants_y_rechaza_invalidos(data):
+    rol = next(r for r in data["roles"] if r["phase"] == "sprint0")
+    rol["normative_refs"] = ["REG-RPA-ART-017"]
+    rol["decision_refs"] = ["DEC-10"]
+    grant = data["grants"][0]
+    grant["normative_refs"] = ["REG-RPA-ART-083"]
+    grant["adr_refs"] = ["ADR-0002"]
+    validate_schema(data)
+    rol["normative_refs"] = ["INVALIDO-1"]
+    with pytest.raises(RbacError, match="rbac invalido"):
+        validate_schema(data)
+    rol["normative_refs"] = ["REG-RPA-ART-017"]
+    grant["clave_invalida"] = 1
+    with pytest.raises(RbacError, match="rbac invalido"):
+        validate_schema(data)
+
+
+def test_sprint0_roles_grants_anclados_y_cu_desempeno_art_83_84(data):
+    perms = {p["id"]: p for p in data["permissions"]}
+    for rol in data["roles"]:
+        if rol["phase"] == "sprint0":
+            assert rol.get("normative_refs") or rol.get("decision_refs") or rol.get("adr_refs"), (
+                f"Rol Sprint 0 sin anclaje normativo: {rol['id']}"
+            )
+    for grant in data["grants"]:
+        if perms[grant["permission"]]["phase"] == "sprint0":
+            assert (
+                grant.get("normative_refs") or grant.get("decision_refs") or grant.get("adr_refs")
+            ), f"Grant Sprint 0 sin anclaje normativo: {grant['role']} -> {grant['permission']}"
+    assert any(
+        g["role"] == "ROLE_CONSEJO_UNIVERSITARIO"
+        and g["permission"] == "desempeno:conocer_ponderar"
+        for g in data["grants"]
+    )

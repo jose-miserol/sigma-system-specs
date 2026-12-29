@@ -58,6 +58,24 @@
       "items": { "type": "integer", "minimum": 1 }
     },
     "phase": { "enum": ["sprint0", "fase2"] },
+    "normative_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(REG-[A-Z0-9-]+|OPERATIONAL_EXTENSION)$"
+      }
+    },
+    "decision_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^DEC-[0-9]{2,4}$" }
+    },
+    "adr_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^ADR-[0-9]{4}$" }
+    },
     "role": {
       "type": "object",
       "additionalProperties": false,
@@ -71,7 +89,10 @@
         "type": { "const": "human" },
         "status": { "enum": ["active", "blocked"] },
         "phase": { "$ref": "#/$defs/phase" },
-        "source_refs": { "$ref": "#/$defs/source_refs" }
+        "source_refs": { "$ref": "#/$defs/source_refs" },
+        "normative_refs": { "$ref": "#/$defs/normative_refs" },
+        "decision_refs": { "$ref": "#/$defs/decision_refs" },
+        "adr_refs": { "$ref": "#/$defs/adr_refs" }
       }
     },
     "agent": {
@@ -101,24 +122,9 @@
         "status": { "enum": ["active", "blocked"] },
         "phase": { "$ref": "#/$defs/phase" },
         "source_refs": { "$ref": "#/$defs/source_refs" },
-        "normative_refs": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^(REG-[A-Z0-9-]+|OPERATIONAL_EXTENSION)$"
-          }
-        },
-        "decision_refs": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": { "type": "string", "pattern": "^DEC-[0-9]{2,4}$" }
-        },
-        "adr_refs": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": { "type": "string", "pattern": "^ADR-[0-9]{4}$" }
-        }
+        "normative_refs": { "$ref": "#/$defs/normative_refs" },
+        "decision_refs": { "$ref": "#/$defs/decision_refs" },
+        "adr_refs": { "$ref": "#/$defs/adr_refs" }
       }
     },
     "grant": {
@@ -130,7 +136,10 @@
         "permission": { "type": "string", "pattern": "^[a-z_]+:[a-z0-9_]+$" },
         "source_refs": { "$ref": "#/$defs/source_refs" },
         "regime": { "enum": ["comun", "ascenso", "oposicion"] },
-        "applies_to": { "enum": ["Ambos", "Presidente"] }
+        "applies_to": { "enum": ["Ambos", "Presidente"] },
+        "normative_refs": { "$ref": "#/$defs/normative_refs" },
+        "decision_refs": { "$ref": "#/$defs/decision_refs" },
+        "adr_refs": { "$ref": "#/$defs/adr_refs" }
       },
       "dependentRequired": {
         "regime": ["applies_to"],
