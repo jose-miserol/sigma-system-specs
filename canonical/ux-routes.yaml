@@ -670,7 +670,9 @@ routes:
       - HU-TR-06B
     title: Evaluación de desempeño docente y etapa de observación
   - normative_refs:
+      - REG-RPA-ART-020
       - REG-RPA-ART-072
+      - REG-RPA-ART-074
       - REG-RPA-ART-076
       - REG-RPA-ART-095
     operation_ids:

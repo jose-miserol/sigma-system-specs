@@ -69,10 +69,13 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  SELECT t.id_persona_solicitante INTO v_aspirante
+  SELECT COALESCE(sa.id_academico_ordinario, ic.id_academico_especial, t.id_persona_solicitante)
+  INTO v_aspirante
   FROM sigma_core.jurado j
   JOIN sigma_core.trabajo_merito tm ON tm.id_trabajo_merito = j.id_trabajo_merito
   JOIN sigma_core.tramite t ON t.id_tramite = tm.id_tramite
+  LEFT JOIN sigma_core.solicitud_ascenso sa ON sa.id_tramite = t.id_tramite
+  LEFT JOIN sigma_core.inscripcion_concurso ic ON ic.id_tramite = t.id_tramite
   WHERE j.id_jurado = NEW.id_jurado;
 
   IF v_aspirante IS NOT NULL AND NEW.id_persona = v_aspirante THEN
@@ -132,34 +135,30 @@ CREATE TRIGGER trg_validate_veredicto_oposicion_citas
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_oposicion_citas();
 
 -- 1.4 Mayoría de votos de 3 miembros PRINCIPALES acorde con resultado del veredicto (RPA Art. 66 / RCO Art. 23)
--- Implementado como CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED cubriendo voto_jurado y veredicto.resultado.
-CREATE OR REPLACE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos()
-RETURNS trigger
+-- Implementado como CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED cubriendo voto_jurado (INSERT/UPDATE/DELETE,
+-- incluido OLD.id_veredicto en UPDATE) y veredicto (INSERT y UPDATE OF resultado) sin permitir 0 votos.
+CREATE OR REPLACE FUNCTION sigma_core.fn_check_veredicto_mayoria_votos(p_id_veredicto uuid)
+RETURNS void
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public, sigma_core
 AS $$
 DECLARE
-  v_id_veredicto uuid;
   v_total integer;
   v_no_principales integer;
   v_aprobar integer;
   v_rechazar integer;
   v_resultado public.resultado_veredicto;
 BEGIN
-  IF TG_TABLE_NAME = 'veredicto' THEN
-    v_id_veredicto := NEW.id_veredicto;
-  ELSIF TG_OP = 'DELETE' THEN
-    v_id_veredicto := OLD.id_veredicto;
-  ELSE
-    v_id_veredicto := NEW.id_veredicto;
+  IF p_id_veredicto IS NULL THEN
+    RETURN;
   END IF;
 
   SELECT resultado INTO v_resultado
   FROM sigma_core.veredicto
-  WHERE id_veredicto = v_id_veredicto;
+  WHERE id_veredicto = p_id_veredicto;
 
   IF NOT FOUND THEN
-    RETURN NULL;
+    RETURN;
   END IF;
 
   SELECT count(*),
@@ -169,23 +168,40 @@ BEGIN
   INTO v_total, v_no_principales, v_aprobar, v_rechazar
   FROM sigma_core.voto_jurado vj
   JOIN sigma_core.miembro_jurado mj ON mj.id_miembro_jurado = vj.id_miembro_jurado
-  WHERE vj.id_veredicto = v_id_veredicto;
+  WHERE vj.id_veredicto = p_id_veredicto;
 
   IF v_no_principales > 0 THEN
     RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: solo miembros PRINCIPALES del jurado pueden emitir voto en el veredicto';
   END IF;
 
-  IF v_total > 0 AND v_total <> 3 THEN
+  IF v_total <> 3 THEN
     RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: el veredicto debe registrar exactamente 3 votos de miembros principales (actual: %)', v_total;
   END IF;
 
-  IF v_total = 3 THEN
-    IF (v_resultado = 'APROBADO' AND v_aprobar < 2)
-       OR (v_resultado = 'RECHAZADO' AND v_rechazar < 2) THEN
-      RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: el resultado del veredicto debe coincidir con la mayoría de votos (>= 2 de 3)';
-    END IF;
+  IF (v_resultado = 'APROBADO' AND v_aprobar < 2)
+     OR (v_resultado = 'RECHAZADO' AND v_rechazar < 2) THEN
+    RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: el resultado del veredicto debe coincidir con la mayoría de votos (>= 2 de 3)';
   END IF;
+END;
+$$;
+ALTER FUNCTION sigma_core.fn_check_veredicto_mayoria_votos(uuid) OWNER TO sigma_migrator;
 
+CREATE OR REPLACE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, sigma_core
+AS $$
+BEGIN
+  IF TG_TABLE_NAME = 'veredicto' THEN
+    PERFORM sigma_core.fn_check_veredicto_mayoria_votos(NEW.id_veredicto);
+  ELSIF TG_OP = 'DELETE' THEN
+    PERFORM sigma_core.fn_check_veredicto_mayoria_votos(OLD.id_veredicto);
+  ELSIF TG_OP = 'UPDATE' AND OLD.id_veredicto IS DISTINCT FROM NEW.id_veredicto THEN
+    PERFORM sigma_core.fn_check_veredicto_mayoria_votos(OLD.id_veredicto);
+    PERFORM sigma_core.fn_check_veredicto_mayoria_votos(NEW.id_veredicto);
+  ELSE
+    PERFORM sigma_core.fn_check_veredicto_mayoria_votos(NEW.id_veredicto);
+  END IF;
   RETURN NULL;
 END;
 $$;
@@ -199,7 +215,7 @@ CREATE CONSTRAINT TRIGGER trg_validate_veredicto_mayoria_votos
 
 DROP TRIGGER IF EXISTS trg_validate_veredicto_resultado_mayoria ON sigma_core.veredicto;
 CREATE CONSTRAINT TRIGGER trg_validate_veredicto_resultado_mayoria
-  AFTER UPDATE OF resultado ON sigma_core.veredicto
+  AFTER INSERT OR UPDATE OF resultado ON sigma_core.veredicto
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos();
 
@@ -301,7 +317,7 @@ CREATE TRIGGER trg_validate_computo_antiguedad_situacion
   BEFORE INSERT OR UPDATE ON sigma_core.situacion_administrativa
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_computo_antiguedad_situacion();
 
--- 1.8 Límite acumulado de 12 años en excedencia pasiva (RPA Art. 167)
+-- 1.8 Límite acumulado de 12 años en excedencia pasiva (RPA Art. 167), cubriendo excedencia y UPDATE en situacion_administrativa
 CREATE OR REPLACE FUNCTION sigma_core.fn_enforce_excedencia_pasiva_limit()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -310,19 +326,31 @@ AS $$
 DECLARE
   v_persona uuid;
   v_dias_acumulados integer;
+  v_es_pasiva boolean;
 BEGIN
-  IF NEW.tipo <> 'PASIVA' THEN
-    RETURN NEW;
+  IF TG_TABLE_NAME = 'excedencia' THEN
+    IF NEW.tipo <> 'PASIVA' THEN
+      RETURN NEW;
+    END IF;
+    SELECT sa.id_persona INTO v_persona
+    FROM sigma_core.situacion_administrativa sa
+    WHERE sa.id_situacion_administrativa = NEW.id_situacion_administrativa;
+  ELSE
+    SELECT EXISTS (
+      SELECT 1 FROM sigma_core.excedencia ex
+      WHERE ex.id_situacion_administrativa = NEW.id_situacion_administrativa
+        AND ex.tipo = 'PASIVA'
+    ) INTO v_es_pasiva;
+    IF NOT v_es_pasiva THEN
+      RETURN NEW;
+    END IF;
+    v_persona := NEW.id_persona;
   END IF;
-
-  SELECT sa.id_persona INTO v_persona
-  FROM sigma_core.situacion_administrativa sa
-  WHERE sa.id_situacion_administrativa = NEW.id_situacion_administrativa;
 
   SELECT COALESCE(SUM(
     GREATEST(
       0,
-      COALESCE(sa.fecha_fin_real, sa.fecha_fin_prevista, sa.fecha_inicio) - sa.fecha_inicio
+      COALESCE(sa.fecha_fin_real, sa.fecha_fin_prevista, CURRENT_DATE) - sa.fecha_inicio
     )
   ), 0) INTO v_dias_acumulados
   FROM sigma_core.situacion_administrativa sa
@@ -334,7 +362,7 @@ BEGIN
   SELECT v_dias_acumulados + COALESCE(
     GREATEST(
       0,
-      COALESCE(sa.fecha_fin_real, sa.fecha_fin_prevista, sa.fecha_inicio) - sa.fecha_inicio
+      COALESCE(sa.fecha_fin_real, sa.fecha_fin_prevista, CURRENT_DATE) - sa.fecha_inicio
     ), 0
   ) INTO v_dias_acumulados
   FROM sigma_core.situacion_administrativa sa
@@ -355,6 +383,11 @@ CREATE TRIGGER trg_enforce_excedencia_pasiva_limit
   BEFORE INSERT OR UPDATE ON sigma_core.excedencia
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_enforce_excedencia_pasiva_limit();
 
+DROP TRIGGER IF EXISTS trg_enforce_excedencia_pasiva_situacion_upd ON sigma_core.situacion_administrativa;
+CREATE TRIGGER trg_enforce_excedencia_pasiva_situacion_upd
+  AFTER UPDATE OF fecha_inicio, fecha_fin_prevista, fecha_fin_real ON sigma_core.situacion_administrativa
+  FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_enforce_excedencia_pasiva_limit();
+
 -- 1.9 Inmutabilidad de colección normativa RAG tras aprobación institucional
 CREATE OR REPLACE FUNCTION sigma_core.fn_enforce_coleccion_normativa_inmutable()
 RETURNS trigger
@@ -372,6 +405,7 @@ BEGIN
        OR NEW.modelo_embeddings IS DISTINCT FROM OLD.modelo_embeddings
        OR NEW.dimension_vector IS DISTINCT FROM OLD.dimension_vector
        OR NEW.hash_sha256 IS DISTINCT FROM OLD.hash_sha256
+       OR NEW.id_coleccion_anterior IS DISTINCT FROM OLD.id_coleccion_anterior
        OR NEW.fecha_indexacion IS DISTINCT FROM OLD.fecha_indexacion
        OR NEW.id_usuario_indexador IS DISTINCT FROM OLD.id_usuario_indexador
        OR NEW.id_usuario_aprobador IS DISTINCT FROM OLD.id_usuario_aprobador

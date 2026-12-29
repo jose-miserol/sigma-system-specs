@@ -1634,6 +1634,7 @@ Table evaluacion_desempeno_detalle {
   checks {
     `calificacion between 1 and 10` [name: 'ck_eval_det_calificacion_1_10']
     `ponderacion > 0 and ponderacion <= 100` [name: 'ck_eval_det_ponderacion_100']
+    `horas_carga_semanal is null or (horas_carga_semanal >= 0 and horas_carga_semanal <= 40)` [name: 'ck_eval_det_horas_carga_40']
   }
   Note: 'Entidad débil en 2FN con PK compuesta. Todos sus atributos no clave dependen de la totalidad de (evaluación, dimensión). [REG-RPA-ART-015] [REG-RPA-ART-084]'
 }
@@ -1703,6 +1704,7 @@ Table permiso_licencia {
 
   checks {
     `tipo_situacion = 'PERMISO_LICENCIA'` [name: 'ck_permiso_licencia_tipo']
+    `horas_semanales_externas is null or (horas_semanales_externas >= 0 and horas_semanales_externas <= 40)` [name: 'ck_permiso_horas_externas_40']
   }
   Note: 'SUBTIPO parcialmente excluido (RPA Arts. 143-154 [2004: 142-153]). Sin flujos de aprobación automatizados en SIGMA. [REG-RPA-ART-012] [REG-RPA-ART-053] [REG-RPA-ART-143] [REG-RPA-ART-144] [REG-RPA-ART-145] [REG-RPA-ART-146] [REG-RPA-ART-147] [REG-RPA-ART-148] [REG-RPA-ART-149] [REG-RPA-ART-150] [REG-RPA-ART-151] [REG-RPA-ART-152] [REG-RPA-ART-153] [REG-RPA-ART-154]'
 }
@@ -2112,6 +2114,7 @@ Table deposito_trabajo_merito {
   }
   checks {
     `ejemplares_impresos >= 1` [name: 'ck_deposito_ejemplares_positivos']
+    `copia_digital = true` [name: 'ck_deposito_copia_digital_obligatoria']
     `fecha_verificacion is null or fecha_verificacion >= fecha_deposito` [name: 'ck_deposito_fecha_verificacion']
   }
   Note: 'Entidad débil en 1FN/4FN de trabajo_merito. Registra en paralelo el depósito obligatorio en Departamento Académico y Unidad de Publicaciones Periódicas (RPA Art. 70: 1 impreso + 1 digital en cada uno) y el depósito en Departamento para Oposición (RCO Art. 16: 3 impresos + 1 digital). [REG-ICO-NOR-016] [REG-RCO-ART-016] [REG-RPA-ART-070]'
@@ -3104,6 +3107,7 @@ Table notificacion {
   }
   checks {
     `num_nonnulls(id_tramite, id_plazo_tramite) <= 1` [name: 'ck_notificacion_sin_redundancia_tramite']
+    `numero_cartel is null or numero_cartel between 1 and 3` [name: 'ck_notificacion_numero_cartel']
   }
   Note: 'Entidad débil de persona particionada mensualmente por fecha_envio en PG15+ (PK compuesta compatible). Los procesos excluidos y parcialmente excluidos NO generan alertas ni flujos de aprobación en SIGMA. [REG-RPA-ART-179] [REG-RPA-ART-192] [REG-RPA-ART-193]'
 }

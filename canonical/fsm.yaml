@@ -65,6 +65,8 @@ machines:
         source_state: BORRADOR
         target_state: CONSIGNADA
         transition_id: ASC-T01
+        decision_refs:
+          - DEC-22
       - atomic_effects:
           - set_estado=EN_CONSEJO_DEPARTAMENTAL
         db_preconditions:
@@ -107,6 +109,9 @@ machines:
         source_state: EN_CONSEJO_DEPARTAMENTAL
         target_state: EN_CONSEJO_ACADEMICO
         transition_id: ASC-T03
+        decision_refs:
+          - DEC-10
+          - DEC-22
       - atomic_effects:
           - set_estado=BORRADOR
         db_preconditions:
@@ -132,6 +137,10 @@ machines:
         source_state: EN_CONSEJO_DEPARTAMENTAL
         target_state: BORRADOR
         transition_id: ASC-T04
+        decision_refs:
+          - DEC-09
+          - DEC-10
+          - DEC-22
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -168,6 +177,8 @@ machines:
         source_state: EN_CONSEJO_ACADEMICO
         target_state: JURADO_DESIGNADO
         transition_id: ASC-T06
+        decision_refs:
+          - DEC-15
       - atomic_effects:
           - set_estado=EN_REVISION_JURADO
         db_preconditions:
@@ -186,6 +197,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: EN_REVISION_JURADO
         transition_id: ASC-T07
+        decision_refs:
+          - DEC-18
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
@@ -224,6 +237,8 @@ machines:
         source_state: EN_REVISION_JURADO
         target_state: DEFENSA_CONVOCADA
         transition_id: ASC-T09
+        decision_refs:
+          - DEC-18
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -243,6 +258,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: DEFENSA_CONVOCADA
         transition_id: ASC-T10
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=APROBADA_POR_JURADO
         db_preconditions:
@@ -406,6 +423,8 @@ machines:
         source_state: ESPERANDO_NUEVO_TRABAJO
         target_state: EN_CONSEJO_ACADEMICO
         transition_id: ASC-T19
+        decision_refs:
+          - DEC-09
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
         db_preconditions:
@@ -424,6 +443,8 @@ machines:
         source_state: APROBADA_POR_JURADO
         target_state: DEPOSITADA_PUBLICACIONES
         transition_id: ASC-T20
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=EN_CONSEJO_UNIVERSITARIO
         db_preconditions:
@@ -442,6 +463,8 @@ machines:
         source_state: DEPOSITADA_PUBLICACIONES
         target_state: EN_CONSEJO_UNIVERSITARIO
         transition_id: ASC-T21
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=ASCENSO_SANCIONADO
         db_preconditions:
@@ -460,6 +483,8 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: ASCENSO_SANCIONADO
         transition_id: ASC-T22
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
         db_preconditions:
@@ -478,6 +503,8 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: DEPOSITADA_PUBLICACIONES
         transition_id: ASC-T23
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -496,6 +523,8 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: NEGADA
         transition_id: ASC-T24
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -733,6 +762,7 @@ machines:
         target_state: NEGADA
         transition_id: ASC-T35
         decision_refs:
+          - DEC-09
           - DEC-11
       - atomic_effects:
           - set_estado=NEGADA
@@ -773,6 +803,7 @@ machines:
         target_state: NEGADA
         transition_id: ASC-T37
         decision_refs:
+          - DEC-10
           - DEC-11
   CONV:
     expiry_exit_states:
@@ -815,6 +846,8 @@ machines:
         source_state: PROPUESTO
         target_state: AVALADO_CONSEJO_DEPARTAMENTAL
         transition_id: CONV-T01
+        decision_refs:
+          - DEC-16
       - atomic_effects:
           - set_estado=NEGADO
         db_preconditions:
@@ -835,6 +868,8 @@ machines:
         source_state: PROPUESTO
         target_state: NEGADO
         transition_id: CONV-T02
+        decision_refs:
+          - DEC-16
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
@@ -853,6 +888,9 @@ machines:
         source_state: AVALADO_CONSEJO_DEPARTAMENTAL
         target_state: EN_CONSEJO_ACADEMICO
         transition_id: CONV-T03
+        decision_refs:
+          - DEC-08
+          - DEC-17
       - atomic_effects:
           - set_estado=PROPUESTO
         db_preconditions:
@@ -871,6 +909,9 @@ machines:
         source_state: AVALADO_CONSEJO_DEPARTAMENTAL
         target_state: PROPUESTO
         transition_id: CONV-T04
+        decision_refs:
+          - DEC-08
+          - DEC-17
       - atomic_effects:
           - set_estado=NEGADO
         db_preconditions:
@@ -1001,6 +1042,8 @@ machines:
         source_state: INSCRIPCIONES_CERRADAS
         target_state: EN_EVALUACION
         transition_id: CONV-T11
+        decision_refs:
+          - DEC-12
       - atomic_effects:
           - set_estado=CONCLUIDO
         db_preconditions:
@@ -1019,6 +1062,9 @@ machines:
         source_state: EN_EVALUACION
         target_state: CONCLUIDO
         transition_id: CONV-T12
+        decision_refs:
+          - DEC-07
+          - DEC-08
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
@@ -1139,6 +1185,11 @@ machines:
         source_state: INSCRITA
         target_state: RECAUDOS_VERIFICADOS
         transition_id: INSC-T01
+        decision_refs:
+          - DEC-02
+          - DEC-06
+          - DEC-12
+          - DEC-22
       - atomic_effects:
           - set_estado=NO_ADMITIDA
         db_preconditions:
@@ -1163,6 +1214,10 @@ machines:
         source_state: INSCRITA
         target_state: NO_ADMITIDA
         transition_id: INSC-T02
+        decision_refs:
+          - DEC-02
+          - DEC-06
+          - DEC-12
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
@@ -1190,6 +1245,9 @@ machines:
         source_state: RECAUDOS_VERIFICADOS
         target_state: JURADO_DESIGNADO
         transition_id: INSC-T03
+        decision_refs:
+          - DEC-05
+          - DEC-11
       - atomic_effects:
           - set_estado=INADMITIDA_ADMISIBILIDAD
         db_preconditions:
@@ -1215,6 +1273,9 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: INADMITIDA_ADMISIBILIDAD
         transition_id: INSC-T04
+        decision_refs:
+          - DEC-05
+          - DEC-11
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
@@ -1233,6 +1294,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: DEVUELTA_PARA_MEJORAS
         transition_id: INSC-T05
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1251,6 +1314,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: DEFENSA_CONVOCADA
         transition_id: INSC-T06
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1270,6 +1335,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: DEFENSA_CONVOCADA
         transition_id: INSC-T07
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
@@ -1310,6 +1377,8 @@ machines:
         source_state: DEFENSA_CONVOCADA
         target_state: TRABAJO_APROBADO
         transition_id: INSC-T09
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=EN_IMPUGNACION_VEREDICTO
         db_preconditions:
@@ -1330,6 +1399,8 @@ machines:
         source_state: DEFENSA_CONVOCADA
         target_state: EN_IMPUGNACION_VEREDICTO
         transition_id: INSC-T10
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
@@ -1349,6 +1420,8 @@ machines:
         source_state: DEFENSA_CONVOCADA
         target_state: TRABAJO_RECHAZADO
         transition_id: INSC-T11
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1367,6 +1440,8 @@ machines:
         source_state: EN_IMPUGNACION_VEREDICTO
         target_state: DEFENSA_CONVOCADA
         transition_id: INSC-T12
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
@@ -1385,6 +1460,8 @@ machines:
         source_state: EN_IMPUGNACION_VEREDICTO
         target_state: TRABAJO_RECHAZADO
         transition_id: INSC-T13
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=TRABAJO_DEPOSITADO
         db_preconditions:
@@ -1404,6 +1481,8 @@ machines:
         source_state: TRABAJO_APROBADO
         target_state: TRABAJO_DEPOSITADO
         transition_id: INSC-T14
+        decision_refs:
+          - DEC-17
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
@@ -1422,6 +1501,8 @@ machines:
         source_state: TRABAJO_APROBADO
         target_state: UBICADA_POR_COMISION
         transition_id: INSC-T15
+        decision_refs:
+          - DEC-07
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
@@ -1440,6 +1521,8 @@ machines:
         source_state: TRABAJO_DEPOSITADO
         target_state: UBICADA_POR_COMISION
         transition_id: INSC-T16
+        decision_refs:
+          - DEC-07
       - atomic_effects:
           - set_estado=INGRESO_SANCIONADO
         db_preconditions:
@@ -1459,6 +1542,9 @@ machines:
         source_state: UBICADA_POR_COMISION
         target_state: INGRESO_SANCIONADO
         transition_id: INSC-T17
+        decision_refs:
+          - DEC-07
+          - DEC-08
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:

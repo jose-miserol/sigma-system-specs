@@ -1,6 +1,6 @@
 -- Suite pgTAP: verificación de disparadores Sprint 0, restricciones PG15 (NULLS NOT DISTINCT, parciales, EXCLUDE gist) y semillas regla_plazo de 0014.
 BEGIN;
-SELECT plan(27);
+SELECT plan(29);
 
 -- 1. Existencia de las 10 funciones disparadoras Sprint 0 creadas en 0014
 SELECT has_function('sigma_core', 'fn_validate_composicion_jurado', 'fn_validate_composicion_jurado existe');
@@ -53,6 +53,14 @@ SELECT throws_ok(
   'P0001',
   NULL,
   'fn_enforce_coleccion_normativa_inmutable rechaza mutación de hash tras aprobación'
+);
+
+SELECT throws_ok(
+  $$UPDATE sigma_core.coleccion_normativa SET id_coleccion_anterior = '33333333-3333-4333-8333-333333333334'
+    WHERE id_coleccion_normativa = '33333333-3333-4333-8333-333333333333'$$,
+  'P0001',
+  NULL,
+  'fn_enforce_coleccion_normativa_inmutable rechaza alterar id_coleccion_anterior tras aprobación'
 );
 
 SELECT throws_ok(
@@ -124,6 +132,24 @@ SELECT throws_ok(
   'P0001',
   NULL,
   'fn_enforce_excedencia_pasiva_limit rechaza excedencia pasiva > 12 años (RPA Art. 167)'
+);
+
+INSERT INTO sigma_core.situacion_administrativa (
+  id_situacion_administrativa, id_persona, tipo, estado, fecha_inicio, fecha_fin_real,
+  aprobada_consejo_universitario, computa_antiguedad_escalafon
+) VALUES (
+  '44444444-4444-4444-8444-444444444445', '11111111-1111-4111-8111-111111111111',
+  'EXCEDENCIA', 'CULMINADO', '2025-01-01', '2026-01-01', true, false
+);
+INSERT INTO sigma_core.excedencia (id_situacion_administrativa, tipo_situacion, tipo, causal, cargo_o_actividad)
+VALUES ('44444444-4444-4444-8444-444444444445', 'EXCEDENCIA', 'PASIVA', 'ALTO_CARGO_ADMINISTRACION_PUBLICA', 'Cargo Temporal');
+
+SELECT throws_ok(
+  $$UPDATE sigma_core.situacion_administrativa SET fecha_fin_real = '2040-01-01'
+    WHERE id_situacion_administrativa = '44444444-4444-4444-8444-444444444445'$$,
+  'P0001',
+  NULL,
+  'trg_enforce_excedencia_pasiva_situacion_upd impide bypass vía UPDATE de fecha_fin_real > 12 años'
 );
 
 -- 5. Prueba negativa de índice único parcial en persona_correo (solo un correo principal por persona)

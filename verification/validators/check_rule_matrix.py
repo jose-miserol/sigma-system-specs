@@ -115,8 +115,12 @@ def _check_precedence(
     elif rid in class3:
         if status != "BLOCKED_BY_DECISION":
             raise RuleMatrixError(f"{rid} tiene decisión CLASS_3 y debe ser BLOCKED_BY_DECISION")
-        if any(did not in class3[rid] for did in entry["decision_refs"]):
+        if not any(did in class3[rid] for did in entry["decision_refs"]):
             raise RuleMatrixError(f"{rid}: decisión sin reciprocidad CLASS_3")
+        for did in entry["decision_refs"]:
+            dec = decs.get(did)
+            if not dec or rid not in (dec.get("conflicting_rules") or []):
+                raise RuleMatrixError(f"{rid}: decisión sin reciprocidad CLASS_3")
     elif status == "EXTERNAL_LAW_BOUNDARY":
         if not cat_ext or has_art:
             raise RuleMatrixError(f"{rid}: EXTERNAL_LAW_BOUNDARY inválido")

@@ -678,6 +678,22 @@ components:
           maxLength: 300
         aprobadaConsejoUniversitario:
           type: boolean
+    PifaCorrectivoRequest:
+      type: object
+      required:
+        - descripcionCorrectivo
+        - fechaAplicacion
+      properties:
+        descripcionCorrectivo:
+          type: string
+          minLength: 10
+          maxLength: 1000
+        fechaAplicacion:
+          type: string
+          format: date
+        estrategiaSeguimiento:
+          type: string
+          maxLength: 500
     PifaFormularRequest:
       type: object
       required:
@@ -1127,6 +1143,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/cotejo
       x-phase: fase2
       x-required-permission: rsi:cotejar_ofertas_externas
@@ -1153,6 +1171,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-ingreso
       x-phase: fase2
@@ -1181,6 +1201,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-supervisor
       x-phase: fase2
       x-required-permission: rsi:entrevistar_terna
@@ -1207,6 +1229,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/notificacion-oferta
       x-phase: fase2
@@ -1235,6 +1259,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/preempleo
       x-phase: fase2
       x-required-permission: rsi:coordinar_preempleo
@@ -1254,6 +1280,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones
       x-phase: fase2
@@ -1289,6 +1317,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones/confirmacion
       x-phase: fase2
       x-required-permission: rsi:atender_seleccion_pruebas
@@ -1316,6 +1346,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/candidaturas/{candidaturaId}/soportes-prima
       x-phase: fase2
       x-required-permission: rsi:cargar_soportes_prima
@@ -1336,6 +1368,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/desempeno/evaluaciones
       x-phase: fase2
       x-required-permission: desempeno:evaluar_admin
@@ -1355,6 +1389,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/elegibles
       x-phase: fase2
@@ -1383,6 +1419,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: PATCH /api/v1/admin-rsi/elegibles/{registroElegibleId}
       x-phase: fase2
       x-required-permission: rsi:administrar_elegibles
@@ -1409,6 +1447,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina
       x-phase: fase2
@@ -1437,6 +1477,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/ingresos/{asignacionCargoId}/induccion-cargo
       x-phase: fase2
       x-required-permission: rsi:impartir_induccion_cargo
@@ -1456,6 +1498,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
       x-phase: fase2
@@ -1483,6 +1527,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: PATCH /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba
       x-phase: fase2
       x-required-permission: rsi:seguir_induccion_prueba
@@ -1502,6 +1548,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/mdc/estructura/sancion-cu
       x-phase: fase2
@@ -1523,6 +1571,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/mdc/fichas
       x-phase: fase2
       x-required-permission: mdc:consultar_rutas
@@ -1541,6 +1591,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/mdc/fichas
       x-phase: fase2
@@ -1561,6 +1613,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/mdc/fichas/{claseCargoId}
       x-phase: fase2
@@ -1587,6 +1641,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: PATCH /api/v1/admin-rsi/mdc/fichas/{claseCargoId}
       x-phase: fase2
@@ -1615,6 +1671,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-dpei
       x-phase: fase2
       x-required-permission: mdc:coaprobar_estructura
@@ -1641,6 +1699,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-personal
       x-phase: fase2
@@ -1669,6 +1729,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/revision
       x-phase: fase2
       x-required-permission: mdc:revisar_fichas
@@ -1688,6 +1750,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/mdc/rutas
       x-phase: fase2
@@ -1709,6 +1773,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/mi-elegibilidad
       x-phase: fase2
       x-required-permission: rsi:consultar_elegibilidad
@@ -1729,6 +1795,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/obreros/mi-perfil
       x-phase: fase2
       x-required-permission: obrero:consultar_perfil
@@ -1748,6 +1816,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta
       x-phase: fase2
@@ -1776,6 +1846,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-fijo
       x-phase: fase2
       x-required-permission: rsi:aprobar_ingreso_fijo
@@ -1802,6 +1874,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-suplencia-corta
       x-phase: fase2
@@ -1830,6 +1904,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/autorizacion-adscripcion
       x-phase: fase2
       x-required-permission: rsi:autorizar_punto_cuenta_rect
@@ -1856,6 +1932,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/firma-seleccion
       x-phase: fase2
@@ -1884,6 +1962,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/imputacion
       x-phase: fase2
       x-required-permission: presupuesto:asentar_imputacion
@@ -1910,6 +1990,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/notificacion-imputacion
       x-phase: fase2
@@ -1938,6 +2020,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/refrendo-secretario
       x-phase: fase2
       x-required-permission: cu:refrendar_resolucion
@@ -1964,6 +2048,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/remision
       x-phase: fase2
@@ -1992,6 +2078,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/resolucion-ingreso
       x-phase: fase2
       x-required-permission: rsi:emitir_resolucion_ingreso
@@ -2018,6 +2106,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/sancion-cu
       x-phase: fase2
@@ -2046,6 +2136,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso
       x-phase: fase2
       x-required-permission: presupuesto:tramitar_traspaso
@@ -2072,6 +2164,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso/coaprobacion
       x-phase: fase2
@@ -2100,6 +2194,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/verificacion-presupuesto
       x-phase: fase2
       x-required-permission: presupuesto:verificar_punto_cuenta
@@ -2119,6 +2215,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/rac/mi-perfil
       x-phase: fase2
@@ -2147,6 +2245,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/rac/plazas/{plazaRacId}/certificacion-presupuestaria
       x-phase: fase2
       x-required-permission: presupuesto:certificar_rac
@@ -2166,6 +2266,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/rac/plazas/{plazaRacId}/disponibilidad
       x-phase: fase2
@@ -2194,6 +2296,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes
       x-phase: fase2
       x-required-permission: rsi:solicitar_personal
@@ -2220,6 +2324,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/acuse-personal
       x-phase: fase2
@@ -2248,6 +2354,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/asignacion
       x-phase: fase2
       x-required-permission: rsi:asignar_solicitud
@@ -2274,6 +2382,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/baremo-interno
       x-phase: fase2
@@ -2302,6 +2412,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/excepcion-rectoral
       x-phase: fase2
       x-required-permission: rsi:exceptuar_seleccion
@@ -2329,6 +2441,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/ofertas
       x-phase: fase2
       x-required-permission: rsi:consignar_oferta
@@ -2348,6 +2462,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/solicitudes/{solicitudId}/perfil-cargo
       x-phase: fase2
@@ -2383,6 +2499,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/postulaciones-internas
       x-phase: fase2
       x-required-permission: rsi:optar_ascenso_interno
@@ -2409,6 +2527,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/reclutamiento-externo
       x-phase: fase2
@@ -2437,6 +2557,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/seleccion-ganador
       x-phase: fase2
       x-required-permission: rsi:seleccionar_ganador
@@ -2464,6 +2586,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/admin-rsi/solicitudes/{solicitudId}/terna
       x-phase: fase2
       x-required-permission: rsi:preseleccionar_terna
@@ -2484,6 +2608,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+        "501":
+          $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/tableros/gestion
       x-phase: fase2
       x-required-permission: rsi:supervisar_gestion
@@ -2503,6 +2629,8 @@ paths:
         "409":
           $ref: "#/components/responses/ProblemError"
         "422":
+          $ref: "#/components/responses/ProblemError"
+        "501":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin-rsi/tableros/sla
       x-phase: fase2
@@ -2706,7 +2834,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RagColeccionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/admin/dias-no-habiles:
     get:
       operationId: getAdminDiasNoHabiles
@@ -3209,7 +3337,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RbacRolAsignacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
@@ -5042,10 +5170,10 @@ paths:
         "422":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/contratos/asesores-academicos
-      x-adr-refs:
-        - ADR-0003
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-020
+        - REG-RPA-ART-074
+        - REG-RPA-ART-076
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 302
@@ -5055,6 +5183,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ContratoAcademicoRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/contratos/necesidad-impostergable:
     post:
       operationId: postContratosNecesidadImpostergable
@@ -5116,7 +5246,9 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/contratos/{contratoAcademicoId}/consideracion-ca
       x-normative-refs:
-        - REG-RPA-ART-072
+        - REG-RPA-ART-020
+        - REG-RPA-ART-074
+        - REG-RPA-ART-076
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 249
@@ -5126,6 +5258,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/contratos/{contratoAcademicoId}/informes-renovacion:
     parameters:
       - in: path
@@ -5155,7 +5289,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/contratos/{contratoAcademicoId}/informes-renovacion
       x-normative-refs:
-        - REG-RPA-ART-072
+        - REG-RPA-ART-020
       x-phase: sprint0
       x-required-permission: contrato:informar_renovacion
       x-source-line: 248
@@ -5165,6 +5299,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InformeDictamenRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/contratos/{contratoAcademicoId}/sancion-cu:
     parameters:
       - in: path
@@ -6297,7 +6433,6 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve
       x-normative-refs:
-        - REG-RPA-ART-043
         - REG-RPA-ART-080
         - REG-RPA-ART-172
         - REG-RPA-ART-178
@@ -6592,7 +6727,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RecursoDetalleResponse"
+                $ref: "#/components/schemas/ColeccionPaginadaResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -6684,7 +6819,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CambioDedicacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad:
     parameters:
       - in: path
@@ -6723,7 +6858,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CambioDedicacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu:
     parameters:
       - in: path
@@ -7889,7 +8024,7 @@ paths:
       x-adr-refs:
         - ADR-0003
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-041
       x-phase: sprint0
       x-required-permission: oposicion:cargar_mejoras
       x-source-line: 323
@@ -7899,6 +8034,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/TrabajoMeritoRequest"
+      x-decision-refs:
+        - DEC-11
   /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora:
     parameters:
       - in: path
@@ -9094,7 +9231,8 @@ paths:
       summary: POST /api/v1/jurados/oposicion/{juradoId}/suplentes
       x-normative-refs:
         - OPERATIONAL_EXTENSION
-        - REG-RCO-ART-020
+        - REG-ICO-NOR-021
+        - REG-RCO-ART-021
       x-phase: sprint0
       x-required-permission: jurado:designar_suplente
       x-source-line: 381
@@ -9105,7 +9243,7 @@ paths:
             schema:
               $ref: "#/components/schemas/JuradoActuacionRequest"
       x-decision-refs:
-        - DEC-18
+        - DEC-14
   /api/v1/jurados/oposicion/{juradoId}/trabajo:
     get:
       operationId: getJuradosOposicionJuradoidTrabajo
@@ -9854,7 +9992,6 @@ paths:
         - REG-ICO-PAS-005
         - REG-RCO-ART-002
         - REG-RPA-ART-038
-        - REG-RPA-ART-042
       x-phase: sprint0
       x-required-permission: oposicion:sancionar_apertura
       x-source-line: 303
@@ -9889,6 +10026,7 @@ paths:
         - ADR-0003
       x-normative-refs:
         - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-037
       x-phase: sprint0
       x-required-permission: oposicion:solicitar_apertura
       x-source-line: 293
@@ -9898,6 +10036,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/planes-formacion:
     post:
       operationId: postPlanesFormacion
@@ -10012,7 +10152,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaActuacionRequest"
+              $ref: "#/components/schemas/PifaCorrectivoRequest"
   /api/v1/planes-formacion/{planId}/seguimiento:
     parameters:
       - in: path
