@@ -28,17 +28,23 @@ SELECT throws_ok(
 
 -- 3. Prueba negativa de inmutabilidad en coleccion_normativa aprobada
 INSERT INTO sigma_core.persona (id_persona, tipo_documento, numero_documento, primer_nombre, primer_apellido, fecha_nacimiento, sexo)
-VALUES ('11111111-1111-4111-8111-111111111111', 'V', '12345678', 'Ana', 'Perez', '1980-01-01', 'FEMENINO');
+VALUES
+  ('11111111-1111-4111-8111-111111111111', 'V', '12345678', 'Ana', 'Perez', '1980-01-01', 'FEMENINO'),
+  ('11111111-1111-4111-8111-111111111112', 'V', '12345679', 'Luis', 'Gomez', '1979-02-02', 'MASCULINO');
 
-INSERT INTO sigma_sec.usuario (id_usuario, id_persona, nombre_usuario)
-VALUES ('22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111', 'aperez');
+INSERT INTO sigma_sec.usuario (id_usuario, id_persona, nombre_usuario, hash_credencial)
+VALUES
+  ('22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111', 'aperez', 'argon2id$fixture_indexador'),
+  ('22222222-2222-4222-8222-222222222223', '11111111-1111-4111-8111-111111111112', 'lgomez', 'argon2id$fixture_aprobador');
 
 INSERT INTO sigma_core.coleccion_normativa (
   id_coleccion_normativa, codigo, reglamento_fuente, version_reglamento, modelo_embeddings,
-  dimension_vector, hash_sha256, fecha_indexacion, id_usuario_indexador, fecha_aprobacion, activa
+  dimension_vector, hash_sha256, fecha_indexacion, id_usuario_indexador,
+  id_usuario_aprobador, fecha_aprobacion, activa
 ) VALUES (
   '33333333-3333-4333-8333-333333333333', 'COL-RPA-2022', 'RPA', '2022', 'text-embedding',
-  768, repeat('a', 64), now(), '22222222-2222-4222-8222-222222222222', now(), true
+  768, repeat('a', 64), now(), '22222222-2222-4222-8222-222222222222',
+  '22222222-2222-4222-8222-222222222223', now(), false
 );
 
 SELECT throws_ok(
@@ -96,8 +102,8 @@ SELECT throws_ok(
 );
 
 SELECT throws_ok(
-  $$INSERT INTO sigma_core.excedencia (id_situacion_administrativa, tipo_situacion, tipo, causal)
-    VALUES ('44444444-4444-4444-8444-444444444444', 'EXCEDENCIA', 'PASIVA', 'Estudios prolongados')$$,
+  $$INSERT INTO sigma_core.excedencia (id_situacion_administrativa, tipo_situacion, tipo, causal, cargo_o_actividad)
+    VALUES ('44444444-4444-4444-8444-444444444444', 'EXCEDENCIA', 'PASIVA', 'ALTO_CARGO_ADMINISTRACION_PUBLICA', 'Director Nacional')$$,
   'P0001',
   NULL,
   'fn_enforce_excedencia_pasiva_limit rechaza excedencia pasiva > 12 años (RPA Art. 167)'
