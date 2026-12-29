@@ -9,25 +9,39 @@ components:
             $ref: "#/components/schemas/ProblemDetails"
       description: Error canónico RFC 9457 (application/problem+json)
   schemas:
-    AdminConfiguracionRequest:
+    AcuseRecepcionRequest:
       type: object
       required:
-        - motivo
+        - fechaRecepcion
       properties:
-        idUsuario:
+        fechaRecepcion:
           type: string
-          format: uuid
-        idRolSistema:
+          format: date
+        destinatario:
           type: string
-          format: uuid
-        codigo:
+          maxLength: 120
+        uriAcuseRecibo:
           type: string
-        hashSha256:
+          format: uri
+        observacion:
           type: string
-          pattern: ^[0-9a-f]{64}$
-        motivo:
+          maxLength: 500
+    ArchivoExpedienteRequest:
+      type: object
+      required:
+        - fechaArchivo
+        - ubicacionExpediente
+      properties:
+        fechaArchivo:
+          type: string
+          format: date
+        ubicacionExpediente:
           type: string
           minLength: 3
+          maxLength: 200
+        observacion:
+          type: string
+          maxLength: 500
     AscensoSolicitudRequest:
       type: object
       required:
@@ -73,6 +87,24 @@ components:
         expiraEn:
           type: string
           format: date-time
+    AuxiliarActividadRequest:
+      type: object
+      required:
+        - periodoAcademico
+        - descripcionActividad
+        - horasSemanales
+      properties:
+        periodoAcademico:
+          type: string
+          minLength: 4
+        descripcionActividad:
+          type: string
+          minLength: 5
+          maxLength: 500
+        horasSemanales:
+          type: number
+          minimum: 1
+          maximum: 40
     AuxiliarPostulacionRequest:
       type: object
       required:
@@ -94,6 +126,22 @@ components:
           items:
             type: string
             format: uri
+    CambioDedicacionRequest:
+      type: object
+      required:
+        - idDedicacionDestino
+        - fechaEfectiva
+        - justificacion
+      properties:
+        idDedicacionDestino:
+          type: string
+          format: uuid
+        fechaEfectiva:
+          type: string
+          format: date
+        justificacion:
+          type: string
+          minLength: 10
     CargaAcademicaRequest:
       type: object
       required:
@@ -103,6 +151,23 @@ components:
           type: number
           minimum: 0
           maximum: 40
+        observacion:
+          type: string
+          maxLength: 500
+    ClasificadoraGestionRequest:
+      type: object
+      required:
+        - fechaActo
+      properties:
+        idPersonaSecretario:
+          type: string
+          format: uuid
+        fechaActo:
+          type: string
+          format: date
+        agenda:
+          type: string
+          maxLength: 500
         observacion:
           type: string
           maxLength: 500
@@ -144,7 +209,18 @@ components:
           minimum: 0
         causalNecesidadImpostergable:
           type: string
-    DepositoTrabajoMeritoRequest:
+    DemoraDesistimientoRequest:
+      type: object
+      required:
+        - motivo
+      properties:
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+        hitlConfirmado:
+          type: boolean
+    DepositoAscensoRequest:
       type: object
       required:
         - idInstanciaReceptora
@@ -158,6 +234,26 @@ components:
         ejemplaresImpresos:
           type: integer
           minimum: 1
+        copiaDigital:
+          type: boolean
+          const: true
+        uriConstancia:
+          type: string
+          format: uri
+    DepositoOposicionRequest:
+      type: object
+      required:
+        - idInstanciaReceptora
+        - ejemplaresImpresos
+        - copiaDigital
+        - uriConstancia
+      properties:
+        idInstanciaReceptora:
+          type: string
+          format: uuid
+        ejemplaresImpresos:
+          type: integer
+          minimum: 3
         copiaDigital:
           type: boolean
           const: true
@@ -184,6 +280,56 @@ components:
         observaciones:
           type: string
           maxLength: 1000
+    DesempenoPonderacionRequest:
+      type: object
+      required:
+        - pesosPorActividad
+        - idActoAprobacion
+      properties:
+        pesosPorActividad:
+          type: object
+          additionalProperties:
+            type: number
+        idActoAprobacion:
+          type: string
+          format: uuid
+    DesempenoSeguimientoRequest:
+      type: object
+      required:
+        - observacion
+      properties:
+        cofirmado:
+          type: boolean
+        decision:
+          type: string
+        observacion:
+          type: string
+          minLength: 5
+          maxLength: 1000
+    DiaNoHabilRequest:
+      type: object
+      required:
+        - fecha
+        - tipo
+        - descripcion
+      properties:
+        fecha:
+          type: string
+          format: date
+        idSede:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+          enum:
+            - FERIADO_NACIONAL
+            - ASUETO_UNIVERSITARIO
+            - RECESO_ACADEMICO
+            - SUSPENSION_ACTIVIDADES
+        descripcion:
+          type: string
+          minLength: 3
+          maxLength: 150
     DisciplinaAperturaRequest:
       type: object
       required:
@@ -260,6 +406,67 @@ components:
         fundamentacion:
           type: string
           minLength: 10
+    DisciplinaSeparacionCautelarRequest:
+      type: object
+      required:
+        - separacionCautelarHasta
+        - funcionesReasignadas
+        - fundamentacion
+      properties:
+        separacionCautelarHasta:
+          type: string
+          format: date
+        funcionesReasignadas:
+          type: string
+          minLength: 5
+          maxLength: 300
+        fundamentacion:
+          type: string
+          minLength: 10
+    DisciplinaSumarioActuacionRequest:
+      type: object
+      required:
+        - fechaActuacion
+        - detalle
+      properties:
+        idPersonaInstructor:
+          type: string
+          format: uuid
+        fechaActuacion:
+          type: string
+          format: date
+        detalle:
+          type: string
+          minLength: 5
+        uriActuacion:
+          type: string
+          format: uri
+    EvaluacionElegibilidadRequest:
+      type: object
+      required:
+        - fechaCorte
+      properties:
+        fechaCorte:
+          type: string
+          format: date
+        observacion:
+          type: string
+          maxLength: 500
+    InformeDictamenRequest:
+      type: object
+      required:
+        - conclusion
+        - fundamentacion
+      properties:
+        conclusion:
+          type: string
+          minLength: 3
+        fundamentacion:
+          type: string
+          minLength: 10
+        uriDocumento:
+          type: string
+          format: uri
     InstitucionalActoDecisionRequest:
       type: object
       required:
@@ -277,6 +484,52 @@ components:
           minLength: 5
         hitlConfirmado:
           type: boolean
+    JuradoActuacionRequest:
+      type: object
+      required:
+        - fechaActuacion
+        - detalle
+      properties:
+        fechaActuacion:
+          type: string
+          format: date
+        fechaHoraProgramada:
+          type: string
+          format: date-time
+        lugar:
+          type: string
+          maxLength: 200
+        idPersonaSuplente:
+          type: string
+          format: uuid
+        causa:
+          type: string
+          maxLength: 300
+        detalle:
+          type: string
+          minLength: 5
+    JuradoCandidatosTernaRequest:
+      type: object
+      required:
+        - candidatos
+      properties:
+        candidatos:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+              - idPersona
+            properties:
+              idPersona:
+                type: string
+                format: uuid
+              sintesisCurricularUri:
+                type: string
+                format: uri
+        observacion:
+          type: string
+          maxLength: 500
     JuradoDesignacionRequest:
       type: object
       required:
@@ -372,12 +625,8 @@ components:
     OposicionInscripcionRequest:
       type: object
       required:
-        - idTramiteConcurso
         - idAcademicoEspecial
       properties:
-        idTramiteConcurso:
-          type: string
-          format: uuid
         idAcademicoEspecial:
           type: string
           format: uuid
@@ -389,6 +638,22 @@ components:
         observacion:
           type: string
           maxLength: 500
+    ParametroInstitucionalRequest:
+      type: object
+      required:
+        - clave
+        - valor
+        - motivo
+      properties:
+        clave:
+          type: string
+          minLength: 2
+        valor:
+          type: string
+          minLength: 1
+        motivo:
+          type: string
+          minLength: 5
     PermisoLaborExternaRequest:
       type: object
       required:
@@ -413,7 +678,7 @@ components:
           maxLength: 300
         aprobadaConsejoUniversitario:
           type: boolean
-    PifaTutoriaRequest:
+    PifaFormularRequest:
       type: object
       required:
         - idPersonaTutorado
@@ -434,6 +699,20 @@ components:
         observacion:
           type: string
           maxLength: 500
+    PifaTutoriaActuacionRequest:
+      type: object
+      required:
+        - detalle
+      properties:
+        aceptado:
+          type: boolean
+        idPersonaTutorNuevo:
+          type: string
+          format: uuid
+        detalle:
+          type: string
+          minLength: 5
+          maxLength: 1000
     ProblemDetails:
       properties:
         detail:
@@ -473,6 +752,82 @@ components:
         - errorCode
         - requestId
       type: object
+    RagColeccionRequest:
+      type: object
+      required:
+        - codigo
+        - reglamentoFuente
+        - versionReglamento
+        - hashSha256
+      properties:
+        codigo:
+          type: string
+          minLength: 3
+          maxLength: 80
+        reglamentoFuente:
+          type: string
+          minLength: 2
+          maxLength: 150
+        versionReglamento:
+          type: string
+          minLength: 1
+          maxLength: 30
+        modeloEmbeddings:
+          type: string
+          minLength: 2
+        dimensionVector:
+          type: integer
+          minimum: 1
+        hashSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+    RbacRolAsignacionRequest:
+      type: object
+      required:
+        - idRolSistema
+        - motivo
+      properties:
+        idRolSistema:
+          type: string
+          format: uuid
+        idSede:
+          type: string
+          format: uuid
+        idDepartamentoAcademico:
+          type: string
+          format: uuid
+        idAreaConocimiento:
+          type: string
+          format: uuid
+        idActoAutorizacion:
+          type: string
+          format: uuid
+        motivo:
+          type: string
+          minLength: 5
+    RecaudoConsignacionRequest:
+      type: object
+      required:
+        - idTipoRecaudo
+        - nombreArchivo
+        - uriArchivo
+        - hashSha256
+      properties:
+        idTipoRecaudo:
+          type: string
+          format: uuid
+        nombreArchivo:
+          type: string
+          minLength: 1
+        uriArchivo:
+          type: string
+          format: uri
+        hashSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        observacion:
+          type: string
+          maxLength: 500
     RecursoDetalleResponse:
       type: object
       required:
@@ -490,6 +845,77 @@ components:
         actualizadoEn:
           type: string
           format: date-time
+    RecursoImpugnacionRequest:
+      type: object
+      required:
+        - motivo
+        - fundamentacion
+      properties:
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 300
+        fundamentacion:
+          type: string
+          minLength: 10
+        uriEscrito:
+          type: string
+          format: uri
+    ReglaPlazoUpdateRequest:
+      type: object
+      required:
+        - cantidad
+        - unidad
+        - baseNormativa
+        - activa
+      properties:
+        cantidad:
+          type: integer
+          minimum: 1
+        unidad:
+          type: string
+          enum:
+            - DIAS_HABILES
+            - DIAS_CONTINUOS
+            - SEMANAS
+            - MESES
+            - ANIOS
+        baseNormativa:
+          type: string
+          minLength: 3
+        activa:
+          type: boolean
+    SituacionAdministrativaRegistroRequest:
+      type: object
+      required:
+        - tipo
+        - fechaInicio
+      properties:
+        idPersona:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+          enum:
+            - PERMISO_LICENCIA
+            - COMISION_SERVICIO
+            - EXCEDENCIA
+            - BECA_POSTGRADO
+            - ANIO_SABATICO
+            - EVENTO_ESTANCIA_ACADEMICA
+        fechaInicio:
+          type: string
+          format: date
+        fechaFinPrevista:
+          type: string
+          format: date
+        fechaFinReal:
+          type: string
+          format: date
+        aprobadaConsejoUniversitario:
+          type: boolean
+        computaAntiguedadEscalafon:
+          type: boolean
     TrabajoMeritoRequest:
       type: object
       required:
@@ -568,6 +994,38 @@ components:
         motivo:
           type: string
           maxLength: 500
+    UsuarioAdminRequest:
+      type: object
+      required:
+        - idPersona
+        - nombreUsuario
+        - correoInstitucional
+      properties:
+        idPersona:
+          type: string
+          format: uuid
+        nombreUsuario:
+          type: string
+          minLength: 3
+          maxLength: 60
+        correoInstitucional:
+          type: string
+          format: email
+        mfaHabilitado:
+          type: boolean
+    ValidacionVerificacionRequest:
+      type: object
+      required:
+        - verificado
+      properties:
+        verificado:
+          type: boolean
+        observacion:
+          type: string
+          maxLength: 500
+        uriConstancia:
+          type: string
+          format: uri
     VeredictoEmisionRequest:
       type: object
       required:
@@ -2166,7 +2624,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/RagColeccionRequest"
   /api/v1/admin/colecciones-normativas/{coleccionId}:
     parameters:
       - in: path
@@ -2207,7 +2665,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/RagColeccionRequest"
   /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion:
     parameters:
       - in: path
@@ -2248,7 +2706,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/RagColeccionRequest"
   /api/v1/admin/dias-no-habiles:
     get:
       operationId: getAdminDiasNoHabiles
@@ -2309,7 +2767,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/DiaNoHabilRequest"
   /api/v1/admin/dias-no-habiles/{diaNoHabilId}:
     delete:
       operationId: deleteAdminDiasNoHabilesDianohabilid
@@ -2401,7 +2859,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/ParametroInstitucionalRequest"
   /api/v1/admin/reglas-plazo:
     get:
       operationId: getAdminReglasPlazo
@@ -2424,10 +2882,12 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/admin/reglas-plazo
       x-normative-refs:
-        - REG-RPA-ART-064
+        - OPERATIONAL_EXTENSION
       x-phase: sprint0
       x-required-permission: calendario:configurar_plazos
       x-source-line: 459
+      x-adr-refs:
+        - ADR-0002
   /api/v1/admin/reglas-plazo/{reglaPlazoId}:
     parameters:
       - in: path
@@ -2457,7 +2917,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: PUT /api/v1/admin/reglas-plazo/{reglaPlazoId}
       x-adr-refs:
-        - ADR-0003
+        - ADR-0002
       x-normative-refs:
         - OPERATIONAL_EXTENSION
       x-phase: sprint0
@@ -2468,7 +2928,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/ReglaPlazoUpdateRequest"
   /api/v1/admin/usuarios:
     get:
       operationId: getAdminUsuarios
@@ -2529,7 +2989,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/UsuarioAdminRequest"
   /api/v1/admin/usuarios/{usuarioId}:
     get:
       operationId: getAdminUsuariosUsuarioid
@@ -2597,7 +3057,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/UsuarioAdminRequest"
   /api/v1/admin/usuarios/{usuarioId}/roles:
     get:
       operationId: getAdminUsuariosUsuarioidRoles
@@ -2665,7 +3125,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/RbacRolAsignacionRequest"
   /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidRolesUsuariorolid
@@ -2749,7 +3209,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminConfiguracionRequest"
+              $ref: "#/components/schemas/RbacRolAsignacionRequest"
   /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
@@ -2899,7 +3359,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/AcuseRecepcionRequest"
   /api/v1/ascensos/{tramiteId}/acuerdo-cad:
     parameters:
       - in: path
@@ -2978,7 +3438,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoCandidatosTernaRequest"
   /api/v1/ascensos/{tramiteId}/cierre-excepcional:
     parameters:
       - in: path
@@ -3101,7 +3561,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/ascensos/{tramiteId}/demoras:
     parameters:
       - in: path
@@ -3140,7 +3600,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/DemoraDesistimientoRequest"
   /api/v1/ascensos/{tramiteId}/depositos:
     parameters:
       - in: path
@@ -3179,7 +3639,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
+              $ref: "#/components/schemas/DepositoAscensoRequest"
   /api/v1/ascensos/{tramiteId}/depositos/{depositoTrabajoId}/validacion-upp:
     parameters:
       - in: path
@@ -3224,7 +3684,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
+              $ref: "#/components/schemas/ValidacionVerificacionRequest"
   /api/v1/ascensos/{tramiteId}/desistimiento:
     parameters:
       - in: path
@@ -3265,7 +3725,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/DemoraDesistimientoRequest"
   /api/v1/ascensos/{tramiteId}/elevacion-cu:
     parameters:
       - in: path
@@ -3343,7 +3803,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/RecursoImpugnacionRequest"
   /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion:
     parameters:
       - in: path
@@ -3366,7 +3826,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VeredictoResponse"
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -3388,7 +3848,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VeredictoEmisionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/ascensos/{tramiteId}/jurado:
     parameters:
       - in: path
@@ -3468,7 +3928,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/ascensos/{tramiteId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -3588,7 +4048,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/RecaudoConsignacionRequest"
   /api/v1/ascensos/{tramiteId}/recepcion-area:
     parameters:
       - in: path
@@ -3627,7 +4087,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/AcuseRecepcionRequest"
   /api/v1/ascensos/{tramiteId}/refrendo:
     parameters:
       - in: path
@@ -3784,7 +4244,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoCandidatosTernaRequest"
   /api/v1/ascensos/{tramiteId}/trabajos:
     parameters:
       - in: path
@@ -3878,7 +4338,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrabajoMeritoRequest"
+              $ref: "#/components/schemas/AcuseRecepcionRequest"
   /api/v1/ascensos/{tramiteId}/veredicto:
     get:
       operationId: getAscensosTramiteidVeredicto
@@ -3950,7 +4410,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
+              $ref: "#/components/schemas/ValidacionVerificacionRequest"
   /api/v1/auth/mfa/verificacion:
     post:
       operationId: postAuthMfaVerificacion
@@ -4042,7 +4502,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ContratoAcademicoRequest"
+              $ref: "#/components/schemas/AuxiliarActividadRequest"
   /api/v1/auxiliares/dedicacion:
     get:
       operationId: getAuxiliaresDedicacion
@@ -4206,7 +4666,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/RecursoImpugnacionRequest"
   /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion:
     parameters:
       - in: path
@@ -4351,10 +4811,8 @@ paths:
         "422":
           $ref: "#/components/responses/ProblemError"
       summary: DELETE /api/v1/clasificadora/secretario
-      x-adr-refs:
-        - ADR-0003
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-017
       x-phase: sprint0
       x-required-permission: clasificadora:gestionar_secretario
       x-source-line: 398
@@ -4366,7 +4824,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ColeccionPaginadaResponse"
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -4378,10 +4836,8 @@ paths:
         "422":
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/clasificadora/secretario
-      x-adr-refs:
-        - ADR-0003
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-017
       x-phase: sprint0
       x-required-permission: clasificadora:gestionar_secretario
       x-source-line: 396
@@ -4405,10 +4861,8 @@ paths:
         "422":
           $ref: "#/components/responses/ProblemError"
       summary: PUT /api/v1/clasificadora/secretario
-      x-adr-refs:
-        - ADR-0003
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-017
       x-phase: sprint0
       x-required-permission: clasificadora:gestionar_secretario
       x-source-line: 397
@@ -4417,7 +4871,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/ClasificadoraGestionRequest"
   /api/v1/clasificadora/sesiones:
     post:
       operationId: postClasificadoraSesiones
@@ -4439,10 +4893,8 @@ paths:
         "422":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/clasificadora/sesiones
-      x-adr-refs:
-        - ADR-0002
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-017
       x-phase: sprint0
       x-required-permission: clasificadora:presidir
       x-source-line: 395
@@ -4451,7 +4903,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/ClasificadoraGestionRequest"
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/dictamen:
     parameters:
       - in: path
@@ -4490,7 +4942,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
+              $ref: "#/components/schemas/InformeDictamenRequest"
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu:
     parameters:
       - in: path
@@ -4529,7 +4981,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
+              $ref: "#/components/schemas/RecursoImpugnacionRequest"
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion:
     parameters:
       - in: path
@@ -4568,7 +5020,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/contratos/asesores-academicos:
     post:
       operationId: postContratosAsesoresAcademicos
@@ -4624,10 +5076,8 @@ paths:
         "422":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/contratos/necesidad-impostergable
-      x-adr-refs:
-        - ADR-0003
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-027
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 302
@@ -4675,7 +5125,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ContratoAcademicoRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/contratos/{contratoAcademicoId}/informes-renovacion:
     parameters:
       - in: path
@@ -4714,7 +5164,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ContratoAcademicoRequest"
+              $ref: "#/components/schemas/InformeDictamenRequest"
   /api/v1/contratos/{contratoAcademicoId}/sancion-cu:
     parameters:
       - in: path
@@ -4753,7 +5203,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ContratoAcademicoRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/desempeno/informes:
     post:
       operationId: postDesempenoInformes
@@ -4830,7 +5280,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
   /api/v1/desempeno/informes/{evaluacionId}/carga-academica:
     parameters:
       - in: path
@@ -4912,7 +5362,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
   /api/v1/desempeno/informes/{evaluacionId}/conocimiento-cad:
     parameters:
       - in: path
@@ -4952,7 +5402,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion:
     parameters:
       - in: path
@@ -4993,7 +5443,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/cierre:
     parameters:
       - in: path
@@ -5032,7 +5482,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu:
     parameters:
       - in: path
@@ -5071,7 +5521,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion:
     parameters:
       - in: path
@@ -5110,7 +5560,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca:
     parameters:
       - in: path
@@ -5151,7 +5601,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/InformeDictamenRequest"
   /api/v1/desempeno/informes/{evaluacionId}/revision-aspectos:
     parameters:
       - in: path
@@ -5192,7 +5642,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
   /api/v1/desempeno/ponderaciones/{anio}:
     get:
       operationId: getDesempenoPonderacionesAnio
@@ -5256,7 +5706,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoEvaluacionRequest"
+              $ref: "#/components/schemas/DesempenoPonderacionRequest"
   /api/v1/disciplina/denuncias-leves:
     post:
       operationId: postDisciplinaDenunciasLeves
@@ -5364,7 +5814,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/RecursoImpugnacionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion:
     parameters:
       - in: path
@@ -5405,7 +5855,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apertura:
     parameters:
       - in: path
@@ -5491,7 +5941,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/ArchivoExpedienteRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/archivo-rrhh:
     parameters:
       - in: path
@@ -5534,7 +5984,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/ArchivoExpedienteRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/auditoria-juridica:
     get:
       operationId: getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
@@ -5607,7 +6057,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/InformeDictamenRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/instructor:
     parameters:
       - in: path
@@ -5647,7 +6097,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/DisciplinaSumarioActuacionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/notificaciones-cartel:
     parameters:
       - in: path
@@ -5726,7 +6176,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/InformeDictamenRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/reconsideracion:
     parameters:
       - in: path
@@ -5766,7 +6216,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/RecursoImpugnacionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion:
     parameters:
       - in: path
@@ -5903,7 +6353,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/DisciplinaSeparacionCautelarRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud:
     parameters:
       - in: path
@@ -5943,7 +6393,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/DisciplinaSeparacionCautelarRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/apertura:
     parameters:
       - in: path
@@ -5982,7 +6432,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/DisciplinaSumarioActuacionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/cargos:
     parameters:
       - in: path
@@ -6024,7 +6474,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/DisciplinaSumarioActuacionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/propuesta:
     parameters:
       - in: path
@@ -6064,7 +6514,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/DisciplinaSumarioActuacionRequest"
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sumario/pruebas:
     parameters:
       - in: path
@@ -6106,7 +6556,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaAperturaRequest"
+              $ref: "#/components/schemas/DisciplinaSumarioActuacionRequest"
   /api/v1/disciplina/mis-avisos:
     get:
       operationId: getDisciplinaMisAvisos
@@ -6195,7 +6645,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/CambioDedicacionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-ca:
     parameters:
       - in: path
@@ -6234,7 +6684,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/CambioDedicacionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/evaluacion-cad:
     parameters:
       - in: path
@@ -6273,7 +6723,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/CambioDedicacionRequest"
   /api/v1/escalafon/cambios-dedicacion/{actoAdministrativoId}/sancion-cu:
     parameters:
       - in: path
@@ -6489,7 +6939,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
   /api/v1/escalafon/mi-expediente:
     get:
       operationId: getEscalafonMiExpediente
@@ -6549,7 +6999,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/EvaluacionElegibilidadRequest"
   /api/v1/escalafon/nomina-general:
     get:
       operationId: getEscalafonNominaGeneral
@@ -6648,7 +7098,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/traslados:
     post:
       operationId: postEscalafonTraslados
@@ -6721,7 +7171,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/escalafon/traslados/{actoAdministrativoId}/sancion-cu:
     parameters:
       - in: path
@@ -6761,7 +7211,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrasladoReincorporacionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/expedientes/mi-historico:
     get:
       operationId: getExpedientesMiHistorico
@@ -6867,7 +7317,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/RecursoImpugnacionRequest"
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria/resolucion:
     parameters:
       - in: path
@@ -7025,7 +7475,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/AcuseRecepcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado:
     parameters:
       - in: path
@@ -7066,7 +7516,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoCandidatosTernaRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/defensa/presentacion:
     parameters:
       - in: path
@@ -7108,7 +7558,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/depositos:
     parameters:
       - in: path
@@ -7149,7 +7599,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
+              $ref: "#/components/schemas/DepositoOposicionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/elevacion-cu:
     parameters:
       - in: path
@@ -7190,7 +7640,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones:
     parameters:
       - in: path
@@ -7231,7 +7681,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/RecursoImpugnacionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento:
     parameters:
       - in: path
@@ -7254,7 +7704,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VeredictoResponse"
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7277,7 +7727,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VeredictoEmisionRequest"
+              $ref: "#/components/schemas/AcuseRecepcionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion:
     parameters:
       - in: path
@@ -7300,7 +7750,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VeredictoResponse"
+                $ref: "#/components/schemas/TramiteOperationResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -7324,7 +7774,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VeredictoEmisionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado:
     parameters:
       - in: path
@@ -7488,7 +7938,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/refrendo:
     parameters:
       - in: path
@@ -7529,7 +7979,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/retiro:
     parameters:
       - in: path
@@ -7570,7 +8020,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/DemoraDesistimientoRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento:
     parameters:
       - in: path
@@ -7611,7 +8061,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos:
     parameters:
       - in: path
@@ -7741,7 +8191,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionInscripcionRequest"
+              $ref: "#/components/schemas/ValidacionVerificacionRequest"
   /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito:
     parameters:
       - in: path
@@ -7781,7 +8231,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DepositoTrabajoMeritoRequest"
+              $ref: "#/components/schemas/ValidacionVerificacionRequest"
   /api/v1/jurados/ascenso/{juradoId}:
     get:
       operationId: getJuradosAscensoJuradoid
@@ -7854,7 +8304,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -7899,7 +8349,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/devoluciones-mejoras:
     parameters:
       - in: path
@@ -7938,7 +8388,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/impedimentos:
     parameters:
       - in: path
@@ -8017,7 +8467,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/inicio-revision:
     parameters:
       - in: path
@@ -8056,7 +8506,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/reasignacion-presidencia:
     parameters:
       - in: path
@@ -8096,7 +8546,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/reconvocatoria-defensa:
     parameters:
       - in: path
@@ -8135,7 +8585,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/ascenso/{juradoId}/trabajo:
     get:
       operationId: getJuradosAscensoJuradoidTrabajo
@@ -8226,7 +8676,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VeredictoResponse"
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -8248,7 +8698,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VeredictoEmisionRequest"
+              $ref: "#/components/schemas/AcuseRecepcionRequest"
   /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado:
     parameters:
       - in: path
@@ -8265,7 +8715,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VeredictoResponse"
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -8360,7 +8810,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/admisibilidad:
     parameters:
       - in: path
@@ -8401,7 +8851,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/defensas:
     parameters:
       - in: path
@@ -8443,7 +8893,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -8489,7 +8939,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/impedimentos:
     parameters:
       - in: path
@@ -8573,7 +9023,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/sugerencias-mejoras:
     parameters:
       - in: path
@@ -8613,7 +9063,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
   /api/v1/jurados/oposicion/{juradoId}/suplentes:
     parameters:
       - in: path
@@ -8643,6 +9093,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/jurados/oposicion/{juradoId}/suplentes
       x-normative-refs:
+        - OPERATIONAL_EXTENSION
         - REG-RCO-ART-020
       x-phase: sprint0
       x-required-permission: jurado:designar_suplente
@@ -8652,7 +9103,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/JuradoActuacionRequest"
+      x-decision-refs:
+        - DEC-18
   /api/v1/jurados/oposicion/{juradoId}/trabajo:
     get:
       operationId: getJuradosOposicionJuradoidTrabajo
@@ -8749,7 +9202,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VeredictoResponse"
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -8773,7 +9226,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VeredictoEmisionRequest"
+              $ref: "#/components/schemas/AcuseRecepcionRequest"
   /api/v1/jurados/oposicion/{juradoId}/veredicto/votos/mi-voto-salvado:
     parameters:
       - in: path
@@ -8790,7 +9243,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VeredictoResponse"
+                $ref: "#/components/schemas/RecursoDetalleResponse"
         "400":
           $ref: "#/components/responses/ProblemError"
         "401":
@@ -8920,7 +9373,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/aval-cad:
     parameters:
       - in: path
@@ -8963,7 +9416,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria:
     parameters:
       - in: path
@@ -9003,7 +9456,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/cronograma:
     parameters:
       - in: path
@@ -9042,7 +9495,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/declaratoria-desierto:
     parameters:
       - in: path
@@ -9083,7 +9536,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/elevacion-ca:
     parameters:
       - in: path
@@ -9124,7 +9577,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/inscripciones:
     parameters:
       - in: path
@@ -9166,7 +9619,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/OposicionInscripcionRequest"
   /api/v1/oposiciones/{concursoId}/mi-elegibilidad:
     get:
       operationId: getOposicionesConcursoidMiElegibilidad
@@ -9242,7 +9695,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/EvaluacionElegibilidadRequest"
   /api/v1/oposiciones/{concursoId}/presentacion-cu:
     parameters:
       - in: path
@@ -9286,7 +9739,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/publicacion:
     parameters:
       - in: path
@@ -9326,7 +9779,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto:
     parameters:
       - in: path
@@ -9367,7 +9820,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/oposiciones/{concursoId}/sancion-apertura:
     parameters:
       - in: path
@@ -9410,7 +9863,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/peticiones-apertura-oposicion:
     post:
       operationId: postPeticionesAperturaOposicion
@@ -9479,7 +9932,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaRequest"
+              $ref: "#/components/schemas/PifaFormularRequest"
   /api/v1/planes-formacion/{planId}/aprobacion-cad:
     parameters:
       - in: path
@@ -9518,7 +9971,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaRequest"
+              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
   /api/v1/planes-formacion/{planId}/correctivos:
     parameters:
       - in: path
@@ -9559,7 +10012,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaRequest"
+              $ref: "#/components/schemas/PifaTutoriaActuacionRequest"
   /api/v1/planes-formacion/{planId}/seguimiento:
     parameters:
       - in: path
@@ -9598,7 +10051,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaRequest"
+              $ref: "#/components/schemas/PifaTutoriaActuacionRequest"
   /api/v1/reglamento/casos-no-previstos:
     get:
       operationId: getReglamentoCasosNoPrevistos
@@ -9714,7 +10167,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PermisoLaborExternaRequest"
+              $ref: "#/components/schemas/SituacionAdministrativaRegistroRequest"
   /api/v1/situaciones-administrativas/permisos-labor-externa:
     post:
       operationId: postSituacionesAdministrativasPermisosLaborExterna
@@ -9736,10 +10189,8 @@ paths:
         "422":
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/situaciones-administrativas/permisos-labor-externa
-      x-adr-refs:
-        - ADR-0002
       x-normative-refs:
-        - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-012
       x-phase: sprint0
       x-required-permission: dedicacion:solicitar_cambio
       x-source-line: 388
@@ -9748,7 +10199,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JuradoDesignacionRequest"
+              $ref: "#/components/schemas/PermisoLaborExternaRequest"
   /api/v1/situaciones-administrativas/{situacionId}:
     get:
       operationId: getSituacionesAdministrativasSituacionid
@@ -9816,7 +10267,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PermisoLaborExternaRequest"
+              $ref: "#/components/schemas/SituacionAdministrativaRegistroRequest"
   /api/v1/tableros/ascensos-plazos:
     get:
       operationId: getTablerosAscensosPlazos
@@ -9880,7 +10331,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaRequest"
+              $ref: "#/components/schemas/PifaFormularRequest"
   /api/v1/tutorias/{tutoriaId}/aceptacion:
     parameters:
       - in: path
@@ -9924,7 +10375,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaRequest"
+              $ref: "#/components/schemas/PifaTutoriaActuacionRequest"
   /api/v1/tutorias/{tutoriaId}/impedimentos:
     parameters:
       - in: path
@@ -10008,7 +10459,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PifaTutoriaRequest"
+              $ref: "#/components/schemas/PifaTutoriaActuacionRequest"
 security:
   - bearerAuth: []
 servers:

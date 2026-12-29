@@ -258,7 +258,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -278,7 +279,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-13
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -304,7 +306,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -509,6 +512,7 @@ rules:
     rbac_permissions:
       - jurado:emitir_veredicto
       - oposicion:apelar_forma
+      - oposicion:consultar_veredicto
       - oposicion:recibir_impugnacion
       - veredicto:resolver_impugnacion
     rule_id: REG-ICO-NOR-022
@@ -560,8 +564,7 @@ rules:
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): Se considerará falta muy grave el rechazo del trabajo de mérito por parte del jurado."
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-ICO-NOR-024
     stories:
       - HU-OPO-20C
@@ -739,7 +742,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-16
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -1242,7 +1246,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-16
     external_refs: []
     fsm_transitions:
       - CONV-T01
@@ -1311,7 +1316,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions:
       - CONV-T11
@@ -1333,7 +1339,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-13
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -1360,7 +1367,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -1430,7 +1438,6 @@ rules:
       - postInscripcionesOposicionInscripcionidDepositos
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Profesor entregará en el Departamento correspondiente tres (3) ejemplares impresos y uno (1) en formato electrónico del trabajo de mérito aprobado."
     rbac_permissions:
-      - oposicion:cargar_mejoras
       - oposicion:depositar_ejemplares
       - oposicion:recibir_acta_deposito
     rule_id: REG-RCO-ART-016
@@ -1502,7 +1509,6 @@ rules:
     rbac_permissions:
       - jurado:designar
       - jurado:proponer_candidatos
-      - oposicion:consultar_veredicto
       - oposicion:integrar_jurado_nato
     rule_id: REG-RCO-ART-019
     stories:
@@ -1585,6 +1591,7 @@ rules:
     rbac_permissions:
       - jurado:emitir_veredicto
       - oposicion:apelar_forma
+      - oposicion:consultar_veredicto
       - veredicto:resolver_impugnacion
     rule_id: REG-RCO-ART-022
     stories:
@@ -1615,6 +1622,7 @@ rules:
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su fallo por mayoría de votos, en un solo acto y en presencia del total de sus integrantes."
     rbac_permissions:
       - jurado:salvar_voto
+      - oposicion:consultar_veredicto
       - veredicto:recibir_rechazo_voto
     rule_id: REG-RCO-ART-023
     stories:
@@ -1638,8 +1646,7 @@ rules:
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): En caso de que el Trabajo Mérito sea reprobado por el jurado el aspirante incurre en una falta grave, tal como lo establece el Reg"
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-RCO-ART-024
     stories:
       - HU-OPO-14
@@ -1837,7 +1844,9 @@ rules:
     fsm_transitions: []
     openapi_operations: []
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son Miembros Honorarios del Personal Académico, quienes por sus excepcionales méritos en labores científicas, culturales o profesionales, sean considerados mere"
-    rbac_permissions: []
+    rbac_permissions:
+      - escalafon:consultar_general
+      - expediente:consultar_historico
     rule_id: REG-RPA-ART-007
     stories: []
     tables:
@@ -1852,7 +1861,9 @@ rules:
     fsm_transitions: []
     openapi_operations: []
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son jubilados los miembros del personal académico declarados como tales por el Consejo Universitario, previo el cumplimiento de los requisitos establecidos para"
-    rbac_permissions: []
+    rbac_permissions:
+      - escalafon:consultar_general
+      - expediente:consultar_historico
     rule_id: REG-RPA-ART-008
     stories: []
     tables:
@@ -1907,7 +1918,9 @@ rules:
       - dedicacion:sancionar_cambio
       - dedicacion:solicitar_cambio
     rule_id: REG-RPA-ART-011
-    stories: []
+    stories:
+      - HU-ASC-04
+      - HU-TR-10
     tables:
       - dedicacion
       - departamento_academico
@@ -1923,6 +1936,7 @@ rules:
     openapi_operations:
       - getEscalafonCambiosDedicacion
       - postEscalafonCambiosDedicacion
+      - postSituacionesAdministrativasPermisosLaborExterna
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La dedicación a Tiempo Completo exige treinta y cuatro (34) horas semanales en actividades académico-administrativas y será otorgada por el Consejo Universitari"
     rbac_permissions:
       - dedicacion:evaluar_ca
@@ -1930,7 +1944,9 @@ rules:
       - dedicacion:sancionar_cambio
       - dedicacion:solicitar_cambio
     rule_id: REG-RPA-ART-012
-    stories: []
+    stories:
+      - HU-ASC-04
+      - HU-TR-10
     tables:
       - dedicacion
       - departamento_academico
@@ -1957,7 +1973,8 @@ rules:
   - amendment_note: Modificado por Resolución CD/CU-01-003 del 14-01-2015 e incorporado en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
@@ -2008,14 +2025,20 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
+    openapi_operations:
+      - deleteClasificadoraSecretario
+      - getClasificadoraSecretario
+      - postClasificadoraSesiones
+      - putClasificadoraSecretario
     rationale: Composicion, presidencia y secretaria tecnica de la Comision Clasificadora ancladas en RBAC Sprint 0 (clasificadora:presidir y gestionar_secretario).
     rbac_permissions:
       - clasificadora:gestionar_secretario
       - clasificadora:presidir
     rule_id: REG-RPA-ART-017
     stories: []
-    tables: []
+    tables:
+      - instancia
+      - integrante_instancia
     ux_routes: []
   - amendment_note:
     columns: []
@@ -2030,7 +2053,8 @@ rules:
       - clasificadora:recurrir_cu
       - clasificadora:resolver_recurso
     rule_id: REG-RPA-ART-018
-    stories: []
+    stories:
+      - HU-OPO-18
     tables: []
     ux_routes: []
   - amendment_note:
@@ -2145,7 +2169,6 @@ rules:
       - tutoria:designar_sustituir
     rule_id: REG-RPA-ART-026
     stories:
-      - HU-ASC-04
       - HU-TR-04
       - HU-TR-05
     tables:
@@ -2163,12 +2186,13 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
+    openapi_operations:
+      - postContratosNecesidadImpostergable
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Consejo Universitario, a propuesta del Vicerrector Académico, podrá contratar un miembro del Personal Académico, ante la necesidad impostergable de atender a"
     rbac_permissions: []
     rule_id: REG-RPA-ART-027
     stories:
-      - HU-ASC-04
+      - HU-TR-11
     tables:
       - contrato_academico
     ux_routes:
@@ -2343,7 +2367,6 @@ rules:
     rule_id: REG-RPA-ART-034
     stories:
       - HU-OPO-07
-      - HU-OPO-18
       - HU-OPO-19
     tables:
       - academico_ordinario
@@ -2374,7 +2397,6 @@ rules:
     rule_id: REG-RPA-ART-035
     stories:
       - HU-OPO-19
-      - HU-TR-10
     tables:
       - academico_ordinario
       - experiencia_laboral
@@ -2405,7 +2427,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-16
     external_refs: []
     fsm_transitions:
       - CONV-T01
@@ -2515,7 +2538,6 @@ rules:
     stories:
       - HU-OPO-03
       - HU-OPO-07
-      - HU-OPO-18
       - HU-TR-04
     tables:
       - actividad_plan_formacion
@@ -2555,6 +2577,7 @@ rules:
       - jurado:declarar_impedimento
       - jurado:designar
       - jurado:emitir_veredicto
+      - oposicion:cargar_mejoras
       - oposicion:fijar_defensa
       - oposicion:recusar_jurado
       - oposicion:sugerir_mejoras
@@ -2622,7 +2645,6 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): Se considerará falta grave la reprobación del trabajo de mérito por parte del jurado."
     rbac_permissions:
-      - disciplina:sancionar_grave
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-043
     stories:
@@ -2645,8 +2667,7 @@ rules:
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): El profesor aspirante a formar parte del Personal Académico Ordinario que no apruebe el Concurso de Oposición cometerá falta muy g"
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-RPA-ART-044
     stories:
       - HU-OPO-13A
@@ -2709,6 +2730,7 @@ rules:
       - ascenso:emitir_acuerdo
       - ascenso:iniciar_solicitud
       - ascenso:recibir_jefatura_area
+      - ascenso:recibir_trabajo
       - ascenso:sancionar_cu
     rule_id: REG-RPA-ART-046
     stories:
@@ -2790,7 +2812,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
@@ -2827,7 +2850,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
@@ -2857,7 +2881,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
@@ -2887,7 +2912,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
@@ -2925,7 +2951,6 @@ rules:
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La permanencia en una categoría por más del doble del tiempo, se considerará falta grave."
     rbac_permissions:
       - antiguedad:solicitar_exclusion_adm
-      - disciplina:sancionar_grave
       - escalafon:consultar_propio
     rule_id: REG-RPA-ART-053
     stories:
@@ -3135,7 +3160,8 @@ rules:
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-18
     external_refs: []
     fsm_transitions:
       - ASC-T07
@@ -3229,13 +3255,11 @@ rules:
     fsm_transitions:
       - ASC-T05
     openapi_operations:
-      - getAdminReglasPlazo
       - postAscensosTramiteidDemoras
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Vicerrectorado Académico garantizará el cumplimiento de los plazos señalados en los artículos 61,62 y 63. SECCIÓN CUARTA: DE LA DEFENSA Y VEREDICTO DEL TRABA"
     rbac_permissions:
       - ascenso:reportar_demora_vra
       - ascenso:vigilar_plazos
-      - calendario:configurar_plazos
     rule_id: REG-RPA-ART-064
     stories:
       - HU-ASC-13
@@ -3333,7 +3357,6 @@ rules:
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado podrá aprobar o rechazar el trabajo y, en este último caso, este veredicto deberá ser razonado y consignado como parte del acta ante el Consejo Académ"
     rbac_permissions:
       - ascenso:apelar_forma
-      - ascenso:recibir_trabajo
       - oposicion:apelar_forma
       - oposicion:recibir_impugnacion
       - veredicto:resolver_impugnacion
@@ -3366,6 +3389,7 @@ rules:
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-09): El aspirante contará con un periodo no mayor a seis (6) meses para consignar un nuevo trabajo ante el Departamento de adscripción,"
     rbac_permissions:
       - ascenso:consignar_nuevo_trabajo
+      - ascenso:recibir_trabajo
     rule_id: REG-RPA-ART-068
     stories:
       - HU-ASC-17
@@ -3388,8 +3412,7 @@ rules:
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-09): Si el trabajo de ascenso resultare rechazado en dos (2) oportunidades, el autor incurriría en Falta Grave, tipificada en el Capítu"
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-RPA-ART-069
     stories:
       - HU-ASC-17
@@ -3635,7 +3658,6 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Auxiliares Académicos, en cuanto al aspecto disciplinario, se regirán por lo dispuesto en el presente Reglamento."
     rbac_permissions:
-      - disciplina:sancionar_grave
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-080
     stories:
@@ -3939,14 +3961,14 @@ rules:
     rbac_permissions:
       - dedicacion:solicitar_cambio
       - disciplina:recibir_aviso_previo
-      - escalafon:consultar_general
-      - expediente:consultar_historico
       - ingreso:procesar_revocatoria
       - ingreso:revocar_nombramiento
       - ingreso:solicitar_revocatoria
       - pifa:formular
     rule_id: REG-RPA-ART-093
     stories:
+      - HU-ASC-04
+      - HU-OPO-18
       - HU-OPO-19
       - HU-TR-05
     tables:
@@ -3995,7 +4017,6 @@ rules:
     rule_id: REG-RPA-ART-095
     stories:
       - HU-TR-05
-      - HU-TR-11
     tables:
       - departamento_academico
       - instancia
@@ -5608,7 +5629,6 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la imposición de las medidas disciplinarias al personal académico, se tomarán en cuenta las circunstancias que puedan ser consideradas como atenuantes o ag"
     rbac_permissions:
-      - disciplina:sancionar_grave
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-195
     stories:

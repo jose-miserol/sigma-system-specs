@@ -1,6 +1,6 @@
 -- Suite pgTAP: verificación de disparadores Sprint 0, restricciones PG15 (NULLS NOT DISTINCT, parciales, EXCLUDE gist) y semillas regla_plazo de 0014.
 BEGIN;
-SELECT plan(26);
+SELECT plan(27);
 
 -- 1. Existencia de las 10 funciones disparadoras Sprint 0 creadas en 0014
 SELECT has_function('sigma_core', 'fn_validate_composicion_jurado', 'fn_validate_composicion_jurado existe');
@@ -61,6 +61,23 @@ SELECT throws_ok(
   'P0001',
   NULL,
   'fn_enforce_coleccion_normativa_inmutable rechaza DELETE de colección aprobada'
+);
+
+INSERT INTO sigma_core.coleccion_normativa (
+  id_coleccion_normativa, codigo, reglamento_fuente, version_reglamento, modelo_embeddings,
+  dimension_vector, hash_sha256, fecha_indexacion, id_usuario_indexador, activa
+) VALUES (
+  '33333333-3333-4333-8333-333333333334', 'COL-BORRADOR', 'RPA', '2022', 'text-embedding',
+  768, repeat('c', 64), now(), '22222222-2222-4222-8222-222222222222', false
+);
+
+DELETE FROM sigma_core.coleccion_normativa
+WHERE id_coleccion_normativa = '33333333-3333-4333-8333-333333333334';
+
+SELECT is(
+  (SELECT count(*)::integer FROM sigma_core.coleccion_normativa WHERE id_coleccion_normativa = '33333333-3333-4333-8333-333333333334'),
+  0,
+  'fn_enforce_coleccion_normativa_inmutable permite DELETE de colección en borrador (RETURN OLD)'
 );
 
 -- 4. Pruebas negativas de situaciones administrativas: cómputo antigüedad sin CU, solapamiento gist y excedencia pasiva > 12 años

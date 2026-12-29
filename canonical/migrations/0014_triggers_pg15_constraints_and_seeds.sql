@@ -1,5 +1,5 @@
 -- sigma-migration: id=0014_triggers_pg15_constraints_and_seeds | class=TRANSACTIONAL | backward_compatible=true | loss_risk=LOW | recovery=canonical/migrations/0014_triggers_pg15_constraints_and_seeds.sql
--- Convergencia física PostgreSQL 15: 9 disparadores de negocio Sprint 0 (fn_*),
+-- Convergencia física PostgreSQL 15: 10 disparadores de negocio Sprint 0 (fn_*),
 -- validación de depósito de ejemplares (DATA-04), UNIQUE NULLS NOT DISTINCT,
 -- índices únicos parciales, EXCLUDE USING gist (daterange) y semillas regla_plazo faltantes.
 BEGIN;
@@ -26,7 +26,7 @@ BEGIN
   WHERE j.id_jurado = NEW.id_jurado;
 
   IF v_regimen = 'ASCENSO_RPA' AND NEW.origen_designacion = 'TUTOR_NATO_OPOSICION' THEN
-    RAISE EXCEPTION 'RPA Art. 58: el Profesor-Tutor no puede integrar jurado de ascenso';
+    RAISE EXCEPTION 'RPA Art. 58: la composición del jurado de ascenso no admite origen TUTOR_NATO_OPOSICION (propio de oposición RCO Art. 19)';
   END IF;
 
   IF v_regimen = 'OPOSICION_RCO' AND NEW.origen_designacion = 'CA_DESDE_TERNA_ASPIRANTE' THEN
@@ -100,7 +100,7 @@ CREATE TRIGGER trg_validate_impedimento_miembro_jurado
   BEFORE INSERT OR UPDATE ON sigma_core.miembro_jurado
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_impedimento_miembro_jurado();
 
--- 1.3 Veredicto de oposición rechazado requiere razonamiento y citas normativas (RCO Art. 22)
+-- 1.3 Veredicto de oposición requiere razonamiento y citas normativas en APROBADO y RECHAZADO (RCO Art. 22)
 CREATE OR REPLACE FUNCTION sigma_core.fn_validate_veredicto_oposicion_citas()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -114,10 +114,10 @@ BEGIN
   JOIN sigma_core.jurado j ON j.id_trabajo_merito = d.id_trabajo_merito
   WHERE d.id_defensa = NEW.id_defensa;
 
-  IF v_regimen = 'OPOSICION_RCO' AND NEW.resultado = 'RECHAZADO' THEN
+  IF v_regimen = 'OPOSICION_RCO' THEN
     IF NULLIF(btrim(COALESCE(NEW.razonamiento, '')), '') IS NULL
        OR NULLIF(btrim(COALESCE(NEW.articulos_normativos_citados, '')), '') IS NULL THEN
-      RAISE EXCEPTION 'RCO Art. 22 / ICO Norma 22: el rechazo en oposición exige razonamiento y artículos normativos citados';
+      RAISE EXCEPTION 'RCO Art. 22 / ICO Norma 22: el veredicto en oposición (APROBADO o RECHAZADO) exige razonamiento y artículos normativos citados';
     END IF;
   END IF;
 
@@ -131,48 +131,76 @@ CREATE TRIGGER trg_validate_veredicto_oposicion_citas
   BEFORE INSERT OR UPDATE ON sigma_core.veredicto
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_oposicion_citas();
 
--- 1.4 Mayoría de votos del jurado acorde con resultado del veredicto (RPA Art. 65 / RCO Art. 22)
+-- 1.4 Mayoría de votos de 3 miembros PRINCIPALES acorde con resultado del veredicto (RPA Art. 66 / RCO Art. 23)
+-- Implementado como CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED cubriendo voto_jurado y veredicto.resultado.
 CREATE OR REPLACE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public, sigma_core
 AS $$
 DECLARE
+  v_id_veredicto uuid;
   v_total integer;
+  v_no_principales integer;
   v_aprobar integer;
   v_rechazar integer;
   v_resultado public.resultado_veredicto;
 BEGIN
-  SELECT count(*),
-         count(*) FILTER (WHERE sentido = 'APROBAR'),
-         count(*) FILTER (WHERE sentido = 'RECHAZAR')
-  INTO v_total, v_aprobar, v_rechazar
-  FROM sigma_core.voto_jurado
-  WHERE id_veredicto = NEW.id_veredicto;
+  IF TG_TABLE_NAME = 'veredicto' THEN
+    v_id_veredicto := NEW.id_veredicto;
+  ELSIF TG_OP = 'DELETE' THEN
+    v_id_veredicto := OLD.id_veredicto;
+  ELSE
+    v_id_veredicto := NEW.id_veredicto;
+  END IF;
 
-  IF v_total > 3 THEN
-    RAISE EXCEPTION 'Un veredicto de jurado no puede registrar más de 3 votos';
+  SELECT resultado INTO v_resultado
+  FROM sigma_core.veredicto
+  WHERE id_veredicto = v_id_veredicto;
+
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT count(*),
+         count(*) FILTER (WHERE mj.tipo <> 'PRINCIPAL'),
+         count(*) FILTER (WHERE vj.sentido = 'APROBAR'),
+         count(*) FILTER (WHERE vj.sentido = 'RECHAZAR')
+  INTO v_total, v_no_principales, v_aprobar, v_rechazar
+  FROM sigma_core.voto_jurado vj
+  JOIN sigma_core.miembro_jurado mj ON mj.id_miembro_jurado = vj.id_miembro_jurado
+  WHERE vj.id_veredicto = v_id_veredicto;
+
+  IF v_no_principales > 0 THEN
+    RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: solo miembros PRINCIPALES del jurado pueden emitir voto en el veredicto';
+  END IF;
+
+  IF v_total > 0 AND v_total <> 3 THEN
+    RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: el veredicto debe registrar exactamente 3 votos de miembros principales (actual: %)', v_total;
   END IF;
 
   IF v_total = 3 THEN
-    SELECT resultado INTO v_resultado
-    FROM sigma_core.veredicto
-    WHERE id_veredicto = NEW.id_veredicto;
-
     IF (v_resultado = 'APROBADO' AND v_aprobar < 2)
        OR (v_resultado = 'RECHAZADO' AND v_rechazar < 2) THEN
-      RAISE EXCEPTION 'RPA Art. 65: el resultado del veredicto debe coincidir con la mayoría de votos (>= 2 de 3)';
+      RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: el resultado del veredicto debe coincidir con la mayoría de votos (>= 2 de 3)';
     END IF;
   END IF;
 
-  RETURN NEW;
+  RETURN NULL;
 END;
 $$;
 ALTER FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos() OWNER TO sigma_migrator;
 
 DROP TRIGGER IF EXISTS trg_validate_veredicto_mayoria_votos ON sigma_core.voto_jurado;
-CREATE TRIGGER trg_validate_veredicto_mayoria_votos
-  AFTER INSERT OR UPDATE ON sigma_core.voto_jurado
+CREATE CONSTRAINT TRIGGER trg_validate_veredicto_mayoria_votos
+  AFTER INSERT OR UPDATE OR DELETE ON sigma_core.voto_jurado
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos();
+
+DROP TRIGGER IF EXISTS trg_validate_veredicto_resultado_mayoria ON sigma_core.veredicto;
+CREATE CONSTRAINT TRIGGER trg_validate_veredicto_resultado_mayoria
+  AFTER UPDATE OF resultado ON sigma_core.veredicto
+  DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos();
 
 -- 1.5 Transiciones de solicitud_ascenso gobernadas por tabla transicion_estado_permitida
@@ -218,7 +246,7 @@ CREATE TRIGGER trg_validate_transicion_solicitud_ascenso
   BEFORE UPDATE OF estado ON sigma_core.solicitud_ascenso
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_transicion_solicitud_ascenso();
 
--- 1.6 Prohibición de reúso de trabajo de mérito y exigencia de originalidad (RPA Art. 55)
+-- 1.6 Prohibición de reúso de trabajo de mérito y exigencia de originalidad (RPA Art. 54, RCO Art. 17, ICO Norma 13)
 CREATE OR REPLACE FUNCTION sigma_core.fn_prevent_reuso_trabajo_merito()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -228,7 +256,7 @@ DECLARE
   v_duplicado boolean;
 BEGIN
   IF NEW.es_reproduccion_publicacion_previa OR NOT NEW.declaracion_originalidad THEN
-    RAISE EXCEPTION 'RPA Art. 55: el trabajo de mérito debe ser original y no reproducción de publicación previa';
+    RAISE EXCEPTION 'RPA Art. 54 / RCO Art. 17 / ICO Norma 13: el trabajo de mérito debe ser original y no reproducción de publicación previa';
   END IF;
 
   SELECT EXISTS (
@@ -238,7 +266,7 @@ BEGIN
   ) INTO v_duplicado;
 
   IF v_duplicado THEN
-    RAISE EXCEPTION 'RPA Art. 55: no puede reutilizarse un trabajo de mérito ya consignado en otro trámite';
+    RAISE EXCEPTION 'RPA Art. 54 / RCO Art. 17: no puede reutilizarse un trabajo de mérito ya consignado en otro trámite';
   END IF;
 
   RETURN NEW;
@@ -352,6 +380,9 @@ BEGIN
       RAISE EXCEPTION 'Una coleccion_normativa aprobada es inmutable; cree una nueva versión en cadena';
     END IF;
   END IF;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
   RETURN NEW;
 END;
 $$;
@@ -362,7 +393,7 @@ CREATE TRIGGER trg_enforce_coleccion_normativa_inmutable
   BEFORE UPDATE OR DELETE ON sigma_core.coleccion_normativa
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_enforce_coleccion_normativa_inmutable();
 
--- 1.10 Depósito de trabajo de mérito: 3 ejemplares impresos en Oposición (RCO Art. 16) vs 1 en Ascenso (RPA Art. 70)
+-- 1.10 Depósito de trabajo de mérito: >= 3 ejemplares impresos en Oposición (RCO Art. 16) y >= 1 en Ascenso (RPA Art. 70, reforzado con ck_deposito_ejemplares_positivos en 0003)
 ALTER TABLE sigma_core.deposito_trabajo_merito
   DROP CONSTRAINT IF EXISTS ck_deposito_copia_digital_obligatoria;
 ALTER TABLE sigma_core.deposito_trabajo_merito

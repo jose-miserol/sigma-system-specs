@@ -951,7 +951,7 @@ Table instancia {
   checks {
     `num_nonnulls(id_departamento_academico, id_area_conocimiento, id_unidad_organizativa) <= 1` [name: 'ck_instancia_un_solo_ambito']
   }
-  Note: 'Entidad fuerte. Modela órganos colegiados y autoridades que emiten actos administrativos o reciben impugnaciones (RPA Arts. 17, 38, 46, 58, 67, 71; ICO Norma 22; RSI). [REG-RCO-ART-002] [REG-RCO-ART-016] [REG-RCO-ART-026] [REG-RPA-ART-038] [REG-RPA-ART-046] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-064] [REG-RPA-ART-067] [REG-RPA-ART-070] [REG-RPA-ART-073] [REG-RPA-ART-095] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-185] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-191]'
+  Note: 'Entidad fuerte. Modela órganos colegiados y autoridades que emiten actos administrativos o reciben impugnaciones (RPA Arts. 17, 38, 46, 58, 67, 71; ICO Norma 22; RSI). [REG-RCO-ART-002] [REG-RCO-ART-016] [REG-RCO-ART-026] [REG-RPA-ART-017] [REG-RPA-ART-038] [REG-RPA-ART-046] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-064] [REG-RPA-ART-067] [REG-RPA-ART-070] [REG-RPA-ART-073] [REG-RPA-ART-095] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-185] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-191]'
 }
 
 Table integrante_instancia {
@@ -972,7 +972,7 @@ Table integrante_instancia {
   checks {
     `fecha_fin is null or fecha_fin >= fecha_inicio` [name: 'ck_integrante_fechas_validas']
   }
-  Note: 'Tabla asociativa N:M instancia-persona con vigencia histórica. Cubre también representantes de cogobierno inhabilitables por suspensión (RPA Art. 172 P2). [REG-RPA-ART-038] [REG-RPA-ART-058] [REG-RPA-ART-073] [REG-RPA-ART-092] [REG-RPA-ART-172]'
+  Note: 'Tabla asociativa N:M instancia-persona con vigencia histórica. Cubre también representantes de cogobierno inhabilitables por suspensión (RPA Art. 172 P2). [REG-RPA-ART-017] [REG-RPA-ART-038] [REG-RPA-ART-058] [REG-RPA-ART-073] [REG-RPA-ART-092] [REG-RPA-ART-172]'
 }
 
 Table acto_administrativo {

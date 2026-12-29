@@ -149,8 +149,9 @@ stories:
     title: Exclusión de funciones administrativas y alerta de permanencia mayor al doble (`> 2×`)
   - epic_id: EP-ASC-01
     normative_refs:
-      - REG-RPA-ART-026
-      - REG-RPA-ART-027
+      - REG-RPA-ART-011
+      - REG-RPA-ART-012
+      - REG-RPA-ART-093
     phase: sprint0
     source_refs:
       - 380
@@ -561,8 +562,8 @@ stories:
     title: Elevación al CU, sanción del ingreso, cierre de concurso multi-plaza y casos no previstos
   - epic_id: EP-OPO-06
     normative_refs:
-      - REG-RPA-ART-034
-      - REG-RPA-ART-040
+      - REG-RPA-ART-018
+      - REG-RPA-ART-093
     phase: sprint0
     source_refs:
       - 1079
@@ -643,7 +644,8 @@ stories:
     title: Archivo de resoluciones, prescripción/desestimación, efectos escalafonarios y alertas del Capítulo XIII
   - epic_id: EP-TR-02
     normative_refs:
-      - REG-RPA-ART-035
+      - REG-RPA-ART-011
+      - REG-RPA-ART-012
     phase: sprint0
     source_refs:
       - 12
@@ -652,7 +654,7 @@ stories:
     title: Autorización de labor externa remunerada (<= 40 h) y asignación de carga académica DE/TC
   - epic_id: EP-TR-02
     normative_refs:
-      - REG-RPA-ART-095
+      - REG-RPA-ART-027
     phase: sprint0
     source_refs:
       - 27

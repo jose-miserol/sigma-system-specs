@@ -204,6 +204,8 @@ machines:
         source_state: EN_REVISION_JURADO
         target_state: DEVUELTA_PARA_MEJORAS
         transition_id: ASC-T08
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
