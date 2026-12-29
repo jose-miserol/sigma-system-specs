@@ -6,7 +6,7 @@
 
 ## Fase 2 — Base de datos PostgreSQL 15 y `pgTAP`
 
-- [ ] 2.1 Crear `canonical/migrations/0014_triggers_pg15_constraints_and_seeds.sql` con los nueve disparadores PL/pgSQL de Sprint 0 (`fn_*`), `UNIQUE NULLS NOT DISTINCT`, índices únicos parciales, `EXCLUDE USING gist (daterange)` en tablas temporales de Sprint 0, semillas faltantes de `regla_plazo` (`RPA Arts. 58, 61, 62, 63, 66, 67, 192`), ajuste de `PLAZO_ICO_APERTURA` y endurecimiento de `deposito_trabajo_merito`, acompañado de `verification/pgtap/04_triggers_and_pg15_constraints.sql` (casos positivos y negativos) conectado a `verification/pgtap/run_pgtap.sh` y actualización de `audit/hard-parameters-expected.yaml` y `docs/architecture.md`.
+- [x] 2.1 Crear `canonical/migrations/0014_triggers_pg15_constraints_and_seeds.sql` con los nueve disparadores PL/pgSQL de Sprint 0 (`fn_*`), `UNIQUE NULLS NOT DISTINCT`, índices únicos parciales, `EXCLUDE USING gist (daterange)` en tablas temporales de Sprint 0, semillas faltantes de `regla_plazo` (`RPA Arts. 58, 61, 62, 63, 66, 67, 192`), ajuste de `PLAZO_ICO_APERTURA` y endurecimiento de `deposito_trabajo_merito`, acompañado de `verification/pgtap/04_triggers_and_pg15_constraints.sql` (casos positivos y negativos) conectado a `verification/pgtap/run_pgtap.sh` y actualización de `audit/hard-parameters-expected.yaml` y `docs/architecture.md`.
 
 ## Fase 3 — Flujos Sprint 0 y Contratos OpenAPI 3.1.0 Tipados
 

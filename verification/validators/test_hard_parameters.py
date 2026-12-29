@@ -16,6 +16,7 @@ REPORT_PATH = REPO_ROOT / "audit/hard-parameters-audit-report.md"
 _ALLOWED_UNITS = {
     "DIAS_HABILES",
     "DIAS_CONTINUOS",
+    "SEMANAS",
     "MESES",
     "ANOS",
     "PORCENTAJE",
@@ -34,8 +35,7 @@ def _norm(text: str) -> str:
 
 def _effective_regla_plazo(repo_root: Path) -> dict[str, tuple[int, str, str]]:
     seeds: dict[str, tuple[int, str, str]] = {}
-    for mig in ("0012_completeness_schema_and_seeds.sql", "0013_hard_parameters_corrections.sql"):
-        p = repo_root / "canonical/migrations" / mig
+    for p in sorted((repo_root / "canonical/migrations").glob("*.sql")):
         sql = p.read_text(encoding="utf-8")
         for code, qty, unit, base in _SEED_RE.findall(sql):
             seeds[code] = (int(qty), unit, base)

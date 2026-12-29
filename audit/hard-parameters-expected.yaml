@@ -51,7 +51,7 @@ parameters:
     seed_code: PLAZO_ICO_APERTURA
     expected_value: 15
     unit: DIAS_HABILES
-    base_normativa: "DEC-11 (extensión operativa; sin plazo en ICO/RCO)"
+    base_normativa: "Extensión operativa sin plazo en ICO/RCO (pendiente UNEG)"
     authority_role: ROLE_JEFE_DEPARTAMENTO
     source_page: docs/normativa/images/ICO_2006_CU-O-04-182/page-003.png
     verbatim_quote: "El Concurso de Oposición lo inicia el Jefe del Departamento"

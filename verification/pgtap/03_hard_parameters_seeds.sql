@@ -4,8 +4,8 @@ SELECT plan(10);
 
 SELECT is(
   (SELECT base_normativa FROM sigma_core.regla_plazo WHERE codigo = 'PLAZO_ICO_APERTURA'),
-  'DEC-11 (extensión operativa; sin plazo en ICO/RCO)',
-  'FND-2026-0060: PLAZO_ICO_APERTURA actualizado sobre fila precargada de 0012 via ON CONFLICT DO UPDATE'
+  'Extensión operativa sin plazo en ICO/RCO (pendiente UNEG)',
+  'FND-2026-0060/DATA-03: PLAZO_ICO_APERTURA sin atribución errónea a DEC-11 ni a ICO Norma 8'
 );
 
 SELECT is(
