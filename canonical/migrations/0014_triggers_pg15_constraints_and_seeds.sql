@@ -656,8 +656,19 @@ LANGUAGE plpgsql
 SET search_path = pg_catalog, public, sigma_core
 AS $$
 BEGIN
-  IF (TG_TABLE_NAME = 'tramite' AND NEW.tipo_tramite = 'INSCRIPCION_CONCURSO')
-     OR TG_TABLE_NAME = 'inscripcion_concurso' THEN
+  IF TG_TABLE_NAME = 'tramite' THEN
+    IF NEW.tipo_tramite = 'INSCRIPCION_CONCURSO' THEN
+      IF EXISTS (
+        SELECT 1
+        FROM sigma_core.trabajo_merito tm
+        JOIN sigma_core.deposito_trabajo_merito dtm ON dtm.id_trabajo_merito = tm.id_trabajo_merito
+        WHERE tm.id_tramite = NEW.id_tramite
+          AND dtm.ejemplares_impresos < 3
+      ) THEN
+        RAISE EXCEPTION 'RCO Art. 16 / ICO Norma 16: no se puede clasificar el trámite como oposición con depósitos previos de menos de 3 ejemplares impresos';
+      END IF;
+    END IF;
+  ELSIF TG_TABLE_NAME = 'inscripcion_concurso' THEN
     IF EXISTS (
       SELECT 1
       FROM sigma_core.trabajo_merito tm
@@ -686,14 +697,16 @@ BEGIN
     ) THEN
       RAISE EXCEPTION 'RCO Art. 16 / ICO Norma 16: no se puede reasignar un trabajo con depósitos menores a 3 ejemplares a un trámite de oposición';
     END IF;
-  ELSIF TG_TABLE_NAME = 'jurado' AND NEW.regimen = 'OPOSICION_RCO' THEN
-    IF EXISTS (
-      SELECT 1
-      FROM sigma_core.deposito_trabajo_merito dtm
-      WHERE dtm.id_trabajo_merito = NEW.id_trabajo_merito
-        AND dtm.ejemplares_impresos < 3
-    ) THEN
-      RAISE EXCEPTION 'RCO Art. 16 / ICO Norma 16: no se puede designar jurado de oposición sobre trabajo con depósitos menores a 3 ejemplares';
+  ELSIF TG_TABLE_NAME = 'jurado' THEN
+    IF NEW.regimen = 'OPOSICION_RCO' THEN
+      IF EXISTS (
+        SELECT 1
+        FROM sigma_core.deposito_trabajo_merito dtm
+        WHERE dtm.id_trabajo_merito = NEW.id_trabajo_merito
+          AND dtm.ejemplares_impresos < 3
+      ) THEN
+        RAISE EXCEPTION 'RCO Art. 16 / ICO Norma 16: no se puede designar jurado de oposición sobre trabajo con depósitos menores a 3 ejemplares';
+      END IF;
     END IF;
   END IF;
   RETURN NEW;
