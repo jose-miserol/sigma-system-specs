@@ -1059,7 +1059,6 @@ rules:
       - CONV-T01
     openapi_operations:
       - postOposiciones
-      - postOposicionesConcursoidPublicacion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
     rbac_permissions:
       - oposicion:proponer_apertura
@@ -1695,7 +1694,6 @@ rules:
       - tramite
     ux_routes:
       - /jurados
-      - /oposicion/convocatorias
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -2083,10 +2081,13 @@ rules:
       - postContratosAsesoresAcademicos
       - postContratosContratoacademicoidConsideracionCa
       - postContratosContratoacademicoidInformesRenovacion
+      - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
     rationale: Contratacion a tiempo determinado, computo de 2 anios para solicitar oposicion (P1) y renovacion anual evaluada por Jefe Dpto, CA y CU (P2) anclados en Sprint 0 con DEC-16.
     rbac_permissions:
       - contrato:considerar_renovacion_alta
       - contrato:informar_renovacion
+      - escalafon:sancionar_traslado
     rule_id: REG-RPA-ART-020
     stories: []
     tables: []
@@ -2186,7 +2187,6 @@ rules:
       - plan_formacion
       - tutoria_academica
     ux_routes:
-      - /expedientes
       - /pifa
       - /tutorias
   - amendment_note:
@@ -2204,8 +2204,7 @@ rules:
       - HU-TR-11
     tables:
       - contrato_academico
-    ux_routes:
-      - /expedientes
+    ux_routes: []
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -2371,6 +2370,7 @@ rules:
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Los miembros del personal académico ordinario que se hayan separado de la Universidad Nacional Experimental de Guayana por renuncia o traslado a otras universid"
     rbac_permissions:
       - escalafon:aprobar_traslado
+      - escalafon:sancionar_traslado
       - escalafon:solicitar_traslado
     rule_id: REG-RPA-ART-034
     stories:
@@ -2634,7 +2634,6 @@ rules:
       - oposicion:sancionar_nombrar
     rule_id: REG-RPA-ART-042
     stories:
-      - HU-OPO-05
       - HU-OPO-17
     tables:
       - academico_ordinario
@@ -2643,7 +2642,6 @@ rules:
       - historial_categoria
       - inscripcion_concurso
     ux_routes:
-      - /oposicion/convocatorias
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -2656,7 +2654,7 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): Se considerará falta grave la reprobación del trabajo de mérito por parte del jurado."
     rbac_permissions:
-      - disciplina:sancionar_leve
+      - disciplina:sancionar_grave
     rule_id: REG-RPA-ART-043
     stories:
       - HU-OPO-13A
@@ -3186,7 +3184,6 @@ rules:
       - ascenso:fijar_defensa
       - ascenso:reasignar_presidencia
       - jurado:acceder_trabajo
-      - jurado:ratificar_o_reemplazar
     rule_id: REG-RPA-ART-061
     stories:
       - HU-ASC-09
@@ -3280,7 +3277,6 @@ rules:
       - rol_sistema
       - usuario_rol
     ux_routes:
-      - /admin
       - /ascensos
       - /jurados
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
@@ -3321,6 +3317,7 @@ rules:
       - INSC-T03
       - INSC-T04
     openapi_operations:
+      - getAscensosTramiteidVeredicto
       - patchJuradosAscensoJuradoidVeredictoVotosMiVotoSalvado
       - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
       - postJuradosAscensoJuradoidVeredicto
@@ -3363,13 +3360,11 @@ rules:
       - postAscensosTramiteidImpugnaciones
       - postAscensosTramiteidImpugnacionesVeredictoidResolucion
       - postInscripcionesOposicionInscripcionidImpugnaciones
-      - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidAcuseDepartamento
       - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado podrá aprobar o rechazar el trabajo y, en este último caso, este veredicto deberá ser razonado y consignado como parte del acta ante el Consejo Académ"
     rbac_permissions:
       - ascenso:apelar_forma
       - oposicion:apelar_forma
-      - oposicion:recibir_impugnacion
       - veredicto:resolver_impugnacion
     rule_id: REG-RPA-ART-067
     stories:
@@ -3401,6 +3396,7 @@ rules:
     rbac_permissions:
       - ascenso:consignar_nuevo_trabajo
       - ascenso:recibir_trabajo
+      - jurado:ratificar_o_reemplazar
     rule_id: REG-RPA-ART-068
     stories:
       - HU-ASC-17
@@ -3485,7 +3481,6 @@ rules:
       - ASC-T24
       - ASC-T37
     openapi_operations:
-      - getAscensosTramiteidVeredicto
       - postAscensosTramiteidElevacionCu
       - postAscensosTramiteidRefrendo
       - postAscensosTramiteidSancionCu
@@ -3558,9 +3553,12 @@ rules:
     openapi_operations:
       - postContratosAsesoresAcademicos
       - postContratosContratoacademicoidConsideracionCa
+      - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Se entiende por Asesores Académicos, aquellos profesores que por su conocimiento y experiencia en un área específica del saber científico y/o humanístico, sea c"
     rbac_permissions:
       - contrato:considerar_renovacion_alta
+      - escalafon:sancionar_traslado
     rule_id: REG-RPA-ART-074
     stories: []
     tables:
@@ -3596,11 +3594,14 @@ rules:
       - postAuxiliaresActividades
       - postContratosAsesoresAcademicos
       - postContratosContratoacademicoidConsideracionCa
+      - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son Auxiliares Académicos quienes asisten al personal académico de manera directa cuando lo permita la naturaleza de la asignatura, los proyectos de investigaci"
     rbac_permissions:
       - auxiliar:consultar_supervisor
       - auxiliar:registrar_actividades
       - contrato:considerar_renovacion_alta
+      - escalafon:sancionar_traslado
     rule_id: REG-RPA-ART-076
     stories:
       - HU-TR-08
@@ -3748,7 +3749,6 @@ rules:
     openapi_operations:
       - postDesempenoInformesEvaluacionidConocimientoCad
       - postDesempenoInformesEvaluacionidObservacion
-      - postDesempenoInformesEvaluacionidObservacionDecisionCu
     rationale: "Cubierta en artefactos canónicos de Sprint 0: En la UNEG la evaluación del desempeño académico de los profesores cumple funciones formativas y sumativas."
     rbac_permissions:
       - desempeno:activar_observacion
@@ -3819,6 +3819,7 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations:
+      - postDesempenoInformesEvaluacionidObservacionDecisionCu
       - postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-03): Si cumplido el año de observación, el profesor mantiene un índice académico inferior a 7,5 puntos se considera como falta cuya cal"
@@ -4034,7 +4035,6 @@ rules:
       - instancia
       - plan_formacion
     ux_routes:
-      - /contratos
       - /pifa
       - /tutorias
   - amendment_note:

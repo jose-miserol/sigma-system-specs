@@ -95,6 +95,7 @@ def _check_precedence(
     entry: dict[str, Any],
     cat_rule: dict[str, Any],
     class3: dict[str, set[str]],
+    class2: dict[str, set[str]],
     ext_cited: dict[str, set[str]],
     decs: dict[str, Any],
 ) -> None:
@@ -103,6 +104,7 @@ def _check_precedence(
     validity = (cat_rule.get("validity_analysis") or {}).get("validity_status")
     cat_ext = (cat_rule.get("interpretation_and_automation") or {}).get("external_law_refs") or []
     has_art = any(entry[f] for f in ARTIFACT_FIELDS)
+    drefs = set(entry["decision_refs"])
     if validity == "PARTIALLY_AMENDED" and not entry.get("amendment_note"):
         raise RuleMatrixError(f"{rid} es PARTIALLY_AMENDED y requiere amendment_note")
     out_scopes = {"EXCLUDED_S0_SCOPE", "PHASE_2_DEFERRED", "REPEALED_BY_RESOLUTION"}
@@ -115,12 +117,9 @@ def _check_precedence(
     elif rid in class3:
         if status != "BLOCKED_BY_DECISION":
             raise RuleMatrixError(f"{rid} tiene decisión CLASS_3 y debe ser BLOCKED_BY_DECISION")
-        if not any(did in class3[rid] for did in entry["decision_refs"]):
-            raise RuleMatrixError(f"{rid}: decisión sin reciprocidad CLASS_3")
-        for did in entry["decision_refs"]:
-            dec = decs.get(did)
-            if not dec or rid not in (dec.get("conflicting_rules") or []):
-                raise RuleMatrixError(f"{rid}: decisión sin reciprocidad CLASS_3")
+        missing_c3 = sorted(class3[rid] - drefs)
+        if missing_c3:
+            raise RuleMatrixError(f"{rid}: faltan CLASS_3 sin reciprocidad: {missing_c3}")
     elif status == "EXTERNAL_LAW_BOUNDARY":
         if not cat_ext or has_art:
             raise RuleMatrixError(f"{rid}: EXTERNAL_LAW_BOUNDARY inválido")
@@ -132,37 +131,60 @@ def _check_precedence(
             raise RuleMatrixError(f"{rid}: DECLARATIVE_NO_SOFTWARE_FLOW no admite artefactos")
     else:
         raise RuleMatrixError(f"{rid} ({scope}) no admite coverage_status='{status}'")
-    if any(did not in decs for did in entry["decision_refs"]):
-        raise RuleMatrixError(f"{rid}: decisión inexistente")
+    if rid in class2:
+        missing_c2 = sorted(class2[rid] - drefs)
+        if missing_c2:
+            raise RuleMatrixError(f"{rid}: faltan CLASS_2 sin reciprocidad: {missing_c2}")
+    for did in entry["decision_refs"]:
+        dec = decs.get(did)
+        if not dec:
+            raise RuleMatrixError(f"{rid}: decisión inexistente '{did}'")
+        if dec.get("decision_class") in {
+            "CLASS_2_PROVISIONAL_APPROVAL",
+            "CLASS_3_FLOW_BLOCKING",
+        } and rid not in (dec.get("conflicting_rules") or []):
+            raise RuleMatrixError(f"{rid}: decisión {did} sin reciprocidad en conflicting_rules")
     if any(eid not in ext_cited or rid not in ext_cited[eid] for eid in entry["external_refs"]):
         raise RuleMatrixError(f"{rid}: fuente externa inexistente o sin reciprocidad")
 
 
-def _load_normative_context(repo_root: Path) -> tuple[Any, Any, dict[str, set[str]], Any]:
+def _load_normative_context(
+    repo_root: Path,
+) -> tuple[Any, Any, dict[str, set[str]], dict[str, set[str]], Any]:
     cat = load_yaml_strict(repo_root / "docs/normativa/rule-catalog.yaml")
     active = {d["doc_version_id"] for d in cat.get("documents", []) if d.get("active")}
     cat_rules = {r["rule_id"]: r for r in cat.get("rules", []) if r.get("doc_version_id") in active}
     dec_doc = load_yaml_strict(repo_root / "docs/normativa/institutional-decisions.yaml")
     decs = {d["decision_id"]: d for d in dec_doc.get("decisions", [])}
     class3: dict[str, set[str]] = {}
+    class2: dict[str, set[str]] = {}
     for did, dec in decs.items():
-        if dec.get("decision_class") == "CLASS_3_FLOW_BLOCKING" and dec.get("blocking_gate_active"):
+        if not dec.get("blocking_gate_active"):
+            continue
+        target = (
+            class3
+            if dec.get("decision_class") == "CLASS_3_FLOW_BLOCKING"
+            else class2
+            if dec.get("decision_class") == "CLASS_2_PROVISIONAL_APPROVAL"
+            else None
+        )
+        if target is not None:
             for rid in dec.get("conflicting_rules") or []:
-                class3.setdefault(rid, set()).add(did)
+                target.setdefault(rid, set()).add(did)
     for rid, r in cat_rules.items():
         did = (r.get("interpretation_and_automation") or {}).get("institutional_decision_id")
         dec = decs.get(did)
-        if (
-            dec
-            and dec.get("decision_class") == "CLASS_3_FLOW_BLOCKING"
-            and dec.get("blocking_gate_active")
-        ):
+        if not dec or not dec.get("blocking_gate_active"):
+            continue
+        if dec.get("decision_class") == "CLASS_3_FLOW_BLOCKING":
             class3.setdefault(rid, set()).add(did)
+        elif dec.get("decision_class") == "CLASS_2_PROVISIONAL_APPROVAL":
+            class2.setdefault(rid, set()).add(did)
     ext_doc = load_yaml_strict(repo_root / "docs/normativa/external-boundary.yaml")
     ext_cited = {
         e["law_id"]: set(e.get("cited_by_rules") or []) for e in ext_doc.get("external_sources", [])
     }
-    return cat_rules, decs, class3, ext_cited
+    return cat_rules, decs, class3, class2, ext_cited
 
 
 def _verify_inline_symmetry(
@@ -212,7 +234,7 @@ def validate_rule_matrix(
         raise RuleMatrixError(f"DAG canónico inválido: {exc}") from exc
     matrix = load_yaml_strict(repo_root / "canonical/rule-matrix.yaml")
     validate_matrix_schema(repo_root, matrix)
-    cat_rules, decs, class3, ext_cited = _load_normative_context(repo_root)
+    cat_rules, decs, class3, class2, ext_cited = _load_normative_context(repo_root)
     in_scope = {k for k, v in cat_rules.items() if v.get("scope_classification") == "IN_SCOPE_S0"}
     idx = load_canonical_index(repo_root)
     seen, m_pairs = set(), set()
@@ -221,7 +243,7 @@ def validate_rule_matrix(
         if rid in seen or rid not in cat_rules:
             raise RuleMatrixError(f"rule_id duplicado o fuera de catálogo activo: {rid}")
         seen.add(rid)
-        _check_precedence(entry, cat_rules[rid], class3, ext_cited, decs)
+        _check_precedence(entry, cat_rules[rid], class3, class2, ext_cited, decs)
         _check_entry_refs(entry, rid in in_scope, idx, m_pairs)
     missing = sorted(set(cat_rules) - seen)
     if missing:

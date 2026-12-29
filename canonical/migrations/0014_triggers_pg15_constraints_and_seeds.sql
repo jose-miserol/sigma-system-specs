@@ -145,17 +145,21 @@ AS $$
 DECLARE
   v_total integer;
   v_no_principales integer;
+  v_ajenos integer;
   v_aprobar integer;
   v_rechazar integer;
   v_resultado public.resultado_veredicto;
+  v_id_jurado uuid;
 BEGIN
   IF p_id_veredicto IS NULL THEN
     RETURN;
   END IF;
 
-  SELECT resultado INTO v_resultado
-  FROM sigma_core.veredicto
-  WHERE id_veredicto = p_id_veredicto;
+  SELECT v.resultado, j.id_jurado INTO v_resultado, v_id_jurado
+  FROM sigma_core.veredicto v
+  JOIN sigma_core.defensa d ON d.id_defensa = v.id_defensa
+  LEFT JOIN sigma_core.jurado j ON j.id_trabajo_merito = d.id_trabajo_merito
+  WHERE v.id_veredicto = p_id_veredicto;
 
   IF NOT FOUND THEN
     RETURN;
@@ -163,12 +167,17 @@ BEGIN
 
   SELECT count(*),
          count(*) FILTER (WHERE mj.tipo <> 'PRINCIPAL'),
+         count(*) FILTER (WHERE v_id_jurado IS NOT NULL AND mj.id_jurado <> v_id_jurado),
          count(*) FILTER (WHERE vj.sentido = 'APROBAR'),
          count(*) FILTER (WHERE vj.sentido = 'RECHAZAR')
-  INTO v_total, v_no_principales, v_aprobar, v_rechazar
+  INTO v_total, v_no_principales, v_ajenos, v_aprobar, v_rechazar
   FROM sigma_core.voto_jurado vj
   JOIN sigma_core.miembro_jurado mj ON mj.id_miembro_jurado = vj.id_miembro_jurado
   WHERE vj.id_veredicto = p_id_veredicto;
+
+  IF v_ajenos > 0 THEN
+    RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: todos los votos deben provenir de miembros del jurado designado para la defensa del veredicto';
+  END IF;
 
   IF v_no_principales > 0 THEN
     RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: solo miembros PRINCIPALES del jurado pueden emitir voto en el veredicto';
@@ -385,7 +394,7 @@ CREATE TRIGGER trg_enforce_excedencia_pasiva_limit
 
 DROP TRIGGER IF EXISTS trg_enforce_excedencia_pasiva_situacion_upd ON sigma_core.situacion_administrativa;
 CREATE TRIGGER trg_enforce_excedencia_pasiva_situacion_upd
-  AFTER UPDATE OF fecha_inicio, fecha_fin_prevista, fecha_fin_real ON sigma_core.situacion_administrativa
+  AFTER UPDATE OF id_persona, fecha_inicio, fecha_fin_prevista, fecha_fin_real ON sigma_core.situacion_administrativa
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_enforce_excedencia_pasiva_limit();
 
 -- 1.9 Inmutabilidad de colección normativa RAG tras aprobación institucional
@@ -439,13 +448,32 @@ LANGUAGE plpgsql
 SET search_path = pg_catalog, public, sigma_core
 AS $$
 DECLARE
-  v_regimen public.regimen_jurado;
+  v_es_oposicion boolean;
 BEGIN
-  SELECT j.regimen INTO v_regimen
-  FROM sigma_core.jurado j
-  WHERE j.id_trabajo_merito = NEW.id_trabajo_merito;
+  SELECT (
+    EXISTS (
+      SELECT 1
+      FROM sigma_core.jurado j
+      WHERE j.id_trabajo_merito = NEW.id_trabajo_merito
+        AND j.regimen = 'OPOSICION_RCO'
+    )
+    OR EXISTS (
+      SELECT 1
+      FROM sigma_core.trabajo_merito tm
+      JOIN sigma_core.tramite t ON t.id_tramite = tm.id_tramite
+      WHERE tm.id_trabajo_merito = NEW.id_trabajo_merito
+        AND (
+          t.tipo_tramite = 'INSCRIPCION_CONCURSO'
+          OR EXISTS (
+            SELECT 1
+            FROM sigma_core.inscripcion_concurso ic
+            WHERE ic.id_tramite = tm.id_tramite
+          )
+        )
+    )
+  ) INTO v_es_oposicion;
 
-  IF v_regimen = 'OPOSICION_RCO' AND NEW.ejemplares_impresos < 3 THEN
+  IF v_es_oposicion AND NEW.ejemplares_impresos < 3 THEN
     RAISE EXCEPTION 'RCO Art. 16 / ICO Norma 16: el depósito de oposición exige al menos 3 ejemplares impresos';
   END IF;
 
@@ -633,7 +661,7 @@ VALUES
   ),
   (
     'PLAZO_RPA_ART_61_DEFENSA_2MES',
-    'Lapso máximo para fijar y celebrar la defensa tras consignación del trabajo',
+    'Lapso máximo para fijar y celebrar la defensa siguientes a la entrega del trabajo al jurado',
     'SOLICITUD_ASCENSO',
     2,
     'MESES',

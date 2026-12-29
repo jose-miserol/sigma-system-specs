@@ -4057,6 +4057,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/JuradoActuacionRequest"
+      x-decision-refs:
+        - DEC-09
   /api/v1/ascensos/{tramiteId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -4255,6 +4257,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-17
   /api/v1/ascensos/{tramiteId}/reintento-trabajo:
     parameters:
       - in: path
@@ -4489,7 +4493,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: GET /api/v1/ascensos/{tramiteId}/veredicto
       x-normative-refs:
-        - REG-RPA-ART-071
+        - REG-RPA-ART-066
       x-phase: sprint0
       x-required-permission: ascenso:consultar_veredicto
       x-source-line: 276
@@ -4795,6 +4799,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/RecursoImpugnacionRequest"
+      x-decision-refs:
+        - DEC-10
   /api/v1/clasificadora/inscripciones/{inscripcionId}/recurso-cu/resolucion:
     parameters:
       - in: path
@@ -4836,6 +4842,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-10
   /api/v1/clasificadora/inscripciones/{inscripcionId}/ubicacion:
     parameters:
       - in: path
@@ -5110,6 +5118,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/RecursoImpugnacionRequest"
+      x-decision-refs:
+        - DEC-10
   /api/v1/clasificadora/traslados/{actoAdministrativoId}/recurso-cu/resolucion:
     parameters:
       - in: path
@@ -5149,6 +5159,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-10
   /api/v1/contratos/asesores-academicos:
     post:
       operationId: postContratosAsesoresAcademicos
@@ -5207,7 +5219,10 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/contratos/necesidad-impostergable
       x-normative-refs:
+        - REG-RPA-ART-020
         - REG-RPA-ART-027
+        - REG-RPA-ART-074
+        - REG-RPA-ART-076
       x-phase: sprint0
       x-required-permission: contrato:considerar_renovacion_alta
       x-source-line: 302
@@ -5217,6 +5232,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ContratoAcademicoRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/contratos/{contratoAcademicoId}/consideracion-ca:
     parameters:
       - in: path
@@ -5330,7 +5347,10 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/contratos/{contratoAcademicoId}/sancion-cu
       x-normative-refs:
+        - REG-RPA-ART-020
         - REG-RPA-ART-072
+        - REG-RPA-ART-074
+        - REG-RPA-ART-076
       x-phase: sprint0
       x-required-permission: escalafon:sancionar_traslado
       x-source-line: 250
@@ -5340,6 +5360,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/desempeno/informes:
     post:
       operationId: postDesempenoInformes
@@ -5648,7 +5670,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
       summary: POST /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu
       x-normative-refs:
-        - REG-RPA-ART-083
+        - REG-RPA-ART-086
       x-phase: sprint0
       x-required-permission: desempeno:ponderar_y_remover
       x-source-line: 244
@@ -5658,6 +5680,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-03
   /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion:
     parameters:
       - in: path
@@ -6404,6 +6428,9 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/DisciplinaSancionRequest"
+      x-decision-refs:
+        - DEC-01
+        - DEC-03
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve:
     parameters:
       - in: path
@@ -7075,6 +7102,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/TrasladoReincorporacionRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/escalafon/mi-expediente:
     get:
       operationId: getEscalafonMiExpediente
@@ -7347,6 +7376,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-16
   /api/v1/expedientes/mi-historico:
     get:
       operationId: getExpedientesMiHistorico
@@ -7853,7 +7884,6 @@ paths:
       summary: POST /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento
       x-normative-refs:
         - REG-ICO-NOR-022
-        - REG-RPA-ART-067
       x-phase: sprint0
       x-required-permission: oposicion:recibir_impugnacion
       x-source-line: 329
@@ -7863,6 +7893,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AcuseRecepcionRequest"
+      x-decision-refs:
+        - DEC-05
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/resolucion:
     parameters:
       - in: path
@@ -8117,6 +8149,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+      x-decision-refs:
+        - DEC-17
   /api/v1/inscripciones-oposicion/{inscripcionId}/retiro:
     parameters:
       - in: path
@@ -9908,7 +9942,6 @@ paths:
       summary: POST /api/v1/oposiciones/{concursoId}/publicacion
       x-normative-refs:
         - REG-ICO-PAS-006
-        - REG-RCO-ART-001
       x-phase: sprint0
       x-required-permission: oposicion:publicar_convocatoria
       x-source-line: 304

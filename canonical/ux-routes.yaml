@@ -131,14 +131,12 @@ routes:
       - REG-RCO-ART-010
       - REG-RCO-ART-011
       - REG-RCO-ART-013
-      - REG-RCO-ART-025
       - REG-RPA-ART-029
       - REG-RPA-ART-032
       - REG-RPA-ART-033
       - REG-RPA-ART-037
       - REG-RPA-ART-038
       - REG-RPA-ART-040
-      - REG-RPA-ART-042
       - REG-RPA-ART-055
       - REG-RPA-ART-081
     operation_ids:
@@ -423,8 +421,6 @@ routes:
   - normative_refs:
       - REG-RPA-ART-011
       - REG-RPA-ART-012
-      - REG-RPA-ART-026
-      - REG-RPA-ART-027
       - REG-RPA-ART-030
       - REG-RPA-ART-033
       - REG-RPA-ART-035
@@ -674,7 +670,6 @@ routes:
       - REG-RPA-ART-072
       - REG-RPA-ART-074
       - REG-RPA-ART-076
-      - REG-RPA-ART-095
     operation_ids:
       - postContratosAsesoresAcademicos
       - postContratosContratoacademicoidConsideracionCa
@@ -734,7 +729,6 @@ routes:
     title: Registro y supervisión de actividades de auxiliares docentes
   - normative_refs:
       - REG-RCO-ART-026
-      - REG-RPA-ART-064
       - REG-RPA-ART-201
     operation_ids:
       - deleteAdminDiasNoHabilesDianohabilid

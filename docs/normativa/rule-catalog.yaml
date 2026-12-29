@@ -715,7 +715,7 @@ rules:
     validity_analysis:
       validity_status: IN_FORCE
       amendments_and_diff:
-      scope_impact: Frontera compartida con contratos de Miembros Especiales (excluido de Sprint 0).
+      scope_impact: Contratos de Miembros Especiales y su renovación anual (Art. 20 Parágrafo Segundo), en alcance Sprint 0 con DEC-16.
     approvals:
       scope_reviewer: LT
       approved_at: "2026-12-26T11:30:00Z"

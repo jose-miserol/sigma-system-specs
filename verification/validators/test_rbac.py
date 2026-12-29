@@ -206,3 +206,12 @@ def test_sprint0_roles_grants_anclados_y_cu_desempeno_art_83_84(data):
         and g["permission"] == "desempeno:conocer_ponderar"
         for g in data["grants"]
     )
+    assert any(
+        g["role"] == "ROLE_CONSEJO_UNIVERSITARIO"
+        and g["permission"] == "contrato:considerar_renovacion_alta"
+        for g in data["grants"]
+    )
+    assert any(
+        g["role"] == "ROLE_CAD" and g["permission"] == "desempeno:opinar_remocion"
+        for g in data["grants"]
+    )

@@ -54,7 +54,14 @@ _FILES = {
     "canonical/rbac.yaml": f"permissions:\n  - {_P1}\n  - {{id: 'rsi:ver', phase: fase2, status: locked}}\n",  # noqa: E501
     "canonical/ux-routes.yaml": f"routes:\n  - {{route: /ascenso, phase: sprint0, normative_refs: [{_R41}]}}\n",  # noqa: E501
     "docs/normativa/institutional-decisions.yaml": (
-        "decisions:\n  - {decision_id: DEC-01, decision_class: CLASS_3_FLOW_BLOCKING, "
+        "decisions:\n"
+        "  - {decision_id: DEC-01, decision_class: CLASS_3_FLOW_BLOCKING, "
+        "blocking_gate_active: true, conflicting_rules: [REG-RPA-ART-005]}\n"
+        "  - {decision_id: DEC-02, decision_class: CLASS_3_FLOW_BLOCKING, "
+        "blocking_gate_active: true, conflicting_rules: [REG-RPA-ART-005]}\n"
+        "  - {decision_id: DEC-16, decision_class: CLASS_2_PROVISIONAL_APPROVAL, "
+        "blocking_gate_active: true, conflicting_rules: [REG-RPA-ART-041]}\n"
+        "  - {decision_id: DEC-17, decision_class: CLASS_2_PROVISIONAL_APPROVAL, "
         "blocking_gate_active: true, conflicting_rules: [REG-RPA-ART-005]}\n"
     ),
     "docs/normativa/external-boundary.yaml": "external_sources:\n  - {law_id: EXT-CRBV, cited_by_rules: [REG-RPA-ART-088]}\n",  # noqa: E501
@@ -99,8 +106,13 @@ def _seed(tmp_path: Path) -> Path:
             fsm_transitions=["ASC-T01"],
             rbac_permissions=["ascenso:crear"],
             ux_routes=["/ascenso"],
+            decision_refs=["DEC-16"],
         ),
-        _rule("REG-RPA-ART-005", "BLOCKED_BY_DECISION", decision_refs=["DEC-01"]),
+        _rule(
+            "REG-RPA-ART-005",
+            "BLOCKED_BY_DECISION",
+            decision_refs=["DEC-01", "DEC-02", "DEC-17"],
+        ),
         _rule("REG-RPA-ART-088", "EXTERNAL_LAW_BOUNDARY", external_refs=["EXT-CRBV"]),
         _rule(
             "REG-RPA-ART-143",
@@ -124,6 +136,17 @@ def test_mini_repo_passes_and_rejects_all_negative_cases(tmp_path: Path) -> None
         ("dup", lambda m: m["rules"].append(dict(m["rules"][0])), "rule-matrix.v1"),
         ("col", lambda m: m["rules"][0]["columns"].append("solicitud_ascenso.no"), "columna"),
         ("dec", lambda m: m["rules"][1].update({"decision_refs": ["DEC-99"]}), "reciprocidad"),
+        (
+            "c3_partial",
+            lambda m: m["rules"][1].update({"decision_refs": ["DEC-01", "DEC-17"]}),
+            "CLASS_3",
+        ),
+        ("c2_missing", lambda m: m["rules"][0].update({"decision_refs": []}), "CLASS_2"),
+        (
+            "c2_unrecip",
+            lambda m: m["rules"][0].update({"decision_refs": ["DEC-16", "DEC-17"]}),
+            "conflicting_rules",
+        ),
         ("ext", lambda m: m["rules"][2].update({"external_refs": ["EXT-NO"]}), "reciprocidad"),
         ("out", lambda m: m["rules"].__setitem__(0, out), "no admite"),
     ):

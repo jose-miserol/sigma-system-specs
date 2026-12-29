@@ -1,6 +1,6 @@
 -- Suite pgTAP: verificación de disparadores Sprint 0, restricciones PG15 (NULLS NOT DISTINCT, parciales, EXCLUDE gist) y semillas regla_plazo de 0014.
 BEGIN;
-SELECT plan(29);
+SELECT plan(30);
 
 -- 1. Existencia de las 10 funciones disparadoras Sprint 0 creadas en 0014
 SELECT has_function('sigma_core', 'fn_validate_composicion_jurado', 'fn_validate_composicion_jurado existe');
@@ -164,7 +164,35 @@ SELECT throws_ok(
   'Índice único parcial uq_persona_correo_principal impide dos correos principales'
 );
 
--- 6. Verificación de las 9 semillas nuevas de regla_plazo (RPA Arts. 58, 61, 62, 63, 66, 67 y 192 PU)
+-- 6. Prueba negativa de fn_validate_deposito_ejemplares sin jurado previo (RCO Art. 16 / ICO Norma 16)
+INSERT INTO sigma_core.instancia (id_instancia, codigo, nombre, tipo)
+VALUES ('55555555-5555-4555-8555-555555555551', 'DEP-INF', 'Departamento de Informática', 'CONSEJO_DEPARTAMENTAL');
+
+INSERT INTO sigma_core.tramite (id_tramite, id_persona_solicitante, codigo_expediente, tipo_tramite)
+VALUES ('55555555-5555-4555-8555-555555555552', '11111111-1111-4111-8111-111111111111', 'EXP-OPO-2026-001', 'INSCRIPCION_CONCURSO');
+
+INSERT INTO sigma_core.trabajo_merito (
+  id_trabajo_merito, id_tramite, titulo, resumen, modalidad,
+  fecha_consignacion, uri_documento, hash_sha256
+) VALUES (
+  '55555555-5555-4555-8555-555555555553', '55555555-5555-4555-8555-555555555552',
+  'Trabajo de Mérito Oposición', 'Resumen de prueba', 'TRABAJO_ORIGINAL',
+  '2026-06-01', 'https://uneg.edu.ve/trabajos/opo-001.pdf', repeat('d', 64)
+);
+
+SELECT throws_ok(
+  $$INSERT INTO sigma_core.deposito_trabajo_merito (
+      id_trabajo_merito, id_instancia_receptora, ejemplares_impresos, copia_digital, fecha_deposito
+    ) VALUES (
+      '55555555-5555-4555-8555-555555555553', '55555555-5555-4555-8555-555555555551',
+      2, true, '2026-06-02'
+    )$$,
+  'P0001',
+  NULL,
+  'fn_validate_deposito_ejemplares rechaza < 3 ejemplares en oposición incluso antes de designar jurado'
+);
+
+-- 7. Verificación de las 9 semillas nuevas de regla_plazo (RPA Arts. 58, 61, 62, 63, 66, 67 y 192 PU)
 SELECT is((SELECT cantidad::text || ':' || unidad FROM sigma_core.regla_plazo WHERE codigo = 'PLAZO_RPA_ART_58_JURADO_30DH'), '30:DIAS_HABILES', 'PLAZO_RPA_ART_58_JURADO_30DH = 30 DIAS_HABILES');
 SELECT is((SELECT cantidad::text || ':' || unidad FROM sigma_core.regla_plazo WHERE codigo = 'PLAZO_RPA_ART_61_AVISO_1SEM'), '1:SEMANAS', 'PLAZO_RPA_ART_61_AVISO_1SEM = 1 SEMANAS');
 SELECT is((SELECT cantidad::text || ':' || unidad FROM sigma_core.regla_plazo WHERE codigo = 'PLAZO_RPA_ART_61_DEFENSA_2MES'), '2:MESES', 'PLAZO_RPA_ART_61_DEFENSA_2MES = 2 MESES');

@@ -367,7 +367,6 @@ stories:
       - REG-RCO-ART-007
       - REG-RPA-ART-037
       - REG-RPA-ART-038
-      - REG-RPA-ART-042
     phase: sprint0
     source_refs:
       - 812

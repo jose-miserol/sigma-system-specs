@@ -1623,7 +1623,7 @@ Table evaluacion_desempeno_detalle {
   calificacion decimal(4,2) [not null, note: 'Calificación definitiva en escala del 1 al 10 (RPA Art. 84)']
   ponderacion decimal(5,2) [not null, note: 'Peso porcentual fijado por CA y CU (RPA Art. 84)']
   observacion varchar(300) [null, note: 'Apreciación cualitativa de la dimensión']
-  horas_carga_semanal decimal(5,2) [null, note: 'Horas semanales asignadas en carga académica DE/TC (RPA Art. 15)']
+  horas_carga_semanal decimal(5,2) [null, note: 'Horas semanales asignadas en carga académica DE/TC (RPA Art. 12 Párrafo Tercero)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
