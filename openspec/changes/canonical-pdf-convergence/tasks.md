@@ -2,7 +2,7 @@
 
 ## Fase 1 — RBAC, Matriz Atómica, EFSM y Trazabilidad
 
-- [ ] 1.1 Extender `verification/validators/rbac.v1.schema.json` para aceptar `normative_refs`, `decision_refs` y `adr_refs` en `roles[]` y `grants[]`, corregir las diez `normative_refs` desplazadas de permisos Sprint 0, reclasificar `REG-RPA-ART-017` y `REG-RPA-ART-018` a `IN_SCOPE_S0`, conceder `desempeno:conocer_ponderar` a `ROLE_CONSEJO_UNIVERSITARIO`, poblar `normative_refs` en los `24` roles y `grants[]` Sprint 0, documentar sujetos externos (`RPA Arts. 29.b/c, 34, 35`) y `CONSEJO_INVESTIGACION_POSTGRADO` (`Art. 95`), propagar `decision_refs: [DEC-11]` en `canonical/fsm.yaml`, corregir `MAT-B03`/`B04`/`B05` en `canonical/rule-matrix.yaml`, regenerar `docs/generated/` y resincronizar `canonical/traceability.yaml` con pruebas unitarias y negativas en verde.
+- [x] 1.1 Extender `verification/validators/rbac.v1.schema.json` para aceptar `normative_refs`, `decision_refs` y `adr_refs` en `roles[]` y `grants[]`, corregir las diez `normative_refs` desplazadas de permisos Sprint 0, reclasificar `REG-RPA-ART-017` y `REG-RPA-ART-018` a `IN_SCOPE_S0`, conceder `desempeno:conocer_ponderar` a `ROLE_CONSEJO_UNIVERSITARIO`, poblar `normative_refs` en los `24` roles y `grants[]` Sprint 0, documentar sujetos externos (`RPA Arts. 29.b/c, 34, 35`) y `CONSEJO_INVESTIGACION_POSTGRADO` (`Art. 95`), propagar `decision_refs: [DEC-11]` en `canonical/fsm.yaml`, corregir `MAT-B03`/`B04`/`B05` en `canonical/rule-matrix.yaml`, regenerar `docs/generated/` y resincronizar `canonical/traceability.yaml` con pruebas unitarias y negativas en verde.
 
 ## Fase 2 — Base de datos PostgreSQL 15 y `pgTAP`
 

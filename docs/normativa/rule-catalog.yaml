@@ -1,87 +1,89 @@
+%YAML 1.2
+---
 schema_version: "1.0"
-repository: "sigma-system-specs"
-active_scope_phase: "SPRINT_0"
+repository: sigma-system-specs
+active_scope_phase: SPRINT_0
 documents:
-  - doc_id: "RPA"
-    doc_version_id: "RPA_2022_CU-O-11-249"
-    resolution_ref: "RESOLUCIÓN Nº CU-O-11-249 (Acta Nº O-11)"
-    issuing_body: "Consejo Universitario UNEG"
+  - doc_id: RPA
+    doc_version_id: RPA_2022_CU-O-11-249
+    resolution_ref: RESOLUCIÓN Nº CU-O-11-249 (Acta Nº O-11)
+    issuing_body: Consejo Universitario UNEG
     enactment_date: "2022-06-20"
-    version_status: "ENACTED"
-    supersedes_doc_version_id: null
-    title: "Reglamento del Personal Académico de la Universidad Nacional Experimental de Guayana"
-    pdf_path: "docs/normativa/pdfs/RPA_2022_CU-O-11-249.pdf"
-    sha256: "f6cc44ca07ba2ffc23017325f9978940c6ec18b77b1bf351c7111ceeccfef4f3"
+    version_status: ENACTED
+    supersedes_doc_version_id:
+    title: Reglamento del Personal Académico de la Universidad Nacional Experimental de Guayana
+    pdf_path: docs/normativa/pdfs/RPA_2022_CU-O-11-249.pdf
+    sha256: f6cc44ca07ba2ffc23017325f9978940c6ec18b77b1bf351c7111ceeccfef4f3
     physical_pages: 59
-    scope_phase: "SPRINT_0"
+    scope_phase: SPRINT_0
     expected_primary_units: 202
     scanned_pages: 0
     active: true
-    official_provenance_evidence: null
-  - doc_id: "RCO"
-    doc_version_id: "RCO_2006_CU-E-03-168"
-    resolution_ref: "RESOLUCIÓN Nº CU-E-03-168 (Acta Nº E-03)"
-    issuing_body: "Consejo Universitario UNEG"
+    official_provenance_evidence:
+  - doc_id: RCO
+    doc_version_id: RCO_2006_CU-E-03-168
+    resolution_ref: RESOLUCIÓN Nº CU-E-03-168 (Acta Nº E-03)
+    issuing_body: Consejo Universitario UNEG
     enactment_date: "2006-02-24"
-    version_status: "ENACTED"
-    supersedes_doc_version_id: null
-    title: "Reglamento de Concurso de Oposición de la Universidad Nacional Experimental de Guayana"
-    pdf_path: "docs/normativa/pdfs/RCO_2006_CU-E-03-168.pdf"
-    sha256: "f60e67a45955778e5600dd83abd6234004aaaf0aba57e816e2ae56dcd995d81d"
+    version_status: ENACTED
+    supersedes_doc_version_id:
+    title: Reglamento de Concurso de Oposición de la Universidad Nacional Experimental de Guayana
+    pdf_path: docs/normativa/pdfs/RCO_2006_CU-E-03-168.pdf
+    sha256: f60e67a45955778e5600dd83abd6234004aaaf0aba57e816e2ae56dcd995d81d
     physical_pages: 7
-    scope_phase: "SPRINT_0"
+    scope_phase: SPRINT_0
     expected_primary_units: 27
     scanned_pages: 7
     active: true
-    official_provenance_evidence: null
-  - doc_id: "ICO"
-    doc_version_id: "ICO_2006_CU-O-04-182"
-    resolution_ref: "RESOLUCIÓN Nº CU-O-04-182 (Acta Nº O-04)"
-    issuing_body: "Consejo Universitario UNEG"
+    official_provenance_evidence:
+  - doc_id: ICO
+    doc_version_id: ICO_2006_CU-O-04-182
+    resolution_ref: RESOLUCIÓN Nº CU-O-04-182 (Acta Nº O-04)
+    issuing_body: Consejo Universitario UNEG
     enactment_date: "2006-03-13"
-    version_status: "ENACTED"
-    supersedes_doc_version_id: null
-    title: "Instructivo procedimental de la Apertura de Concursos de Oposición"
-    pdf_path: "docs/normativa/pdfs/ICO_2006_CU-O-04-182.pdf"
-    sha256: "6879e00a32fa3f8118c61e6fff5ae4e155cddaf0de0bfd4f7d7eeabf93d1fc7f"
+    version_status: ENACTED
+    supersedes_doc_version_id:
+    title: Instructivo procedimental de la Apertura de Concursos de Oposición
+    pdf_path: docs/normativa/pdfs/ICO_2006_CU-O-04-182.pdf
+    sha256: 6879e00a32fa3f8118c61e6fff5ae4e155cddaf0de0bfd4f7d7eeabf93d1fc7f
     physical_pages: 8
-    scope_phase: "SPRINT_0"
+    scope_phase: SPRINT_0
     expected_primary_units: 47
     scanned_pages: 8
     active: true
-    official_provenance_evidence: null
-  - doc_id: "RSI"
-    doc_version_id: "RSI_2006_CU-O-04-196"
-    resolution_ref: "RESOLUCIÓN Nº CU-O-04-196 (Acta Nº O-04)"
-    issuing_body: "Consejo Universitario UNEG"
+    official_provenance_evidence:
+  - doc_id: RSI
+    doc_version_id: RSI_2006_CU-O-04-196
+    resolution_ref: RESOLUCIÓN Nº CU-O-04-196 (Acta Nº O-04)
+    issuing_body: Consejo Universitario UNEG
     enactment_date: "2006-03-13"
-    version_status: "ENACTED"
-    supersedes_doc_version_id: null
-    title: "Manual de Procedimientos relacionado con el Reclutamiento Interno y Externo de Personal Administrativo y Obrero de la Universidad Nacional Experimental de Guayana"
-    pdf_path: "docs/normativa/pdfs/RSI_2006_CU-O-04-196.pdf"
-    sha256: "88a73ae670c45060f46fab0998425d152d033c33f98262b18fe71346f9e78f0b"
+    version_status: ENACTED
+    supersedes_doc_version_id:
+    title: Manual de Procedimientos relacionado con el Reclutamiento Interno y Externo de Personal Administrativo y Obrero de la Universidad Nacional Experimental de Guayana
+    pdf_path: docs/normativa/pdfs/RSI_2006_CU-O-04-196.pdf
+    sha256: 88a73ae670c45060f46fab0998425d152d033c33f98262b18fe71346f9e78f0b
     physical_pages: 14
-    scope_phase: "PHASE_2"
+    scope_phase: PHASE_2
     expected_primary_units: 0
     scanned_pages: 14
     active: false
-    official_provenance_evidence: null
-  - doc_id: "MDC"
-    doc_version_id: "MDC_2026_DRAFT-v0.0.1"
-    resolution_ref: null
-    issuing_body: "Dirección de Personal / Vicerrectorado Administrativo UNEG"
-    enactment_date: null
-    version_status: "DRAFT_UNRATIFIED"
-    supersedes_doc_version_id: null
-    title: "Manual Descriptivo de Cargos y Rutas de Promoción del Personal Administrativo y Técnico de la UNEG (Versión 0.0.1 — Borrador)"
-    pdf_path: "docs/normativa/pdfs/MDC_2026_DRAFT-v0.0.1.pdf"
-    sha256: "0695647c6a92552d37eda5576eb09b4c1d034aa6cc290ce6b34ae97a1c275749"
+    official_provenance_evidence:
+  - doc_id: MDC
+    doc_version_id: MDC_2026_DRAFT-v0.0.1
+    resolution_ref:
+    issuing_body: Dirección de Personal / Vicerrectorado Administrativo UNEG
+    enactment_date:
+    version_status: DRAFT_UNRATIFIED
+    supersedes_doc_version_id:
+    title: Manual Descriptivo de Cargos y Rutas de Promoción del Personal Administrativo y Técnico de la UNEG (Versión 0.0.1 — Borrador)
+    pdf_path: docs/normativa/pdfs/MDC_2026_DRAFT-v0.0.1.pdf
+    sha256: 0695647c6a92552d37eda5576eb09b4c1d034aa6cc290ce6b34ae97a1c275749
     physical_pages: 108
-    scope_phase: "PHASE_2"
+    scope_phase: PHASE_2
     expected_primary_units: 0
     scanned_pages: 0
     active: false
-    official_provenance_evidence: null
+    official_provenance_evidence:
 rules:
   - rule_id: REG-RPA-PRE-001
     unit_sequence: 1
@@ -617,7 +619,7 @@ rules:
       visual_reviewer:
       open_discrepancies: 0
       text: "Artículo 17: Los Concursos de Credenciales serán operacionalizados por la Comisión\nClasificadora de la Universidad, integrada por el Vicerrector Académico, quien\nla presidirá, un Representante de cada Departamento Académico, designado\npor el Consejo Departamental correspondiente, un Secretario y un\nRepresentante Profesoral elegido por el Personal Académico Ordinario\npertenecientes al Claustro.\nParágrafo Primero: Todos los integrantes de la Comisión Clasificadora deben\nser miembros del Personal Académico Ordinario de la Institución con categoría\nno menor a la de Agregado y durarán dos (02) años en el ejercicio de sus\nfunciones, pudiendo ser ratificados una vez más, con excepción del Vicerrector\nAcadémico y el Secretario\nParágrafo Segundo: El Secretario de la Comisión Clasificadora, será de libre\nnombramiento y remoción por el Vicerrector Académico."
-    scope_classification: EXCLUDED_S0_SCOPE
+    scope_classification: IN_SCOPE_S0
     validity_analysis:
       validity_status: IN_FORCE
       amendments_and_diff:
@@ -629,7 +631,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Los Concursos de Credenciales serán operacionalizados por la Comisión Clasificadora de la Universidad, integrada por el Vicerrector Académico, quien la presidirá, un Representante de cada Departamento Académico, designado por el Consejo Departamental correspondiente.
+      summary: Composicion, presidencia (Vicerrector Academico) y libre designacion del Secretario de la Comision Clasificadora vigentes en Sprint 0; Concursos de Credenciales excluidos.
   - rule_id: REG-RPA-ART-018
     unit_sequence: 19
     unit_label: Artículo 18
@@ -647,7 +649,7 @@ rules:
       visual_reviewer:
       open_discrepancies: 0
       text: "Artículo 18: Son funciones de la Comisión Clasificadora:\na) Operacionalizar los Concursos de Credenciales autorizados por el Consejo\nUniversitario para proveer los cargos del Personal Académico Especial. A\ntal efecto se aplicarán las Normas para la Evaluación de Credenciales\nAcadémicas aprobadas por el Consejo Académico y el Consejo\nUniversitario.\nb) Conocer las solicitudes para ser miembro del Personal Académico\nOrdinario y analizar las credenciales del profesor, así como la evaluación\nde su desempeño académico; determinar la validez de los recaudos\npresentados y recomendar o no la aprobación del Concurso de Oposición\ncorrespondiente, de acuerdo a lo establecido en la Ley de Universidades,\nel Reglamento General, el presente Reglamento y las bases del concurso\nestablecidas al efecto.\nRESOLUCIÓN Nº CU-O-11-249 FECHA: 20-06-2022\nc) Conocer la opinión del Jurado responsable de los trabajos de mérito\nrequeridos para el ingreso o ascenso al escalafón y emitir la\nrecomendación correspondiente, la cual será presentada ante el Consejo\nUniversitario por el Vice-Rector Académico.\nd) Las demás que señale la Ley, los Reglamentos y Organismos de decisión\nuniversitaria.\nParágrafo Único: Las decisiones de la Comisión Clasificadora, sobre esta\nmateria, sólo son recurribles ante el Consejo Universitario."
-    scope_classification: EXCLUDED_S0_SCOPE
+    scope_classification: IN_SCOPE_S0
     validity_analysis:
       validity_status: IN_FORCE
       amendments_and_diff:
@@ -661,7 +663,7 @@ rules:
         - EXT-RG-UNEG
       institutional_decision_id:
       is_operational_extension: false
-      summary: "Son funciones de la Comisión Clasificadora: a) Operacionalizar los Concursos de Credenciales autorizados por el Consejo Universitario para proveer los cargos del Personal Académico Especial."
+      summary: Funciones de la Comision Clasificadora en oposicion, escalafon y recursos ante el CU (literales b, c, d y PU, sujeto a DEC-10); literal a) Concursos de Credenciales excluido.
   - rule_id: REG-RPA-ART-019
     unit_sequence: 20
     unit_label: Artículo 19
