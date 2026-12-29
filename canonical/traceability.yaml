@@ -10,9 +10,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: docs/normativa/rule-catalog.yaml
-    source_hash: 77daf488c2a75776595984a114afba6175c0148ccf94718d9ee0d77c2d493b2a
+    source_hash: dabb7d1e887bd72e1946618f376f65d544081593aa80cd8b0da53b19be55a7ec
     target_artifact: canonical/schema.dbml
-    target_hash: 71f2704945890c2facf89d93a89efed78726bdc916b3332dc47ea4abf4340c7c
+    target_hash: 79389c918f2fbfb9d031cb0b97046396a17993568e8c897802c60c1b02600749
     test_ids:
       - verification/validators/test_normative_corpus.py
       - verification/validators/test_referential_integrity.py
@@ -26,7 +26,7 @@ links:
     source_artifact: docs/normativa/institutional-decisions.yaml
     source_hash: 0f19f05c9158427cd7c92e12ab56d28b364e63db84cd1cf46601bac3b5db570f
     target_artifact: canonical/rbac.yaml
-    target_hash: dfc854abc8cb2e64f3688641e499036fba38960505f93f7cdf404110474eb715
+    target_hash: 97587e1224013bdb53b62b1d1277f395a73caccb3aeec18fad7845ac86e860fe
     test_ids:
       - verification/validators/test_institutional_decisions.py
       - verification/validators/test_rbac.py
@@ -38,7 +38,7 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/schema.dbml
-    source_hash: 71f2704945890c2facf89d93a89efed78726bdc916b3332dc47ea4abf4340c7c
+    source_hash: 79389c918f2fbfb9d031cb0b97046396a17993568e8c897802c60c1b02600749
     target_artifact: canonical/migrations/0001_enums.sql
     target_hash: ebaa62b19aa5da936ad12467449305e4631ae9cab472b52decd0547bb3cdbe01
     test_ids:
@@ -51,9 +51,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/rbac.yaml
-    source_hash: dfc854abc8cb2e64f3688641e499036fba38960505f93f7cdf404110474eb715
+    source_hash: 97587e1224013bdb53b62b1d1277f395a73caccb3aeec18fad7845ac86e860fe
     target_artifact: canonical/fsm.yaml
-    target_hash: ebecd822d565226ba7d691621e13de435f13ada133899dbf3e6de2d9ba6f5c62
+    target_hash: 8a800612fb3d18a665c7b825bdb1462bff1a3b229b2a92466d24c68b72383fad
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_efsm.py
@@ -65,9 +65,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/rbac.yaml
-    source_hash: dfc854abc8cb2e64f3688641e499036fba38960505f93f7cdf404110474eb715
+    source_hash: 97587e1224013bdb53b62b1d1277f395a73caccb3aeec18fad7845ac86e860fe
     target_artifact: canonical/openapi.yaml
-    target_hash: 3f8ae67e5ea5e427941be75e0bc3543a64cc82c2097fe5d2b15299c22edb3e0e
+    target_hash: 51af07c27902fc1c70214b1f0b0ec9b3911d8c830668725ec52997ab1edc0b81
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_referential_integrity.py
@@ -80,9 +80,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/openapi.yaml
-    source_hash: 3f8ae67e5ea5e427941be75e0bc3543a64cc82c2097fe5d2b15299c22edb3e0e
+    source_hash: 51af07c27902fc1c70214b1f0b0ec9b3911d8c830668725ec52997ab1edc0b81
     target_artifact: canonical/ux-routes.yaml
-    target_hash: 0c94e34df25e7236dac9ab3e3a0028f9748f89225f240f75b8807eb11a99315c
+    target_hash: caa2a4d4407042d00d41517832f84c99d9533ffa0461f1a9a1b3ad7a73fec184
     test_ids:
       - verification/validators/test_citations.py
       - verification/validators/test_referential_integrity.py
@@ -94,9 +94,9 @@ links:
     rejection_finding_id:
     semantic_review_status: VERIFIED
     source_artifact: canonical/ux-routes.yaml
-    source_hash: 0c94e34df25e7236dac9ab3e3a0028f9748f89225f240f75b8807eb11a99315c
+    source_hash: caa2a4d4407042d00d41517832f84c99d9533ffa0461f1a9a1b3ad7a73fec184
     target_artifact: canonical/stories.yaml
-    target_hash: ca47bf9f85176cda1803e80bdd859b721a550db30ae6f2c1f36cabdcfffa9b27
+    target_hash: 40c4dc08ae673a299fc7321a697584e68c934c6d6d7796352b689d18cf62e15b
     test_ids:
       - verification/validators/test_citations.py
 repository: sigma-system-specs

@@ -8,12 +8,14 @@ source:
 stories:
   - epic_id: EP-TR-01
     normative_refs:
-      - REG-RCO-ART-026
+      - OPERATIONAL_EXTENSION
     phase: sprint0
     source_refs:
       - 108
     story_id: HU-TR-01
     title: Administración RBAC, aislamiento de Fase 2, calendarios de plazos y colecciones normativas RAG
+    adr_refs:
+      - ADR-0002
   - adr_refs:
       - ADR-0001
     epic_id: EP-TR-01
@@ -36,13 +38,14 @@ stories:
     title: Orquestación durable multiagente, compuertas HITL y respaldo normativo auditable
   - epic_id: EP-TR-01
     normative_refs:
-      - REG-RPA-ART-076
-      - REG-RPA-ART-077
+      - OPERATIONAL_EXTENSION
     phase: sprint0
     source_refs:
       - 159
     story_id: HU-TR-09
     title: Carga inicial y mantenimiento de catálogos académicos, estructura organizativa y expediente de persona
+    adr_refs:
+      - ADR-0001
   - epic_id: EP-TR-02
     normative_refs:
       - REG-ICO-NOR-012
@@ -149,8 +152,9 @@ stories:
     title: Exclusión de funciones administrativas y alerta de permanencia mayor al doble (`> 2×`)
   - epic_id: EP-ASC-01
     normative_refs:
-      - REG-RPA-ART-026
-      - REG-RPA-ART-027
+      - REG-RPA-ART-011
+      - REG-RPA-ART-012
+      - REG-RPA-ART-093
     phase: sprint0
     source_refs:
       - 380
@@ -275,9 +279,7 @@ stories:
     source_refs:
       - 615
     story_id: HU-ASC-17
-    title:
-      Nuevo trabajo tras primer rechazo (`<= 6 meses`), ratificación/cambio de jurado y falta grave por segundo
-      rechazo
+    title: Nuevo trabajo tras primer rechazo (`<= 6 meses`), ratificación/cambio de jurado y falta grave por segundo rechazo
   - epic_id: EP-ASC-06
     normative_refs:
       - REG-RPA-ART-070
@@ -319,9 +321,7 @@ stories:
     source_refs:
       - 755
     story_id: HU-OPO-02
-    title:
-      Validación de postgrado (`20 UC >= 8,00` + Metodología) y parámetro institucional de exoneración (derogada en
-      2013)
+    title: Validación de postgrado (`20 UC >= 8,00` + Metodología) y parámetro institucional de exoneración (derogada en 2013)
   - epic_id: EP-OPO-01
     normative_refs:
       - REG-ICO-NOR-010
@@ -365,10 +365,8 @@ stories:
       - REG-ICO-PAS-005
       - REG-RCO-ART-002
       - REG-RCO-ART-007
-      - REG-RCO-ART-025
       - REG-RPA-ART-037
       - REG-RPA-ART-038
-      - REG-RPA-ART-042
     phase: sprint0
     source_refs:
       - 812
@@ -377,7 +375,7 @@ stories:
   - epic_id: EP-OPO-02
     normative_refs:
       - REG-ICO-PAS-006
-      - REG-RCO-ART-001
+      - REG-RCO-ART-008
     phase: sprint0
     source_refs:
       - 830
@@ -526,8 +524,7 @@ stories:
     title: Depósito paralelo de 3 ejemplares impresos y 1 digital en el Departamento tras aprobación
   - epic_id: EP-OPO-06
     normative_refs:
-      - REG-RPA-ART-031
-      - REG-RPA-ART-032
+      - REG-RPA-ART-017
     phase: sprint0
     source_refs:
       - 1031
@@ -565,8 +562,8 @@ stories:
     title: Elevación al CU, sanción del ingreso, cierre de concurso multi-plaza y casos no previstos
   - epic_id: EP-OPO-06
     normative_refs:
-      - REG-RPA-ART-034
-      - REG-RPA-ART-040
+      - REG-RPA-ART-018
+      - REG-RPA-ART-093
     phase: sprint0
     source_refs:
       - 1079
@@ -576,6 +573,7 @@ stories:
     normative_refs:
       - REG-ICO-NOR-005
       - REG-RCO-ART-005
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-073
       - REG-RPA-ART-081
@@ -584,9 +582,7 @@ stories:
     source_refs:
       - 1100
     story_id: HU-OPO-19
-    title:
-      Traslado o prestación simultánea desde otra Universidad Nacional, reincorporación, mención honorífica y
-      clasificación de libres
+    title: Traslado o prestación simultánea desde otra Universidad Nacional, reincorporación, mención honorífica y clasificación de libres
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-RPA-ART-080
@@ -648,7 +644,8 @@ stories:
     title: Archivo de resoluciones, prescripción/desestimación, efectos escalafonarios y alertas del Capítulo XIII
   - epic_id: EP-TR-02
     normative_refs:
-      - REG-RPA-ART-035
+      - REG-RPA-ART-011
+      - REG-RPA-ART-012
     phase: sprint0
     source_refs:
       - 12
@@ -657,7 +654,7 @@ stories:
     title: Autorización de labor externa remunerada (<= 40 h) y asignación de carga académica DE/TC
   - epic_id: EP-TR-02
     normative_refs:
-      - REG-RPA-ART-095
+      - REG-RPA-ART-027
     phase: sprint0
     source_refs:
       - 27
@@ -666,7 +663,8 @@ stories:
     title: Propuesta inicial de contratación por necesidad impostergable y autorización de asesores académicos
   - epic_id: EP-OPO-07
     normative_refs:
-      - REG-RPA-ART-179
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
     phase: sprint0
     source_refs:
       - 192

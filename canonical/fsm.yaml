@@ -65,6 +65,8 @@ machines:
         source_state: BORRADOR
         target_state: CONSIGNADA
         transition_id: ASC-T01
+        decision_refs:
+          - DEC-22
       - atomic_effects:
           - set_estado=EN_CONSEJO_DEPARTAMENTAL
         db_preconditions:
@@ -99,14 +101,14 @@ machines:
           - REG-RPA-ART-050
           - REG-RPA-ART-051
           - REG-RPA-ART-052
-          - REG-RPA-ART-066
-          - REG-RPA-ART-071
         required_permissions:
           - ascenso:emitir_acuerdo
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_CONSEJO_DEPARTAMENTAL
         target_state: EN_CONSEJO_ACADEMICO
         transition_id: ASC-T03
+        decision_refs:
+          - DEC-22
       - atomic_effects:
           - set_estado=BORRADOR
         db_preconditions:
@@ -123,15 +125,14 @@ machines:
           - REG-RPA-ART-050
           - REG-RPA-ART-051
           - REG-RPA-ART-052
-          - REG-RPA-ART-066
-          - REG-RPA-ART-069
-          - REG-RPA-ART-071
         required_permissions:
           - ascenso:emitir_acuerdo
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_CONSEJO_DEPARTAMENTAL
         target_state: BORRADOR
         transition_id: ASC-T04
+        decision_refs:
+          - DEC-22
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -143,13 +144,19 @@ machines:
         guard_expression: acuerdo_cad = 'NEGADO'
         machine: ASC
         normative_refs:
-          - REG-RPA-ART-064
+          - REG-RPA-ART-045
+          - REG-RPA-ART-049
+          - REG-RPA-ART-050
+          - REG-RPA-ART-051
+          - REG-RPA-ART-052
         required_permissions:
           - ascenso:emitir_acuerdo
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_CONSEJO_DEPARTAMENTAL
         target_state: NEGADA
         transition_id: ASC-T05
+        decision_refs:
+          - DEC-22
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
@@ -168,6 +175,8 @@ machines:
         source_state: EN_CONSEJO_ACADEMICO
         target_state: JURADO_DESIGNADO
         transition_id: ASC-T06
+        decision_refs:
+          - DEC-15
       - atomic_effects:
           - set_estado=EN_REVISION_JURADO
         db_preconditions:
@@ -186,6 +195,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: EN_REVISION_JURADO
         transition_id: ASC-T07
+        decision_refs:
+          - DEC-18
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
@@ -204,6 +215,8 @@ machines:
         source_state: EN_REVISION_JURADO
         target_state: DEVUELTA_PARA_MEJORAS
         transition_id: ASC-T08
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -222,6 +235,8 @@ machines:
         source_state: EN_REVISION_JURADO
         target_state: DEFENSA_CONVOCADA
         transition_id: ASC-T09
+        decision_refs:
+          - DEC-18
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -241,6 +256,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: DEFENSA_CONVOCADA
         transition_id: ASC-T10
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=APROBADA_POR_JURADO
         db_preconditions:
@@ -404,6 +421,8 @@ machines:
         source_state: ESPERANDO_NUEVO_TRABAJO
         target_state: EN_CONSEJO_ACADEMICO
         transition_id: ASC-T19
+        decision_refs:
+          - DEC-09
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
         db_preconditions:
@@ -422,6 +441,8 @@ machines:
         source_state: APROBADA_POR_JURADO
         target_state: DEPOSITADA_PUBLICACIONES
         transition_id: ASC-T20
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=EN_CONSEJO_UNIVERSITARIO
         db_preconditions:
@@ -440,6 +461,8 @@ machines:
         source_state: DEPOSITADA_PUBLICACIONES
         target_state: EN_CONSEJO_UNIVERSITARIO
         transition_id: ASC-T21
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=ASCENSO_SANCIONADO
         db_preconditions:
@@ -458,6 +481,8 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: ASCENSO_SANCIONADO
         transition_id: ASC-T22
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
         db_preconditions:
@@ -476,6 +501,8 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: DEPOSITADA_PUBLICACIONES
         transition_id: ASC-T23
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -494,6 +521,8 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: NEGADA
         transition_id: ASC-T24
+        decision_refs:
+          - DEC-10
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
@@ -731,6 +760,7 @@ machines:
         target_state: NEGADA
         transition_id: ASC-T35
         decision_refs:
+          - DEC-09
           - DEC-11
       - atomic_effects:
           - set_estado=NEGADA
@@ -771,6 +801,7 @@ machines:
         target_state: NEGADA
         transition_id: ASC-T37
         decision_refs:
+          - DEC-10
           - DEC-11
   CONV:
     expiry_exit_states:
@@ -813,6 +844,8 @@ machines:
         source_state: PROPUESTO
         target_state: AVALADO_CONSEJO_DEPARTAMENTAL
         transition_id: CONV-T01
+        decision_refs:
+          - DEC-16
       - atomic_effects:
           - set_estado=NEGADO
         db_preconditions:
@@ -833,6 +866,8 @@ machines:
         source_state: PROPUESTO
         target_state: NEGADO
         transition_id: CONV-T02
+        decision_refs:
+          - DEC-16
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
@@ -844,7 +879,9 @@ machines:
         guard_expression: elevar = true
         machine: CONV
         normative_refs:
-          - REG-RPA-ART-042
+          - REG-ICO-PAS-002
+          - REG-RCO-ART-002
+          - REG-RPA-ART-038
         required_permissions:
           - oposicion:proponer_apertura
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -862,7 +899,9 @@ machines:
         guard_expression: elevar = false
         machine: CONV
         normative_refs:
-          - REG-RPA-ART-042
+          - REG-ICO-PAS-002
+          - REG-RCO-ART-002
+          - REG-RPA-ART-038
         required_permissions:
           - oposicion:proponer_apertura
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -899,6 +938,7 @@ machines:
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-001
+          - REG-ICO-PAS-003
         required_permissions:
           - oposicion:autorizar_apertura
           - oposicion:presentar_apertura_cu
@@ -999,6 +1039,8 @@ machines:
         source_state: INSCRIPCIONES_CERRADAS
         target_state: EN_EVALUACION
         transition_id: CONV-T11
+        decision_refs:
+          - DEC-12
       - atomic_effects:
           - set_estado=CONCLUIDO
         db_preconditions:
@@ -1017,6 +1059,9 @@ machines:
         source_state: EN_EVALUACION
         target_state: CONCLUIDO
         transition_id: CONV-T12
+        decision_refs:
+          - DEC-07
+          - DEC-08
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
@@ -1089,8 +1134,7 @@ machines:
         type: enum
         values:
           - APROBADO
-          - RECHAZADO_IMPUGNADO
-          - RECHAZADO_FIRME
+          - RECHAZADO
     expiry_exit_states:
       - RETIRADA
       - TRABAJO_RECHAZADO
@@ -1137,6 +1181,11 @@ machines:
         source_state: INSCRITA
         target_state: RECAUDOS_VERIFICADOS
         transition_id: INSC-T01
+        decision_refs:
+          - DEC-02
+          - DEC-06
+          - DEC-12
+          - DEC-22
       - atomic_effects:
           - set_estado=NO_ADMITIDA
         db_preconditions:
@@ -1161,6 +1210,10 @@ machines:
         source_state: INSCRITA
         target_state: NO_ADMITIDA
         transition_id: INSC-T02
+        decision_refs:
+          - DEC-02
+          - DEC-06
+          - DEC-12
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
@@ -1172,22 +1225,18 @@ machines:
         guard_expression: "true"
         machine: INSC
         normative_refs:
-          - REG-ICO-NOR-022
-          - REG-ICO-NOR-023
-          - REG-ICO-PAS-013
-          - REG-RCO-ART-003
-          - REG-RCO-ART-022
-          - REG-RPA-ART-029
-          - REG-RPA-ART-032
-          - REG-RPA-ART-041
-          - REG-RPA-ART-066
-          - REG-RPA-ART-081
+          - REG-ICO-NOR-019
+          - REG-ICO-PAS-009
+          - REG-RCO-ART-019
         required_permissions:
           - jurado:designar
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: RECAUDOS_VERIFICADOS
         target_state: JURADO_DESIGNADO
         transition_id: INSC-T03
+        decision_refs:
+          - DEC-06
+          - DEC-18
       - atomic_effects:
           - set_estado=INADMITIDA_ADMISIBILIDAD
         db_preconditions:
@@ -1199,14 +1248,8 @@ machines:
         guard_expression: admisibilidad = 'INADMITIDA'
         machine: INSC
         normative_refs:
-          - REG-ICO-NOR-022
-          - REG-ICO-NOR-023
-          - REG-ICO-PAS-013
-          - REG-RCO-ART-003
-          - REG-RCO-ART-022
-          - REG-RPA-ART-041
-          - REG-RPA-ART-066
-          - REG-RPA-ART-081
+          - REG-ICO-NOR-017
+          - REG-RCO-ART-017
         required_permissions:
           - oposicion:verificar_admisibilidad
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1231,6 +1274,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: DEVUELTA_PARA_MEJORAS
         transition_id: INSC-T05
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1249,6 +1294,8 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: DEFENSA_CONVOCADA
         transition_id: INSC-T06
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1268,6 +1315,8 @@ machines:
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: DEFENSA_CONVOCADA
         transition_id: INSC-T07
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
@@ -1308,45 +1357,74 @@ machines:
         source_state: DEFENSA_CONVOCADA
         target_state: TRABAJO_APROBADO
         transition_id: INSC-T09
+        decision_refs:
+          - DEC-05
+      - atomic_effects:
+          - set_estado=RECHAZADO_IMPUGNABLE
+        db_preconditions:
+          - jurado.activo = true
+        emitted_events:
+          - inscripcion.rechazada_impugnable
+        event: EMITIR_VEREDICTO
+        expiry_rule:
+        guard_expression: resultado_veredicto = 'RECHAZADO'
+        machine: INSC
+        normative_refs:
+          - REG-RCO-ART-022
+          - REG-RCO-ART-023
+        required_permissions:
+          - jurado:emitir_veredicto
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: DEFENSA_CONVOCADA
+        target_state: RECHAZADO_IMPUGNABLE
+        transition_id: INSC-T10
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=EN_IMPUGNACION_VEREDICTO
         db_preconditions:
           - plazo_impugnacion.vigente = true
+          - dias_habiles_desde_defensa <= 3
         emitted_events:
           - inscripcion.impugnada
-        event: EMITIR_VEREDICTO
+        event: IMPUGNAR_VEREDICTO
         expiry_rule:
-        guard_expression: resultado_veredicto = 'RECHAZADO_IMPUGNADO'
+        guard_expression: "true"
         machine: INSC
         normative_refs:
+          - REG-ICO-NOR-022
           - REG-RCO-ART-022
-          - REG-RCO-ART-023
         required_permissions:
-          - jurado:emitir_veredicto
           - oposicion:apelar_forma
         retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: DEFENSA_CONVOCADA
+        source_state: RECHAZADO_IMPUGNABLE
         target_state: EN_IMPUGNACION_VEREDICTO
-        transition_id: INSC-T10
+        transition_id: INSC-T11
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
-          - jurado.activo = true
+          - plazo_impugnacion.vencido = true
+          - dias_habiles_desde_defensa > 3
         emitted_events:
           - inscripcion.trabajo_rechazado
-        event: EMITIR_VEREDICTO
-        expiry_rule:
-        guard_expression: resultado_veredicto = 'RECHAZADO_FIRME'
+          - inscripcion.alerta_disciplinaria_pendiente_auditoria
+        event: VENCER_PLAZO_IMPUGNACION
+        expiry_rule: PLAZO_RCO_IMPUGNACION
+        guard_expression: "true"
         machine: INSC
         normative_refs:
+          - REG-ICO-NOR-022
           - REG-RCO-ART-022
-          - REG-RCO-ART-023
         required_permissions:
-          - jurado:emitir_veredicto
+          - calendario:configurar_plazos
         retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: DEFENSA_CONVOCADA
+        source_state: RECHAZADO_IMPUGNABLE
         target_state: TRABAJO_RECHAZADO
-        transition_id: INSC-T11
+        transition_id: INSC-T11B
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1365,6 +1443,8 @@ machines:
         source_state: EN_IMPUGNACION_VEREDICTO
         target_state: DEFENSA_CONVOCADA
         transition_id: INSC-T12
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
@@ -1383,6 +1463,8 @@ machines:
         source_state: EN_IMPUGNACION_VEREDICTO
         target_state: TRABAJO_RECHAZADO
         transition_id: INSC-T13
+        decision_refs:
+          - DEC-05
       - atomic_effects:
           - set_estado=TRABAJO_DEPOSITADO
         db_preconditions:
@@ -1402,6 +1484,8 @@ machines:
         source_state: TRABAJO_APROBADO
         target_state: TRABAJO_DEPOSITADO
         transition_id: INSC-T14
+        decision_refs:
+          - DEC-17
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
@@ -1420,6 +1504,8 @@ machines:
         source_state: TRABAJO_APROBADO
         target_state: UBICADA_POR_COMISION
         transition_id: INSC-T15
+        decision_refs:
+          - DEC-07
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
@@ -1438,6 +1524,8 @@ machines:
         source_state: TRABAJO_DEPOSITADO
         target_state: UBICADA_POR_COMISION
         transition_id: INSC-T16
+        decision_refs:
+          - DEC-07
       - atomic_effects:
           - set_estado=INGRESO_SANCIONADO
         db_preconditions:
@@ -1450,6 +1538,7 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-025
+          - REG-RPA-ART-042
         required_permissions:
           - oposicion:elevar_cu
           - oposicion:sancionar_nombrar
@@ -1457,6 +1546,10 @@ machines:
         source_state: UBICADA_POR_COMISION
         target_state: INGRESO_SANCIONADO
         transition_id: INSC-T17
+        decision_refs:
+          - DEC-07
+          - DEC-08
+          - DEC-17
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:

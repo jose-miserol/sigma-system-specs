@@ -472,6 +472,7 @@ Enum estado_inscripcion_concurso {
   DEVUELTA_PARA_MEJORAS [note: 'Jurado sugiere mejoras previas al veredicto; defensa reprogramada 1 mes después (RPA Art. 41)']
   DEFENSA_CONVOCADA [note: 'ICO Norma 18']
   TRABAJO_APROBADO [note: 'RCO Arts. 22-23; ICO Normas 22-23']
+  RECHAZADO_IMPUGNABLE [note: 'Veredicto de rechazo emitido con ventana abierta de 3 días hábiles para impugnación de forma (RCO Art. 22; ICO Norma 22 Nota)']
   TRABAJO_RECHAZADO [note: 'Configura falta disciplinaria (RPA Art. 43; RCO Art. 24; ICO Norma 24)']
   EN_IMPUGNACION_VEREDICTO [note: 'Reclamo por vicios de procedimiento/forma en <= 3 días hábiles (RCO Art. 22; ICO Norma 22 Nota)']
   TRABAJO_DEPOSITADO [note: 'Consignados 3 ejemplares impresos + 1 digital en Departamento tras aprobación (RCO Art. 16; ICO Norma 16)']
@@ -951,7 +952,7 @@ Table instancia {
   checks {
     `num_nonnulls(id_departamento_academico, id_area_conocimiento, id_unidad_organizativa) <= 1` [name: 'ck_instancia_un_solo_ambito']
   }
-  Note: 'Entidad fuerte. Modela órganos colegiados y autoridades que emiten actos administrativos o reciben impugnaciones (RPA Arts. 17, 38, 46, 58, 67, 71; ICO Norma 22; RSI). [REG-RCO-ART-002] [REG-RCO-ART-016] [REG-RCO-ART-026] [REG-RPA-ART-038] [REG-RPA-ART-046] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-064] [REG-RPA-ART-067] [REG-RPA-ART-070] [REG-RPA-ART-073] [REG-RPA-ART-095] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-185] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-191]'
+  Note: 'Entidad fuerte. Modela órganos colegiados y autoridades que emiten actos administrativos o reciben impugnaciones (RPA Arts. 17, 38, 46, 58, 67, 71; ICO Norma 22; RSI). [REG-RCO-ART-002] [REG-RCO-ART-016] [REG-RCO-ART-026] [REG-RPA-ART-017] [REG-RPA-ART-038] [REG-RPA-ART-046] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-064] [REG-RPA-ART-067] [REG-RPA-ART-070] [REG-RPA-ART-073] [REG-RPA-ART-095] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-185] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-191]'
 }
 
 Table integrante_instancia {
@@ -972,7 +973,7 @@ Table integrante_instancia {
   checks {
     `fecha_fin is null or fecha_fin >= fecha_inicio` [name: 'ck_integrante_fechas_validas']
   }
-  Note: 'Tabla asociativa N:M instancia-persona con vigencia histórica. Cubre también representantes de cogobierno inhabilitables por suspensión (RPA Art. 172 P2). [REG-RPA-ART-038] [REG-RPA-ART-058] [REG-RPA-ART-073] [REG-RPA-ART-092] [REG-RPA-ART-172]'
+  Note: 'Tabla asociativa N:M instancia-persona con vigencia histórica. Cubre también representantes de cogobierno inhabilitables por suspensión (RPA Art. 172 P2). [REG-RPA-ART-017] [REG-RPA-ART-038] [REG-RPA-ART-058] [REG-RPA-ART-073] [REG-RPA-ART-092] [REG-RPA-ART-172]'
 }
 
 Table acto_administrativo {
@@ -1623,7 +1624,7 @@ Table evaluacion_desempeno_detalle {
   calificacion decimal(4,2) [not null, note: 'Calificación definitiva en escala del 1 al 10 (RPA Art. 84)']
   ponderacion decimal(5,2) [not null, note: 'Peso porcentual fijado por CA y CU (RPA Art. 84)']
   observacion varchar(300) [null, note: 'Apreciación cualitativa de la dimensión']
-  horas_carga_semanal decimal(5,2) [null, note: 'Horas semanales asignadas en carga académica DE/TC (RPA Art. 15)']
+  horas_carga_semanal decimal(5,2) [null, note: 'Horas semanales asignadas en carga académica DE/TC (RPA Art. 12 Párrafo Tercero)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
@@ -1634,6 +1635,7 @@ Table evaluacion_desempeno_detalle {
   checks {
     `calificacion between 1 and 10` [name: 'ck_eval_det_calificacion_1_10']
     `ponderacion > 0 and ponderacion <= 100` [name: 'ck_eval_det_ponderacion_100']
+    `horas_carga_semanal is null or (horas_carga_semanal >= 0 and horas_carga_semanal <= 40)` [name: 'ck_eval_det_horas_carga_40']
   }
   Note: 'Entidad débil en 2FN con PK compuesta. Todos sus atributos no clave dependen de la totalidad de (evaluación, dimensión). [REG-RPA-ART-015] [REG-RPA-ART-084]'
 }
@@ -1703,6 +1705,7 @@ Table permiso_licencia {
 
   checks {
     `tipo_situacion = 'PERMISO_LICENCIA'` [name: 'ck_permiso_licencia_tipo']
+    `horas_semanales_externas is null or (horas_semanales_externas >= 0 and horas_semanales_externas <= 40)` [name: 'ck_permiso_horas_externas_40']
   }
   Note: 'SUBTIPO parcialmente excluido (RPA Arts. 143-154 [2004: 142-153]). Sin flujos de aprobación automatizados en SIGMA. [REG-RPA-ART-012] [REG-RPA-ART-053] [REG-RPA-ART-143] [REG-RPA-ART-144] [REG-RPA-ART-145] [REG-RPA-ART-146] [REG-RPA-ART-147] [REG-RPA-ART-148] [REG-RPA-ART-149] [REG-RPA-ART-150] [REG-RPA-ART-151] [REG-RPA-ART-152] [REG-RPA-ART-153] [REG-RPA-ART-154]'
 }
@@ -2112,6 +2115,7 @@ Table deposito_trabajo_merito {
   }
   checks {
     `ejemplares_impresos >= 1` [name: 'ck_deposito_ejemplares_positivos']
+    `copia_digital = true` [name: 'ck_deposito_copia_digital_obligatoria']
     `fecha_verificacion is null or fecha_verificacion >= fecha_deposito` [name: 'ck_deposito_fecha_verificacion']
   }
   Note: 'Entidad débil en 1FN/4FN de trabajo_merito. Registra en paralelo el depósito obligatorio en Departamento Académico y Unidad de Publicaciones Periódicas (RPA Art. 70: 1 impreso + 1 digital en cada uno) y el depósito en Departamento para Oposición (RCO Art. 16: 3 impresos + 1 digital). [REG-ICO-NOR-016] [REG-RCO-ART-016] [REG-RPA-ART-070]'
@@ -3104,6 +3108,7 @@ Table notificacion {
   }
   checks {
     `num_nonnulls(id_tramite, id_plazo_tramite) <= 1` [name: 'ck_notificacion_sin_redundancia_tramite']
+    `numero_cartel is null or numero_cartel between 1 and 3` [name: 'ck_notificacion_numero_cartel']
   }
   Note: 'Entidad débil de persona particionada mensualmente por fecha_envio en PG15+ (PK compuesta compatible). Los procesos excluidos y parcialmente excluidos NO generan alertas ni flujos de aprobación en SIGMA. [REG-RPA-ART-179] [REG-RPA-ART-192] [REG-RPA-ART-193]'
 }

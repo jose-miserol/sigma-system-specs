@@ -60,7 +60,9 @@ grants:
     source_refs:
       - 951
     normative_refs:
-      - REG-RPA-ART-064
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
   - permission: rag:aprobar_coleccion
     role: ROLE_ADMIN_SISTEMA
     source_refs:
@@ -155,13 +157,16 @@ grants:
     normative_refs:
       - REG-ICO-NOR-022
       - REG-RCO-ART-022
-      - REG-RPA-ART-067
+    decision_refs:
+      - DEC-05
   - permission: oposicion:cargar_mejoras
     role: ROLE_AUXILIAR_ACADEMICO
     source_refs:
       - 242
     normative_refs:
-      - REG-RCO-ART-016
+      - REG-RPA-ART-041
+    decision_refs:
+      - DEC-11
   - permission: oposicion:consignar_trabajo
     role: ROLE_AUXILIAR_ACADEMICO
     source_refs:
@@ -199,7 +204,11 @@ grants:
     source_refs:
       - 244
     normative_refs:
-      - REG-RCO-ART-019
+      - REG-ICO-NOR-022
+      - REG-RCO-ART-022
+      - REG-RCO-ART-023
+    decision_refs:
+      - DEC-05
   - permission: oposicion:defender_trabajo
     role: ROLE_AUXILIAR_ACADEMICO
     source_refs:
@@ -272,6 +281,12 @@ grants:
     normative_refs:
       - REG-RPA-ART-084
       - REG-RPA-ART-087
+  - permission: desempeno:opinar_remocion
+    role: ROLE_CAD
+    source_refs:
+      - 430
+    normative_refs:
+      - REG-RPA-ART-086
   - permission: hitl:responder_intervencion
     role: ROLE_CAD
     source_refs:
@@ -380,7 +395,11 @@ grants:
     source_refs:
       - 433
     normative_refs:
-      - REG-RPA-ART-072
+      - REG-RPA-ART-020
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
+    decision_refs:
+      - DEC-16
   - permission: dedicacion:evaluar_ca
     role: ROLE_CONSEJO_ACADEMICO
     source_refs:
@@ -409,6 +428,7 @@ grants:
       - 431
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
   - permission: hitl:responder_intervencion
     role: ROLE_CONSEJO_ACADEMICO
@@ -429,26 +449,34 @@ grants:
     source_refs:
       - 424
     normative_refs:
+      - OPERATIONAL_EXTENSION
       - REG-ICO-NOR-019
       - REG-ICO-PAS-010
       - REG-RCO-ART-019
-      - REG-RPA-ART-041
       - REG-RPA-ART-048
-      - REG-RPA-ART-057
       - REG-RPA-ART-058
-      - REG-RPA-ART-092
+      - REG-RPA-ART-061
+    decision_refs:
+      - DEC-06
+      - DEC-18
   - permission: jurado:designar_suplente
     role: ROLE_CONSEJO_ACADEMICO
     source_refs:
       - 426
     normative_refs:
-      - REG-RCO-ART-020
+      - OPERATIONAL_EXTENSION
+      - REG-ICO-NOR-021
+      - REG-RCO-ART-021
+    decision_refs:
+      - DEC-14
   - permission: jurado:ratificar_o_reemplazar
     role: ROLE_CONSEJO_ACADEMICO
     source_refs:
       - 425
     normative_refs:
-      - REG-RPA-ART-061
+      - REG-RPA-ART-068
+    decision_refs:
+      - DEC-09
   - permission: oposicion:autorizar_apertura
     role: ROLE_CONSEJO_ACADEMICO
     source_refs:
@@ -533,19 +561,37 @@ grants:
       - 462
     normative_refs:
       - REG-RPA-ART-086
+    decision_refs:
+      - DEC-03
   - permission: disciplina:acordar_separacion
     role: ROLE_CONSEJO_UNIVERSITARIO
     source_refs:
       - 463
     normative_refs:
       - REG-RPA-ART-189
+  - permission: contrato:considerar_renovacion_alta
+    role: ROLE_CONSEJO_UNIVERSITARIO
+    source_refs:
+      - 464
+    normative_refs:
+      - REG-RPA-ART-020
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
+    decision_refs:
+      - DEC-16
   - permission: escalafon:sancionar_traslado
     role: ROLE_CONSEJO_UNIVERSITARIO
     source_refs:
       - 464
     normative_refs:
+      - REG-RPA-ART-020
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
+    decision_refs:
+      - DEC-16
   - permission: hitl:responder_intervencion
     role: ROLE_CONSEJO_UNIVERSITARIO
     source_refs:
@@ -571,10 +617,8 @@ grants:
     normative_refs:
       - REG-ICO-NOR-001
       - REG-ICO-PAS-005
-      - REG-RCO-ART-001
       - REG-RCO-ART-002
       - REG-RPA-ART-038
-      - REG-RPA-ART-042
   - permission: oposicion:sancionar_nombrar
     role: ROLE_CONSEJO_UNIVERSITARIO
     source_refs:
@@ -685,13 +729,21 @@ grants:
     source_refs:
       - 266
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
+    adr_refs:
+      - ADR-0002
   - permission: expediente:consultar_historico
     role: ROLE_HONORARIO
     source_refs:
       - 265
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
+    adr_refs:
+      - ADR-0002
   - permission: disciplina:evacuar_pruebas
     role: ROLE_INSTRUCTOR_AVERIGUACION
     source_refs:
@@ -720,6 +772,8 @@ grants:
       - 619
     normative_refs:
       - REG-RPA-ART-179
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
   - permission: ascenso:recibir_jefatura_area
     role: ROLE_JEFE_AREA
     source_refs:
@@ -752,7 +806,10 @@ grants:
     source_refs:
       - 319
     normative_refs:
-      - REG-RPA-ART-067
+      - REG-RPA-ART-058
+      - REG-RPA-ART-068
+    decision_refs:
+      - DEC-09
   - permission: ascenso:verificar_depositos
     role: ROLE_JEFE_DEPARTAMENTO
     source_refs:
@@ -764,7 +821,9 @@ grants:
     source_refs:
       - 324
     normative_refs:
-      - REG-RPA-ART-072
+      - REG-RPA-ART-020
+    decision_refs:
+      - DEC-16
   - permission: desempeno:elaborar_informe
     role: ROLE_JEFE_DEPARTAMENTO
     source_refs:
@@ -815,6 +874,7 @@ grants:
       - 321
     normative_refs:
       - REG-ICO-NOR-016
+      - REG-ICO-NOR-023
       - REG-RCO-ART-016
       - REG-RPA-ART-070
   - permission: oposicion:recibir_impugnacion
@@ -823,7 +883,8 @@ grants:
       - 322
     normative_refs:
       - REG-ICO-NOR-022
-      - REG-RPA-ART-067
+    decision_refs:
+      - DEC-05
   - permission: mdc:revisar_fichas
     role: ROLE_JEFE_SELECCION_CLASIF
     source_refs:
@@ -857,13 +918,21 @@ grants:
     source_refs:
       - 266
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
+    adr_refs:
+      - ADR-0002
   - permission: expediente:consultar_historico
     role: ROLE_JUBILADO
     source_refs:
       - 265
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
+    adr_refs:
+      - ADR-0002
   - applies_to: Ambos
     permission: ascenso:devolver_mejoras
     regime: ascenso
@@ -1189,13 +1258,16 @@ grants:
     normative_refs:
       - REG-ICO-NOR-022
       - REG-RCO-ART-022
-      - REG-RPA-ART-067
+    decision_refs:
+      - DEC-05
   - permission: oposicion:cargar_mejoras
     role: ROLE_PROFESOR_CONTRATADO
     source_refs:
       - 207
     normative_refs:
-      - REG-RCO-ART-016
+      - REG-RPA-ART-041
+    decision_refs:
+      - DEC-11
   - permission: oposicion:consignar_trabajo
     role: ROLE_PROFESOR_CONTRATADO
     source_refs:
@@ -1233,7 +1305,11 @@ grants:
     source_refs:
       - 209
     normative_refs:
-      - REG-RCO-ART-019
+      - REG-ICO-NOR-022
+      - REG-RCO-ART-022
+      - REG-RCO-ART-023
+    decision_refs:
+      - DEC-05
   - permission: oposicion:defender_trabajo
     role: ROLE_PROFESOR_CONTRATADO
     source_refs:
@@ -1276,7 +1352,10 @@ grants:
     source_refs:
       - 203
     normative_refs:
-      - REG-ICO-NOR-001
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-037
+    decision_refs:
+      - DEC-16
   - permission: antiguedad:solicitar_exclusion_adm
     role: ROLE_PROFESOR_ORDINARIO
     source_refs:
@@ -1320,7 +1399,7 @@ grants:
     source_refs:
       - 164
     normative_refs:
-      - REG-RPA-ART-065
+      - REG-RPA-ART-066
   - permission: ascenso:defender_trabajo
     role: ROLE_PROFESOR_ORDINARIO
     source_refs:
@@ -1410,6 +1489,7 @@ grants:
       - 173
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
   - permission: ingreso:solicitar_revocatoria
     role: ROLE_PROFESOR_ORDINARIO
@@ -1510,25 +1590,20 @@ grants:
     source_refs:
       - 601
     normative_refs:
-      - REG-ICO-NOR-024
-      - REG-RCO-ART-024
       - REG-RPA-ART-043
-      - REG-RPA-ART-044
-      - REG-RPA-ART-053
-      - REG-RPA-ART-069
-      - REG-RPA-ART-080
       - REG-RPA-ART-086
       - REG-RPA-ART-172
       - REG-RPA-ART-177
       - REG-RPA-ART-186
       - REG-RPA-ART-187
-      - REG-RPA-ART-195
+    decision_refs:
+      - DEC-01
+      - DEC-03
   - permission: disciplina:sancionar_leve
     role: ROLE_RECTOR
     source_refs:
       - 600
     normative_refs:
-      - REG-RPA-ART-043
       - REG-RPA-ART-080
       - REG-RPA-ART-172
       - REG-RPA-ART-178
@@ -1701,8 +1776,8 @@ grants:
 permissions:
   - id: academico:refrendar_resolucion
     normative_refs:
-      - REG-RPA-ART-042
       - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-042
     operational_extension: true
     phase: sprint0
     source_refs:
@@ -1774,7 +1849,7 @@ permissions:
     status: active
   - id: ascenso:consultar_veredicto
     normative_refs:
-      - REG-RPA-ART-065
+      - REG-RPA-ART-066
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -1870,12 +1945,15 @@ permissions:
     status: active
   - id: ascenso:recibir_trabajo
     normative_refs:
-      - REG-RPA-ART-067
+      - REG-RPA-ART-058
+      - REG-RPA-ART-068
     operational_extension: false
     phase: sprint0
     source_refs:
       - 319
     status: active
+    decision_refs:
+      - DEC-09
   - id: ascenso:reconvocar_defensa
     normative_refs:
       - REG-RPA-ART-063
@@ -1971,12 +2049,14 @@ permissions:
     status: active
   - id: calendario:configurar_plazos
     normative_refs:
-      - REG-RPA-ART-064
+      - OPERATIONAL_EXTENSION
     operational_extension: false
     phase: sprint0
     source_refs:
       - 951
     status: active
+    adr_refs:
+      - ADR-0002
   - id: clasificadora:clasificar_libres
     normative_refs:
       - REG-RCO-ART-005
@@ -2061,20 +2141,26 @@ permissions:
     status: active
   - id: contrato:considerar_renovacion_alta
     normative_refs:
-      - REG-RPA-ART-072
+      - REG-RPA-ART-020
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
     operational_extension: false
     phase: sprint0
     source_refs:
       - 433
     status: active
+    decision_refs:
+      - DEC-16
   - id: contrato:informar_renovacion
     normative_refs:
-      - REG-RPA-ART-072
+      - REG-RPA-ART-020
     operational_extension: false
     phase: sprint0
     source_refs:
       - 324
     status: active
+    decision_refs:
+      - DEC-16
   - id: cu:refrendar_resolucion
     operational_extension: true
     phase: fase2
@@ -2213,6 +2299,8 @@ permissions:
     source_refs:
       - 462
     status: active
+    decision_refs:
+      - DEC-03
   - id: disciplina:acordar_separacion
     normative_refs:
       - REG-RPA-ART-189
@@ -2346,27 +2434,22 @@ permissions:
     status: active
   - id: disciplina:sancionar_grave
     normative_refs:
-      - REG-ICO-NOR-024
-      - REG-RCO-ART-024
       - REG-RPA-ART-043
-      - REG-RPA-ART-044
-      - REG-RPA-ART-053
-      - REG-RPA-ART-069
-      - REG-RPA-ART-080
       - REG-RPA-ART-086
       - REG-RPA-ART-172
       - REG-RPA-ART-177
       - REG-RPA-ART-186
       - REG-RPA-ART-187
-      - REG-RPA-ART-195
     operational_extension: false
     phase: sprint0
     source_refs:
       - 601
     status: active
+    decision_refs:
+      - DEC-01
+      - DEC-03
   - id: disciplina:sancionar_leve
     normative_refs:
-      - REG-RPA-ART-043
       - REG-RPA-ART-080
       - REG-RPA-ART-172
       - REG-RPA-ART-178
@@ -2389,6 +2472,8 @@ permissions:
   - id: disciplina:sustanciar_sumario
     normative_refs:
       - REG-RPA-ART-179
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2397,6 +2482,7 @@ permissions:
   - id: escalafon:aprobar_traslado
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
     operational_extension: false
     phase: sprint0
@@ -2405,12 +2491,16 @@ permissions:
     status: active
   - id: escalafon:consultar_general
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
     operational_extension: true
     phase: sprint0
     source_refs:
       - 266
     status: active
+    adr_refs:
+      - ADR-0002
   - id: escalafon:consultar_propio
     normative_refs:
       - REG-RPA-ART-033
@@ -2422,16 +2512,23 @@ permissions:
     status: active
   - id: escalafon:sancionar_traslado
     normative_refs:
+      - REG-RPA-ART-020
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
     operational_extension: false
     phase: sprint0
     source_refs:
       - 464
     status: active
+    decision_refs:
+      - DEC-16
   - id: escalafon:solicitar_traslado
     normative_refs:
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
     operational_extension: false
     phase: sprint0
@@ -2440,12 +2537,16 @@ permissions:
     status: active
   - id: expediente:consultar_historico
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
     operational_extension: false
     phase: sprint0
     source_refs:
       - 265
     status: active
+    adr_refs:
+      - ADR-0002
   - adr_refs:
       - ADR-0004
     id: hitl:responder_intervencion
@@ -2502,27 +2603,33 @@ permissions:
     status: active
   - id: jurado:designar
     normative_refs:
+      - OPERATIONAL_EXTENSION
       - REG-ICO-NOR-019
       - REG-ICO-PAS-010
       - REG-RCO-ART-019
-      - REG-RPA-ART-041
       - REG-RPA-ART-048
-      - REG-RPA-ART-057
       - REG-RPA-ART-058
-      - REG-RPA-ART-092
+      - REG-RPA-ART-061
     operational_extension: true
     phase: sprint0
     source_refs:
       - 424
     status: active
+    decision_refs:
+      - DEC-06
+      - DEC-18
   - id: jurado:designar_suplente
     normative_refs:
-      - REG-RCO-ART-020
+      - OPERATIONAL_EXTENSION
+      - REG-ICO-NOR-021
+      - REG-RCO-ART-021
     operational_extension: true
     phase: sprint0
     source_refs:
       - 426
     status: active
+    decision_refs:
+      - DEC-14
   - id: jurado:emitir_veredicto
     normative_refs:
       - REG-ICO-NOR-022
@@ -2574,12 +2681,14 @@ permissions:
     status: active
   - id: jurado:ratificar_o_reemplazar
     normative_refs:
-      - REG-RPA-ART-061
+      - REG-RPA-ART-068
     operational_extension: false
     phase: sprint0
     source_refs:
       - 425
     status: active
+    decision_refs:
+      - DEC-09
   - id: jurado:salvar_voto
     normative_refs:
       - REG-ICO-NOR-023
@@ -2636,12 +2745,13 @@ permissions:
     normative_refs:
       - REG-ICO-NOR-022
       - REG-RCO-ART-022
-      - REG-RPA-ART-067
     operational_extension: false
     phase: sprint0
     source_refs:
       - 210
     status: active
+    decision_refs:
+      - DEC-05
   - id: oposicion:autorizar_apertura
     normative_refs:
       - REG-ICO-NOR-002
@@ -2657,12 +2767,14 @@ permissions:
     status: active
   - id: oposicion:cargar_mejoras
     normative_refs:
-      - REG-RCO-ART-016
+      - REG-RPA-ART-041
     operational_extension: false
     phase: sprint0
     source_refs:
       - 207
     status: active
+    decision_refs:
+      - DEC-11
   - id: oposicion:consignar_trabajo
     normative_refs:
       - REG-ICO-NOR-003
@@ -2701,12 +2813,16 @@ permissions:
     status: active
   - id: oposicion:consultar_veredicto
     normative_refs:
-      - REG-RCO-ART-019
+      - REG-ICO-NOR-022
+      - REG-RCO-ART-022
+      - REG-RCO-ART-023
     operational_extension: false
     phase: sprint0
     source_refs:
       - 209
     status: active
+    decision_refs:
+      - DEC-05
   - id: oposicion:defender_trabajo
     normative_refs:
       - REG-ICO-NOR-003
@@ -2844,6 +2960,7 @@ permissions:
   - id: oposicion:recibir_acta_deposito
     normative_refs:
       - REG-ICO-NOR-016
+      - REG-ICO-NOR-023
       - REG-RCO-ART-016
       - REG-RPA-ART-070
     operational_extension: false
@@ -2854,12 +2971,13 @@ permissions:
   - id: oposicion:recibir_impugnacion
     normative_refs:
       - REG-ICO-NOR-022
-      - REG-RPA-ART-067
     operational_extension: false
     phase: sprint0
     source_refs:
       - 322
     status: active
+    decision_refs:
+      - DEC-05
   - id: oposicion:recibir_inscripciones
     normative_refs:
       - REG-ICO-NOR-009
@@ -2896,10 +3014,8 @@ permissions:
     normative_refs:
       - REG-ICO-NOR-001
       - REG-ICO-PAS-005
-      - REG-RCO-ART-001
       - REG-RCO-ART-002
       - REG-RPA-ART-038
-      - REG-RPA-ART-042
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2917,12 +3033,15 @@ permissions:
     status: active
   - id: oposicion:solicitar_apertura
     normative_refs:
-      - REG-ICO-NOR-001
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-037
     operational_extension: true
     phase: sprint0
     source_refs:
       - 203
     status: active
+    decision_refs:
+      - DEC-16
   - id: oposicion:sugerir_mejoras
     normative_refs:
       - REG-RPA-ART-041
@@ -3357,6 +3476,7 @@ roles:
       - REG-RPA-ART-018
       - REG-RPA-ART-030
       - REG-RPA-ART-033
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-039
       - REG-RPA-ART-045
@@ -3377,6 +3497,7 @@ roles:
       - REG-RPA-ART-063
       - REG-RPA-ART-064
       - REG-RPA-ART-065
+      - REG-RPA-ART-066
       - REG-RPA-ART-067
       - REG-RPA-ART-068
       - REG-RPA-ART-070
@@ -3391,7 +3512,7 @@ roles:
     status: active
     type: human
     normative_refs:
-      - REG-ICO-NOR-001
+      - OPERATIONAL_EXTENSION
       - REG-ICO-NOR-003
       - REG-ICO-NOR-004
       - REG-ICO-NOR-006
@@ -3419,12 +3540,13 @@ roles:
       - REG-RCO-ART-016
       - REG-RCO-ART-017
       - REG-RCO-ART-018
-      - REG-RCO-ART-019
       - REG-RCO-ART-020
       - REG-RCO-ART-022
+      - REG-RCO-ART-023
       - REG-RPA-ART-018
       - REG-RPA-ART-029
       - REG-RPA-ART-033
+      - REG-RPA-ART-037
       - REG-RPA-ART-039
       - REG-RPA-ART-040
       - REG-RPA-ART-041
@@ -3433,12 +3555,14 @@ roles:
       - REG-RPA-ART-059
       - REG-RPA-ART-060
       - REG-RPA-ART-065
-      - REG-RPA-ART-067
       - REG-RPA-ART-070
       - REG-RPA-ART-082
       - REG-RPA-ART-093
     decision_refs:
+      - DEC-05
       - DEC-10
+      - DEC-11
+      - DEC-16
   - id: ROLE_AUXILIAR_ACADEMICO
     phase: sprint0
     source_refs:
@@ -3470,9 +3594,9 @@ roles:
       - REG-RCO-ART-016
       - REG-RCO-ART-017
       - REG-RCO-ART-018
-      - REG-RCO-ART-019
       - REG-RCO-ART-020
       - REG-RCO-ART-022
+      - REG-RCO-ART-023
       - REG-RPA-ART-018
       - REG-RPA-ART-029
       - REG-RPA-ART-033
@@ -3484,7 +3608,6 @@ roles:
       - REG-RPA-ART-059
       - REG-RPA-ART-060
       - REG-RPA-ART-065
-      - REG-RPA-ART-067
       - REG-RPA-ART-070
       - REG-RPA-ART-076
       - REG-RPA-ART-077
@@ -3492,7 +3615,9 @@ roles:
       - REG-RPA-ART-082
       - REG-RPA-ART-093
     decision_refs:
+      - DEC-05
       - DEC-10
+      - DEC-11
   - id: ROLE_PROFESOR_TUTOR
     phase: sprint0
     source_refs:
@@ -3522,7 +3647,11 @@ roles:
     status: active
     type: human
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
+    adr_refs:
+      - ADR-0002
   - id: ROLE_JUBILADO
     phase: sprint0
     source_refs:
@@ -3530,7 +3659,11 @@ roles:
     status: active
     type: human
     normative_refs:
-      - REG-RPA-ART-093
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
+    adr_refs:
+      - ADR-0002
   - id: ROLE_JEFE_AREA
     phase: sprint0
     source_refs:
@@ -3559,6 +3692,7 @@ roles:
       - REG-ICO-NOR-008
       - REG-ICO-NOR-016
       - REG-ICO-NOR-022
+      - REG-ICO-NOR-023
       - REG-ICO-PAS-002
       - REG-ICO-PAS-006
       - REG-RCO-ART-001
@@ -3566,17 +3700,22 @@ roles:
       - REG-RCO-ART-007
       - REG-RCO-ART-008
       - REG-RCO-ART-016
+      - REG-RPA-ART-020
       - REG-RPA-ART-037
       - REG-RPA-ART-039
       - REG-RPA-ART-047
-      - REG-RPA-ART-067
+      - REG-RPA-ART-058
+      - REG-RPA-ART-068
       - REG-RPA-ART-070
-      - REG-RPA-ART-072
       - REG-RPA-ART-082
       - REG-RPA-ART-092
       - REG-RPA-ART-178
     adr_refs:
       - ADR-0004
+    decision_refs:
+      - DEC-05
+      - DEC-09
+      - DEC-16
   - id: ROLE_CAD
     phase: sprint0
     source_refs:
@@ -3610,6 +3749,7 @@ roles:
       - REG-RPA-ART-083
       - REG-RPA-ART-084
       - REG-RPA-ART-085
+      - REG-RPA-ART-086
       - REG-RPA-ART-087
       - REG-RPA-ART-092
       - REG-RPA-ART-094
@@ -3644,6 +3784,7 @@ roles:
       - OPERATIONAL_EXTENSION
       - REG-ICO-NOR-002
       - REG-ICO-NOR-019
+      - REG-ICO-NOR-021
       - REG-ICO-NOR-022
       - REG-ICO-NOR-023
       - REG-ICO-PAS-001
@@ -3652,12 +3793,14 @@ roles:
       - REG-ICO-PAS-013
       - REG-RCO-ART-002
       - REG-RCO-ART-019
-      - REG-RCO-ART-020
+      - REG-RCO-ART-021
       - REG-RCO-ART-022
       - REG-RCO-ART-023
       - REG-RPA-ART-011
       - REG-RPA-ART-012
+      - REG-RPA-ART-020
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-037
       - REG-RPA-ART-038
@@ -3665,19 +3808,25 @@ roles:
       - REG-RPA-ART-045
       - REG-RPA-ART-048
       - REG-RPA-ART-049
-      - REG-RPA-ART-057
       - REG-RPA-ART-058
       - REG-RPA-ART-061
       - REG-RPA-ART-066
       - REG-RPA-ART-067
-      - REG-RPA-ART-072
+      - REG-RPA-ART-068
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
       - REG-RPA-ART-083
       - REG-RPA-ART-084
       - REG-RPA-ART-086
-      - REG-RPA-ART-092
       - REG-RPA-ART-093
     adr_refs:
       - ADR-0004
+    decision_refs:
+      - DEC-06
+      - DEC-09
+      - DEC-14
+      - DEC-16
+      - DEC-18
   - id: ROLE_CONSEJO_UNIVERSITARIO
     phase: sprint0
     source_refs:
@@ -3690,18 +3839,21 @@ roles:
       - REG-ICO-NOR-026
       - REG-ICO-PAS-005
       - REG-ICO-PAS-018
-      - REG-RCO-ART-001
       - REG-RCO-ART-002
       - REG-RCO-ART-026
       - REG-RPA-ART-011
       - REG-RPA-ART-012
       - REG-RPA-ART-018
+      - REG-RPA-ART-020
       - REG-RPA-ART-030
+      - REG-RPA-ART-034
       - REG-RPA-ART-035
       - REG-RPA-ART-038
       - REG-RPA-ART-042
       - REG-RPA-ART-046
       - REG-RPA-ART-071
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
       - REG-RPA-ART-083
       - REG-RPA-ART-084
       - REG-RPA-ART-086
@@ -3709,7 +3861,9 @@ roles:
       - REG-RPA-ART-189
       - REG-RPA-ART-201
     decision_refs:
+      - DEC-03
       - DEC-10
+      - DEC-16
     adr_refs:
       - ADR-0004
   - id: ROLE_VICERRECTOR_ACADEMICO
@@ -3838,13 +3992,8 @@ roles:
     type: human
     normative_refs:
       - OPERATIONAL_EXTENSION
-      - REG-ICO-NOR-024
-      - REG-RCO-ART-024
       - REG-RPA-ART-042
       - REG-RPA-ART-043
-      - REG-RPA-ART-044
-      - REG-RPA-ART-053
-      - REG-RPA-ART-069
       - REG-RPA-ART-080
       - REG-RPA-ART-086
       - REG-RPA-ART-172
@@ -3859,6 +4008,8 @@ roles:
       - REG-RPA-ART-190
       - REG-RPA-ART-195
     decision_refs:
+      - DEC-01
+      - DEC-03
       - DEC-17
     adr_refs:
       - ADR-0004
@@ -3875,6 +4026,8 @@ roles:
       - REG-RPA-ART-183
       - REG-RPA-ART-184
       - REG-RPA-ART-185
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
   - id: ROLE_CONSULTORIA_JURIDICA
     phase: sprint0
     source_refs:
@@ -3982,7 +4135,6 @@ roles:
     type: human
     normative_refs:
       - OPERATIONAL_EXTENSION
-      - REG-RPA-ART-064
     adr_refs:
       - ADR-0002
       - ADR-0004

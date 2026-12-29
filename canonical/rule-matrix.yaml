@@ -19,7 +19,6 @@ rules:
     rbac_permissions:
       - oposicion:proponer_apertura
       - oposicion:sancionar_apertura
-      - oposicion:solicitar_apertura
     rule_id: REG-ICO-NOR-001
     stories:
       - HU-OPO-04
@@ -258,7 +257,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -278,7 +278,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-13
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -299,12 +300,12 @@ rules:
       - persona
       - tutoria_academica
     ux_routes:
-      - /pifa
       - /tutorias
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -387,7 +388,8 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - INSC-T04
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
     rationale: "Cubierta en artefactos canónicos de Sprint 0: No se aceptarán como trabajo de mérito para el ingreso al escalafón universitario: Aquellos que hayan sido el producto de proyectos específicos exigidos por la "
@@ -401,6 +403,7 @@ rules:
       - coautor_trabajo_merito
       - trabajo_merito
     ux_routes:
+      - /jurados
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -427,8 +430,10 @@ rules:
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-06
+      - DEC-18
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - INSC-T03
     openapi_operations:
       - postInscripcionesOposicionInscripcionidCandidatosJurado
       - postInscripcionesOposicionInscripcionidJurado
@@ -448,6 +453,7 @@ rules:
       - miembro_jurado
       - postulacion_jurado
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -480,8 +486,10 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - postJuradosOposicionJuradoidInasistencias
+      - postJuradosOposicionJuradoidSuplentes
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son causas justificadas de inasistencia del jurado a las pruebas del concurso las siguientes. a) Enfermedad comprobada. b) Causas de fuerza mayor c) Cumplimient"
     rbac_permissions:
+      - jurado:designar_suplente
       - jurado:notificar_imposibilidad
     rule_id: REG-ICO-NOR-021
     stories:
@@ -498,9 +506,10 @@ rules:
       - DEC-05
     external_refs: []
     fsm_transitions:
-      - INSC-T03
-      - INSC-T04
+      - INSC-T11
+      - INSC-T11B
     openapi_operations:
+      - getInscripcionesOposicionInscripcionidVeredicto
       - postInscripcionesOposicionInscripcionidImpugnaciones
       - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidAcuseDepartamento
       - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
@@ -509,6 +518,7 @@ rules:
     rbac_permissions:
       - jurado:emitir_veredicto
       - oposicion:apelar_forma
+      - oposicion:consultar_veredicto
       - oposicion:recibir_impugnacion
       - veredicto:resolver_impugnacion
     rule_id: REG-ICO-NOR-022
@@ -519,6 +529,7 @@ rules:
       - impugnacion_veredicto
       - veredicto
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -526,18 +537,18 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - INSC-T03
-      - INSC-T04
+    fsm_transitions: []
     openapi_operations:
       - getInscripcionesOposicionInscripcionidActasCa
       - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
       - postInscripcionesOposicionInscripcionidActasCaAcuse
+      - postInscripcionesOposicionInscripcionidVerificacionDeposito
       - postJuradosOposicionJuradoidVeredicto
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su fallo por mayoría de votos, en un solo acto y en presencia del total de sus integrantes."
     rbac_permissions:
       - jurado:emitir_veredicto
       - jurado:salvar_voto
+      - oposicion:recibir_acta_deposito
       - veredicto:recibir_rechazo_voto
     rule_id: REG-ICO-NOR-023
     stories:
@@ -548,6 +559,7 @@ rules:
       - veredicto
       - voto_jurado
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -560,8 +572,7 @@ rules:
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): Se considerará falta muy grave el rechazo del trabajo de mérito por parte del jurado."
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-ICO-NOR-024
     stories:
       - HU-OPO-20C
@@ -647,7 +658,9 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - CONV-T03
+      - CONV-T04
     openapi_operations:
       - postOposiciones
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Jefe de Departamento | 2.- Presenta en Consejo Académico Solicitud de Apertura de Concurso de Oposición."
@@ -666,7 +679,8 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - CONV-T06
     openapi_operations:
       - postOposicionesConcursoidAprobacionCa
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Consejo Académico | 3.- Aprueba la apertura del Concurso de Oposición."
@@ -739,7 +753,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-16
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -785,7 +800,8 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - INSC-T03
     openapi_operations:
       - postInscripcionesOposicionInscripcionidCandidatosJurado
       - postOposicionesConcursoidCronograma
@@ -800,6 +816,7 @@ rules:
       - concurso_oposicion
       - postulacion_jurado
     ux_routes:
+      - /ascensos
       - /oposicion/convocatorias
       - /oposicion/inscripciones
   - amendment_note:
@@ -822,6 +839,7 @@ rules:
       - miembro_jurado
       - postulacion_jurado
     ux_routes:
+      - /ascensos
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -876,9 +894,7 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - INSC-T03
-      - INSC-T04
+    fsm_transitions: []
     openapi_operations:
       - getInscripcionesOposicionInscripcionidActasCa
       - postInscripcionesOposicionInscripcionidActasCaAcuse
@@ -895,6 +911,7 @@ rules:
       - distribucion_acta_veredicto
       - veredicto
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -1053,14 +1070,11 @@ rules:
       - CONV-T01
     openapi_operations:
       - postOposiciones
-      - postOposicionesConcursoidPublicacion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
     rbac_permissions:
       - oposicion:proponer_apertura
-      - oposicion:sancionar_apertura
     rule_id: REG-RCO-ART-001
-    stories:
-      - HU-OPO-06
+    stories: []
     tables:
       - concurso_oposicion
     ux_routes:
@@ -1073,6 +1087,8 @@ rules:
     fsm_transitions:
       - CONV-T01
       - CONV-T02
+      - CONV-T03
+      - CONV-T04
     openapi_operations:
       - postOposiciones
       - postOposicionesConcursoidAprobacionCa
@@ -1102,9 +1118,7 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - INSC-T03
-      - INSC-T04
+    fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDefensaPresentacion
       - postInscripcionesOposicionInscripcionidTrabajos
@@ -1125,6 +1139,7 @@ rules:
       - trabajo_merito
       - veredicto
     ux_routes:
+      - /jurados
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -1157,7 +1172,9 @@ rules:
       - regla_ingreso_escalafon
       - tutoria_academica
     ux_routes:
+      - /jurados
       - /oposicion/convocatorias
+      - /oposicion/inscripciones
   - amendment_note:
     columns: []
     coverage_status: BLOCKED_BY_DECISION
@@ -1210,6 +1227,7 @@ rules:
       - regla_ingreso_escalafon
     ux_routes:
       - /oposicion/convocatorias
+      - /oposicion/inscripciones
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -1242,7 +1260,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-16
     external_refs: []
     fsm_transitions:
       - CONV-T01
@@ -1254,6 +1273,7 @@ rules:
     rule_id: REG-RCO-ART-008
     stories:
       - HU-OPO-04
+      - HU-OPO-06
     tables:
       - concurso_oposicion
       - tramite
@@ -1285,6 +1305,7 @@ rules:
       - tipo_recaudo
       - tramite
     ux_routes:
+      - /jurados
       - /oposicion/convocatorias
       - /oposicion/inscripciones
   - amendment_note:
@@ -1311,7 +1332,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions:
       - CONV-T11
@@ -1333,7 +1355,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-13
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -1355,12 +1378,12 @@ rules:
       - trabajo_merito
       - tutoria_academica
     ux_routes:
-      - /pifa
       - /tutorias
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
@@ -1428,9 +1451,9 @@ rules:
       - INSC-T14
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDepositos
+      - postInscripcionesOposicionInscripcionidVerificacionDeposito
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Profesor entregará en el Departamento correspondiente tres (3) ejemplares impresos y uno (1) en formato electrónico del trabajo de mérito aprobado."
     rbac_permissions:
-      - oposicion:cargar_mejoras
       - oposicion:depositar_ejemplares
       - oposicion:recibir_acta_deposito
     rule_id: REG-RCO-ART-016
@@ -1448,7 +1471,8 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - INSC-T04
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
     rationale: "Cubierta en artefactos canónicos de Sprint 0: No se aceptarán como trabajo de mérito para el ingreso al escalafón universitario: Aquellos que hayan sido el producto de proyectos específicos exigidos por la "
@@ -1486,14 +1510,17 @@ rules:
       - trabajo_merito
       - tramite
     ux_routes:
+      - /jurados
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-06
+      - DEC-18
     external_refs: []
-    fsm_transitions: []
+    fsm_transitions:
+      - INSC-T03
     openapi_operations:
       - postInscripcionesOposicionInscripcionidCandidatosJurado
       - postInscripcionesOposicionInscripcionidJurado
@@ -1502,7 +1529,6 @@ rules:
     rbac_permissions:
       - jurado:designar
       - jurado:proponer_candidatos
-      - oposicion:consultar_veredicto
       - oposicion:integrar_jurado_nato
     rule_id: REG-RCO-ART-019
     stories:
@@ -1515,6 +1541,7 @@ rules:
       - postulacion_jurado
       - trabajo_merito
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -1526,11 +1553,9 @@ rules:
     openapi_operations:
       - postInscripcionesOposicionInscripcionidJuradoRecusaciones
       - postJuradosOposicionJuradoidImpedimentos
-      - postJuradosOposicionJuradoidSuplentes
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La designación como miembro del jurado es de obligatoria aceptación para los miembros Ordinarios del Personal Académico de la Universidad, salvo en los casos qu"
     rbac_permissions:
       - jurado:declarar_impedimento
-      - jurado:designar_suplente
       - oposicion:recusar_jurado
     rule_id: REG-RCO-ART-020
     stories:
@@ -1551,8 +1576,10 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - postJuradosOposicionJuradoidInasistencias
+      - postJuradosOposicionJuradoidSuplentes
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son causas justificadas de inasistencia del jurado a las pruebas del concurso las siguientes: 1) Enfermedad comprobada."
     rbac_permissions:
+      - jurado:designar_suplente
       - jurado:notificar_imposibilidad
     rule_id: REG-RCO-ART-021
     stories:
@@ -1570,14 +1597,14 @@ rules:
       - DEC-05
     external_refs: []
     fsm_transitions:
-      - INSC-T03
-      - INSC-T04
       - INSC-T09
       - INSC-T10
       - INSC-T11
+      - INSC-T11B
       - INSC-T12
       - INSC-T13
     openapi_operations:
+      - getInscripcionesOposicionInscripcionidVeredicto
       - postInscripcionesOposicionInscripcionidImpugnaciones
       - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
       - postJuradosOposicionJuradoidVeredicto
@@ -1585,6 +1612,7 @@ rules:
     rbac_permissions:
       - jurado:emitir_veredicto
       - oposicion:apelar_forma
+      - oposicion:consultar_veredicto
       - veredicto:resolver_impugnacion
     rule_id: REG-RCO-ART-022
     stories:
@@ -1597,6 +1625,7 @@ rules:
       - veredicto
       - voto_jurado
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -1607,14 +1636,15 @@ rules:
     fsm_transitions:
       - INSC-T09
       - INSC-T10
-      - INSC-T11
     openapi_operations:
       - getInscripcionesOposicionInscripcionidActasCa
+      - getInscripcionesOposicionInscripcionidVeredicto
       - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
       - postInscripcionesOposicionInscripcionidActasCaAcuse
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su fallo por mayoría de votos, en un solo acto y en presencia del total de sus integrantes."
     rbac_permissions:
       - jurado:salvar_voto
+      - oposicion:consultar_veredicto
       - veredicto:recibir_rechazo_voto
     rule_id: REG-RCO-ART-023
     stories:
@@ -1626,6 +1656,7 @@ rules:
       - veredicto
       - voto_jurado
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -1638,8 +1669,7 @@ rules:
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): En caso de que el Trabajo Mérito sea reprobado por el jurado el aspirante incurre en una falta grave, tal como lo establece el Reg"
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-RCO-ART-024
     stories:
       - HU-OPO-14
@@ -1673,7 +1703,6 @@ rules:
       - oposicion:remitir_expediente_vra
     rule_id: REG-RCO-ART-025
     stories:
-      - HU-OPO-05
       - HU-OPO-16B
       - HU-OPO-17
     tables:
@@ -1686,7 +1715,6 @@ rules:
       - tramite
     ux_routes:
       - /jurados
-      - /oposicion/convocatorias
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -1715,7 +1743,6 @@ rules:
     rule_id: REG-RCO-ART-026
     stories:
       - HU-OPO-17
-      - HU-TR-01
     tables:
       - acto_administrativo
       - decision_instancia
@@ -1723,6 +1750,8 @@ rules:
       - tramite
     ux_routes:
       - /admin
+      - /ascensos
+      - /oposicion/convocatorias
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -1837,12 +1866,15 @@ rules:
     fsm_transitions: []
     openapi_operations: []
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son Miembros Honorarios del Personal Académico, quienes por sus excepcionales méritos en labores científicas, culturales o profesionales, sean considerados mere"
-    rbac_permissions: []
+    rbac_permissions:
+      - escalafon:consultar_general
+      - expediente:consultar_historico
     rule_id: REG-RPA-ART-007
     stories: []
     tables:
       - personal_academico
-    ux_routes: []
+    ux_routes:
+      - /expedientes
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -1852,12 +1884,15 @@ rules:
     fsm_transitions: []
     openapi_operations: []
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son jubilados los miembros del personal académico declarados como tales por el Consejo Universitario, previo el cumplimiento de los requisitos establecidos para"
-    rbac_permissions: []
+    rbac_permissions:
+      - escalafon:consultar_general
+      - expediente:consultar_historico
     rule_id: REG-RPA-ART-008
     stories: []
     tables:
       - personal_academico
-    ux_routes: []
+    ux_routes:
+      - /expedientes
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -1907,7 +1942,9 @@ rules:
       - dedicacion:sancionar_cambio
       - dedicacion:solicitar_cambio
     rule_id: REG-RPA-ART-011
-    stories: []
+    stories:
+      - HU-ASC-04
+      - HU-TR-10
     tables:
       - dedicacion
       - departamento_academico
@@ -1923,6 +1960,7 @@ rules:
     openapi_operations:
       - getEscalafonCambiosDedicacion
       - postEscalafonCambiosDedicacion
+      - postSituacionesAdministrativasPermisosLaborExterna
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La dedicación a Tiempo Completo exige treinta y cuatro (34) horas semanales en actividades académico-administrativas y será otorgada por el Consejo Universitari"
     rbac_permissions:
       - dedicacion:evaluar_ca
@@ -1930,7 +1968,9 @@ rules:
       - dedicacion:sancionar_cambio
       - dedicacion:solicitar_cambio
     rule_id: REG-RPA-ART-012
-    stories: []
+    stories:
+      - HU-ASC-04
+      - HU-TR-10
     tables:
       - dedicacion
       - departamento_academico
@@ -1957,7 +1997,8 @@ rules:
   - amendment_note: Modificado por Resolución CD/CU-01-003 del 14-01-2015 e incorporado en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
@@ -2008,15 +2049,23 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
+    openapi_operations:
+      - deleteClasificadoraSecretario
+      - getClasificadoraSecretario
+      - postClasificadoraSesiones
+      - putClasificadoraSecretario
     rationale: Composicion, presidencia y secretaria tecnica de la Comision Clasificadora ancladas en RBAC Sprint 0 (clasificadora:presidir y gestionar_secretario).
     rbac_permissions:
       - clasificadora:gestionar_secretario
       - clasificadora:presidir
     rule_id: REG-RPA-ART-017
-    stories: []
-    tables: []
-    ux_routes: []
+    stories:
+      - HU-OPO-16A
+    tables:
+      - instancia
+      - integrante_instancia
+    ux_routes:
+      - /oposicion/inscripciones
   - amendment_note:
     columns: []
     coverage_status: BLOCKED_BY_DECISION
@@ -2030,9 +2079,11 @@ rules:
       - clasificadora:recurrir_cu
       - clasificadora:resolver_recurso
     rule_id: REG-RPA-ART-018
-    stories: []
+    stories:
+      - HU-OPO-18
     tables: []
-    ux_routes: []
+    ux_routes:
+      - /oposicion/inscripciones
   - amendment_note:
     columns: []
     coverage_status: OUT_OF_SPRINT0_SCOPE
@@ -2048,17 +2099,28 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: OUT_OF_SPRINT0_SCOPE
-    decision_refs: []
+    coverage_status: IMPLEMENTED
+    decision_refs:
+      - DEC-16
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
-    rationale: "Excluida del alcance funcional de Sprint 0 (EXCLUDED_S0_SCOPE): Los Miembros Especiales del Personal Académico ingresarán por contrato a tiempo determinado no mayor de un (01) año, a solicitud del Consejo Departamental corre"
-    rbac_permissions: []
+    openapi_operations:
+      - postContratosAsesoresAcademicos
+      - postContratosContratoacademicoidConsideracionCa
+      - postContratosContratoacademicoidInformesRenovacion
+      - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
+    rationale: Contratacion a tiempo determinado, computo de 2 anios para solicitar oposicion (P1) y renovacion anual evaluada por Jefe Dpto, CA y CU (P2) anclados en Sprint 0 con DEC-16.
+    rbac_permissions:
+      - contrato:considerar_renovacion_alta
+      - contrato:informar_renovacion
+      - escalafon:sancionar_traslado
     rule_id: REG-RPA-ART-020
     stories: []
     tables: []
-    ux_routes: []
+    ux_routes:
+      - /contratos
+      - /expedientes
   - amendment_note:
     columns: []
     coverage_status: OUT_OF_SPRINT0_SCOPE
@@ -2145,7 +2207,6 @@ rules:
       - tutoria:designar_sustituir
     rule_id: REG-RPA-ART-026
     stories:
-      - HU-ASC-04
       - HU-TR-04
       - HU-TR-05
     tables:
@@ -2154,7 +2215,6 @@ rules:
       - plan_formacion
       - tutoria_academica
     ux_routes:
-      - /expedientes
       - /pifa
       - /tutorias
   - amendment_note:
@@ -2163,16 +2223,17 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
+    openapi_operations:
+      - postContratosNecesidadImpostergable
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Consejo Universitario, a propuesta del Vicerrector Académico, podrá contratar un miembro del Personal Académico, ante la necesidad impostergable de atender a"
     rbac_permissions: []
     rule_id: REG-RPA-ART-027
     stories:
-      - HU-ASC-04
+      - HU-TR-11
     tables:
       - contrato_academico
     ux_routes:
-      - /expedientes
+      - /contratos
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -2197,7 +2258,6 @@ rules:
     external_refs: []
     fsm_transitions:
       - INSC-T01
-      - INSC-T03
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidUbicacion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El ingreso del Personal Académico Ordinario se hará mediante: a) Concurso de Oposición para los profesores contratados a Dedicación Exclusiva o Tiempo Completo "
@@ -2242,7 +2302,9 @@ rules:
       - evaluacion_elegibilidad
       - institucion_educativa
     ux_routes:
+      - /contratos
       - /expedientes
+      - /ingresos
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -2259,8 +2321,7 @@ rules:
     rbac_permissions:
       - clasificadora:ubicar_postveredicto
     rule_id: REG-RPA-ART-031
-    stories:
-      - HU-OPO-16A
+    stories: []
     tables:
       - academico_ordinario
       - categoria_escalafon
@@ -2276,7 +2337,6 @@ rules:
     external_refs: []
     fsm_transitions:
       - INSC-T01
-      - INSC-T03
     openapi_operations: []
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El ingreso como miembro ordinario del personal académico de la Universidad Nacional Experimental de Guayana puede producirse, también, en categoría superior a l"
     rbac_permissions:
@@ -2285,7 +2345,6 @@ rules:
     stories:
       - HU-OPO-02
       - HU-OPO-07
-      - HU-OPO-16A
     tables:
       - academico_ordinario
       - concurso_oposicion
@@ -2299,6 +2358,7 @@ rules:
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-02
+      - DEC-22
     external_refs:
       - EXT-NORMAS-CNU
     fsm_transitions:
@@ -2333,18 +2393,26 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
+    openapi_operations:
+      - postEscalafonReincorporaciones
+      - postEscalafonReincorporacionesTramiteidResolucion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Los miembros del personal académico ordinario que se hayan separado de la Universidad Nacional Experimental de Guayana por renuncia o traslado a otras universid"
-    rbac_permissions: []
+    rbac_permissions:
+      - escalafon:aprobar_traslado
+      - escalafon:sancionar_traslado
+      - escalafon:solicitar_traslado
     rule_id: REG-RPA-ART-034
     stories:
       - HU-OPO-07
-      - HU-OPO-18
+      - HU-OPO-19
     tables:
       - academico_ordinario
       - historial_categoria
       - personal_academico
     ux_routes:
+      - /contratos
+      - /expedientes
+      - /ingresos
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -2368,7 +2436,6 @@ rules:
     rule_id: REG-RPA-ART-035
     stories:
       - HU-OPO-19
-      - HU-TR-10
     tables:
       - academico_ordinario
       - experiencia_laboral
@@ -2379,6 +2446,7 @@ rules:
       - titulo_academico
       - tramite
     ux_routes:
+      - /contratos
       - /expedientes
       - /ingresos
       - /oposicion/inscripciones
@@ -2399,7 +2467,8 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-16
     external_refs: []
     fsm_transitions:
       - CONV-T01
@@ -2410,12 +2479,14 @@ rules:
       - postOposicionesConcursoidAvalCad
       - postOposicionesConcursoidPresentacionCu
       - postOposicionesConcursoidRequerimientoPresupuesto
+      - postPeticionesAperturaOposicion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la apertura de los Concursos de Oposición se deben cumplir los siguientes requisitos: a) Que exista la necesidad de crear o suplir un cargo cuya naturaleza"
     rbac_permissions:
       - oposicion:autorizar_apertura
       - oposicion:gestionar_presupuesto
       - oposicion:presentar_apertura_cu
       - oposicion:proponer_apertura
+      - oposicion:solicitar_apertura
       - presupuesto:certificar_oposicion
     rule_id: REG-RPA-ART-037
     stories:
@@ -2435,6 +2506,8 @@ rules:
     fsm_transitions:
       - CONV-T01
       - CONV-T02
+      - CONV-T03
+      - CONV-T04
     openapi_operations:
       - postOposicionesConcursoidAprobacionCa
       - postOposicionesConcursoidAvalCad
@@ -2486,13 +2559,13 @@ rules:
       - tutoria_academica
     ux_routes:
       - /desempeno
-      - /pifa
       - /tutorias
   - amendment_note: Parágrafo Tercero (exoneración de postgrado) derogado por Resolución CU-O-14-812 del 07-10-2013 e incorporado sin dicho parágrafo en CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-02
+      - DEC-12
     external_refs: []
     fsm_transitions:
       - INSC-T01
@@ -2509,7 +2582,6 @@ rules:
     stories:
       - HU-OPO-03
       - HU-OPO-07
-      - HU-OPO-18
       - HU-TR-04
     tables:
       - actividad_plan_formacion
@@ -2522,7 +2594,6 @@ rules:
     ux_routes:
       - /oposicion/convocatorias
       - /oposicion/inscripciones
-      - /pifa
       - /tutorias
   - amendment_note:
     columns: []
@@ -2531,8 +2602,6 @@ rules:
       - DEC-11
     external_refs: []
     fsm_transitions:
-      - INSC-T03
-      - INSC-T04
       - INSC-T05
       - INSC-T06
       - INSC-T07
@@ -2540,6 +2609,7 @@ rules:
     openapi_operations:
       - getJuradosOposicionJuradoid
       - postInscripcionesOposicionInscripcionidJurado
+      - postInscripcionesOposicionInscripcionidMejoras
       - postJuradosOposicionJuradoidDefensas
       - postJuradosOposicionJuradoidImpedimentos
       - postJuradosOposicionJuradoidSugerenciasMejoras
@@ -2547,8 +2617,8 @@ rules:
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-11): La evaluación del trabajo de mérito estará a cargo de un Jurado integrado por el Tutor y dos (2) Profesores Ordinarios, con catego"
     rbac_permissions:
       - jurado:declarar_impedimento
-      - jurado:designar
       - jurado:emitir_veredicto
+      - oposicion:cargar_mejoras
       - oposicion:fijar_defensa
       - oposicion:recusar_jurado
       - oposicion:sugerir_mejoras
@@ -2572,6 +2642,7 @@ rules:
       - veredicto
       - voto_jurado
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
@@ -2579,21 +2650,18 @@ rules:
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-08
+      - DEC-17
     external_refs: []
     fsm_transitions:
-      - CONV-T03
-      - CONV-T04
+      - INSC-T17
     openapi_operations:
       - postInscripcionesOposicionInscripcionidSancionNombramiento
-      - postOposicionesConcursoidSancionApertura
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-08): Una vez aprobado el Concurso de Oposición, el Consejo Universitario procederá a la sanción del mismo."
     rbac_permissions:
       - academico:refrendar_resolucion
-      - oposicion:sancionar_apertura
       - oposicion:sancionar_nombrar
     rule_id: REG-RPA-ART-042
     stories:
-      - HU-OPO-05
       - HU-OPO-17
     tables:
       - academico_ordinario
@@ -2602,7 +2670,7 @@ rules:
       - historial_categoria
       - inscripcion_concurso
     ux_routes:
-      - /oposicion/convocatorias
+      - /ascensos
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
@@ -2613,11 +2681,9 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
-      - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): Se considerará falta grave la reprobación del trabajo de mérito por parte del jurado."
     rbac_permissions:
       - disciplina:sancionar_grave
-      - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-043
     stories:
       - HU-OPO-13A
@@ -2639,8 +2705,7 @@ rules:
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-01): El profesor aspirante a formar parte del Personal Académico Ordinario que no apruebe el Concurso de Oposición cometerá falta muy g"
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-RPA-ART-044
     stories:
       - HU-OPO-13A
@@ -2662,6 +2727,7 @@ rules:
       - ASC-T01
       - ASC-T03
       - ASC-T04
+      - ASC-T05
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
@@ -2683,6 +2749,7 @@ rules:
       - solicitud_ascenso
     ux_routes:
       - /ascensos
+      - /expedientes
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -2781,15 +2848,18 @@ rules:
       - trabajo_merito
     ux_routes:
       - /ascensos
+      - /oposicion/inscripciones
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
       - ASC-T03
       - ASC-T04
+      - ASC-T05
     openapi_operations:
       - getEscalafonCambiosDedicacion
       - postAscensos
@@ -2821,12 +2891,14 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
       - ASC-T03
       - ASC-T04
+      - ASC-T05
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
@@ -2851,12 +2923,14 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
       - ASC-T03
       - ASC-T04
+      - ASC-T05
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
@@ -2881,12 +2955,14 @@ rules:
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-22
     external_refs: []
     fsm_transitions:
       - ASC-T01
       - ASC-T03
       - ASC-T04
+      - ASC-T05
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
@@ -2919,7 +2995,6 @@ rules:
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La permanencia en una categoría por más del doble del tiempo, se considerará falta grave."
     rbac_permissions:
       - antiguedad:solicitar_exclusion_adm
-      - disciplina:sancionar_grave
       - escalafon:consultar_propio
     rule_id: REG-RPA-ART-053
     stories:
@@ -3022,8 +3097,7 @@ rules:
       - getJuradosAscensoJuradoid
       - postAscensosTramiteidJurado
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado de los trabajos de ascenso estará integrado por miembros ordinarios del personal académico de la Universidad o de otra Universidad oficial, de igual o"
-    rbac_permissions:
-      - jurado:designar
+    rbac_permissions: []
     rule_id: REG-RPA-ART-057
     stories:
       - HU-ASC-09
@@ -3049,9 +3123,11 @@ rules:
       - postAscensosTramiteidCandidatosJurado
       - postAscensosTramiteidJurado
       - postAscensosTramiteidTerna
+      - postAscensosTramiteidTrabajosTrabajoidRecepcionDepartamento
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado estará constituido por tres (03) miembros principales y los suplentes quienes serán designados por el Consejo Académico a proposición del Consejo Depa"
     rbac_permissions:
       - ascenso:proponer_terna
+      - ascenso:recibir_trabajo
       - jurado:designar
       - jurado:proponer_candidatos
     rule_id: REG-RPA-ART-058
@@ -3072,6 +3148,7 @@ rules:
       - trabajo_merito
     ux_routes:
       - /ascensos
+      - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
@@ -3124,12 +3201,14 @@ rules:
       - jurado
       - miembro_jurado
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
-    decision_refs: []
+    decision_refs:
+      - DEC-18
     external_refs: []
     fsm_transitions:
       - ASC-T07
@@ -3143,7 +3222,7 @@ rules:
       - ascenso:fijar_defensa
       - ascenso:reasignar_presidencia
       - jurado:acceder_trabajo
-      - jurado:ratificar_o_reemplazar
+      - jurado:designar
     rule_id: REG-RPA-ART-061
     stories:
       - HU-ASC-09
@@ -3157,6 +3236,7 @@ rules:
     ux_routes:
       - /ascensos
       - /jurados
+      - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
@@ -3213,6 +3293,7 @@ rules:
       - solicitud_ascenso
       - trabajo_merito
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
@@ -3220,16 +3301,13 @@ rules:
     coverage_status: IMPLEMENTED
     decision_refs: []
     external_refs: []
-    fsm_transitions:
-      - ASC-T05
+    fsm_transitions: []
     openapi_operations:
-      - getAdminReglasPlazo
       - postAscensosTramiteidDemoras
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El Vicerrectorado Académico garantizará el cumplimiento de los plazos señalados en los artículos 61,62 y 63. SECCIÓN CUARTA: DE LA DEFENSA Y VEREDICTO DEL TRABA"
     rbac_permissions:
       - ascenso:reportar_demora_vra
       - ascenso:vigilar_plazos
-      - calendario:configurar_plazos
     rule_id: REG-RPA-ART-064
     stories:
       - HU-ASC-13
@@ -3239,7 +3317,6 @@ rules:
       - rol_sistema
       - usuario_rol
     ux_routes:
-      - /admin
       - /ascensos
       - /jurados
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
@@ -3253,7 +3330,6 @@ rules:
       - postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El acto de defensa del trabajo de ascenso será público."
     rbac_permissions:
-      - ascenso:consultar_veredicto
       - ascenso:defender_trabajo
       - jurado:evaluar_defensa
       - oposicion:defender_trabajo
@@ -3266,6 +3342,7 @@ rules:
       - sede
       - trabajo_merito
     ux_routes:
+      - /ascensos
       - /jurados
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
@@ -3274,13 +3351,10 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions:
-      - ASC-T03
-      - ASC-T04
       - ASC-T11
       - ASC-T12
-      - INSC-T03
-      - INSC-T04
     openapi_operations:
+      - getAscensosTramiteidVeredicto
       - patchJuradosAscensoJuradoidVeredictoVotosMiVotoSalvado
       - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
       - postJuradosAscensoJuradoidVeredicto
@@ -3288,6 +3362,7 @@ rules:
       - postJuradosOposicionJuradoidVeredicto
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su veredicto por mayoría de votos de los miembros principales, en un solo acto y en presencia del to"
     rbac_permissions:
+      - ascenso:consultar_veredicto
       - ascenso:remitir_actas
       - jurado:emitir_veredicto
       - jurado:salvar_voto
@@ -3306,6 +3381,7 @@ rules:
     ux_routes:
       - /ascensos
       - /jurados
+      - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
@@ -3321,15 +3397,10 @@ rules:
     openapi_operations:
       - postAscensosTramiteidImpugnaciones
       - postAscensosTramiteidImpugnacionesVeredictoidResolucion
-      - postInscripcionesOposicionInscripcionidImpugnaciones
-      - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidAcuseDepartamento
       - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
     rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado podrá aprobar o rechazar el trabajo y, en este último caso, este veredicto deberá ser razonado y consignado como parte del acta ante el Consejo Académ"
     rbac_permissions:
       - ascenso:apelar_forma
-      - ascenso:recibir_trabajo
-      - oposicion:apelar_forma
-      - oposicion:recibir_impugnacion
       - veredicto:resolver_impugnacion
     rule_id: REG-RPA-ART-067
     stories:
@@ -3357,9 +3428,12 @@ rules:
     openapi_operations:
       - postAscensosTramiteidJuradoRatificacionOReemplazo
       - postAscensosTramiteidReintentoTrabajo
+      - postAscensosTramiteidTrabajosTrabajoidRecepcionDepartamento
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-09): El aspirante contará con un periodo no mayor a seis (6) meses para consignar un nuevo trabajo ante el Departamento de adscripción,"
     rbac_permissions:
       - ascenso:consignar_nuevo_trabajo
+      - ascenso:recibir_trabajo
+      - jurado:ratificar_o_reemplazar
     rule_id: REG-RPA-ART-068
     stories:
       - HU-ASC-17
@@ -3377,13 +3451,11 @@ rules:
     decision_refs:
       - DEC-09
     external_refs: []
-    fsm_transitions:
-      - ASC-T04
+    fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-09): Si el trabajo de ascenso resultare rechazado en dos (2) oportunidades, el autor incurriría en Falta Grave, tipificada en el Capítu"
-    rbac_permissions:
-      - disciplina:sancionar_grave
+    rbac_permissions: []
     rule_id: REG-RPA-ART-069
     stories:
       - HU-ASC-17
@@ -3437,15 +3509,12 @@ rules:
       - DEC-10
     external_refs: []
     fsm_transitions:
-      - ASC-T03
-      - ASC-T04
       - ASC-T21
       - ASC-T22
       - ASC-T23
       - ASC-T24
       - ASC-T37
     openapi_operations:
-      - getAscensosTramiteidVeredicto
       - postAscensosTramiteidElevacionCu
       - postAscensosTramiteidRefrendo
       - postAscensosTramiteidSancionCu
@@ -3473,13 +3542,9 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations:
-      - postContratosContratoacademicoidConsideracionCa
-      - postContratosContratoacademicoidInformesRenovacion
       - postContratosContratoacademicoidSancionCu
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La Universidad podrá contratar profesores para determinadas actividades académicas, previa solicitud del Consejo Departamental y aprobación de los Concursos de "
-    rbac_permissions:
-      - contrato:considerar_renovacion_alta
-      - contrato:informar_renovacion
+    rbac_permissions: []
     rule_id: REG-RPA-ART-072
     stories:
       - HU-TR-06B
@@ -3490,7 +3555,6 @@ rules:
       - dedicacion
     ux_routes:
       - /contratos
-      - /desempeno
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
@@ -3519,15 +3583,23 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
+    openapi_operations:
+      - postContratosAsesoresAcademicos
+      - postContratosContratoacademicoidConsideracionCa
+      - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Se entiende por Asesores Académicos, aquellos profesores que por su conocimiento y experiencia en un área específica del saber científico y/o humanístico, sea c"
-    rbac_permissions: []
+    rbac_permissions:
+      - contrato:considerar_renovacion_alta
+      - escalafon:sancionar_traslado
     rule_id: REG-RPA-ART-074
     stories: []
     tables:
       - academico_especial
       - contrato_academico
-    ux_routes: []
+    ux_routes:
+      - /contratos
+      - /expedientes
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
@@ -3554,14 +3626,19 @@ rules:
       - getAuxiliaresActividades
       - getAuxiliaresMiSupervisor
       - postAuxiliaresActividades
+      - postContratosAsesoresAcademicos
+      - postContratosContratoacademicoidConsideracionCa
+      - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son Auxiliares Académicos quienes asisten al personal académico de manera directa cuando lo permita la naturaleza de la asignatura, los proyectos de investigaci"
     rbac_permissions:
       - auxiliar:consultar_supervisor
       - auxiliar:registrar_actividades
+      - contrato:considerar_renovacion_alta
+      - escalafon:sancionar_traslado
     rule_id: REG-RPA-ART-076
     stories:
       - HU-TR-08
-      - HU-TR-09
     tables:
       - academico_especial
       - actividad_auxiliar_academico
@@ -3569,6 +3646,7 @@ rules:
     ux_routes:
       - /auxiliares
       - /contratos
+      - /expedientes
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
@@ -3582,8 +3660,7 @@ rules:
     rbac_permissions:
       - auxiliar:registrar_actividades
     rule_id: REG-RPA-ART-077
-    stories:
-      - HU-TR-09
+    stories: []
     tables:
       - actividad_auxiliar_academico
     ux_routes:
@@ -3629,7 +3706,6 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Auxiliares Académicos, en cuanto al aspecto disciplinario, se regirán por lo dispuesto en el presente Reglamento."
     rbac_permissions:
-      - disciplina:sancionar_grave
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-080
     stories:
@@ -3649,10 +3725,9 @@ rules:
     fsm_transitions:
       - INSC-T01
       - INSC-T02
-      - INSC-T03
-      - INSC-T04
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
+      - postOposicionInscripcionesPostulacionAuxiliar
       - postOposicionesConcursoidInscripciones
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Auxiliares Académicos de la Universidad Nacional Experimental de Guayana, podrán optar al cambio de su condición académica por la vía del Concurso de Oposic"
     rbac_permissions:
@@ -3696,7 +3771,7 @@ rules:
       - plan_formacion
     ux_routes:
       - /desempeno
-      - /tutorias
+      - /pifa
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -3707,7 +3782,6 @@ rules:
     openapi_operations:
       - postDesempenoInformesEvaluacionidConocimientoCad
       - postDesempenoInformesEvaluacionidObservacion
-      - postDesempenoInformesEvaluacionidObservacionDecisionCu
     rationale: "Cubierta en artefactos canónicos de Sprint 0: En la UNEG la evaluación del desempeño académico de los profesores cumple funciones formativas y sumativas."
     rbac_permissions:
       - desempeno:activar_observacion
@@ -3725,7 +3799,7 @@ rules:
     ux_routes:
       - /desempeno
       - /expedientes
-      - /tutorias
+      - /pifa
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -3778,6 +3852,7 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations:
+      - postDesempenoInformesEvaluacionidObservacionDecisionCu
       - postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-03): Si cumplido el año de observación, el profesor mantiene un índice académico inferior a 7,5 puntos se considera como falta cuya cal"
@@ -3822,7 +3897,7 @@ rules:
     ux_routes:
       - /desempeno
       - /expedientes
-      - /tutorias
+      - /pifa
   - amendment_note:
     columns: []
     coverage_status: BLOCKED_BY_DECISION
@@ -3894,7 +3969,6 @@ rules:
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Son obligaciones de los miembros del personal académico de la Universidad Nacional Experimental de Guayana: 1. Respetar y defender la autonomía de la Universida"
     rbac_permissions:
       - desempeno:elaborar_informe
-      - jurado:designar
       - pifa:formular
       - tutoria:designar_sustituir
     rule_id: REG-RPA-ART-092
@@ -3915,6 +3989,7 @@ rules:
       - /expedientes
       - /jurados
       - /oposicion/inscripciones
+      - /pifa
       - /tutorias
   - amendment_note:
     columns: []
@@ -3932,14 +4007,14 @@ rules:
     rbac_permissions:
       - dedicacion:solicitar_cambio
       - disciplina:recibir_aviso_previo
-      - escalafon:consultar_general
-      - expediente:consultar_historico
       - ingreso:procesar_revocatoria
       - ingreso:revocar_nombramiento
       - ingreso:solicitar_revocatoria
       - pifa:formular
     rule_id: REG-RPA-ART-093
     stories:
+      - HU-ASC-04
+      - HU-OPO-18
       - HU-OPO-19
       - HU-TR-05
     tables:
@@ -3950,7 +4025,8 @@ rules:
       - /disciplina
       - /expedientes
       - /ingresos
-      - /tutorias
+      - /oposicion/inscripciones
+      - /pifa
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -3973,7 +4049,6 @@ rules:
       - plan_formacion
     ux_routes:
       - /pifa
-      - /tutorias
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -3988,15 +4063,12 @@ rules:
     rule_id: REG-RPA-ART-095
     stories:
       - HU-TR-05
-      - HU-TR-11
     tables:
       - departamento_academico
       - instancia
       - plan_formacion
     ux_routes:
-      - /contratos
       - /pifa
-      - /tutorias
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -4015,7 +4087,6 @@ rules:
       - plan_formacion
     ux_routes:
       - /pifa
-      - /tutorias
   - amendment_note:
     columns: []
     coverage_status: IMPLEMENTED
@@ -4063,7 +4134,7 @@ rules:
     ux_routes:
       - /ascensos
       - /expedientes
-      - /tutorias
+      - /pifa
   - amendment_note: Modificada por las resoluciones del preámbulo (CU-O-08-314 del 30-05-2005, CU-O-10-451 del 29-06-2005, CU-O-03-151 del 12-02-2007) renumeradas en CU-O-11-249 del 20-06-2022.
     columns: []
     coverage_status: IMPLEMENTED
@@ -4083,7 +4154,6 @@ rules:
       - plan_formacion
     ux_routes:
       - /pifa
-      - /tutorias
   - amendment_note:
     columns: []
     coverage_status: OUT_OF_SPRINT0_SCOPE
@@ -5250,7 +5320,6 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
       - postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
       - postDisciplinaExpedientesFaltadisciplinariaidInstructor
-      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
       - postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
       - postDisciplinaExpedientesFaltadisciplinariaidReconsideracion
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
@@ -5269,7 +5338,6 @@ rules:
     rule_id: REG-RPA-ART-179
     stories:
       - HU-OPO-20B
-      - HU-OPO-20E
     tables:
       - falta_disciplinaria
       - instancia
@@ -5545,11 +5613,14 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - getDisciplinaDomiciliosPersonaid
+      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
     rationale: "Cubierta en artefactos canónicos de Sprint 0: La notificación deberá practicarse personalmente mediante comunicación escrita que será entregada en cualquiera de los siguientes lugares: 1. Las instalaciones "
     rbac_permissions:
       - disciplina:custodiar_domicilio_sancion
+      - disciplina:sustanciar_sumario
     rule_id: REG-RPA-ART-192
-    stories: []
+    stories:
+      - HU-OPO-20E
     tables:
       - notificacion
       - persona_direccion
@@ -5563,11 +5634,14 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - getDisciplinaDomiciliosPersonaid
+      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Todas las notificaciones que sea necesario practicar en aplicación de estas normas deberán ser ejecutadas conforme al procedimiento establecido en el anterior a"
     rbac_permissions:
       - disciplina:custodiar_domicilio_sancion
+      - disciplina:sustanciar_sumario
     rule_id: REG-RPA-ART-193
-    stories: []
+    stories:
+      - HU-OPO-20E
     tables:
       - notificacion
       - persona_direccion
@@ -5597,7 +5671,6 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
     rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la imposición de las medidas disciplinarias al personal académico, se tomarán en cuenta las circunstancias que puedan ser consideradas como atenuantes o ag"
     rbac_permissions:
-      - disciplina:sancionar_grave
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-195
     stories:
@@ -5712,6 +5785,8 @@ rules:
       - decision_instancia
     ux_routes:
       - /admin
+      - /ascensos
+      - /oposicion/convocatorias
       - /oposicion/inscripciones
   - amendment_note:
     columns: []

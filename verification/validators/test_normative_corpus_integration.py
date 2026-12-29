@@ -188,14 +188,21 @@ def test_rpa_sprint0_exclusions_boundary_exact() -> None:
 
     rpa_rules = {r["rule_id"]: r for r in rules if r["doc_version_id"] == "RPA_2022_CU-O-11-249"}
 
-    # EXCLUDED_S0_SCOPE: Arts. 16-25, 100-113, 114-123, 124-142
+    # EXCLUDED_S0_SCOPE: Arts. 16, 19, 21-25 (Credenciales), 100-113, 114-123, 124-142
+    # Arts. 17, 18 y 20 son IN_SCOPE_S0 por Comisión Clasificadora y contratación/renovación (D2)
     excluded_arts = (
-        list(range(16, 26)) + list(range(100, 114)) + list(range(114, 124)) + list(range(124, 143))
+        [16, 19]
+        + list(range(21, 26))
+        + list(range(100, 114))
+        + list(range(114, 124))
+        + list(range(124, 143))
     )
     for art in excluded_arts:
         rule_id = f"REG-RPA-ART-{art:03d}"
         assert rule_id in rpa_rules, f"{rule_id} debe existir en el catálogo"
         assert rpa_rules[rule_id]["scope_classification"] == "EXCLUDED_S0_SCOPE"
+    for art in (17, 18, 20):
+        assert rpa_rules[f"REG-RPA-ART-{art:03d}"]["scope_classification"] == "IN_SCOPE_S0"
 
     # PARTIALLY_EXCLUDED_SENIORITY_ONLY: Arts. 143-154, 155-160, 161-167
     partially_excluded = list(range(143, 155)) + list(range(155, 161)) + list(range(161, 168))

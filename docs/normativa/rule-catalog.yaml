@@ -711,11 +711,11 @@ rules:
       visual_reviewer:
       open_discrepancies: 0
       text: "Artículo 20. Los Miembros Especiales del Personal Académico ingresarán por contrato a\ntiempo determinado no mayor de un (01) año, a solicitud del Consejo\nDepartamental correspondiente, y la aprobación del Consejo Académico y del\nConsejo Universitario. Cumplidos dos (02) años ininterrumpidos en el ejercicio\nde sus funciones, podrán solicitar la apertura de un Concurso de Oposición\npara ingresar al escalafón como miembros del personal académico ordinario\nante el respectivo Consejo Departamental, quien lo analizará para la\nconsideración del Consejo Académico y del Consejo Universitario.\nParágrafo Primero: El tiempo de servicio prestado como contratado será\nreconocido a los efectos del ingreso en el escalafón y de la jubilación, en la\nforma y condiciones que determine el presente Reglamento y el de\nJubilaciones y Pensiones. Esta antigüedad no se reconocerá a los efectos del\nascenso.\nRESOLUCIÓN Nº CU-O-11-249 FECHA: 20-06-2022\nParágrafo Segundo: La renovación del contrato de un Miembro Especial del\nPersonal Académico se realizará durante el mes de Octubre de cada año y\nestará sujeta a la evaluación del desempeño académico del Docente, de\nacuerdo a lo estipulado en el presente reglamento. El Jefe del Departamento\nAcadémico correspondiente, elaborará el informe sobre los resultados del\ndesempeño, para someterlo a la consideración del Consejo Académico y\nConsejo Universitario.\nParágrafo Tercero: El contrato de un Miembro Especial del Personal\nAcadémico, deberá ser firmado con anterioridad al momento en que el\naspirante deba incorporarse a sus labores académicas en la Universidad."
-    scope_classification: EXCLUDED_S0_SCOPE
+    scope_classification: IN_SCOPE_S0
     validity_analysis:
       validity_status: IN_FORCE
       amendments_and_diff:
-      scope_impact: Frontera compartida con contratos de Miembros Especiales (excluido de Sprint 0).
+      scope_impact: Contratos de Miembros Especiales y su renovación anual (Art. 20 Parágrafo Segundo), en alcance Sprint 0 con DEC-16.
     approvals:
       scope_reviewer: LT
       approved_at: "2026-12-26T11:30:00Z"
@@ -724,7 +724,7 @@ rules:
         - EXT-RJP-UNEG
       institutional_decision_id:
       is_operational_extension: false
-      summary: Los Miembros Especiales del Personal Académico ingresarán por contrato a tiempo determinado no mayor de un (01) año, a solicitud del Consejo Departamental correspondiente, y la aprobación del Consejo Académico y del Consejo Universitario.
+      summary: Contratación a tiempo determinado, cómputo de antigüedad de contratados para ingreso al escalafón (2 años para abrir oposición, P1) y renovación anual de octubre evaluada por Jefe Dpto, CA y CU (P2).
   - rule_id: REG-RPA-ART-021
     unit_sequence: 22
     unit_label: Artículo 21
