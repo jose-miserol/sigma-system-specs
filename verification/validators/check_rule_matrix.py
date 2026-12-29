@@ -120,9 +120,13 @@ def _check_precedence(
         missing_c3 = sorted(class3[rid] - drefs)
         if missing_c3:
             raise RuleMatrixError(f"{rid}: faltan CLASS_3 sin reciprocidad: {missing_c3}")
+    elif cat_ext and not has_art:
+        if status != "EXTERNAL_LAW_BOUNDARY":
+            raise RuleMatrixError(f"{rid} tiene frontera externa y debe ser EXTERNAL_LAW_BOUNDARY")
+        if not set(cat_ext).issubset(set(entry["external_refs"])):
+            raise RuleMatrixError(f"{rid}: EXTERNAL_LAW_BOUNDARY exige external_refs completo")
     elif status == "EXTERNAL_LAW_BOUNDARY":
-        if not cat_ext or has_art:
-            raise RuleMatrixError(f"{rid}: EXTERNAL_LAW_BOUNDARY inválido")
+        raise RuleMatrixError(f"{rid}: EXTERNAL_LAW_BOUNDARY inválido")
     elif status == "IMPLEMENTED":
         if not has_art:
             raise RuleMatrixError(f"{rid}: IMPLEMENTED exige >= 1 artefacto")

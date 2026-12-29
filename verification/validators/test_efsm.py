@@ -50,7 +50,7 @@ def _transition(
 
 def test_real_canonical_fsm_passes() -> None:
     summary = run_checks(DEFAULT_FSM_PATH)
-    assert summary == {"ASC": 37, "CONV": 15, "INSC": 25}
+    assert summary == {"ASC": 37, "CONV": 15, "INSC": 26}
 
 
 def test_integer_enum_and_mutex_axioms_mece_pass() -> None:
@@ -166,7 +166,7 @@ def test_rejects_var_vs_var_comparison_and_undeclared_variable() -> None:
 def test_rejects_sql_enum_drift() -> None:
     data = _base_fsm()
     sql_enums = load_sql_enums(DEFAULT_MIGRATIONS_DIR)
-    assert validate_fsm_data(data, sql_enums=sql_enums) == {"ASC": 37, "CONV": 15, "INSC": 25}
+    assert validate_fsm_data(data, sql_enums=sql_enums) == {"ASC": 37, "CONV": 15, "INSC": 26}
 
     bad_enums = {k: set(v) for k, v in sql_enums.items()}
     bad_enums["estado_solicitud_ascenso"].discard("CONSIGNADA")

@@ -35,22 +35,44 @@ def verify_sprint0_openapi_contracts(
                 used_perms.add(op["x-required-permission"])
             if method.lower() in {"post", "put", "patch"}:
                 rb = op.get("requestBody") or {}
-                ref = (
-                    ((rb.get("content") or {}).get("application/json") or {}).get("schema") or {}
-                ).get("$ref", "")
+                content = rb.get("content") or {}
+                if method.lower() == "patch":
+                    assert "application/merge-patch+json" in content, (
+                        f"{op_id}: PATCH debe usar application/merge-patch+json"
+                    )
+                    mobj = content["application/merge-patch+json"]
+                else:
+                    mobj = (
+                        content.get("application/json") or content.get("multipart/form-data") or {}
+                    )
+                ref = (mobj.get("schema") or {}).get("$ref", "")
                 assert ref.startswith("#/components/schemas/"), f"{op_id} ({path}): sin requestBody"
                 sname = ref.removeprefix("#/components/schemas/")
                 assert sname in schemas, f"{op_id}: schema requestBody inexistente {sname}"
                 writes += 1
             for code, robj in (op.get("responses") or {}).items():
+                if str(code) == "201":
+                    assert "Location" in (robj.get("headers") or {}), (
+                        f"{op_id}: 201 sin cabecera Location"
+                    )
                 if str(code).startswith("2") and str(code) != "204":
-                    ref = (
-                        ((robj.get("content") or {}).get("application/json") or {}).get("schema")
-                        or {}
-                    ).get("$ref", "")
-                    assert ref.startswith("#/components/schemas/"), f"{op_id}: 2xx sin schema"
-                    sname = ref.removeprefix("#/components/schemas/")
-                    assert sname in schemas, f"{op_id}: schema 2xx inexistente {sname}"
+                    content = robj.get("content") or {}
+                    if "application/pdf" in content:
+                        pdf_schema = (content["application/pdf"] or {}).get("schema") or {}
+                        assert pdf_schema.get("format") == "binary", (
+                            f"{op_id}: PDF sin schema binary"
+                        )
+                        hdrs = robj.get("headers") or {}
+                        assert "X-Content-SHA256" in hdrs and "Cache-Control" in hdrs, (
+                            f"{op_id}: PDF sin cabeceras de integridad"
+                        )
+                    else:
+                        ref = ((content.get("application/json") or {}).get("schema") or {}).get(
+                            "$ref", ""
+                        )
+                        assert ref.startswith("#/components/schemas/"), f"{op_id}: 2xx sin schema"
+                        sname = ref.removeprefix("#/components/schemas/")
+                        assert sname in schemas, f"{op_id}: schema 2xx inexistente {sname}"
                     resp_2xx += 1
 
     active_perms = {p["id"] for p in rbac.get("permissions") or [] if p.get("status") == "active"}

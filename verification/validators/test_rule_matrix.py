@@ -147,7 +147,18 @@ def test_mini_repo_passes_and_rejects_all_negative_cases(tmp_path: Path) -> None
             lambda m: m["rules"][0].update({"decision_refs": ["DEC-16", "DEC-17"]}),
             "conflicting_rules",
         ),
-        ("ext", lambda m: m["rules"][2].update({"external_refs": ["EXT-NO"]}), "reciprocidad"),
+        (
+            "ext",
+            lambda m: m["rules"][2].update({"external_refs": ["EXT-NO"]}),
+            "EXTERNAL_LAW_BOUNDARY",
+        ),
+        (
+            "ext_down",
+            lambda m: m["rules"][2].update(
+                {"coverage_status": "DECLARATIVE_NO_SOFTWARE_FLOW", "external_refs": []}
+            ),
+            "EXTERNAL_LAW_BOUNDARY",
+        ),
         ("out", lambda m: m["rules"].__setitem__(0, out), "no admite"),
     ):
         repo = _seed(tmp_path / name)

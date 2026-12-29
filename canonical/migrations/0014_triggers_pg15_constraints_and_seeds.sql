@@ -90,7 +90,7 @@ BEGIN
   ) INTO v_impedido;
 
   IF v_impedido THEN
-    RAISE EXCEPTION 'RPA Art. 59 / RCO Art. 20: miembro de jurado con impedimento declarado frente al aspirante';
+    RAISE EXCEPTION 'RPA Art. 60 / Art. 59 / RCO Art. 20: miembro de jurado con impedimento declarado frente al aspirante';
   END IF;
 
   RETURN NEW;
@@ -103,25 +103,48 @@ CREATE TRIGGER trg_validate_impedimento_miembro_jurado
   BEFORE INSERT OR UPDATE ON sigma_core.miembro_jurado
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_impedimento_miembro_jurado();
 
--- 1.3 Veredicto de oposición requiere razonamiento y citas normativas en APROBADO y RECHAZADO (RCO Art. 22)
+-- 1.3 Veredicto: oposición exige razonamiento y citas en APROBADO y RECHAZADO (RCO Art. 22); ascenso exige razonamiento efectivo en RECHAZADO (RPA Art. 67)
 CREATE OR REPLACE FUNCTION sigma_core.fn_validate_veredicto_oposicion_citas()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public, sigma_core
 AS $$
 DECLARE
-  v_regimen public.regimen_jurado;
+  v_es_oposicion boolean;
 BEGIN
-  SELECT j.regimen INTO v_regimen
-  FROM sigma_core.defensa d
-  JOIN sigma_core.jurado j ON j.id_trabajo_merito = d.id_trabajo_merito
-  WHERE d.id_defensa = NEW.id_defensa;
+  SELECT (
+    EXISTS (
+      SELECT 1
+      FROM sigma_core.defensa d
+      JOIN sigma_core.jurado j ON j.id_trabajo_merito = d.id_trabajo_merito
+      WHERE d.id_defensa = NEW.id_defensa
+        AND j.regimen = 'OPOSICION_RCO'
+    )
+    OR EXISTS (
+      SELECT 1
+      FROM sigma_core.defensa d
+      JOIN sigma_core.trabajo_merito tm ON tm.id_trabajo_merito = d.id_trabajo_merito
+      JOIN sigma_core.tramite t ON t.id_tramite = tm.id_tramite
+      WHERE d.id_defensa = NEW.id_defensa
+        AND (
+          t.tipo_tramite = 'INSCRIPCION_CONCURSO'
+          OR EXISTS (
+            SELECT 1
+            FROM sigma_core.inscripcion_concurso ic
+            WHERE ic.id_tramite = tm.id_tramite
+          )
+        )
+    )
+  ) INTO v_es_oposicion;
 
-  IF v_regimen = 'OPOSICION_RCO' THEN
+  IF v_es_oposicion THEN
     IF NULLIF(btrim(COALESCE(NEW.razonamiento, '')), '') IS NULL
        OR NULLIF(btrim(COALESCE(NEW.articulos_normativos_citados, '')), '') IS NULL THEN
       RAISE EXCEPTION 'RCO Art. 22 / ICO Norma 22: el veredicto en oposición (APROBADO o RECHAZADO) exige razonamiento y artículos normativos citados';
     END IF;
+  ELSIF NEW.resultado = 'RECHAZADO'
+        AND NULLIF(btrim(COALESCE(NEW.razonamiento, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'RPA Art. 67: el veredicto de rechazo en ascenso exige razonamiento no vacío';
   END IF;
 
   RETURN NEW;
@@ -134,9 +157,10 @@ CREATE TRIGGER trg_validate_veredicto_oposicion_citas
   BEFORE INSERT OR UPDATE ON sigma_core.veredicto
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_oposicion_citas();
 
--- 1.4 Mayoría de votos de 3 miembros PRINCIPALES acorde con resultado del veredicto (RPA Art. 66 / RCO Art. 23)
+-- 1.4 Mayoría de votos de 3 miembros PRINCIPALES acorde con resultado del veredicto (RPA Arts. 58, 66 / RCO Arts. 19, 23)
 -- Implementado como CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED cubriendo voto_jurado (INSERT/UPDATE/DELETE,
--- incluido OLD.id_veredicto en UPDATE) y veredicto (INSERT y UPDATE OF resultado) sin permitir 0 votos.
+-- incluido OLD.id_veredicto en UPDATE), veredicto (INSERT y UPDATE OF resultado, id_defensa) y miembro_jurado
+-- (UPDATE OF tipo, id_jurado, origen_designacion), exigiendo jurado existente y composición completa por régimen.
 CREATE OR REPLACE FUNCTION sigma_core.fn_check_veredicto_mayoria_votos(p_id_veredicto uuid)
 RETURNS void
 LANGUAGE plpgsql
@@ -148,14 +172,17 @@ DECLARE
   v_ajenos integer;
   v_aprobar integer;
   v_rechazar integer;
+  v_tutores integer;
+  v_terna integer;
   v_resultado public.resultado_veredicto;
   v_id_jurado uuid;
+  v_regimen public.regimen_jurado;
 BEGIN
   IF p_id_veredicto IS NULL THEN
     RETURN;
   END IF;
 
-  SELECT v.resultado, j.id_jurado INTO v_resultado, v_id_jurado
+  SELECT v.resultado, j.id_jurado, j.regimen INTO v_resultado, v_id_jurado, v_regimen
   FROM sigma_core.veredicto v
   JOIN sigma_core.defensa d ON d.id_defensa = v.id_defensa
   LEFT JOIN sigma_core.jurado j ON j.id_trabajo_merito = d.id_trabajo_merito
@@ -165,12 +192,18 @@ BEGIN
     RETURN;
   END IF;
 
+  IF v_id_jurado IS NULL THEN
+    RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: no se puede emitir un veredicto sin jurado designado para la defensa';
+  END IF;
+
   SELECT count(*),
          count(*) FILTER (WHERE mj.tipo <> 'PRINCIPAL'),
-         count(*) FILTER (WHERE v_id_jurado IS NOT NULL AND mj.id_jurado <> v_id_jurado),
+         count(*) FILTER (WHERE mj.id_jurado IS DISTINCT FROM v_id_jurado),
          count(*) FILTER (WHERE vj.sentido = 'APROBAR'),
-         count(*) FILTER (WHERE vj.sentido = 'RECHAZAR')
-  INTO v_total, v_no_principales, v_ajenos, v_aprobar, v_rechazar
+         count(*) FILTER (WHERE vj.sentido = 'RECHAZAR'),
+         count(*) FILTER (WHERE mj.tipo = 'PRINCIPAL' AND mj.origen_designacion = 'TUTOR_NATO_OPOSICION'),
+         count(*) FILTER (WHERE mj.tipo = 'PRINCIPAL' AND mj.origen_designacion = 'CA_DESDE_TERNA_ASPIRANTE')
+  INTO v_total, v_no_principales, v_ajenos, v_aprobar, v_rechazar, v_tutores, v_terna
   FROM sigma_core.voto_jurado vj
   JOIN sigma_core.miembro_jurado mj ON mj.id_miembro_jurado = vj.id_miembro_jurado
   WHERE vj.id_veredicto = p_id_veredicto;
@@ -187,6 +220,14 @@ BEGIN
     RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: el veredicto debe registrar exactamente 3 votos de miembros principales (actual: %)', v_total;
   END IF;
 
+  IF v_regimen = 'OPOSICION_RCO' AND v_tutores < 1 THEN
+    RAISE EXCEPTION 'RCO Art. 19: el jurado de oposición que emite veredicto debe incluir al tutor del trabajo de mérito (TUTOR_NATO_OPOSICION)';
+  END IF;
+
+  IF v_regimen = 'ASCENSO_RPA' AND v_terna < 1 THEN
+    RAISE EXCEPTION 'RPA Art. 58: el jurado de ascenso que emite veredicto debe incluir un miembro principal de la terna del aspirante (CA_DESDE_TERNA_ASPIRANTE)';
+  END IF;
+
   IF (v_resultado = 'APROBADO' AND v_aprobar < 2)
      OR (v_resultado = 'RECHAZADO' AND v_rechazar < 2) THEN
     RAISE EXCEPTION 'RPA Art. 66 / RCO Art. 23: el resultado del veredicto debe coincidir con la mayoría de votos (>= 2 de 3)';
@@ -200,9 +241,19 @@ RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public, sigma_core
 AS $$
+DECLARE
+  v_rec record;
 BEGIN
   IF TG_TABLE_NAME = 'veredicto' THEN
     PERFORM sigma_core.fn_check_veredicto_mayoria_votos(NEW.id_veredicto);
+  ELSIF TG_TABLE_NAME = 'miembro_jurado' THEN
+    FOR v_rec IN
+      SELECT DISTINCT vj.id_veredicto
+      FROM sigma_core.voto_jurado vj
+      WHERE vj.id_miembro_jurado = NEW.id_miembro_jurado
+    LOOP
+      PERFORM sigma_core.fn_check_veredicto_mayoria_votos(v_rec.id_veredicto);
+    END LOOP;
   ELSIF TG_OP = 'DELETE' THEN
     PERFORM sigma_core.fn_check_veredicto_mayoria_votos(OLD.id_veredicto);
   ELSIF TG_OP = 'UPDATE' AND OLD.id_veredicto IS DISTINCT FROM NEW.id_veredicto THEN
@@ -224,7 +275,13 @@ CREATE CONSTRAINT TRIGGER trg_validate_veredicto_mayoria_votos
 
 DROP TRIGGER IF EXISTS trg_validate_veredicto_resultado_mayoria ON sigma_core.veredicto;
 CREATE CONSTRAINT TRIGGER trg_validate_veredicto_resultado_mayoria
-  AFTER INSERT OR UPDATE OF resultado ON sigma_core.veredicto
+  AFTER INSERT OR UPDATE OF resultado, id_defensa ON sigma_core.veredicto
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos();
+
+DROP TRIGGER IF EXISTS trg_validate_miembro_jurado_votos ON sigma_core.miembro_jurado;
+CREATE CONSTRAINT TRIGGER trg_validate_miembro_jurado_votos
+  AFTER UPDATE OF tipo, id_jurado, origen_designacion ON sigma_core.miembro_jurado
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_veredicto_mayoria_votos();
 
@@ -304,7 +361,7 @@ CREATE TRIGGER trg_prevent_reuso_trabajo_merito
   BEFORE INSERT OR UPDATE ON sigma_core.trabajo_merito
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_prevent_reuso_trabajo_merito();
 
--- 1.7 Cómputo de antigüedad en situaciones administrativas (RPA Arts. 100-167)
+-- 1.7 Cómputo de antigüedad en situaciones administrativas (RPA Arts. 53, 100-167)
 CREATE OR REPLACE FUNCTION sigma_core.fn_validate_computo_antiguedad_situacion()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -316,6 +373,17 @@ BEGIN
      AND NOT NEW.aprobada_consejo_universitario THEN
     RAISE EXCEPTION 'RPA: % solo computa antigüedad en el escalafón con aprobación del Consejo Universitario', NEW.tipo;
   END IF;
+
+  IF NEW.computa_antiguedad_escalafon
+     AND EXISTS (
+       SELECT 1
+       FROM sigma_core.permiso_licencia pl
+       WHERE pl.id_situacion_administrativa = NEW.id_situacion_administrativa
+         AND pl.finalidad = 'ACTIVIDAD_NO_ACADEMICA'
+     ) THEN
+    RAISE EXCEPTION 'RPA Art. 53 Parágrafo Segundo: la separación por ACTIVIDAD_NO_ACADEMICA no computa antigüedad en el escalafón';
+  END IF;
+
   RETURN NEW;
 END;
 $$;
@@ -326,7 +394,35 @@ CREATE TRIGGER trg_validate_computo_antiguedad_situacion
   BEFORE INSERT OR UPDATE ON sigma_core.situacion_administrativa
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_computo_antiguedad_situacion();
 
--- 1.8 Límite acumulado de 12 años en excedencia pasiva (RPA Art. 167), cubriendo excedencia y UPDATE en situacion_administrativa
+CREATE OR REPLACE FUNCTION sigma_core.fn_validate_permiso_licencia_antiguedad()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, sigma_core
+AS $$
+DECLARE
+  v_computa boolean;
+BEGIN
+  IF NEW.finalidad = 'ACTIVIDAD_NO_ACADEMICA' THEN
+    SELECT sa.computa_antiguedad_escalafon INTO v_computa
+    FROM sigma_core.situacion_administrativa sa
+    WHERE sa.id_situacion_administrativa = NEW.id_situacion_administrativa;
+
+    IF COALESCE(v_computa, false) THEN
+      RAISE EXCEPTION 'RPA Art. 53 Parágrafo Segundo: permiso_licencia con finalidad ACTIVIDAD_NO_ACADEMICA no puede computar antigüedad';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+ALTER FUNCTION sigma_core.fn_validate_permiso_licencia_antiguedad() OWNER TO sigma_migrator;
+
+DROP TRIGGER IF EXISTS trg_validate_permiso_licencia_antiguedad ON sigma_core.permiso_licencia;
+CREATE TRIGGER trg_validate_permiso_licencia_antiguedad
+  BEFORE INSERT OR UPDATE ON sigma_core.permiso_licencia
+  FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_permiso_licencia_antiguedad();
+
+-- 1.8 Límite de 6 años por alto cargo (RPA Art. 165 b) y 12 años acumulados en excedencia pasiva (RPA Art. 167)
 CREATE OR REPLACE FUNCTION sigma_core.fn_enforce_excedencia_pasiva_limit()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -336,24 +432,35 @@ DECLARE
   v_persona uuid;
   v_dias_acumulados integer;
   v_es_pasiva boolean;
+  v_causal public.causal_excedencia;
+  v_inicio date;
+  v_fin date;
 BEGIN
   IF TG_TABLE_NAME = 'excedencia' THEN
     IF NEW.tipo <> 'PASIVA' THEN
       RETURN NEW;
     END IF;
-    SELECT sa.id_persona INTO v_persona
+    v_causal := NEW.causal;
+    SELECT sa.id_persona, sa.fecha_inicio, COALESCE(sa.fecha_fin_real, sa.fecha_fin_prevista, CURRENT_DATE)
+    INTO v_persona, v_inicio, v_fin
     FROM sigma_core.situacion_administrativa sa
     WHERE sa.id_situacion_administrativa = NEW.id_situacion_administrativa;
   ELSE
-    SELECT EXISTS (
-      SELECT 1 FROM sigma_core.excedencia ex
-      WHERE ex.id_situacion_administrativa = NEW.id_situacion_administrativa
-        AND ex.tipo = 'PASIVA'
-    ) INTO v_es_pasiva;
-    IF NOT v_es_pasiva THEN
+    SELECT ex.tipo = 'PASIVA', ex.causal INTO v_es_pasiva, v_causal
+    FROM sigma_core.excedencia ex
+    WHERE ex.id_situacion_administrativa = NEW.id_situacion_administrativa;
+    IF NOT COALESCE(v_es_pasiva, false) THEN
       RETURN NEW;
     END IF;
     v_persona := NEW.id_persona;
+    v_inicio := NEW.fecha_inicio;
+    v_fin := COALESCE(NEW.fecha_fin_real, NEW.fecha_fin_prevista, CURRENT_DATE);
+  END IF;
+
+  IF v_causal = 'ALTO_CARGO_ADMINISTRACION_PUBLICA'
+     AND v_inicio IS NOT NULL
+     AND v_fin > (v_inicio + INTERVAL '6 years')::date THEN
+    RAISE EXCEPTION 'RPA Art. 165 b): la excedencia pasiva por ALTO_CARGO_ADMINISTRACION_PUBLICA no puede exceder 6 años por designación';
   END IF;
 
   SELECT COALESCE(SUM(
@@ -486,6 +593,43 @@ DROP TRIGGER IF EXISTS trg_validate_deposito_ejemplares ON sigma_core.deposito_t
 CREATE TRIGGER trg_validate_deposito_ejemplares
   BEFORE INSERT OR UPDATE ON sigma_core.deposito_trabajo_merito
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_deposito_ejemplares();
+
+-- 1.11 Revalidación de depósitos ante reclasificación de trámite a oposición (RCO Art. 16 / ICO Norma 16)
+CREATE OR REPLACE FUNCTION sigma_core.fn_validate_tramite_reclasificacion_depositos()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, sigma_core
+AS $$
+BEGIN
+  IF (TG_TABLE_NAME = 'tramite' AND NEW.tipo_tramite = 'INSCRIPCION_CONCURSO')
+     OR TG_TABLE_NAME = 'inscripcion_concurso' THEN
+    IF EXISTS (
+      SELECT 1
+      FROM sigma_core.trabajo_merito tm
+      JOIN sigma_core.deposito_trabajo_merito dtm ON dtm.id_trabajo_merito = tm.id_trabajo_merito
+      WHERE tm.id_tramite = NEW.id_tramite
+        AND dtm.ejemplares_impresos < 3
+    ) THEN
+      RAISE EXCEPTION 'RCO Art. 16 / ICO Norma 16: no se puede clasificar el trámite como oposición con depósitos previos de menos de 3 ejemplares impresos';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+ALTER FUNCTION sigma_core.fn_validate_tramite_reclasificacion_depositos() OWNER TO sigma_migrator;
+
+DROP TRIGGER IF EXISTS trg_validate_tramite_reclasificacion_depositos ON sigma_core.tramite;
+CREATE TRIGGER trg_validate_tramite_reclasificacion_depositos
+  AFTER UPDATE OF tipo_tramite ON sigma_core.tramite
+  FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_tramite_reclasificacion_depositos();
+
+DROP TRIGGER IF EXISTS trg_validate_inscripcion_depositos ON sigma_core.inscripcion_concurso;
+CREATE TRIGGER trg_validate_inscripcion_depositos
+  AFTER INSERT OR UPDATE OF id_tramite ON sigma_core.inscripcion_concurso
+  FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validate_tramite_reclasificacion_depositos();
+
+-- 1.12 Estado intermedio recurrible para impugnación de veredicto en oposición (RCO Art. 22)
+ALTER TYPE public.estado_inscripcion_concurso ADD VALUE IF NOT EXISTS 'RECHAZADO_IMPUGNABLE';
 
 -- =====================================================================
 -- 2. Restricciones e índices nativos PostgreSQL 15 (DATA-B01)

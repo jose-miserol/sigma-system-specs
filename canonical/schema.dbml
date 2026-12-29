@@ -472,6 +472,7 @@ Enum estado_inscripcion_concurso {
   DEVUELTA_PARA_MEJORAS [note: 'Jurado sugiere mejoras previas al veredicto; defensa reprogramada 1 mes después (RPA Art. 41)']
   DEFENSA_CONVOCADA [note: 'ICO Norma 18']
   TRABAJO_APROBADO [note: 'RCO Arts. 22-23; ICO Normas 22-23']
+  RECHAZADO_IMPUGNABLE [note: 'Veredicto de rechazo emitido con ventana abierta de 3 días hábiles para impugnación de forma (RCO Art. 22; ICO Norma 22 Nota)']
   TRABAJO_RECHAZADO [note: 'Configura falta disciplinaria (RPA Art. 43; RCO Art. 24; ICO Norma 24)']
   EN_IMPUGNACION_VEREDICTO [note: 'Reclamo por vicios de procedimiento/forma en <= 3 días hábiles (RCO Art. 22; ICO Norma 22 Nota)']
   TRABAJO_DEPOSITADO [note: 'Consignados 3 ejemplares impresos + 1 digital en Departamento tras aprobación (RCO Art. 16; ICO Norma 16)']

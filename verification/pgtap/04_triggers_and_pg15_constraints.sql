@@ -1,8 +1,8 @@
 -- Suite pgTAP: verificación de disparadores Sprint 0, restricciones PG15 (NULLS NOT DISTINCT, parciales, EXCLUDE gist) y semillas regla_plazo de 0014.
 BEGIN;
-SELECT plan(30);
+SELECT plan(36);
 
--- 1. Existencia de las 10 funciones disparadoras Sprint 0 creadas en 0014
+-- 1. Existencia de las 12 funciones disparadoras Sprint 0 creadas en 0014
 SELECT has_function('sigma_core', 'fn_validate_composicion_jurado', 'fn_validate_composicion_jurado existe');
 SELECT has_function('sigma_core', 'fn_validate_impedimento_miembro_jurado', 'fn_validate_impedimento_miembro_jurado existe');
 SELECT has_function('sigma_core', 'fn_validate_veredicto_oposicion_citas', 'fn_validate_veredicto_oposicion_citas existe');
@@ -10,9 +10,11 @@ SELECT has_function('sigma_core', 'fn_validate_veredicto_mayoria_votos', 'fn_val
 SELECT has_function('sigma_core', 'fn_validate_transicion_solicitud_ascenso', 'fn_validate_transicion_solicitud_ascenso existe');
 SELECT has_function('sigma_core', 'fn_prevent_reuso_trabajo_merito', 'fn_prevent_reuso_trabajo_merito existe');
 SELECT has_function('sigma_core', 'fn_validate_computo_antiguedad_situacion', 'fn_validate_computo_antiguedad_situacion existe');
+SELECT has_function('sigma_core', 'fn_validate_permiso_licencia_antiguedad', 'fn_validate_permiso_licencia_antiguedad existe');
 SELECT has_function('sigma_core', 'fn_enforce_excedencia_pasiva_limit', 'fn_enforce_excedencia_pasiva_limit existe');
 SELECT has_function('sigma_core', 'fn_enforce_coleccion_normativa_inmutable', 'fn_enforce_coleccion_normativa_inmutable existe');
 SELECT has_function('sigma_core', 'fn_validate_deposito_ejemplares', 'fn_validate_deposito_ejemplares existe');
+SELECT has_function('sigma_core', 'fn_validate_tramite_reclasificacion_depositos', 'fn_validate_tramite_reclasificacion_depositos existe');
 
 -- 2. Prueba negativa UNIQUE NULLS NOT DISTINCT en dia_no_habil (feriado nacional con id_sede IS NULL)
 INSERT INTO sigma_core.dia_no_habil (fecha, id_sede, tipo, descripcion)
@@ -152,6 +154,66 @@ SELECT throws_ok(
   'trg_enforce_excedencia_pasiva_situacion_upd impide bypass vía UPDATE de fecha_fin_real > 12 años'
 );
 
+-- 4b. Tope individual de 6 años para ALTO_CARGO_ADMINISTRACION_PUBLICA (RPA Art. 165 b) y prohibición de cómputo en ACTIVIDAD_NO_ACADEMICA (RPA Art. 53)
+INSERT INTO sigma_core.personal_academico (id_persona, codigo_ficha, clasificacion_vigente, fecha_ingreso_uneg)
+VALUES ('11111111-1111-4111-8111-111111111112', 'F-0002', 'ORDINARIO', '2012-01-01');
+
+INSERT INTO sigma_core.situacion_administrativa (
+  id_situacion_administrativa, id_persona, tipo, estado, fecha_inicio, fecha_fin_real,
+  aprobada_consejo_universitario, computa_antiguedad_escalafon
+) VALUES (
+  '44444444-4444-4444-8444-444444444446', '11111111-1111-4111-8111-111111111112',
+  'EXCEDENCIA', 'CULMINADO', '2017-01-01', '2024-01-01', true, false
+);
+
+SELECT throws_ok(
+  $$INSERT INTO sigma_core.excedencia (id_situacion_administrativa, tipo_situacion, tipo, causal, cargo_o_actividad)
+    VALUES ('44444444-4444-4444-8444-444444444446', 'EXCEDENCIA', 'PASIVA', 'ALTO_CARGO_ADMINISTRACION_PUBLICA', 'Ministro')$$,
+  'P0001',
+  NULL,
+  'fn_enforce_excedencia_pasiva_limit rechaza alto cargo > 6 años en una sola designación (RPA Art. 165 b)'
+);
+
+INSERT INTO sigma_core.situacion_administrativa (
+  id_situacion_administrativa, id_persona, tipo, estado, fecha_inicio, fecha_fin_real,
+  aprobada_consejo_universitario, computa_antiguedad_escalafon
+) VALUES (
+  '44444444-4444-4444-8444-444444444447', '11111111-1111-4111-8111-111111111112',
+  'PERMISO_LICENCIA', 'APROBADO', '2025-01-01', '2025-06-01', true, true
+);
+
+SELECT throws_ok(
+  $$INSERT INTO sigma_core.permiso_licencia (
+      id_situacion_administrativa, tipo_situacion, finalidad, remunerado, instancia_otorgante
+    ) VALUES (
+      '44444444-4444-4444-8444-444444444447', 'PERMISO_LICENCIA', 'ACTIVIDAD_NO_ACADEMICA', false, 'CONSEJO_UNIVERSITARIO'
+    )$$,
+  'P0001',
+  NULL,
+  'fn_validate_permiso_licencia_antiguedad rechaza ACTIVIDAD_NO_ACADEMICA con computa_antiguedad_escalafon=true'
+);
+
+INSERT INTO sigma_core.situacion_administrativa (
+  id_situacion_administrativa, id_persona, tipo, estado, fecha_inicio, fecha_fin_real,
+  aprobada_consejo_universitario, computa_antiguedad_escalafon
+) VALUES (
+  '44444444-4444-4444-8444-444444444448', '11111111-1111-4111-8111-111111111112',
+  'PERMISO_LICENCIA', 'APROBADO', '2026-01-01', '2026-06-01', true, false
+);
+INSERT INTO sigma_core.permiso_licencia (
+  id_situacion_administrativa, tipo_situacion, finalidad, remunerado, instancia_otorgante
+) VALUES (
+  '44444444-4444-4444-8444-444444444448', 'PERMISO_LICENCIA', 'ACTIVIDAD_NO_ACADEMICA', false, 'CONSEJO_UNIVERSITARIO'
+);
+
+SELECT throws_ok(
+  $$UPDATE sigma_core.situacion_administrativa SET computa_antiguedad_escalafon = true
+    WHERE id_situacion_administrativa = '44444444-4444-4444-8444-444444444448'$$,
+  'P0001',
+  NULL,
+  'fn_validate_computo_antiguedad_situacion rechaza activar cómputo sobre permiso ACTIVIDAD_NO_ACADEMICA'
+);
+
 -- 5. Prueba negativa de índice único parcial en persona_correo (solo un correo principal por persona)
 INSERT INTO sigma_core.persona_correo (id_persona, tipo, direccion_correo, es_principal)
 VALUES ('11111111-1111-4111-8111-111111111111', 'INSTITUCIONAL', 'ana1@uneg.edu.ve', true);
@@ -190,6 +252,33 @@ SELECT throws_ok(
   'P0001',
   NULL,
   'fn_validate_deposito_ejemplares rechaza < 3 ejemplares en oposición incluso antes de designar jurado'
+);
+
+INSERT INTO sigma_core.tramite (id_tramite, id_persona_solicitante, codigo_expediente, tipo_tramite)
+VALUES ('55555555-5555-4555-8555-555555555554', '11111111-1111-4111-8111-111111111111', 'EXP-ASC-2026-002', 'SOLICITUD_ASCENSO');
+
+INSERT INTO sigma_core.trabajo_merito (
+  id_trabajo_merito, id_tramite, titulo, resumen, modalidad,
+  fecha_consignacion, uri_documento, hash_sha256
+) VALUES (
+  '55555555-5555-4555-8555-555555555555', '55555555-5555-4555-8555-555555555554',
+  'Trabajo Ascenso Reclasificable', 'Resumen', 'TRABAJO_ORIGINAL',
+  '2026-06-01', 'https://uneg.edu.ve/trabajos/asc-002.pdf', repeat('e', 64)
+);
+
+INSERT INTO sigma_core.deposito_trabajo_merito (
+  id_trabajo_merito, id_instancia_receptora, ejemplares_impresos, copia_digital, fecha_deposito
+) VALUES (
+  '55555555-5555-4555-8555-555555555555', '55555555-5555-4555-8555-555555555551',
+  2, true, '2026-06-02'
+);
+
+SELECT throws_ok(
+  $$UPDATE sigma_core.tramite SET tipo_tramite = 'INSCRIPCION_CONCURSO'
+    WHERE id_tramite = '55555555-5555-4555-8555-555555555554'$$,
+  'P0001',
+  NULL,
+  'fn_validate_tramite_reclasificacion_depositos rechaza reclasificar a oposición con < 3 ejemplares previos'
 );
 
 -- 7. Verificación de las 9 semillas nuevas de regla_plazo (RPA Arts. 58, 61, 62, 63, 66, 67 y 192 PU)
