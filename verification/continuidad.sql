@@ -75,7 +75,7 @@ BEGIN
     RETURNING id_instancia INTO org;
   INSERT INTO acto_administrativo(id_instancia,tipo_acto,numero,fecha_emision,asunto)
     VALUES(org,'ACTA','TEST',current_date,'Prueba') RETURNING id_acto_administrativo INTO act;
-  FOR i IN 0..4 LOOP
+  FOR i IN 0..5 LOOP
     INSERT INTO persona(tipo_documento,numero_documento,primer_nombre,primer_apellido,sexo)
       VALUES('V','J'||i,'PRUEBA','SINTETICA','FEMENINO') RETURNING id_persona INTO f;
     IF i=0 THEN
@@ -89,8 +89,16 @@ BEGIN
         VALUES(w,act,'ASCENSO_RPA') RETURNING id_jurado INTO j;
     ELSE
       INSERT INTO miembro_jurado(id_jurado,id_persona,id_categoria_escalafon,tipo,origen_designacion,es_presidente)
-        VALUES(j,f,b,(CASE WHEN i=4 THEN 'SUPLENTE' ELSE 'PRINCIPAL' END)::tipo_miembro_jurado,
-          (CASE WHEN i<3 THEN 'CA_DESDE_PROPUESTA_CAD' ELSE 'CA_DESDE_TERNA_ASPIRANTE' END)::origen_designacion_miembro_jurado,i=1);
+        VALUES(j,f,b,(CASE WHEN i>=4 THEN 'SUPLENTE' ELSE 'PRINCIPAL' END)::tipo_miembro_jurado,
+          (CASE WHEN i<3 OR i=5 THEN 'CA_DESDE_PROPUESTA_CAD' ELSE 'CA_DESDE_TERNA_ASPIRANTE' END)::origen_designacion_miembro_jurado,i=1);
+    END IF;
+    IF i=4 THEN
+      BEGIN
+        INSERT INTO solicitud_ascenso VALUES(t,r,pa,'JURADO_DESIGNADO');
+        RAISE EXCEPTION 'Aceptó jurado sin suplencia directa';
+      EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM NOT LIKE 'Composición o categoría%' THEN RAISE; END IF;
+      END;
     END IF;
   END LOOP;
   INSERT INTO solicitud_ascenso VALUES(t,r,pa,'JURADO_DESIGNADO');
@@ -177,7 +185,7 @@ ROLLBACK;
 -- Prueba de ubicación y categoría en ambos caminos de la comisión.
 BEGIN;
 SET LOCAL search_path = pg_temp,sigma_core,public;
-CREATE TEMP TABLE inscripcion_concurso(id_categoria_ubicacion uuid, estado text);
+CREATE TEMP TABLE inscripcion_concurso(id_categoria_ubicacion uuid, estado text, id_academico_especial uuid);
 CREATE TRIGGER probar_ubicacion BEFORE INSERT OR UPDATE ON inscripcion_concurso
   FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validar_designacion();
 DO $$

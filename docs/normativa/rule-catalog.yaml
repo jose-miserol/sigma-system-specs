@@ -480,7 +480,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: La dedicación a Tiempo Completo exige treinta y cuatro (34) horas semanales en actividades académico-administrativas y será otorgada por el Consejo Universitario, previa aprobación del Consejo Departamental correspondiente y el Consejo Académico.
+      summary: "Tiempo completo exige treinta y cuatro horas semanales. La labor remunerada externa requiere declaración y permiso aprobado. El segundo parágrafo tipifica la inexactitud o inicio previo. El tercero limita la carga académica combinada a cuarenta horas."
   - rule_id: REG-RPA-ART-013
     unit_sequence: 14
     unit_label: Artículo 13
@@ -905,7 +905,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: El Consejo Departamental correspondiente le designará al personal académico contratado, un Profesor-Tutor seleccionado entre los miembros del personal académico ordinario, perteneciente al área de conocimiento respectiva, quien realizará tanto el seguimiento y control de su formación, como el de su desempeño laboral.
+      summary: "El Consejo Departamental designa un tutor del personal ordinario del área. Ambos elaboran el Plan Individual de Formación Académica. El tutor realiza seguimiento y control de la formación y del desempeño laboral."
   - rule_id: REG-RPA-ART-027
     unit_sequence: 28
     unit_label: Artículo 27
@@ -997,7 +997,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "El ingreso del Personal Académico Ordinario se hará mediante: a) Concurso de Oposición para los profesores contratados a Dedicación Exclusiva o Tiempo Completo con más de dos (2) años de permanencia ininterrumpidos en la UNEG."
+      summary: "El ingreso ordinario comprende la oposición, el traslado y el ingreso a requerimiento de la institución bajo las condiciones de los literales a, b y c. El literal a distingue permanencia y títulos por dedicación."
   - rule_id: REG-RPA-ART-030
     unit_sequence: 31
     unit_label: Artículo 30
@@ -1118,7 +1118,7 @@ rules:
         - EXT-NORMAS-CNU
       institutional_decision_id:
       is_operational_extension: false
-      summary: "El profesor que participe en un Concurso de Oposición y sea declarado ganador, podrá ser incorporado en el escalafón universitario en una de las siguientes categorías: a) Como Instructor, si tiene una antigüedad académica en la UNEG no menor a dos (2) años en la categoría I."
+      summary: "La ubicación del ganador distingue Instructor, Asistente y Agregado por categoría anterior, antigüedad, estudios y dedicación. El parágrafo pide tiempo equivalente para medio tiempo y tiempo convencional."
   - rule_id: REG-RPA-ART-034
     unit_sequence: 35
     unit_label: Artículo 34
@@ -1238,7 +1238,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "Para la apertura de los Concursos de Oposición se deben cumplir los siguientes requisitos: a) Que exista la necesidad de crear o suplir un cargo cuya naturaleza sea de carácter permanente en atención a las políticas de desarrollo institucional definidas por el Consejo Universitario y el Consejo Académico. b) Que."
+      summary: "La apertura exige necesidad de crear o suplir un cargo permanente conforme a las políticas institucionales, disponibilidad presupuestaria y financiera con informe vinculante del Departamento y solicitud escrita del interesado."
   - rule_id: REG-RPA-ART-038
     unit_sequence: 39
     unit_label: Artículo 38
@@ -1388,7 +1388,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Una vez aprobado el Concurso de Oposición, el Consejo Universitario procederá a la sanción del mismo.
+      summary: "El Consejo Universitario sanciona el concurso aprobado. La fecha de ingreso al escalafón corresponde al cumplimiento de todos los requisitos según el parágrafo único."
   - rule_id: REG-RPA-ART-043
     unit_sequence: 44
     unit_label: Artículo 43
@@ -1600,7 +1600,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Aquellos profesores que ingresen al escalafón con la categoría de Instructor, podrán ascender a la categoría de Profesor Asistente después de un mínimo de dos (2) años en el ejercicio de sus funciones con una dedicación a tiempo completo o dedicación exclusiva o su tiempo equivalente cuando se trate de medio tiempo o.
+      summary: "Para ascender de Instructor a Asistente se requieren al menos dos años de ejercicio a tiempo completo o dedicación exclusiva, o el tiempo equivalente a medio tiempo o tiempo convencional, y presentar un trabajo de mérito."
   - rule_id: REG-RPA-ART-050
     unit_sequence: 51
     unit_label: Artículo 50
@@ -1870,7 +1870,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: El jurado estará constituido por tres (03) miembros principales y los suplentes quienes serán designados por el Consejo Académico a proposición del Consejo Departamental correspondiente en un plazo no mayor de treinta (30) días hábiles.
+      summary: "El Consejo Académico designa en un máximo de treinta días hábiles desde la consignación departamental. Elige dos principales y suplencia directamente, y un principal y un suplente de la terna. El Consejo Departamental presenta la síntesis curricular de todos los candidatos."
   - rule_id: REG-RPA-ART-059
     unit_sequence: 60
     unit_label: Artículo 59
@@ -1960,7 +1960,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: El Presidente del jurado será designado por el Consejo Académico, quien será responsable de convocar a los demás miembros para la entrega del trabajo de ascenso y para fijar el cronograma de trabajo.
+      summary: "El Consejo Académico designa al presidente del jurado de ascenso. Conservar entrega, cronograma, anuncio una semana antes y defensa dentro de los dos meses siguientes a la entrega al jurado."
   - rule_id: REG-RPA-ART-062
     unit_sequence: 63
     unit_label: Artículo 62
@@ -2050,7 +2050,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "El Vicerrectorado Académico garantizará el cumplimiento de los plazos señalados en los artículos 61,62 y 63. SECCIÓN CUARTA: DE LA DEFENSA Y VEREDICTO DEL TRABAJO DE ASCENSO."
+      summary: "El Vicerrectorado Académico garantiza el cumplimiento de los plazos de los artículos 61, 62 y 63."
   - rule_id: REG-RPA-ART-065
     unit_sequence: 66
     unit_label: Artículo 65
@@ -2260,7 +2260,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Previo cumplimiento a lo establecido en el artículo 70, el Vicerrector Académico, en un lapso no mayor a 30 días hábiles, elevará el acta veredicto ante el Consejo Universitario.
+      summary: "Verificado el depósito del artículo 70, el Vicerrector Académico dispone de hasta treinta días hábiles para elevar el acta al Consejo Universitario. La categoría y la remuneración surten efecto desde el acta de aprobación del jurado."
   - rule_id: REG-RPA-ART-072
     unit_sequence: 73
     unit_label: Artículo 72
@@ -2350,7 +2350,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Se entiende por Asesores Académicos, aquellos profesores que por su conocimiento y experiencia en un área específica del saber científico y/o humanístico, sea contratado por la Institución previa autorización del Consejo Académico y el Consejo Universitario.
+      summary: "El asesor académico se contrata para objetivos concretos por tiempo determinado previa autorización de los consejos Académico y Universitario. Se prescinde del concurso de credenciales."
   - rule_id: REG-RPA-ART-075
     unit_sequence: 76
     unit_label: Artículo 75
@@ -2591,7 +2591,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: La evaluación del desempeño académico del personal de la Universidad constituye un aspecto fundamental en el proceso de formación del profesor y en el caso de la UNEG en la promoción de una cultura evaluativa organizacional que tienda al mejoramiento continuo de la Institución como un todo.
+      summary: "La evaluación se hace conforme al plan aprobado por el Consejo Asesor Departamental. Jefatura y tutor son responsables del informe, que firman junto con el evaluado. El evaluado puede pronunciarse sobre la calificación."
   - rule_id: REG-RPA-ART-083
     unit_sequence: 84
     unit_label: Artículo 83
@@ -3168,7 +3168,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "Para el otorgamiento de becas a los miembros del personal académico deberán cumplirse concurrentemente los requisitos siguientes: a) Ser miembro ordinario del personal académico con categoría mínima de Profesor Agregado. b) Estar al día con el ascenso que le corresponda. c) Prestar servicios en un centro de."
+      summary: "La beca exige simultáneamente la condición de ordinario, al menos Agregado, ascensos al día y servicio en un centro de investigación de la UNEG o adscripción a una línea aprobada. El parágrafo regula cuándo debe devolverse la beca sueldo próxima a la jubilación."
   - rule_id: REG-RPA-ART-102
     unit_sequence: 103
     unit_label: Artículo 102
@@ -3770,7 +3770,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: El Jefe del Departamento estudiará el informe y documentos producidos por los miembros del personal académico y los constatará con el plan aprobado antes de ordenar el reinicio de los trámites administrativos para la reincorporación y remitirá el informe con los documentos que lo soportan al Consejo Académico para su.
+      summary: "La jefatura departamental contrasta el informe y sus soportes con el plan antes de ordenar el reinicio de los trámites de reincorporación. Eleva la documentación al Consejo Académico, que la remite al Consejo Universitario."
   - rule_id: REG-RPA-ART-122
     unit_sequence: 123
     unit_label: Artículo 122
@@ -4010,7 +4010,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: La UNEG apoyará la asistencia a eventos nacionales e internacionales de divulgación científica a los miembros ordinarios del personal académico y de profesores contratados a tiempo completo o dedicación exclusiva con un mínimo de dos (2) años ininterrumpidos de servicios a la Institución y que estén al día con su plan.
+      summary: "El apoyo para eventos de divulgación científica rige bajo las condiciones de categoría, dedicación, mínimo de dos años ininterrumpidos de servicio y plan de formación al día previstas en el artículo."
   - rule_id: REG-RPA-ART-130
     unit_sequence: 131
     unit_label: Artículo 130
@@ -5001,7 +5001,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "La situación de excedencia activa se configura con la dedicación del personal académico ordinario a actividades dentro o fuera de la Universidad de la siguiente naturaleza: a) Investigaciones científicas de excepcional importancia. b) Desempeño de funciones docentes en condiciones especiales. c) Misiones oficiales de."
+      summary: "La excedencia activa del personal ordinario comprende investigación científica de excepcional importancia, funciones docentes en condiciones especiales y misiones oficiales relacionadas con servicios de educación en Venezuela o el extranjero."
   - rule_id: REG-RPA-ART-163
     unit_sequence: 164
     unit_label: Artículo 163
@@ -5213,7 +5213,7 @@ rules:
         - EXT-CRBV
       institutional_decision_id:
       is_operational_extension: false
-      summary: "Se considerarán faltas muy graves: 1. Cuando individual o colectivamente participen en actividades o manifestaciones que lesionen los principios consagrados por las Naciones Unidas en la Declaración Universal de los Derechos Humanos y la Constitución de la República Bolivariana de Venezuela."
+      summary: "Doce numerales describen faltas muy graves. El numeral 11 habla de reprobación del concurso de oposición. Conservar las condiciones y excepciones de cada numeral y el contraste con el rechazo del trabajo de mérito."
   - rule_id: REG-RPA-ART-170
     unit_sequence: 171
     unit_label: Artículo 170
@@ -5243,7 +5243,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "Se consideran faltas graves: 1. La permanencia en una categoría, a excepción de los titulares, por más del doble del tiempo para cada categoría."
+      summary: "Diez numerales describen faltas graves. El numeral 7 trata el desvío de finalidad de los permisos. El 9 abarca rechazo del trabajo de ascenso o del de mérito para el ingreso."
   - rule_id: REG-RPA-ART-171
     unit_sequence: 172
     unit_label: Artículo 171
@@ -5273,7 +5273,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "Se consideran faltas leves: 1. La inasistencia injustificada a los actos universitarios que sea expresamente convocado."
+      summary: "Dos numerales describen faltas leves. Distinguir inasistencia injustificada tras convocatoria expresa y comportamiento contrario a la disciplina académica que no constituya falta de mayor gravedad."
   - rule_id: REG-RPA-ART-172
     unit_sequence: 173
     unit_label: Artículo 172
@@ -5697,7 +5697,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Vencido el lapso probatorio y no habiendo lugar a pruebas, el Instructor formulará dentro de los diez (10) días hábiles siguientes propuesta fundamentada de responsabilidad y remitirá el expediente a la Consultoría Jurídica para que emita su opinión mediante informe en un lapso de quince (15) días hábiles a partir de.
+      summary: "Al vencer el lapso probatorio y no haber lugar a pruebas, el Instructor dispone de diez días hábiles para proponer responsabilidad y remitir el expediente. Consultoría Jurídica informa en quince días hábiles desde la recepción y al vencer el lapso lo remite al Rector."
   - rule_id: REG-RPA-ART-186
     unit_sequence: 187
     unit_label: Artículo 186
@@ -6031,7 +6031,7 @@ rules:
         - EXT-REGL-APELACIONES-UNEG
       institutional_decision_id:
       is_operational_extension: false
-      summary: Las sanciones disciplinarias que se impongan serán archivada en el expediente que reposa en la Coordinación de Recursos Humanos y una copia de la misma deberá ser remitida al Consejo de Apelaciones y cuando se agotare la vía administrativa se procederá conforme a lo previsto en el Parágrafo Único del artículo 174 de.
+      summary: "Se archiva la sanción en el expediente de Recursos Humanos y se remite copia al Consejo de Apelaciones. Agotada la vía administrativa rige el parágrafo único del artículo 174."
   - rule_id: REG-RPA-ART-197
     unit_sequence: 198
     unit_label: Artículo 197
@@ -6168,7 +6168,7 @@ rules:
       transcriber: AN
       visual_reviewer:
       open_discrepancies: 0
-      text: "Artículo 201: Lo no previsto en este Reglamento será resuelto por el Consejo Universitario\nMaría Elena Latuff Leonarda Casanova\nRectora-Presidente Secretaria\nMEL/LC/AS/yo\nVAD08082022\nFinanzas – Dirección de Auditoría Interna - Dpto. Formulación Presupuestaria - Consejo Académico – Archivo General – SAC"
+      text: "Artículo 201: Lo no previsto en este Reglamento será resuelto por el Consejo Universitario"
     scope_classification: IN_SCOPE_S0
     validity_analysis:
       validity_status: IN_FORCE
@@ -6181,7 +6181,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Lo no previsto en este Reglamento será resuelto por el Consejo Universitario María Elena Latuff Leonarda Casanova Rectora-Presidente Secretaria MEL/LC/AS/yo VAD08082022 Finanzas – Dirección de Auditoría Interna - Dpto.
+      summary: El Consejo Universitario resuelve lo no previsto en el reglamento.
   - rule_id: REG-RCO-PRE-001
     unit_sequence: 1
     unit_label: Encabezado y Resuelve
@@ -6319,7 +6319,7 @@ rules:
       transcriber: AN
       visual_reviewer: LT
       open_discrepancies: 0
-      text: "Artículo 4: Podrá optar al Concurso de Oposición los profesores contratados a Dedicación\nExclusiva y Tiempo Completo con más de dos (2) años de permanencia en la\nUniversidad y deben cumplir además los siguientes requisitos:\n1) Haber cursado durante los años de contratación al menos 20 unidades de\ncréditos en asignaturas de postgrado, incluyendo metodología de la\ninvestigación, y aprobarlas con un promedio igual o superior a ocho (8)\npuntos en la escala del 1 al 10, o su equivalente.\n2) Presentar, defender y aprobar un trabajo de mérito ante un jurado\ndesignado por el Vicerrectorado Académico.\n3) Haber sido evaluado su desempeño durante el tiempo como profesor\ncontratado en la UNEG.\n4) Aprobar los cursos establecidos en el Plan Individual de Formación\nAcadémica.\nParágrafo Primero: También podrán optar los profesores con dedicación a\nTiempo Convencional con más de seis (6) años de permanencia en la\nInstitución y con título de Maestría o grado equivalente, tal como lo estipula el\nartículo 26 del Reglamento del Personal Académico.\nParágrafo Segundo: Podrán participar igualmente los profesores con\ndedicación a Medio Tiempo con más de cuatro (4) años de permanencia en la\nartículo 26 del Reglamento del Personal Académico."
+      text: "Artículo 4: Podrá optar al Concurso de Oposición los profesores contratados a Dedicación\nExclusiva y Tiempo Completo con más de dos (2) años de permanencia en la\nUniversidad y deben cumplir además los siguientes requisitos:\n1) Haber cursado durante los años de contratación al menos 20 unidades de\ncréditos en asignaturas de postgrado, incluyendo metodología de la\ninvestigación, y aprobarlas con un promedio igual o superior a ocho (8)\npuntos en la escala del 1 al 10, o su equivalente.\n2) Presentar, defender y aprobar un trabajo de mérito ante un jurado\ndesignado por el Vicerrectorado Académico.\n3) Haber sido evaluado su desempeño durante el tiempo como profesor\ncontratado en la UNEG.\n4) Aprobar los cursos establecidos en el Plan Individual de Formación\nAcadémica.\nParágrafo Primero: También podrán optar los profesores con dedicación a\nTiempo Convencional con más de seis (6) años de permanencia en la\nInstitución y con título de Maestría o grado equivalente, tal como lo estipula el\nartículo 26 del Reglamento del Personal Académico.\nParágrafo Segundo: Podrán participar igualmente los profesores con\ndedicación a Medio Tiempo con más de cuatro (4) años de permanencia en la\nUNEG y con título de Maestría o grado equivalente, tal como lo señala el\nartículo 26 del Reglamento del Personal Académico."
     scope_classification: IN_SCOPE_S0
     validity_analysis:
       validity_status: IN_FORCE
@@ -6332,7 +6332,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: "Podrá optar al Concurso de Oposición los profesores contratados a Dedicación Exclusiva y Tiempo Completo con más de dos (2) años de permanencia en la Universidad y deben cumplir además los siguientes requisitos: 1) Haber cursado durante los años de contratación al menos 20 unidades de créditos en asignaturas de."
+      summary: "La oposición exige permanencia según dedicación, formación de postgrado, trabajo de mérito, evaluación de desempeño y cursos del plan individual. Los parágrafos primero y segundo exigen maestría o grado equivalente a tiempo convencional y medio tiempo, respectivamente."
   - rule_id: REG-RCO-ART-005
     unit_sequence: 6
     unit_label: Artículo 5
@@ -6965,7 +6965,7 @@ rules:
       external_law_refs: []
       institutional_decision_id:
       is_operational_extension: false
-      summary: Una vez aprobado el Trabajo de Mérito, el Presidente del Jurado envía el acta y los recaudos al Vicerrectorado Académico, para que lo eleve al Consejo Universitario para su sanción definitiva.
+      summary: "El presidente remite acta y recaudos al Vicerrectorado Académico para elevación al Consejo Universitario. El parágrafo cuenta el ingreso desde la aprobación de la defensa, condicionado al cumplimiento de los requisitos."
   - rule_id: REG-RCO-ART-026
     unit_sequence: 27
     unit_label: Artículo 26
@@ -6982,7 +6982,7 @@ rules:
       transcriber: AN
       visual_reviewer: LT
       open_discrepancies: 0
-      text: "Artículo 26: Lo no previsto en este Reglamento será resuelto por el Consejo Universitario.\nVAC21406\nAdministración - Dirección de Personal - Coord. de Finanzas - Dirección de Auditoría\nInterna - Dpto. Formulación Presupuestaria - Consejo Académico - Coordinaciones\nAcadémicas - Jefes de los Departamentos Académicos - Archivo General - SAC"
+      text: "Artículo 26: Lo no previsto en este Reglamento será resuelto por el Consejo Universitario."
     scope_classification: IN_SCOPE_S0
     validity_analysis:
       validity_status: IN_FORCE
@@ -8395,7 +8395,7 @@ rules:
       transcriber: AN
       visual_reviewer: LT
       open_discrepancies: 0
-      text: "Consejo Universitario | 18.- Procede al nombramiento correspondiente a través de Resolución.\nAdministración - Dirección de Personal - Coord. de Finanzas - Dirección de Auditoría\nInterna - Dpto. Formulación Presupuestaria - Consejo Académico - Comisión\nClasificadora - Jefes de Departamentos Académicos - Archivo General - SAC"
+      text: "Consejo Universitario | 18.- Procede al nombramiento correspondiente a través de Resolución."
     scope_classification: IN_SCOPE_S0
     validity_analysis:
       validity_status: IN_FORCE

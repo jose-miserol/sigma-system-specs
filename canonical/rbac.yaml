@@ -281,12 +281,6 @@ grants:
     normative_refs:
       - REG-RPA-ART-084
       - REG-RPA-ART-087
-  - permission: desempeno:opinar_remocion
-    role: ROLE_CAD
-    source_refs:
-      - 430
-    normative_refs:
-      - REG-RPA-ART-086
   - permission: hitl:responder_intervencion
     role: ROLE_CAD
     source_refs:
@@ -1773,6 +1767,39 @@ grants:
     role: ROLE_VICERRECTOR_ADMINISTRATIVO
     source_refs:
       - 874
+  - permission: desempeno:opinar_remocion_cad
+    role: ROLE_CAD
+    source_refs:
+      - 333
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-086
+  - permission: contrato:proponer_necesidad_impostergable
+    role: ROLE_VICERRECTOR_ACADEMICO
+    source_refs:
+      - 475
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-027
+  - permission: auxiliar:validar_actividades
+    role: ROLE_PROFESOR_ORDINARIO
+    source_refs:
+      - 118
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-077
+  - permission: catalogo:mantener_base
+    role: ROLE_ADMIN_SISTEMA
+    source_refs:
+      - 932
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+  - permission: persona:mantener_expediente
+    role: ROLE_DIRECCION_PERSONAL
+    source_refs:
+      - 762
+    normative_refs:
+      - OPERATIONAL_EXTENSION
 permissions:
   - id: academico:refrendar_resolucion
     normative_refs:
@@ -1922,11 +1949,14 @@ permissions:
   - id: ascenso:recibir_acta_elevar_cu
     normative_refs:
       - REG-RPA-ART-071
+      - REG-RPA-ART-018
     operational_extension: false
     phase: sprint0
     source_refs:
       - 492
     status: active
+    decision_refs:
+      - DEC-10
   - id: ascenso:recibir_deposito_upp
     normative_refs:
       - REG-RPA-ART-070
@@ -1999,11 +2029,14 @@ permissions:
     normative_refs:
       - REG-RPA-ART-046
       - REG-RPA-ART-071
+      - REG-RPA-ART-018
     operational_extension: false
     phase: sprint0
     source_refs:
       - 458
     status: active
+    decision_refs:
+      - DEC-10
   - id: ascenso:verificar_depositos
     normative_refs:
       - REG-RPA-ART-070
@@ -2111,8 +2144,6 @@ permissions:
     source_refs:
       - 168
     status: active
-    decision_refs:
-      - DEC-10
   - id: clasificadora:resolver_recurso
     normative_refs:
       - REG-RPA-ART-018
@@ -2121,8 +2152,6 @@ permissions:
     source_refs:
       - 459
     status: active
-    decision_refs:
-      - DEC-10
   - id: clasificadora:ubicar_postveredicto
     normative_refs:
       - REG-ICO-NOR-005
@@ -2134,11 +2163,20 @@ permissions:
       - REG-RPA-ART-029
       - REG-RPA-ART-031
       - REG-RPA-ART-032
+      - REG-RPA-ART-033
+      - REG-RPA-ART-081
+      - REG-RCO-ART-006
+      - REG-ICO-NOR-006
     operational_extension: false
     phase: sprint0
     source_refs:
       - 511
     status: active
+    decision_refs:
+      - DEC-02
+      - DEC-07
+      - DEC-22
+      - DEC-23
   - id: contrato:considerar_renovacion_alta
     normative_refs:
       - REG-RPA-ART-020
@@ -2260,6 +2298,8 @@ permissions:
     source_refs:
       - 290
     status: active
+    decision_refs:
+      - DEC-21
   - id: desempeno:evaluar_admin
     operational_extension: false
     phase: fase2
@@ -2385,11 +2425,20 @@ permissions:
       - REG-RPA-ART-175
       - REG-RPA-ART-177
       - REG-RPA-ART-179
+      - REG-RPA-ART-012
+      - REG-RPA-ART-169
+      - REG-RPA-ART-170
+      - REG-RPA-ART-171
     operational_extension: false
     phase: sprint0
     source_refs:
       - 597
     status: active
+    decision_refs:
+      - DEC-01
+      - DEC-03
+      - DEC-09
+      - DEC-19
   - id: disciplina:proponer_responsabilidad
     normative_refs:
       - REG-RPA-ART-185
@@ -2440,6 +2489,7 @@ permissions:
       - REG-RPA-ART-177
       - REG-RPA-ART-186
       - REG-RPA-ART-187
+      - REG-RPA-ART-069
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2448,6 +2498,7 @@ permissions:
     decision_refs:
       - DEC-01
       - DEC-03
+      - DEC-09
   - id: disciplina:sancionar_leve
     normative_refs:
       - REG-RPA-ART-080
@@ -2518,6 +2569,9 @@ permissions:
       - REG-RPA-ART-035
       - REG-RPA-ART-074
       - REG-RPA-ART-076
+      - REG-RPA-ART-027
+      - REG-RPA-ART-029
+      - REG-RPA-ART-031
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2617,6 +2671,7 @@ permissions:
     status: active
     decision_refs:
       - DEC-06
+      - DEC-15
       - DEC-18
   - id: jurado:designar_suplente
     normative_refs:
@@ -2630,6 +2685,7 @@ permissions:
     status: active
     decision_refs:
       - DEC-14
+      - DEC-18
   - id: jurado:emitir_veredicto
     normative_refs:
       - REG-ICO-NOR-022
@@ -2682,13 +2738,14 @@ permissions:
   - id: jurado:ratificar_o_reemplazar
     normative_refs:
       - REG-RPA-ART-068
+      - REG-RPA-ART-058
     operational_extension: false
     phase: sprint0
     source_refs:
       - 425
     status: active
     decision_refs:
-      - DEC-09
+      - DEC-15
   - id: jurado:salvar_voto
     normative_refs:
       - REG-ICO-NOR-023
@@ -2792,7 +2849,6 @@ permissions:
       - REG-RCO-ART-015
       - REG-RCO-ART-017
       - REG-RPA-ART-040
-      - REG-RPA-ART-055
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2829,7 +2885,6 @@ permissions:
       - REG-ICO-PAS-011
       - REG-RCO-ART-003
       - REG-RCO-ART-018
-      - REG-RPA-ART-065
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2839,7 +2894,6 @@ permissions:
     normative_refs:
       - REG-ICO-NOR-016
       - REG-RCO-ART-016
-      - REG-RPA-ART-070
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2863,6 +2917,8 @@ permissions:
     source_refs:
       - 489
     status: active
+    decision_refs:
+      - DEC-07
   - id: oposicion:fijar_defensa
     normative_refs:
       - REG-ICO-NOR-018
@@ -2932,6 +2988,8 @@ permissions:
     source_refs:
       - 488
     status: active
+    decision_refs:
+      - DEC-07
   - id: oposicion:proponer_apertura
     normative_refs:
       - REG-ICO-NOR-001
@@ -2962,7 +3020,6 @@ permissions:
       - REG-ICO-NOR-016
       - REG-ICO-NOR-023
       - REG-RCO-ART-016
-      - REG-RPA-ART-070
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2992,8 +3049,6 @@ permissions:
       - REG-ICO-NOR-020
       - REG-RCO-ART-020
       - REG-RPA-ART-041
-      - REG-RPA-ART-059
-      - REG-RPA-ART-060
     operational_extension: true
     phase: sprint0
     source_refs:
@@ -3004,7 +3059,6 @@ permissions:
       - REG-ICO-NOR-026
       - REG-ICO-PAS-014
       - REG-RCO-ART-025
-      - REG-RPA-ART-066
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -3026,11 +3080,17 @@ permissions:
       - REG-ICO-NOR-026
       - REG-ICO-PAS-018
       - REG-RPA-ART-042
+      - REG-RCO-ART-025
+      - REG-ICO-NOR-025
     operational_extension: false
     phase: sprint0
     source_refs:
       - 457
     status: active
+    decision_refs:
+      - DEC-07
+      - DEC-08
+      - DEC-17
   - id: oposicion:solicitar_apertura
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -3045,7 +3105,6 @@ permissions:
   - id: oposicion:sugerir_mejoras
     normative_refs:
       - REG-RPA-ART-041
-      - REG-RPA-ART-063
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -3057,11 +3116,19 @@ permissions:
       - REG-RCO-ART-004
       - REG-RCO-ART-009
       - REG-RPA-ART-041
+      - REG-RPA-ART-040
+      - REG-RCO-ART-013
+      - REG-RCO-ART-014
+      - REG-RCO-ART-015
+      - REG-RCO-ART-017
+      - REG-ICO-NOR-013
     operational_extension: false
     phase: sprint0
     source_refs:
       - 559
     status: active
+    decision_refs:
+      - DEC-12
   - id: pifa:aplicar_correctivos
     normative_refs:
       - REG-RPA-ART-026
@@ -3441,6 +3508,8 @@ permissions:
     source_refs:
       - 344
     status: active
+    decision_refs:
+      - DEC-13
   - id: veredicto:recibir_rechazo_voto
     normative_refs:
       - REG-ICO-NOR-023
@@ -3463,6 +3532,59 @@ permissions:
     source_refs:
       - 428
     status: active
+  - id: desempeno:opinar_remocion_cad
+    extension_story: HU-TR-07
+    adr_refs: [ADR-0002]
+    operational_extension: true
+    phase: sprint0
+    status: active
+    source_refs:
+      - 333
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-086
+  - id: contrato:proponer_necesidad_impostergable
+    extension_story: HU-TR-11
+    adr_refs: [ADR-0002]
+    operational_extension: true
+    phase: sprint0
+    status: active
+    source_refs:
+      - 475
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-027
+  - id: auxiliar:validar_actividades
+    extension_story: HU-TR-08
+    adr_refs: [ADR-0002]
+    operational_extension: true
+    phase: sprint0
+    status: active
+    source_refs:
+      - 118
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-077
+  - id: catalogo:mantener_base
+    extension_story: HU-TR-09
+    adr_refs: [ADR-0002]
+    operational_extension: true
+    phase: sprint0
+    status: active
+    source_refs:
+      - 932
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+  - id: persona:mantener_expediente
+    extension_story: HU-TR-09
+    adr_refs: [ADR-0002]
+    operational_extension: true
+    phase: sprint0
+    status: active
+    source_refs:
+      - 762
+    normative_refs:
+      - OPERATIONAL_EXTENSION
 roles:
   - id: ROLE_PROFESOR_ORDINARIO
     phase: sprint0
@@ -3505,6 +3627,13 @@ roles:
       - REG-RPA-ART-093
     decision_refs:
       - DEC-10
+    data_scope:
+      source_line: 120
+      any_of:
+        - propio
+        - impugnacion_nombramiento
+        - supervision_asignada_de_tc
+      restriction: Puede consultar su expediente personal, historial de categorías y evaluaciones, iniciar trámites propios de ascenso, traslado, reincorporación o cambio de dedicación, y consignar recursos administrativos sobre sus expedientes o contra nombramientos irregulares de ingreso.
   - id: ROLE_PROFESOR_CONTRATADO
     phase: sprint0
     source_refs:
@@ -3563,6 +3692,11 @@ roles:
       - DEC-10
       - DEC-11
       - DEC-16
+    data_scope:
+      source_line: 183
+      any_of:
+        - propio
+      restriction: Puede gestionar únicamente su propio expediente de contratación, seguimiento de formación, evaluación anual e inscripciones a Concursos de Oposición. Los subtipos `CONTRATADO`, `INVESTIGADOR_LIBRE`, `DOCENTE_LIBRE` y `ASESOR_ACADEMICO` se distinguen en `academico_especial.tipo_especial`.
   - id: ROLE_AUXILIAR_ACADEMICO
     phase: sprint0
     source_refs:
@@ -3618,6 +3752,11 @@ roles:
       - DEC-05
       - DEC-10
       - DEC-11
+    data_scope:
+      source_line: 226
+      any_of:
+        - propio
+      restriction: Limitado a su propio expediente, registro de actividades de colaboración, cofirma de su informe anual de desempeño (`Arts. 6 y 82 RPA`), avisos disciplinarios propios (`Arts. 80 y 93.7 RPA`) y participación completa como aspirante en Concursos de Oposición bajo el `Art. 81, Parágrafo Único del RPA` (sin privilegios de profesor contratado como `oposicion:solicitar_apertura` ni `oposicion:inscribirse`).
   - id: ROLE_PROFESOR_TUTOR
     phase: sprint0
     source_refs:
@@ -3640,6 +3779,15 @@ roles:
       - REG-RPA-ART-096
       - REG-RPA-ART-097
       - REG-RPA-ART-099
+    data_scope:
+      source_line: 276
+      any_of:
+        - tutoria_academica_activa
+      restriction: Exclusivo sobre el PIFA, evaluaciones anuales y trabajos de mérito de sus tutelados asignados en `tutoria_academica`.
+      all_of:
+        - tutoria_academica.id_persona_tutor = actor.id_persona
+        - tutoria_academica.id_persona_tutorado = expediente.id_persona
+        - tutoria_academica vigente
   - id: ROLE_HONORARIO
     phase: sprint0
     source_refs:
@@ -3652,6 +3800,11 @@ roles:
       - REG-RPA-ART-008
     adr_refs:
       - ADR-0002
+    data_scope:
+      source_line: 259
+      any_of:
+        - historial_propio_lectura
+      restriction: Lectura pasiva de su propio historial (`Art. 7` honorarios designados por méritos excepcionales sin obligaciones académicas impuestas en el artículo; `Art. 8` jubilados declarados por el CU).
   - id: ROLE_JUBILADO
     phase: sprint0
     source_refs:
@@ -3664,6 +3817,11 @@ roles:
       - REG-RPA-ART-008
     adr_refs:
       - ADR-0002
+    data_scope:
+      source_line: 259
+      any_of:
+        - historial_propio_lectura
+      restriction: Lectura pasiva de su propio historial (`Art. 7` honorarios designados por méritos excepcionales sin obligaciones académicas impuestas en el artículo; `Art. 8` jubilados declarados por el CU).
   - id: ROLE_JEFE_AREA
     phase: sprint0
     source_refs:
@@ -3678,6 +3836,11 @@ roles:
       - REG-RPA-ART-178
     adr_refs:
       - ADR-0004
+    data_scope:
+      source_line: 361
+      any_of:
+        - area_conocimiento
+      restriction: Limitado a solicitudes de ascenso, inscripciones a concurso e incidencias de su área de conocimiento.
   - id: ROLE_JEFE_DEPARTAMENTO
     phase: sprint0
     source_refs:
@@ -3716,6 +3879,11 @@ roles:
       - DEC-05
       - DEC-09
       - DEC-16
+    data_scope:
+      source_line: 310
+      any_of:
+        - departamento
+      restriction: Limitado al personal académico, concursos y solicitudes de ascenso adscritos a su departamento.
   - id: ROLE_CAD
     phase: sprint0
     source_refs:
@@ -3758,6 +3926,11 @@ roles:
       - REG-RPA-ART-099
     adr_refs:
       - ADR-0004
+    data_scope:
+      source_line: 335
+      any_of:
+        - departamento
+      restriction: Exclusivo sobre trámites, docentes, tutores y evaluaciones anuales de su departamento.
   - id: ROLE_COORD_PROYECTO_CARRERA
     phase: sprint0
     source_refs:
@@ -3766,6 +3939,11 @@ roles:
     type: human
     normative_refs:
       - REG-RPA-ART-178
+    data_scope:
+      source_line: 380
+      any_of:
+        - proyecto_carrera
+      restriction: Exclusivo sobre incidencias disciplinarias leves ocurridas en su proyecto de carrera.
   - id: ROLE_UNIDAD_PUBLICACIONES
     phase: sprint0
     source_refs:
@@ -3774,6 +3952,11 @@ roles:
     type: human
     normative_refs:
       - REG-RPA-ART-070
+    data_scope:
+      source_line: 396
+      any_of:
+        - deposito_ascenso_aprobado
+      restriction: Limitado al registro y validación documental de depósitos de trabajos de ascenso aprobados.
   - id: ROLE_CONSEJO_ACADEMICO
     phase: sprint0
     source_refs:
@@ -3827,6 +4010,11 @@ roles:
       - DEC-14
       - DEC-16
       - DEC-18
+    data_scope:
+      source_line: 414
+      any_of:
+        - expediente_elevado
+      restriction: Institucional sobre todos los expedientes académicos elevados por los departamentos.
   - id: ROLE_CONSEJO_UNIVERSITARIO
     phase: sprint0
     source_refs:
@@ -3866,6 +4054,11 @@ roles:
       - DEC-16
     adr_refs:
       - ADR-0004
+    data_scope:
+      source_line: 444
+      any_of:
+        - expediente_sometido_al_consejo
+      restriction: Acceso institucional de lectura y sanción definitiva sobre todos los expedientes académicos, disciplinarios elevados y administrativos sometidos a su consideración, sin edición directa de recaudos ni actas de jurado.
   - id: ROLE_VICERRECTOR_ACADEMICO
     phase: sprint0
     source_refs:
@@ -3890,6 +4083,17 @@ roles:
       - REG-RPA-ART-071
     adr_refs:
       - ADR-0004
+    data_scope:
+      source_line: 477
+      any_of:
+        - clasificadora
+        - ascenso_plazos
+        - ascenso_elevable
+        - oposicion_elevada
+        - adscripcion_despacho
+        - propuesta_art_27
+        - reasignacion_presidencia_art_62
+      restriction: Institucional sobre Comisión Clasificadora, control de plazos de ascenso, expedientes de oposición elevados, solicitudes de ascenso listas para elevar al CU y Puntos de Cuenta adscritos a su despacho. No publica convocatorias de Concurso de Oposición (facultad atribuida al Departamento Académico en el `Paso 6 del ICO`; `Art. 21 del RPA` le asigna únicamente el Concurso de Credenciales, proceso excluido).
   - id: ROLE_COMISION_CLASIFICADORA
     phase: sprint0
     source_refs:
@@ -3917,6 +4121,13 @@ roles:
       - REG-RPA-ART-073
     adr_refs:
       - ADR-0004
+    data_scope:
+      source_line: 503
+      any_of:
+        - clasificacion_ingreso
+        - traslado
+        - reincorporacion
+      restriction: Institucional para análisis de credenciales, aplicación de baremo de ubicación inicial en ingresos por oposición, clasificación de investigadores/docentes libres y dictamen técnico de traslados o reincorporaciones. Se excluyen los Concursos de Credenciales (`Art. 18 literal a)`).
   - id: ROLE_JURADO
     phase: sprint0
     source_refs:
@@ -3948,6 +4159,14 @@ roles:
       - REG-RPA-ART-063
       - REG-RPA-ART-065
       - REG-RPA-ART-066
+    data_scope:
+      source_line: 523
+      any_of:
+        - jurado_designado_mismo_regimen
+      restriction: Acceso estricto únicamente a los expedientes de `trabajo_merito` donde consten como miembros designados. Un jurado asignado a `ASCENSO_RPA` no accede a `OPOSICION_RCO` ni viceversa.
+      all_of:
+        - miembro_jurado.id_persona = actor.id_persona
+        - jurado.regimen = expediente.regimen
   - id: ROLE_PRESIDENTE_JURADO
     phase: sprint0
     source_refs:
@@ -3984,6 +4203,15 @@ roles:
       - REG-RPA-ART-063
       - REG-RPA-ART-065
       - REG-RPA-ART-066
+    data_scope:
+      source_line: 523
+      any_of:
+        - jurado_designado_mismo_regimen
+      restriction: Acceso estricto únicamente a los expedientes de `trabajo_merito` donde consten como miembros designados. Un jurado asignado a `ASCENSO_RPA` no accede a `OPOSICION_RCO` ni viceversa.
+      all_of:
+        - miembro_jurado.id_persona = actor.id_persona
+        - jurado.regimen = expediente.regimen
+        - miembro_jurado.es_presidente = true
   - id: ROLE_RECTOR
     phase: sprint0
     source_refs:
@@ -4013,6 +4241,13 @@ roles:
       - DEC-17
     adr_refs:
       - ADR-0004
+    data_scope:
+      source_line: 576
+      any_of:
+        - disciplina_docente
+        - nombramiento
+        - adscripcion_rectorado
+      restriction: Institucional sobre expedientes disciplinarios docentes, nombramientos ejecutivos administrativos u obreros y Puntos de Cuenta adscritos al Rectorado.
   - id: ROLE_INSTRUCTOR_AVERIGUACION
     phase: sprint0
     source_refs:
@@ -4028,6 +4263,11 @@ roles:
       - REG-RPA-ART-185
       - REG-RPA-ART-192
       - REG-RPA-ART-193
+    data_scope:
+      source_line: 613
+      any_of:
+        - expediente_asignado
+      restriction: Exclusivo sobre los expedientes disciplinarios asignados para sustanciación externa.
   - id: ROLE_CONSULTORIA_JURIDICA
     phase: sprint0
     source_refs:
@@ -4037,6 +4277,11 @@ roles:
     normative_refs:
       - REG-RPA-ART-179
       - REG-RPA-ART-185
+    data_scope:
+      source_line: 632
+      any_of:
+        - consulta_juridica_solicitada
+      restriction: Lectura e informe técnico únicamente sobre los expedientes disciplinarios sometidos a su opinión.
   - id: ROLE_CONSEJO_APELACIONES
     phase: sprint0
     source_refs:
@@ -4047,24 +4292,47 @@ roles:
       - REG-RPA-ART-188
       - REG-RPA-ART-191
       - REG-RPA-ART-196
+    data_scope:
+      source_line: 649
+      any_of:
+        - expediente_apelado
+        - resolucion_archivo
+      restriction: Lectura de expedientes sancionatorios apelados y archivo de copias de resoluciones sancionatorias.
   - id: ROLE_PERSONAL_ADMINISTRATIVO
     phase: fase2
     source_refs:
       - 698
     status: blocked
     type: human
+    data_scope:
+      source_line: 700
+      any_of:
+        - propio
+        - catalogo_publico
+      restriction: Estricto a su expediente laboral (`empleado_administrativo`, `asignacion_cargo`), evaluaciones de desempeño, candidaturas y registros de elegibles propios, más lectura del catálogo público de cargos y rutas MDC. Por principio de mínimo privilegio, este rol **no** otorga acceso de analista de talento humano ni secretaría de consejos; tales funciones requieren asignación adicional auditable en `usuario_rol`.
   - id: ROLE_PERSONAL_OBRERO
     phase: fase2
     source_refs:
       - 721
     status: blocked
     type: human
+    data_scope:
+      source_line: 723
+      any_of:
+        - propio
+        - sede_propia
+      restriction: Limitado a su propio expediente, adscripción a sede, candidaturas y registro de elegibles.
   - id: ROLE_SUPERVISOR_UNIDAD
     phase: fase2
     source_refs:
       - 741
     status: blocked
     type: human
+    data_scope:
+      source_line: 743
+      any_of:
+        - unidad_organizativa
+      restriction: Exclusivo sobre plazas RAC, solicitudes de personal, ternas de selección y evaluaciones de desempeño de su unidad organizativa (`UNIDAD_SOLICITANTE`).
   - id: ROLE_DIRECCION_PERSONAL
     phase: sprint0
     source_refs:
@@ -4077,18 +4345,37 @@ roles:
       - REG-RPA-ART-192
       - REG-RPA-ART-193
       - REG-RPA-ART-196
+    data_scope:
+      source_line: 764
+      any_of:
+        - expediente_personal_institucional
+        - rac
+        - punto_cuenta
+        - resolucion_ingreso
+        - clasificador
+      restriction: Institucional sobre expedientes del personal académico y administrativo u obrero, RAC, Puntos de Cuenta, resoluciones de ingreso y clasificador MDC.
   - id: ROLE_JEFE_SELECCION_CLASIF
     phase: fase2
     source_refs:
       - 784
     status: blocked
     type: human
+    data_scope:
+      source_line: 786
+      any_of:
+        - seleccion_institucional
+      restriction: Institucional sobre solicitudes de personal, estrategias de reclutamiento, evaluaciones preselectivas, baremos, Puntos de Cuenta y borradores del MDC (`DPTO_SELECCION_DESARROLLO_CLASIFICACION`).
   - id: ROLE_ANALISTA_PERSONAL
     phase: fase2
     source_refs:
       - 806
     status: blocked
     type: human
+    data_scope:
+      source_line: 808
+      any_of:
+        - asignacion_departamento
+      restriction: Expedientes de solicitudes de personal, candidaturas, registros de elegibles, baremos y mantenimiento técnico de fichas MDC asignados dentro del departamento.
   - id: ROLE_FORMULACION_PRESUPUESTO
     phase: sprint0
     source_refs:
@@ -4103,30 +4390,58 @@ roles:
       - REG-RPA-ART-037
     adr_refs:
       - ADR-0004
+    data_scope:
+      source_line: 830
+      any_of:
+        - presupuesto_sin_datos_medicos_ni_psicotecnicos
+      restriction: Institucional sobre disponibilidad financiera de plazas RAC, Puntos de Cuenta, traspasos presupuestarios e imputaciones contables; sin acceso a pruebas psicotécnicas ni datos médicos.
   - id: ROLE_PLANIFICACION_EVALUACION
     phase: fase2
     source_refs:
       - 849
     status: blocked
     type: human
+    data_scope:
+      source_line: 851
+      any_of:
+        - traspaso_ingreso
+        - estructura_organizativa
+      restriction: Traspasos presupuestarios de ingreso y estructura organizativa o descriptores de cargos MDC.
   - id: ROLE_VICERRECTOR_ADMINISTRATIVO
     phase: fase2
     source_refs:
       - 866
     status: blocked
     type: human
+    data_scope:
+      source_line: 868
+      any_of:
+        - gestion_administrativa
+        - adscripcion_despacho
+      restriction: Institucional sobre tableros de gestión administrativa u obrera, aprobación de traspasos presupuestarios y autorización de Puntos de Cuenta de su adscripción.
   - id: ROLE_SECRETARIO
     phase: fase2
     source_refs:
       - 884
     status: blocked
     type: human
+    data_scope:
+      source_line: 886
+      any_of:
+        - adscripcion_secretaria
+        - refrendo_cu
+      restriction: Puntos de Cuenta adscritos a Secretaría y refrendo de resoluciones del Consejo Universitario.
   - id: ROLE_SECRETARIA_ACTAS
     phase: fase2
     source_refs:
       - 901
     status: blocked
     type: human
+    data_scope:
+      source_line: 903
+      any_of:
+        - tramite_documental_post_sancion
+      restriction: Institucional limitado a tramitación documental posterior a la sanción (imputación presupuestaria y emisión de resoluciones), sin evaluación de candidatos ni modificación de montos.
   - id: ROLE_ADMIN_SISTEMA
     phase: sprint0
     source_refs:
@@ -4138,6 +4453,14 @@ roles:
     adr_refs:
       - ADR-0002
       - ADR-0004
+    data_scope:
+      source_line: 934
+      any_of:
+        - configuracion_tecnica
+        - catalogos
+        - auditoria
+        - telemetria
+      restriction: Exclusivo sobre configuración técnica, catálogos paramétricos, telemetría de agentes y bitácoras de auditoría.
 schema_version: "1.0"
 source:
   path: docs/normativa/baseline/sigma-roles-y-permisos.md

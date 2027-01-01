@@ -33,7 +33,7 @@ def test_canonical_rbac_pasa_todas_las_comprobaciones():
 def test_conteos_de_la_linea_base(data):
     assert len(data["roles"]) == 33
     assert len(data["agents"]) == 9
-    assert len(data["permissions"]) == 188
+    assert sum("extension_story" not in p for p in data["permissions"]) == 188
     assert sum(p["status"] == "blocked" for p in data["permissions"]) == 53
     assert [a["id"] for a in data["agents"] if a["status"] == "deferred"] == [
         "CALCULADOR_DE_BAREMO"
@@ -212,6 +212,6 @@ def test_sprint0_roles_grants_anclados_y_cu_desempeno_art_83_84(data):
         for g in data["grants"]
     )
     assert any(
-        g["role"] == "ROLE_CAD" and g["permission"] == "desempeno:opinar_remocion"
+        g["role"] == "ROLE_CAD" and g["permission"] == "desempeno:opinar_remocion_cad"
         for g in data["grants"]
     )

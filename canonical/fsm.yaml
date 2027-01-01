@@ -1,6 +1,7 @@
 %YAML 1.2
 ---
 permission_semantics:
+  actor_type: Solo ORQUESTADOR autenticado puede ejecutar los vencimientos AGENT con lista vacía tras verificar el plazo. No configura el calendario, vota ni dicta sanciones. Los demás eventos exigen actor humano.
   required_permissions: Todos los permisos del ejecutor en su ámbito y régimen activos.
   prior_evidence: Cada grupo requiere evidencia previa del mismo expediente por un actor autorizado para una de sus alternativas.
   decision_refs: Las citas identifican decisiones relacionadas. Un bloqueo se aplica solo al supuesto en disputa.
@@ -59,10 +60,11 @@ machines:
           - set_fecha_consignacion=now
         db_preconditions:
           - tramite.version_estado >= 1
+          - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.consignado
         event: CONSIGNAR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -104,10 +106,11 @@ machines:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
           - hitl.confirmado = true
+          - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.elevado_ca
         event: EMITIR_ACUERDO_CAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: acuerdo_cad = 'APROBADO'
         machine: ASC
         normative_refs:
@@ -128,10 +131,11 @@ machines:
           - set_estado=BORRADOR
         db_preconditions:
           - hitl.confirmado = true
+          - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.devuelto_borrador
         event: EMITIR_ACUERDO_CAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: acuerdo_cad = 'DEVUELTO'
         machine: ASC
         normative_refs:
@@ -152,10 +156,11 @@ machines:
           - set_estado=NEGADA
         db_preconditions:
           - hitl.confirmado = true
+          - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.negado
         event: EMITIR_ACUERDO_CAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: acuerdo_cad = 'NEGADO'
         machine: ASC
         normative_refs:
@@ -176,6 +181,7 @@ machines:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
           - hitl.confirmado = true
+          - trabajo_merito.numero_intento = 1
         emitted_events:
           - ascenso.jurado_designado
         event: DESIGNAR_JURADO
@@ -193,13 +199,36 @@ machines:
         decision_refs:
           - DEC-15
       - atomic_effects:
+          - set_estado=JURADO_DESIGNADO
+        db_preconditions:
+          - hitl.confirmado = true
+          - trabajo_merito.numero_intento > 1
+          - jurado_anterior.existe = true
+        emitted_events:
+          - ascenso.jurado_ratificado_o_reemplazado
+        event: RATIFICAR_O_REEMPLAZAR_JURADO
+        expiry_rule:
+        guard_expression: "true"
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-058
+          - REG-RPA-ART-068
+        required_permissions:
+          - jurado:ratificar_o_reemplazar
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_CONSEJO_ACADEMICO
+        target_state: JURADO_DESIGNADO
+        transition_id: ASC-T06B
+        decision_refs:
+          - DEC-15
+      - atomic_effects:
           - set_estado=EN_REVISION_JURADO
         db_preconditions:
           - jurado.activo = true
         emitted_events:
           - ascenso.revision_iniciada
         event: INICIAR_REVISION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -210,8 +239,6 @@ machines:
         source_state: JURADO_DESIGNADO
         target_state: EN_REVISION_JURADO
         transition_id: ASC-T07
-        decision_refs:
-          - DEC-18
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
@@ -239,7 +266,7 @@ machines:
         emitted_events:
           - ascenso.defensa_convocada
         event: CONVOCAR_DEFENSA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -250,8 +277,6 @@ machines:
         source_state: EN_REVISION_JURADO
         target_state: DEFENSA_CONVOCADA
         transition_id: ASC-T09
-        decision_refs:
-          - DEC-18
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -332,6 +357,8 @@ machines:
           - set_estado=ESPERANDO_NUEVO_TRABAJO
         db_preconditions:
           - plazo_impugnacion.vencido = true
+          - plazo.verificado_por_gestor = true
+          - impugnacion_veredicto.abierta = false
         emitted_events:
           - ascenso.habilitado_reintento
         event: VENCER_IMPUGNACION
@@ -340,30 +367,38 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-067
-        required_permissions:
-          - calendario:configurar_plazos
+        required_permissions: []
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: RECHAZADA_POR_JURADO
         target_state: ESPERANDO_NUEVO_TRABAJO
         transition_id: ASC-T14
+        actor_type: AGENT
+        agent: ORQUESTADOR
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
           - plazo_impugnacion.vencido = true
+          - plazo.verificado_por_gestor = true
+          - impugnacion_veredicto.abierta = false
         emitted_events:
           - ascenso.negado_segundo_rechazo
+          - ascenso.rechazos_pendientes_revision_disciplinaria
         event: VENCER_IMPUGNACION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: primer_intento = false
         machine: ASC
         normative_refs:
           - REG-RPA-ART-067
-        required_permissions:
-          - calendario:configurar_plazos
+          - REG-RPA-ART-069
+        required_permissions: []
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: RECHAZADA_POR_JURADO
         target_state: NEGADA
         transition_id: ASC-T15
+        actor_type: AGENT
+        agent: ORQUESTADOR
+        decision_refs:
+          - DEC-09
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -406,18 +441,22 @@ machines:
           - impugnacion_veredicto.abierta = true
         emitted_events:
           - ascenso.impugnacion_sin_lugar_2
+          - ascenso.rechazos_pendientes_revision_disciplinaria
         event: RESOLVER_IMPUGNACION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: resolucion_impugnacion = 'SIN_LUGAR_INTENTO_2'
         machine: ASC
         normative_refs:
           - REG-RPA-ART-067
+          - REG-RPA-ART-069
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_IMPUGNACION_VEREDICTO
         target_state: NEGADA
         transition_id: ASC-T18
+        decision_refs:
+          - DEC-09
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
@@ -464,14 +503,17 @@ machines:
           - set_estado=EN_CONSEJO_UNIVERSITARIO
         db_preconditions:
           - acta_veredicto.recibida = true
+          - DEC-10.ratification_status = UNEG_RATIFIED
+          - DEC-10.blocking_gate_active = false
         emitted_events:
           - ascenso.elevado_cu
         event: ELEVAR_CU
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-071
+          - REG-RPA-ART-018
         required_permissions:
           - ascenso:recibir_acta_elevar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -488,16 +530,19 @@ machines:
         db_preconditions:
           - veredicto.resultado = APROBADO
           - veredicto.fecha_acta IS NOT NULL
-          - DEC-17.condicion_refrendo_cumplida = true
+          - efecto_del_refrendo_de_ascenso.documentado = true
           - hitl.confirmado = true
+          - DEC-10.ratification_status = UNEG_RATIFIED
+          - DEC-10.blocking_gate_active = false
         emitted_events:
           - ascenso.sancionado
         event: SANCIONAR_CU
-        expiry_rule:
+        expiry_rule: null
         guard_expression: decision_cu = 'APROBADO'
         machine: ASC
         normative_refs:
           - REG-RPA-ART-071
+          - REG-RPA-ART-018
         required_permissions:
           - ascenso:sancionar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -505,20 +550,22 @@ machines:
         target_state: ASCENSO_SANCIONADO
         transition_id: ASC-T22
         decision_refs:
-          - DEC-17
           - DEC-10
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-10.ratification_status = UNEG_RATIFIED
+          - DEC-10.blocking_gate_active = false
         emitted_events:
           - ascenso.devuelto_cu
         event: SANCIONAR_CU
-        expiry_rule:
+        expiry_rule: null
         guard_expression: decision_cu = 'DEVUELTO'
         machine: ASC
         normative_refs:
           - REG-RPA-ART-071
+          - REG-RPA-ART-018
         required_permissions:
           - ascenso:sancionar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -531,14 +578,17 @@ machines:
           - set_estado=NEGADA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-10.ratification_status = UNEG_RATIFIED
+          - DEC-10.blocking_gate_active = false
         emitted_events:
           - ascenso.negado_cu
         event: SANCIONAR_CU
-        expiry_rule:
+        expiry_rule: null
         guard_expression: decision_cu = 'NEGADO'
         machine: ASC
         normative_refs:
           - REG-RPA-ART-071
+          - REG-RPA-ART-018
         required_permissions:
           - ascenso:sancionar_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -551,16 +601,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -574,16 +627,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -597,16 +653,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -620,16 +679,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -643,16 +705,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -666,16 +731,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -689,16 +757,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -712,16 +783,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -735,16 +809,19 @@ machines:
           - set_estado=DESISTIDA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
         prior_evidence:
-          - any_of: [ascenso:iniciar_solicitud]
+          - any_of:
+              - ascenso:iniciar_solicitud
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -829,7 +906,7 @@ machines:
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-001
-          - REG-ICO-PAS-005
+          - REG-ICO-PAS-001
           - REG-RCO-ART-001
           - REG-RCO-ART-002
           - REG-RCO-ART-007
@@ -848,6 +925,8 @@ machines:
           - set_estado=NEGADO
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.negado_cad
         event: AVALAR_CAD
@@ -866,6 +945,7 @@ machines:
         transition_id: CONV-T02
         decision_refs:
           - DEC-16
+          - DEC-11
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
@@ -907,24 +987,6 @@ machines:
         target_state: PROPUESTO
         transition_id: CONV-T04
       - atomic_effects:
-          - set_estado=NEGADO
-        db_preconditions:
-          - hitl.confirmado = true
-        emitted_events:
-          - concurso.negado_desde_cad
-        event: NEGAR_APERTURA
-        expiry_rule:
-        guard_expression: "true"
-        machine: CONV
-        normative_refs:
-          - REG-ICO-NOR-001
-        required_permissions:
-          - oposicion:autorizar_apertura
-        retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: AVALADO_CONSEJO_DEPARTAMENTAL
-        target_state: NEGADO
-        transition_id: CONV-T05
-      - atomic_effects:
           - set_estado=EN_CONSEJO_UNIVERSITARIO
         db_preconditions:
           - disponibilidad_presupuestaria = true
@@ -937,8 +999,10 @@ machines:
         normative_refs:
           - REG-ICO-NOR-001
           - REG-ICO-PAS-003
+          - REG-ICO-PAS-004
         prior_evidence:
-          - any_of: [oposicion:autorizar_apertura]
+          - any_of:
+              - oposicion:autorizar_apertura
         required_permissions:
           - oposicion:presentar_apertura_cu
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -949,6 +1013,8 @@ machines:
           - set_estado=NEGADO
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.negado_ca
         event: APROBAR_CA
@@ -963,6 +1029,8 @@ machines:
         source_state: EN_CONSEJO_ACADEMICO
         target_state: NEGADO
         transition_id: CONV-T07
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=PUBLICADO
         db_preconditions:
@@ -975,8 +1043,11 @@ machines:
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-002
+          - REG-ICO-PAS-005
+          - REG-ICO-PAS-006
         prior_evidence:
-          - any_of: [oposicion:sancionar_apertura]
+          - any_of:
+              - oposicion:sancionar_apertura
         required_permissions:
           - oposicion:publicar_convocatoria
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -987,6 +1058,8 @@ machines:
           - set_estado=NEGADO
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.negado_cu
         event: SANCIONAR_APERTURA
@@ -1001,10 +1074,13 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: NEGADO
         transition_id: CONV-T09
+        decision_refs:
+          - DEC-11
       - atomic_effects:
           - set_estado=INSCRIPCIONES_CERRADAS
         db_preconditions:
           - fecha_fin_inscripcion_vencida = true
+          - plazo.verificado_por_gestor = true
         decision_refs:
           - DEC-11
         emitted_events:
@@ -1015,12 +1091,13 @@ machines:
         machine: CONV
         normative_refs:
           - OPERATIONAL_EXTENSION
-        required_permissions:
-          - calendario:configurar_plazos
+        required_permissions: []
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: PUBLICADO
         target_state: INSCRIPCIONES_CERRADAS
         transition_id: CONV-T10
+        actor_type: AGENT
+        agent: ORQUESTADOR
       - atomic_effects:
           - set_estado=EN_EVALUACION
         db_preconditions:
@@ -1032,29 +1109,34 @@ machines:
         guard_expression: "true"
         machine: CONV
         normative_refs:
-          - REG-RCO-ART-011
+          - REG-ICO-PAS-009
         required_permissions:
           - oposicion:elaborar_cronograma
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: INSCRIPCIONES_CERRADAS
         target_state: EN_EVALUACION
         transition_id: CONV-T11
-        decision_refs:
-          - DEC-12
       - atomic_effects:
           - set_estado=CONCLUIDO
         db_preconditions:
           - plazas_sancionadas >= 1
           - plazas_sancionadas <= concurso_oposicion.numero_cargos
           - inscripciones_activas_no_terminales = 0
+          - DEC-07.ratification_status = UNEG_RATIFIED
+          - DEC-07.blocking_gate_active = false
+          - DEC-08.ratification_status = UNEG_RATIFIED
+          - DEC-08.blocking_gate_active = false
         emitted_events:
           - concurso.concluido
         event: CONCLUIR_CONCURSO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: CONV
         normative_refs:
           - REG-RCO-ART-025
+          - REG-RPA-ART-042
+          - REG-ICO-NOR-025
+          - REG-ICO-NOR-026
         required_permissions:
           - oposicion:sancionar_nombrar
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1068,6 +1150,8 @@ machines:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
@@ -1088,6 +1172,8 @@ machines:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
@@ -1108,6 +1194,8 @@ machines:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
@@ -1166,10 +1254,11 @@ machines:
           - set_estado=RECAUDOS_VERIFICADOS
         db_preconditions:
           - tramite.version_estado >= 1
+          - resultado_no_depende_del_umbral_en_disputa = true
         emitted_events:
           - inscripcion.recaudos_verificados
         event: VERIFICAR_RECAUDOS
-        expiry_rule:
+        expiry_rule: null
         guard_expression: recaudos_validos = true
         machine: INSC
         normative_refs:
@@ -1191,17 +1280,17 @@ machines:
         transition_id: INSC-T01
         decision_refs:
           - DEC-02
-          - DEC-06
           - DEC-12
           - DEC-22
       - atomic_effects:
           - set_estado=NO_ADMITIDA
         db_preconditions:
           - tramite.version_estado >= 1
+          - resultado_no_depende_del_umbral_en_disputa = true
         emitted_events:
           - inscripcion.no_admitida
         event: VERIFICAR_RECAUDOS
-        expiry_rule:
+        expiry_rule: null
         guard_expression: recaudos_validos = false
         machine: INSC
         normative_refs:
@@ -1220,21 +1309,22 @@ machines:
         transition_id: INSC-T02
         decision_refs:
           - DEC-02
-          - DEC-06
           - DEC-12
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-06.ratification_status = UNEG_RATIFIED
+          - DEC-06.blocking_gate_active = false
         emitted_events:
           - inscripcion.jurado_designado
         event: DESIGNAR_JURADO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
           - REG-ICO-NOR-019
-          - REG-ICO-PAS-009
+          - REG-ICO-PAS-010
           - REG-RCO-ART-019
         required_permissions:
           - jurado:designar
@@ -1249,33 +1339,43 @@ machines:
           - set_estado=INADMITIDA_ADMISIBILIDAD
         db_preconditions:
           - jurado.activo = true
+          - admisibilidad_no_depende_de_especializacion_en_disputa = true
         emitted_events:
           - inscripcion.inadmitida_admisibilidad
         event: EVALUAR_ADMISIBILIDAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: admisibilidad = 'INADMITIDA'
         machine: INSC
         normative_refs:
           - REG-ICO-NOR-017
           - REG-RCO-ART-017
+          - REG-RPA-ART-040
+          - REG-RCO-ART-013
+          - REG-ICO-NOR-013
         required_permissions:
           - oposicion:verificar_admisibilidad
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: JURADO_DESIGNADO
         target_state: INADMITIDA_ADMISIBILIDAD
         transition_id: INSC-T04
+        decision_refs:
+          - DEC-12
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
           - jurado.activo = true
+          - admisibilidad_no_depende_de_especializacion_en_disputa = true
         emitted_events:
           - inscripcion.devuelta_mejoras
         event: EVALUAR_ADMISIBILIDAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: admisibilidad = 'MEJORAS'
         machine: INSC
         normative_refs:
           - REG-RPA-ART-041
+          - REG-RPA-ART-040
+          - REG-RCO-ART-013
+          - REG-ICO-NOR-013
         required_permissions:
           - oposicion:sugerir_mejoras
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1284,18 +1384,23 @@ machines:
         transition_id: INSC-T05
         decision_refs:
           - DEC-11
+          - DEC-12
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
           - jurado.activo = true
+          - admisibilidad_no_depende_de_especializacion_en_disputa = true
         emitted_events:
           - inscripcion.defensa_convocada
         event: EVALUAR_ADMISIBILIDAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: admisibilidad = 'CONVOCAR_DEFENSA'
         machine: INSC
         normative_refs:
           - REG-RPA-ART-041
+          - REG-RPA-ART-040
+          - REG-RCO-ART-013
+          - REG-ICO-NOR-013
         required_permissions:
           - oposicion:fijar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1304,6 +1409,7 @@ machines:
         transition_id: INSC-T06
         decision_refs:
           - DEC-11
+          - DEC-12
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1373,10 +1479,12 @@ machines:
         db_preconditions:
           - plazo_impugnacion.vigente = true
           - dias_habiles_desde_defensa <= 3
+          - DEC-05.ratification_status = UNEG_RATIFIED
+          - DEC-05.blocking_gate_active = false
         emitted_events:
           - inscripcion.impugnada
         event: IMPUGNAR_VEREDICTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1395,6 +1503,10 @@ machines:
         db_preconditions:
           - plazo_impugnacion.vencido = true
           - dias_habiles_desde_defensa > 3
+          - plazo.verificado_por_gestor = true
+          - impugnacion_veredicto.abierta = false
+          - DEC-05.ratification_status = UNEG_RATIFIED
+          - DEC-05.blocking_gate_active = false
         emitted_events:
           - inscripcion.trabajo_rechazado
           - inscripcion.alerta_disciplinaria_pendiente_auditoria
@@ -1405,26 +1517,30 @@ machines:
         normative_refs:
           - REG-ICO-NOR-022
           - REG-RCO-ART-022
-        required_permissions:
-          - calendario:configurar_plazos
+        required_permissions: []
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: RECHAZADO_IMPUGNABLE
         target_state: TRABAJO_RECHAZADO
         transition_id: INSC-T11B
         decision_refs:
           - DEC-05
+        actor_type: AGENT
+        agent: ORQUESTADOR
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
           - impugnacion_veredicto.abierta = true
+          - DEC-05.ratification_status = UNEG_RATIFIED
+          - DEC-05.blocking_gate_active = false
         emitted_events:
           - inscripcion.impugnacion_con_lugar
         event: RESOLVER_IMPUGNACION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: con_lugar = true
         machine: INSC
         normative_refs:
           - REG-RCO-ART-022
+          - REG-ICO-NOR-022
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1437,14 +1553,17 @@ machines:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
           - impugnacion_veredicto.abierta = true
+          - DEC-05.ratification_status = UNEG_RATIFIED
+          - DEC-05.blocking_gate_active = false
         emitted_events:
           - inscripcion.impugnacion_sin_lugar
         event: RESOLVER_IMPUGNACION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: con_lugar = false
         machine: INSC
         normative_refs:
           - REG-RCO-ART-022
+          - REG-ICO-NOR-022
         required_permissions:
           - veredicto:resolver_impugnacion
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1481,10 +1600,15 @@ machines:
           - categoria_solicitada != AGREGADO OR DEC-23.blocking_gate_active = false
           - auxiliar = false OR categoria_solicitada = INSTRUCTOR
           - hitl.confirmado = true
+          - categoria_solicitada NOT IN (ASOCIADO,TITULAR)
+          - ubicacion_no_depende_de_requisitos_en_disputa = true
+          - DEC-07.ratification_status = UNEG_RATIFIED
+          - DEC-07.blocking_gate_active = false
         emitted_events:
           - inscripcion.ubicada
+          - inscripcion.ubicacion_remitida_vra
         event: UBICAR_CLASIFICADORA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1492,6 +1616,9 @@ machines:
           - REG-RCO-ART-006
           - REG-ICO-NOR-006
           - REG-RPA-ART-031
+          - REG-RCO-ART-005
+          - REG-ICO-NOR-005
+          - REG-RPA-ART-081
         required_permissions:
           - clasificadora:ubicar_postveredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1501,16 +1628,23 @@ machines:
         decision_refs:
           - DEC-23
           - DEC-07
+          - DEC-02
+          - DEC-22
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
           - categoria_solicitada != AGREGADO OR DEC-23.blocking_gate_active = false
           - auxiliar = false OR categoria_solicitada = INSTRUCTOR
           - hitl.confirmado = true
+          - categoria_solicitada NOT IN (ASOCIADO,TITULAR)
+          - ubicacion_no_depende_de_requisitos_en_disputa = true
+          - DEC-07.ratification_status = UNEG_RATIFIED
+          - DEC-07.blocking_gate_active = false
         emitted_events:
           - inscripcion.ubicada_tras_deposito
+          - inscripcion.ubicacion_remitida_vra
         event: UBICAR_CLASIFICADORA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1518,6 +1652,9 @@ machines:
           - REG-RCO-ART-006
           - REG-ICO-NOR-006
           - REG-RPA-ART-031
+          - REG-RCO-ART-005
+          - REG-ICO-NOR-005
+          - REG-RPA-ART-081
         required_permissions:
           - clasificadora:ubicar_postveredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1527,6 +1664,8 @@ machines:
         decision_refs:
           - DEC-23
           - DEC-07
+          - DEC-02
+          - DEC-22
       - atomic_effects:
           - set_estado=INGRESO_SANCIONADO
           - conservar_hitos(fecha_cumplimiento_requisitos,defensa.fecha_hora_realizacion)
@@ -1536,22 +1675,27 @@ machines:
           - reevaluar_cierre_concurso(CONV-T12)
         db_preconditions:
           - DEC-08.blocking_gate_active = false
-          - DEC-17.condicion_refrendo_cumplida = true
           - fecha_cumplimiento_requisitos IS NOT NULL
           - defensa.fecha_hora_realizacion IS NOT NULL
           - plazas_sancionadas < concurso_oposicion.numero_cargos
           - hitl.confirmado = true
+          - DEC-07.ratification_status = UNEG_RATIFIED
+          - DEC-07.blocking_gate_active = false
+          - DEC-08.ratification_status = UNEG_RATIFIED
         emitted_events:
           - inscripcion.ingreso_sancionado
         event: SANCIONAR_NOMBRAMIENTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
           - REG-RCO-ART-025
           - REG-RPA-ART-042
+          - REG-ICO-NOR-025
+          - REG-ICO-NOR-026
         prior_evidence:
-          - any_of: [oposicion:elevar_cu]
+          - any_of:
+              - oposicion:elevar_cu
         required_permissions:
           - oposicion:sancionar_nombrar
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1566,6 +1710,9 @@ machines:
           - set_estado=RETIRADA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
+          - veredicto.emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -1575,7 +1722,9 @@ machines:
         normative_refs:
           - REG-RCO-ART-026
         prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
+          - any_of:
+              - oposicion:inscribirse
+              - oposicion:postular_auxiliar
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -1589,6 +1738,9 @@ machines:
           - set_estado=RETIRADA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
+          - veredicto.emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -1598,7 +1750,9 @@ machines:
         normative_refs:
           - REG-RCO-ART-026
         prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
+          - any_of:
+              - oposicion:inscribirse
+              - oposicion:postular_auxiliar
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -1612,6 +1766,9 @@ machines:
           - set_estado=RETIRADA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
+          - veredicto.emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -1621,7 +1778,9 @@ machines:
         normative_refs:
           - REG-RCO-ART-026
         prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
+          - any_of:
+              - oposicion:inscribirse
+              - oposicion:postular_auxiliar
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -1635,6 +1794,9 @@ machines:
           - set_estado=RETIRADA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
+          - veredicto.emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -1644,7 +1806,9 @@ machines:
         normative_refs:
           - REG-RCO-ART-026
         prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
+          - any_of:
+              - oposicion:inscribirse
+              - oposicion:postular_auxiliar
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -1658,6 +1822,9 @@ machines:
           - set_estado=RETIRADA
         db_preconditions:
           - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
+          - veredicto.emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -1667,7 +1834,9 @@ machines:
         normative_refs:
           - REG-RCO-ART-026
         prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
+          - any_of:
+              - oposicion:inscribirse
+              - oposicion:postular_auxiliar
         required_permissions:
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
@@ -1675,75 +1844,6 @@ machines:
         source_state: DEFENSA_CONVOCADA
         target_state: RETIRADA
         transition_id: INSC-T22
-        decision_refs:
-          - DEC-11
-      - atomic_effects:
-          - set_estado=RETIRADA
-        db_preconditions:
-          - hitl.confirmado = true
-        emitted_events:
-          - inscripcion.retirada
-        event: RETIRAR
-        expiry_rule:
-        guard_expression: "true"
-        machine: INSC
-        normative_refs:
-          - REG-RCO-ART-026
-        prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
-        required_permissions:
-          - hitl:responder_intervencion
-          - reglamento:resolver_no_previsto
-        retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: TRABAJO_APROBADO
-        target_state: RETIRADA
-        transition_id: INSC-T23
-        decision_refs:
-          - DEC-11
-      - atomic_effects:
-          - set_estado=RETIRADA
-        db_preconditions:
-          - hitl.confirmado = true
-        emitted_events:
-          - inscripcion.retirada
-        event: RETIRAR
-        expiry_rule:
-        guard_expression: "true"
-        machine: INSC
-        normative_refs:
-          - REG-RCO-ART-026
-        prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
-        required_permissions:
-          - hitl:responder_intervencion
-          - reglamento:resolver_no_previsto
-        retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: TRABAJO_DEPOSITADO
-        target_state: RETIRADA
-        transition_id: INSC-T24
-        decision_refs:
-          - DEC-11
-      - atomic_effects:
-          - set_estado=RETIRADA
-        db_preconditions:
-          - hitl.confirmado = true
-        emitted_events:
-          - inscripcion.retirada
-        event: RETIRAR
-        expiry_rule:
-        guard_expression: "true"
-        machine: INSC
-        normative_refs:
-          - REG-RCO-ART-026
-        prior_evidence:
-          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
-        required_permissions:
-          - hitl:responder_intervencion
-          - reglamento:resolver_no_previsto
-        retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: UBICADA_POR_COMISION
-        target_state: RETIRADA
-        transition_id: INSC-T25
         decision_refs:
           - DEC-11
 repository: sigma-system-specs

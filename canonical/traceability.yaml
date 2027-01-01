@@ -10,9 +10,9 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/rule-catalog.yaml
-    source_hash: dabb7d1e887bd72e1946618f376f65d544081593aa80cd8b0da53b19be55a7ec
+    source_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
     target_artifact: canonical/schema.dbml
-    target_hash: 9f2e34f20594ce0e9ffc099bc0024d630bc61d184e7a25313cc441e9a8096c09
+    target_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
     test_ids:
       - verification/validators/test_normative_corpus.py
       - verification/validators/test_referential_integrity.py
@@ -26,7 +26,7 @@ links:
     source_artifact: docs/normativa/institutional-decisions.yaml
     source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
     target_artifact: canonical/rbac.yaml
-    target_hash: 56556d7c4b9f3e7f9e81706bd57e3780dbade0c08f2c0b1161d31f479a76b92c
+    target_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
     test_ids:
       - verification/validators/test_institutional_decisions.py
       - verification/validators/test_rbac.py
@@ -38,7 +38,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/schema.dbml
-    source_hash: 9f2e34f20594ce0e9ffc099bc0024d630bc61d184e7a25313cc441e9a8096c09
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
     target_artifact: canonical/migrations/0001_enums.sql
     target_hash: ebaa62b19aa5da936ad12467449305e4631ae9cab472b52decd0547bb3cdbe01
     test_ids:
@@ -51,9 +51,9 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 56556d7c4b9f3e7f9e81706bd57e3780dbade0c08f2c0b1161d31f479a76b92c
+    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
     target_artifact: canonical/fsm.yaml
-    target_hash: 55bae6e0151ae10b540ad117fe606ba2856b742def8d525b1c06ed3ff5702ba3
+    target_hash: e70eac92afcc4282a677aaed2c689a27bf5745956c34bb1ebebc30d7c879b029
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_efsm.py
@@ -65,9 +65,9 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 56556d7c4b9f3e7f9e81706bd57e3780dbade0c08f2c0b1161d31f479a76b92c
+    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
     target_artifact: canonical/openapi.yaml
-    target_hash: 1a43278e502a0821aa0db5106b7e3ec7350c268e889386a40dd531ff090990ab
+    target_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
     test_ids:
       - verification/validators/test_rbac.py
       - verification/validators/test_referential_integrity.py
@@ -80,9 +80,9 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/openapi.yaml
-    source_hash: 1a43278e502a0821aa0db5106b7e3ec7350c268e889386a40dd531ff090990ab
+    source_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
     target_artifact: canonical/ux-routes.yaml
-    target_hash: 5885543500e478d41438efe5d403adc7a447b3adb2e87678f99e65936e7a9738
+    target_hash: 74bbb4a50d332baf899569f5cf09815186ea3824e12eec3b15fbe9a88b803741
     test_ids:
       - verification/validators/test_citations.py
       - verification/validators/test_referential_integrity.py
@@ -94,10 +94,430 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/ux-routes.yaml
-    source_hash: 5885543500e478d41438efe5d403adc7a447b3adb2e87678f99e65936e7a9738
+    source_hash: 74bbb4a50d332baf899569f5cf09815186ea3824e12eec3b15fbe9a88b803741
     target_artifact: canonical/stories.yaml
-    target_hash: 309fe2bf99e1453ae9bf5d13d70d714e196e73bd5f05f859cd337fc507c14be6
+    target_hash: 39077bf14f7aba93ff72bf67d92236eab02e8ec2cf9f7ee0d5ae183e30bc35e9
     test_ids:
       - verification/validators/test_citations.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-008
+    rationale: Entidades y restricciones del primer grupo de tablas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0002_tables_part1.sql
+    target_hash: 1250aa70ab167406a384d10a2b07beedd039938ca5b2eba3ed4e46d6b155296f
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-009
+    rationale: Entidades y restricciones del segundo grupo de tablas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0003_tables_part2.sql
+    target_hash: b6dd6fed8aa6f12f6e78eeddb39dea9a29966b96c6b800a59e5b40e9e99bcc71
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-010
+    rationale: Entidades y restricciones del tercer grupo de tablas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0004_tables_part3.sql
+    target_hash: 931f9ab891ce37b54d89ddfe462fa66a6156594f35479e9f0099212639fe7a7a
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-011
+    rationale: Índices de las relaciones, incluidas las claves únicas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0005_indexes.sql
+    target_hash: 43fcb26ad4a0cbe180c5806012679be5983dfba0144e4557c4beac772c257340
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-012
+    rationale: Claves foráneas del modelo relacional.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0006_foreign_keys.sql
+    target_hash: dfd8911e4b8e6bfd4eb98b746c6ee92ad0f201cc8ced7b40dd6eb5f6a693621a
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-013
+    rationale: Comentarios de tablas, columnas y discriminantes de trámite.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0007_comments.sql
+    target_hash: 876f54f025e1691a36209a372a039b04b946d3f62ea8abff3fcb1c3de3ea819e
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-014
+    rationale: Separación técnica de roles de base de datos y esquemas. Estos roles no sustituyen los roles funcionales.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/rbac.yaml
+    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    target_artifact: canonical/migrations/0008_roles_and_schemas.sql
+    target_hash: 479c58689bde4da04e15dcef72c3d6ad3a225bb3be8ad3697d8ec069fef967b8
+    test_ids:
+      - verification/pgtap/01_roles_and_schemas.sql
+      - verification/validators/test_rbac.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-015
+    rationale: Políticas de seguridad por fila y vistas de acceso a datos. La cobertura de ámbitos de negocio se comprueba por separado.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/rbac.yaml
+    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    target_artifact: canonical/migrations/0009_rls_and_views.sql
+    target_hash: ec0af632d7f9b8492bcc4497c0086833d3037c3235d6ccde365521a117ea7de4
+    test_ids:
+      - verification/pgtap/02_rls_and_exploits.sql
+      - verification/validators/test_rbac.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-016
+    rationale: Aislamiento de objetos y roles de la segunda fase.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/rbac.yaml
+    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    target_artifact: canonical/migrations/0010_phase2_isolation.sql
+    target_hash: a7907ccc2b6dc4f79cd3861b1494df03745fefbea4033cd5cc9ccf07527e8dc3
+    test_ids:
+      - verification/pgtap/02_rls_and_exploits.sql
+      - verification/validators/test_rbac.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-017
+    rationale: Extensiones de dominios de trámite, inscripción y causales frente a las enumeraciones canónicas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0011_enum_extensions.sql
+    target_hash: 9dcca1e7a5cb7afa3c409da545e70c5a26df6cc430fc4652c6a4b2dc4ed3372a
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_normalizacion.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-018
+    rationale: Columnas complementarias, restricciones y datos de referencia.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0012_completeness_schema_and_seeds.sql
+    target_hash: a57b50b3e4551de5832fd34b2f568bf9146641e14ad4f7f23ff4882227ee82d4
+    test_ids:
+      - verification/validators/test_referential_integrity.py
+      - verification/validators/test_hard_parameters.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-019
+    rationale: Correcciones de parámetros y plazos frente a sus fuentes.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0013_hard_parameters_corrections.sql
+    target_hash: d258af016845988dfc4921aa67f0cefcc877d2dce7afec7c3682515d749cbc0d
+    test_ids:
+      - verification/pgtap/03_hard_parameters_seeds.sql
+      - verification/validators/test_hard_parameters.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-020
+    rationale: Restricciones y disparadores de PostgreSQL 15 y parámetros de referencia.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0014_triggers_pg15_constraints_and_seeds.sql
+    target_hash: 2e7f412f93c01e197a5137ebb4be9734e7204c597ad24ac19026bebda3e74979
+    test_ids:
+      - verification/pgtap/04_triggers_and_pg15_constraints.sql
+      - verification/validators/test_hard_parameters.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-021
+    rationale: Separación de aprobador y solicitante y límites de escritura del agente.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/rbac.yaml
+    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    target_artifact: canonical/migrations/0015_limites_de_autoridad.sql
+    target_hash: 3da85da05a8308cdf6d67187777214871ea8f62585088a4dfcafd2eae4301444
+    test_ids:
+      - verification/continuidad.sql
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-022
+    rationale: Categoría, origen y composición de jurados y límites de ubicación por oposición.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0016_designacion_y_ubicacion.sql
+    target_hash: 6e188eff55d50018e7ec49d4468ae56bf97a8e0751ee8763e3cc6b1eeebd4dce
+    test_ids:
+      - verification/continuidad.sql
+      - verification/validators/test_continuidad.py
+      - verification/validators/test_normalizacion.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-023
+    rationale: Pares de estados permitidos. Las alternativas de evento, evidencias y guardas se conservan en la máquina de estados.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/fsm.yaml
+    source_hash: e70eac92afcc4282a677aaed2c689a27bf5745956c34bb1ebebc30d7c879b029
+    target_artifact: canonical/migrations/0017_catalogo_transiciones.sql
+    target_hash: 1db92d5a6cd9719c3c505dae2654f1b8fefe7a8919e606dbff78b4418cd8ebac
+    test_ids:
+      - verification/continuidad.sql
+      - verification/validators/test_efsm.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-024
+    rationale: Control de las horas semanales según dedicación.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    target_artifact: canonical/migrations/0018_horas_dedicacion.sql
+    target_hash: 96adec315ac1bad8862b530b35c94f74e50e11f51af0ac92014531ff6ac76137
+    test_ids:
+      - verification/continuidad.sql
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-025
+    rationale: Supuestos literales del catálogo, excepciones y colisiones entre instrumentos.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/rule-catalog.yaml
+    source_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+    target_artifact: docs/normativa/analisis-normalizado.yaml
+    target_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    test_ids:
+      - verification/validators/test_normalizacion.py
+      - verification/validators/test_normative_corpus_integration.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-026
+    rationale: Decisiones pendientes delimitan los efectos que no se pueden automatizar.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/institutional-decisions.yaml
+    source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
+    target_artifact: docs/normativa/analisis-normalizado.yaml
+    target_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    test_ids:
+      - verification/validators/test_institutional_decisions.py
+      - verification/validators/test_normalizacion.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-027
+    rationale: Distinguir códigos de contratación y de disciplina, sin ampliar las causales.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/analisis-normalizado.yaml
+    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    target_artifact: canonical/schema.dbml
+    target_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    test_ids:
+      - verification/validators/test_normalizacion.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-028
+    rationale: Proyectar requisitos, condiciones de autoridad y respuestas de revisión.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/analisis-normalizado.yaml
+    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    target_artifact: canonical/openapi.yaml
+    target_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
+    test_ids:
+      - verification/validators/test_normalizacion.py
+      - verification/validators/test_openapi_contracts.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-029
+    rationale: Separar vencimientos, veredictos, nuevo trabajo y designación de jurado.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/analisis-normalizado.yaml
+    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    target_artifact: canonical/fsm.yaml
+    target_hash: e70eac92afcc4282a677aaed2c689a27bf5745956c34bb1ebebc30d7c879b029
+    test_ids:
+      - verification/validators/test_normalizacion.py
+      - verification/validators/test_efsm.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-030
+    rationale: Contrastar las unidades analizadas con las referencias operativas y el alcance de las pruebas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/analisis-normalizado.yaml
+    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    target_artifact: canonical/rule-matrix.yaml
+    target_hash: 86be5a62151a330a5281496c6906efd53818e65b2846dbe2b30a5e28e279d402
+    test_ids:
+      - verification/validators/test_normalizacion.py
+      - verification/validators/test_rule_matrix.py
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-031
+    rationale: Una fila por unidad y clasificación de alcance por fuente.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/rule-catalog.yaml
+    source_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+    target_artifact: canonical/rule-matrix.yaml
+    target_hash: 86be5a62151a330a5281496c6906efd53818e65b2846dbe2b30a5e28e279d402
+    test_ids:
+      - verification/validators/test_rule_matrix.py
+      - verification/validators/test_normative_corpus_integration.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-032
+    rationale: Continuidad de tablas, columnas, referencias y valores de la línea base.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/baseline/sigma-datamodel.dbml
+    source_hash: f0fd603b2449e83c0c44d1423c86696847cc2da3ce973f2dd933d38cd1b06eb5
+    target_artifact: canonical/schema.dbml
+    target_hash: 90121c7bcde35015bdd8744120d86de8d1c2dce756d74e7da956b54f0c989196
+    test_ids:
+      - verification/validators/test_continuidad.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-033
+    rationale: Procedencia y cobertura de los ámbitos de cada rol.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/baseline/sigma-roles-y-permisos.md
+    source_hash: 91c34be817018c4e30a04068604cc4fe2d95cfec021e932e12a0e65711c894d7
+    target_artifact: canonical/rbac.yaml
+    target_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    test_ids:
+      - verification/validators/test_normalizacion.py
+      - verification/validators/test_rbac.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-034
+    rationale: Criterios originales conservados por línea, diferenciados del texto operativo.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/baseline/sigma-epicas.md
+    source_hash: 944b8c73b39eef2f79f4194a6fc401bb6475f2c0a7744392321d3d43bdafec82
+    target_artifact: canonical/stories.yaml
+    target_hash: 39077bf14f7aba93ff72bf67d92236eab02e8ec2cf9f7ee0d5ae183e30bc35e9
+    test_ids:
+      - verification/validators/test_continuidad.py
+      - verification/validators/test_normalizacion.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-035
+    rationale: Pares de método y ruta, filtros, variantes de permisos y procedencia histórica.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/baseline/sigma-ux-api.md
+    source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
+    target_artifact: canonical/openapi.yaml
+    target_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
+    test_ids:
+      - verification/validators/test_continuidad.py
+      - verification/validators/test_normalizacion.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-036
+    rationale: Continuidad de pantallas y relación con las historias y operaciones activas o reservadas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/baseline/sigma-ux-api.md
+    source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
+    target_artifact: canonical/ux-routes.yaml
+    target_hash: 74bbb4a50d332baf899569f5cf09815186ea3824e12eec3b15fbe9a88b803741
+    test_ids:
+      - verification/validators/test_continuidad.py
+      - verification/validators/test_normalizacion.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-037
+    rationale: Párrafo segundo del artículo 4 del Reglamento de Concursos de Oposición recuperado del texto de página.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/transcripts/RCO_2006_CU-E-03-168/page-002.txt
+    source_hash: b6dc24332400cb45a9a7e4e78c5f11bb3eba052fd9928475fc34a53bd40db1ec
+    target_artifact: docs/normativa/rule-catalog.yaml
+    target_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+    test_ids:
+      - verification/validators/test_normalizacion.py
 repository: sigma-system-specs
 schema_version: "1.0"

@@ -1019,7 +1019,7 @@ COMMENT ON COLUMN "evaluacion_elegibilidad"."created_at" IS 'Marca temporal inmu
 
 COMMENT ON COLUMN "evaluacion_elegibilidad"."updated_at" IS 'Marca temporal de actualización';
 
-COMMENT ON TABLE "tramite" IS 'SUPERTIPO MERE. Especialización Disjunta [d] y Total en 4 subtipos con Estrategia Estándar (PK=FK 1:1). Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes.';
+COMMENT ON TABLE "tramite" IS 'SUPERTIPO MERE. Cuatro subtipos base comparten clave (PK=FK 1:1). Las extensiones del dominio no crean otras subtablas. Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes.';
 
 COMMENT ON COLUMN "tramite"."id_tramite" IS 'Identificador único del expediente transaccional';
 

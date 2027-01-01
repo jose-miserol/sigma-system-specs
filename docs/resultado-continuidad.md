@@ -1,5 +1,7 @@
 # SIGMA · Resultado de la reparación de la especificación
 
+> Informe histórico. Véase la [comparación vigente](generated/informe-normalizacion.md).
+
 ## 1. Veredicto
 
 **GANA VERSIÓN B** para construir el sistema. Esta conclusión se refiere a la copia reparada en `fix/auditoria-sigma`. El [diagnóstico inicial](auditoria-sigma.md) evaluó las catorce migraciones y contratos de `main@bfddafc` antes de los rescates. A sigue siendo la [línea base congelada](normativa/baseline/REGULARIZATION.md). B conserva la evidencia de A y permite probar condiciones que antes dependían de interpretar la prosa.

@@ -1,55 +1,504 @@
 %YAML 1.2
 ---
 repository: sigma-system-specs
-routes:
-  - normative_refs:
-      - REG-ICO-NOR-019
-      - REG-ICO-NOR-022
-      - REG-ICO-NOR-023
-      - REG-ICO-PAS-009
-      - REG-ICO-PAS-010
-      - REG-ICO-PAS-013
-      - REG-RCO-ART-019
-      - REG-RCO-ART-022
-      - REG-RCO-ART-023
-      - REG-RCO-ART-026
-      - REG-RPA-ART-041
-      - REG-RPA-ART-042
-      - REG-RPA-ART-045
-      - REG-RPA-ART-046
-      - REG-RPA-ART-047
-      - REG-RPA-ART-048
+schema_version: "1.0"
+source:
+  path: docs/normativa/baseline/sigma-ux-api.md
+  sha256: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
+screen_policy:
+  access: Cada pantalla enlaza operaciones por identificador. Los permisos enumeran acciones posibles, no se exigen en conjunto. Verificar por operación el permiso principal o una alternativa y las condiciones adicionales de fase, rol activo, ámbito, régimen y expediente. Las pantallas comunes no conceden permisos.
+  common:
+    - /app
+    - /app/notificaciones
+    - /app/normativa
+  cross_regime:
+    status: 403
+    code: REGIMEN_JURADO_INCOMPATIBLE
+    audit: ACCESO_DENEGADO
+  fase2:
+    flag: SIGMA_MODULE_RSI_MDC_ENABLED
+    default: false
+    disabled_status: 501
+    disabled_code: MODULO_FASE2_DESHABILITADO
+    stories: Sin historias operativas hasta habilitación institucional. Las referencias a operaciones solo documentan la fase diferida.
+screens:
+  - path: /login
+    source_line: 75
+    phase: sprint0
+    purpose: Acceso local/SSO, enrolamiento/verificación TOTP/MFA y selección de rol/ámbito activo
+    access: Sesión en curso (`usuario`, `sesion_usuario`)
+    story_ids:
+      - HU-TR-01
+    operation_ids:
+      - postAuthLogin
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /login/mfa
+    source_line: 75
+    phase: sprint0
+    purpose: Acceso local/SSO, enrolamiento/verificación TOTP/MFA y selección de rol/ámbito activo
+    access: Sesión en curso (`usuario`, `sesion_usuario`)
+    story_ids:
+      - HU-TR-01
+    operation_ids:
+      - postAuthMfaConfirmacion
+      - postAuthMfaEnrolamiento
+      - postAuthMfaVerificacion
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app
+    source_line: 76
+    phase: sprint0
+    purpose: "Panel inicial adaptativo: bandeja de pendientes, alertas `plazo_tramite` y accesos rápidos"
+    access: Todos los roles autenticados
+    story_ids:
+      - HU-TR-01
+      - HU-TR-03
+    operation_ids:
+      - deleteAuthSesiones
+      - deleteAuthSesionesSesionUsuarioId
+      - getAuthMe
+      - getAuthSesiones
+      - getTramitesTramiteId
+      - getTramitesTramiteIdRecaudos
+      - getTramitesTramiteIdRecaudosRecaudoTramiteIdContenido
+      - patchAuthContexto
+      - postAuthLogout
+      - postAuthRefresh
+      - putAuthCredencial
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/mi-expediente
+    source_line: 77
+    phase: sprint0
+    purpose: Escalafón propio, antigüedad determinista, diagnóstico y cortes de elegibilidad (`secuencia_corte`), exclusión de funciones administrativas (`> 2×`), historial, aviso de procesos excluidos y actividades de auxiliar académico (`actividad_auxiliar_academico`)
+    access: "`auxiliar:consultar_supervisor`, `auxiliar:registrar_actividades`, `auxiliar:validar_actividades`, `escalafon:consultar_propio`, `expediente:consultar_historico`"
+    story_ids:
+      - HU-TR-02
+      - HU-TR-08
+      - HU-ASC-01
+      - HU-ASC-02
+      - HU-ASC-03
+      - HU-ASC-04
+    operation_ids:
+      - getActividadAuxiliar
+      - getAuxiliaresActividades
+      - getAuxiliaresDedicacion
+      - getAuxiliaresMiSupervisor
+      - getEscalafonMiExpediente
+      - getExpedientesMiHistorico
+      - patchAuxiliaresActividadesActividadAuxiliarIdValidacion
+      - postAuxiliaresActividades
+      - postEscalafonMiExpedienteEvaluacionesElegibilidad
+    permissions:
+      - auxiliar:consultar_supervisor
+      - auxiliar:registrar_actividades
+      - auxiliar:validar_actividades
+      - escalafon:consultar_propio
+      - expediente:consultar_historico
+    normative_refs:
       - REG-RPA-ART-049
       - REG-RPA-ART-050
       - REG-RPA-ART-051
       - REG-RPA-ART-052
       - REG-RPA-ART-053
-      - REG-RPA-ART-054
-      - REG-RPA-ART-055
       - REG-RPA-ART-056
-      - REG-RPA-ART-057
-      - REG-RPA-ART-058
-      - REG-RPA-ART-059
-      - REG-RPA-ART-060
-      - REG-RPA-ART-061
-      - REG-RPA-ART-063
-      - REG-RPA-ART-064
-      - REG-RPA-ART-065
-      - REG-RPA-ART-066
-      - REG-RPA-ART-067
-      - REG-RPA-ART-068
-      - REG-RPA-ART-069
-      - REG-RPA-ART-070
-      - REG-RPA-ART-071
+      - REG-RPA-ART-076
+      - REG-RPA-ART-077
+      - REG-RPA-ART-092
       - REG-RPA-ART-098
-      - REG-RPA-ART-201
+    decision_refs:
+      - DEC-22
+  - path: /app/escalafon
+    source_line: 78
+    phase: sprint0
+    purpose: Nómina general (honorarios/jubilados), traslados/reincorporaciones (`Arts. 29 b, 30, 34, 35`), mención honorífica (`Art. 29 c)`) y revocatorias (`<= 20 d.c.`)
+    access: "`escalafon:aprobar_traslado`, `escalafon:consultar_general`, `escalafon:sancionar_traslado`, `escalafon:solicitar_traslado`, `ingreso:procesar_revocatoria`, `ingreso:revocar_nombramiento`, `ingreso:solicitar_revocatoria`"
+    story_ids:
+      - HU-TR-08
+      - HU-OPO-18
+      - HU-OPO-19
+    operation_ids:
+      - getActoIngreso
+      - getEscalafonNominaGeneral
+      - getEscalafonTraslados
+      - getReincorporacion
+      - postEscalafonIngresosMencionHonorifica
+      - postEscalafonReincorporaciones
+      - postEscalafonReincorporacionesTramiteidResolucion
+      - postEscalafonTraslados
+      - postIngresosActosActoadministrativoidRevocatoria
+      - postIngresosActosActoadministrativoidRevocatoriaResolucion
+      - postIngresosActosActoadministrativoidRevocatoriaSustanciacion
+    permissions:
+      - escalafon:aprobar_traslado
+      - escalafon:consultar_general
+      - escalafon:sancionar_traslado
+      - escalafon:solicitar_traslado
+      - ingreso:procesar_revocatoria
+      - ingreso:revocar_nombramiento
+      - ingreso:solicitar_revocatoria
+    normative_refs:
+      - REG-RPA-ART-029
+      - REG-RPA-ART-030
+      - REG-RPA-ART-032
+      - REG-RPA-ART-034
+      - REG-RPA-ART-035
+      - REG-RPA-ART-093
+  - path: /app/escalafon/traslados/:actoAdministrativoId
+    source_line: 78
+    phase: sprint0
+    purpose: Nómina general (honorarios/jubilados), traslados/reincorporaciones (`Arts. 29 b, 30, 34, 35`), mención honorífica (`Art. 29 c)`) y revocatorias (`<= 20 d.c.`)
+    access: "`escalafon:aprobar_traslado`, `escalafon:sancionar_traslado`"
+    story_ids:
+      - HU-OPO-19
+    operation_ids:
+      - getEscalafonTrasladosActoAdministrativoId
+      - postEscalafonTrasladosActoadministrativoidAprobacionCa
+      - postEscalafonTrasladosActoadministrativoidSancionCu
+    permissions:
+      - escalafon:aprobar_traslado
+      - escalafon:sancionar_traslado
+    normative_refs:
+      - REG-RPA-ART-030
+      - REG-RPA-ART-031
+      - REG-RPA-ART-035
+  - path: /app/dedicacion
+    source_line: 79
+    phase: sprint0
+    purpose: Cambios de dedicación (`DE`/`TC`/`MT`/`TCV <= 7 h`) y solicitudes de exclusión de funciones administrativas (`Art. 53 P1`)
+    access: "`antiguedad:solicitar_exclusion_adm`, `dedicacion:evaluar_ca`, `dedicacion:evaluar_cad`, `dedicacion:sancionar_cambio`, `dedicacion:solicitar_cambio`, `escalafon:consultar_propio`"
+    story_ids:
+      - HU-ASC-03
+      - HU-ASC-04
+    operation_ids:
+      - getEscalafonCambiosDedicacion
+      - getEscalafonFuncionesAdministrativas
+      - getEscalafonFuncionesAdministrativasFuncionadministrativaid
+      - postEscalafonCambiosDedicacion
+      - postEscalafonFuncionesAdministrativasFuncionadministrativaidEvaluacionCad
+      - postEscalafonFuncionesAdministrativasFuncionadministrativaidExclusion
+    permissions:
+      - antiguedad:solicitar_exclusion_adm
+      - dedicacion:evaluar_ca
+      - dedicacion:evaluar_cad
+      - dedicacion:sancionar_cambio
+      - dedicacion:solicitar_cambio
+      - escalafon:consultar_propio
+    normative_refs:
+      - REG-RPA-ART-011
+      - REG-RPA-ART-012
+      - REG-RPA-ART-049
+      - REG-RPA-ART-053
+      - REG-RPA-ART-093
+  - path: /app/dedicacion/:actoAdministrativoId
+    source_line: 79
+    phase: sprint0
+    purpose: Cambios de dedicación (`DE`/`TC`/`MT`/`TCV <= 7 h`) y solicitudes de exclusión de funciones administrativas (`Art. 53 P1`)
+    access: "`dedicacion:evaluar_ca`, `dedicacion:evaluar_cad`, `dedicacion:sancionar_cambio`"
+    story_ids:
+      - HU-ASC-04
+    operation_ids:
+      - getEscalafonCambiosdedicacionActoAdministrativoId
+      - postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCa
+      - postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCad
+      - postEscalafonCambiosDedicacionActoadministrativoidSancionCu
+    permissions:
+      - dedicacion:evaluar_ca
+      - dedicacion:evaluar_cad
+      - dedicacion:sancionar_cambio
+    normative_refs:
+      - REG-RPA-ART-011
+  - path: /app/tutorias
+    source_line: 80
+    phase: sprint0
+    purpose: Designación, aceptación obligatoria, declaración de impedimentos (`RCO Art. 12 P2` / `ICO N12.2`) y sustitución del Profesor-Tutor
+    access: "`tutoria:designar_sustituir`"
+    story_ids:
+      - HU-TR-04
+    operation_ids:
+      - getTutorias
+      - postTutorias
+    permissions:
+      - tutoria:designar_sustituir
+    normative_refs:
+      - REG-ICO-NOR-012
+      - REG-RCO-ART-012
+      - REG-RPA-ART-026
+      - REG-RPA-ART-039
+      - REG-RPA-ART-040
+  - path: /app/tutorias/:tutoriaId
+    source_line: 80
+    phase: sprint0
+    purpose: Designación, aceptación obligatoria, declaración de impedimentos (`RCO Art. 12 P2` / `ICO N12.2`) y sustitución del Profesor-Tutor
+    access: "`tutoria:aceptar_o_impedimento`, `tutoria:designar_sustituir`"
+    story_ids:
+      - HU-TR-04
+    operation_ids:
+      - getTutoriasTutoriaId
+      - patchTutoriasTutoriaidSustitucion
+      - postTutoriasTutoriaidAceptacion
+      - postTutoriasTutoriaidImpedimentos
+    permissions:
+      - tutoria:aceptar_o_impedimento
+      - tutoria:designar_sustituir
+    normative_refs:
+      - REG-ICO-NOR-012
+      - REG-RCO-ART-012
+      - REG-RPA-ART-026
+      - REG-RPA-ART-039
+      - REG-RPA-ART-040
+      - REG-RPA-ART-092
+      - REG-RPA-ART-097
+    decision_refs:
+      - DEC-13
+  - path: /app/planes-formacion
+    source_line: 81
+    phase: sprint0
+    purpose: PIFA en `BORRADOR`, aprobación CAD (`VIGENTE`), avances (`CUMPLIDO`) y correctivos formativos (`Art. 83`)
+    access: "`pifa:formular`"
+    story_ids:
+      - HU-TR-05
+    operation_ids:
+      - getPlanesformacion
+      - postPlanesFormacion
+    permissions:
+      - pifa:formular
+    normative_refs:
+      - REG-RPA-ART-094
+      - REG-RPA-ART-096
+      - REG-RPA-ART-097
+      - REG-RPA-ART-099
+  - path: /app/planes-formacion/:planId
+    source_line: 81
+    phase: sprint0
+    purpose: PIFA en `BORRADOR`, aprobación CAD (`VIGENTE`), avances (`CUMPLIDO`) y correctivos formativos (`Art. 83`)
+    access: "`pifa:aplicar_correctivos`, `pifa:aprobar`, `pifa:registrar_seguimiento`"
+    story_ids:
+      - HU-TR-05
+    operation_ids:
+      - getPlanesformacionPlanId
+      - patchPlanesFormacionPlanidSeguimiento
+      - postPlanesFormacionPlanidAprobacionCad
+      - postPlanesFormacionPlanidCorrectivos
+    permissions:
+      - pifa:aplicar_correctivos
+      - pifa:aprobar
+      - pifa:registrar_seguimiento
+    normative_refs:
+      - REG-RPA-ART-094
+      - REG-RPA-ART-095
+  - path: /app/desempeno
+    source_line: 82
+    phase: sprint0
+    purpose: Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre
+    access: "`desempeno:elaborar_informe`"
+    story_ids:
+      - HU-TR-06A
+      - HU-TR-07
+    operation_ids:
+      - getDesempenoInformes
+      - postDesempenoInformes
+    permissions:
+      - desempeno:elaborar_informe
+    normative_refs:
+      - REG-RPA-ART-039
+      - REG-RPA-ART-047
+      - REG-RPA-ART-082
+      - REG-RPA-ART-084
+      - REG-RPA-ART-092
+    decision_refs:
+      - DEC-21
+  - path: /app/desempeno/informes/:evaluacionId
+    source_line: 82
+    phase: sprint0
+    purpose: Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre
+    access: "`desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:elaborar_informe`, `desempeno:evaluar_aspectos`"
+    story_ids:
+      - HU-TR-06A
+      - HU-TR-10
+    operation_ids:
+      - getDesempenoInformesEvaluacionId
+      - patchDesempenoInformesEvaluacionid
+      - patchDesempenoInformesEvaluacionidRevisionAspectos
+      - postDesempenoInformesEvaluacionidCofirma
+      - postDesempenoInformesEvaluacionidConocimientoCad
+      - putDesempenoInformesEvaluacionidCargaAcademica
+    permissions:
+      - desempeno:cofirmar_informe
+      - desempeno:conocer_elevar
+      - desempeno:elaborar_informe
+      - desempeno:evaluar_aspectos
+    normative_refs:
+      - REG-RPA-ART-039
+      - REG-RPA-ART-047
+      - REG-RPA-ART-082
+      - REG-RPA-ART-083
+    decision_refs:
+      - DEC-21
+  - path: /app/desempeno/observacion
+    source_line: 82
+    phase: sprint0
+    purpose: Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre
+    access: "`desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:expedir_remocion`, `desempeno:opinar_remocion`, `desempeno:opinar_remocion_cad`, `desempeno:ponderar_y_remover`"
+    story_ids:
+      - HU-TR-07
+    operation_ids:
+      - getDesempenoInformesEvaluacionIdObservacion
+      - getDesempenoObservaciones
+      - getDesempenoPonderacionesAnio
+      - patchDesempenoInformesEvaluacionidObservacionCierre
+      - postDesempenoInformesEvaluacionidObservacion
+      - postDesempenoInformesEvaluacionidObservacionDecisionCu
+      - postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
+      - postDesempenoInformesEvaluacionidObservacionOpinionCa
+      - postDesempenoInformesEvaluacionidObservacionOpinionCad
+      - putDesempenoPonderacionesAnio
+    permissions:
+      - desempeno:activar_observacion
+      - desempeno:conocer_ponderar
+      - desempeno:expedir_remocion
+      - desempeno:opinar_remocion
+      - desempeno:opinar_remocion_cad
+      - desempeno:ponderar_y_remover
+    normative_refs:
+      - REG-RPA-ART-083
+      - REG-RPA-ART-084
+      - REG-RPA-ART-085
+      - REG-RPA-ART-086
+      - REG-RPA-ART-087
+    decision_refs:
+      - DEC-03
+  - path: /app/desempeno/renovaciones
+    source_line: 82
+    phase: sprint0
+    purpose: Renovaciones y contratos de asesores. Separar propuesta del Vicerrector Académico y resolución del Consejo Universitario por necesidad impostergable.
+    access: "`contrato:considerar_renovacion_alta`, `contrato:informar_renovacion`, `contrato:proponer_necesidad_impostergable`"
+    story_ids:
+      - HU-TR-06B
+      - HU-TR-11
+    operation_ids:
+      - getContratos
+      - getContratosContratoAcademicoId
+      - postContratosAsesoresAcademicos
+      - postContratosContratoacademicoidConsideracionCa
+      - postContratosContratoacademicoidInformesRenovacion
+      - postContratosContratoacademicoidSancionCu
+      - postContratosNecesidadImpostergable
+    permissions:
+      - contrato:considerar_renovacion_alta
+      - contrato:informar_renovacion
+      - contrato:proponer_necesidad_impostergable
+    normative_refs:
+      - REG-RPA-ART-020
+      - REG-RPA-ART-027
+      - REG-RPA-ART-072
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
+    decision_refs:
+      - DEC-16
+  - path: /app/ascensos
+    source_line: 83
+    phase: sprint0
+    purpose: Consulta y seguimiento de solicitudes de ascenso en el régimen ASCENSO_RPA.
+    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
+    story_ids:
+      - HU-ASC-05
+      - HU-ASC-06
+      - HU-ASC-07
+      - HU-ASC-08
+      - HU-ASC-09
+      - HU-ASC-10
+      - HU-ASC-11
+      - HU-ASC-12
+      - HU-ASC-13
+      - HU-ASC-14
+      - HU-ASC-15
+      - HU-ASC-16
+      - HU-ASC-17
+      - HU-ASC-18
+      - HU-ASC-19
     operation_ids:
       - getAscensos
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/ascensos/nuevo
+    source_line: 83
+    phase: sprint0
+    purpose: Apertura del borrador de ascenso con recaudos y evaluaciones de desempeño.
+    access: "`ascenso:iniciar_solicitud`"
+    story_ids:
+      - HU-ASC-05
+    operation_ids:
+      - postAscensos
+    permissions:
+      - ascenso:iniciar_solicitud
+    normative_refs:
+      - REG-RPA-ART-045
+      - REG-RPA-ART-046
+      - REG-RPA-ART-049
+      - REG-RPA-ART-050
+      - REG-RPA-ART-051
+      - REG-RPA-ART-052
+  - path: /app/ascensos/tablero-plazos
+    source_line: 83
+    phase: sprint0
+    purpose: Seguimiento de plazos de ascenso por el Vicerrectorado Académico según el artículo 64. Los avisos no resuelven los expedientes.
+    access: "`ascenso:vigilar_plazos`"
+    story_ids:
+      - HU-ASC-11
+      - HU-ASC-12
+      - HU-ASC-13
+    operation_ids:
+      - getTablerosAscensosPlazos
+    permissions:
+      - ascenso:vigilar_plazos
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/ascensos/:tramiteId
+    source_line: 83
+    phase: sprint0
+    purpose: Tramitación del ascenso, designación, defensa, impugnación, depósitos en Publicaciones y Departamento y resolución. Conservar la fecha del acta. La ruta de elevación y los cierres excepcionales siguen sujetos a DEC-10 y DEC-11.
+    access: "`academico:refrendar_resolucion`, `ascenso:apelar_forma`, `ascenso:cargar_mejoras`, `ascenso:consignar_nuevo_trabajo`, `ascenso:consignar_trabajo`, `ascenso:consultar_veredicto`, `ascenso:defender_trabajo`, `ascenso:emitir_acuerdo`, `ascenso:iniciar_solicitud`, `ascenso:proponer_terna`, `ascenso:recibir_acta_elevar_cu`, `ascenso:recibir_deposito_upp`, `ascenso:recibir_jefatura_area`, `ascenso:recibir_trabajo`, `ascenso:recusar_jurado`, `ascenso:registrar_depositos`, `ascenso:reportar_demora_vra`, `ascenso:sancionar_cu`, `ascenso:verificar_depositos`, `hitl:responder_intervencion`, `jurado:designar`, `jurado:proponer_candidatos`, `jurado:ratificar_o_reemplazar`, `reglamento:resolver_no_previsto`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`"
+    story_ids:
+      - HU-ASC-05
+      - HU-ASC-06
+      - HU-ASC-07
+      - HU-ASC-08
+      - HU-ASC-09
+      - HU-ASC-10
+      - HU-ASC-11
+      - HU-ASC-12
+      - HU-ASC-13
+      - HU-ASC-14
+      - HU-ASC-15
+      - HU-ASC-16
+      - HU-ASC-17
+      - HU-ASC-18
+      - HU-ASC-19
+    operation_ids:
       - getAscensosTramiteId
       - getAscensosTramiteidActasCa
       - getAscensosTramiteidVeredicto
-      - getTablerosAscensosPlazos
-      - postAscensos
       - postAscensosTramiteidActasCaAcuse
       - postAscensosTramiteidAcuerdoCad
       - postAscensosTramiteidCandidatosJurado
@@ -76,8 +525,7 @@ routes:
       - postAscensosTramiteidTrabajos
       - postAscensosTramiteidTrabajosTrabajoidRecepcionDepartamento
       - postAscensosTramiteidVerificacionDepositos
-    phase: sprint0
-    required_permissions:
+    permissions:
       - academico:refrendar_resolucion
       - ascenso:apelar_forma
       - ascenso:cargar_mejoras
@@ -97,73 +545,93 @@ routes:
       - ascenso:reportar_demora_vra
       - ascenso:sancionar_cu
       - ascenso:verificar_depositos
-      - ascenso:vigilar_plazos
+      - hitl:responder_intervencion
       - jurado:designar
       - jurado:proponer_candidatos
       - jurado:ratificar_o_reemplazar
       - reglamento:resolver_no_previsto
       - veredicto:recibir_rechazo_voto
       - veredicto:resolver_impugnacion
-    route: /ascensos
-    story_ids:
-      - HU-ASC-01
-      - HU-ASC-02
-      - HU-ASC-03
-      - HU-ASC-05
-      - HU-ASC-06
-      - HU-ASC-07
-      - HU-ASC-08
-      - HU-ASC-09
-      - HU-ASC-15
-      - HU-ASC-16
-      - HU-ASC-17
-      - HU-ASC-18
-      - HU-ASC-19
-    title: Gestión de solicitudes de ascenso
-  - normative_refs:
-      - REG-ICO-NOR-001
-      - REG-ICO-NOR-002
-      - REG-ICO-NOR-004
-      - REG-ICO-NOR-006
-      - REG-ICO-NOR-007
-      - REG-ICO-NOR-008
-      - REG-ICO-NOR-009
-      - REG-ICO-NOR-010
-      - REG-ICO-NOR-011
-      - REG-ICO-NOR-013
-      - REG-ICO-PAS-001
-      - REG-ICO-PAS-002
-      - REG-ICO-PAS-003
-      - REG-ICO-PAS-004
-      - REG-ICO-PAS-005
-      - REG-ICO-PAS-006
-      - REG-ICO-PAS-007
-      - REG-ICO-PAS-009
-      - REG-RCO-ART-001
-      - REG-RCO-ART-002
-      - REG-RCO-ART-004
-      - REG-RCO-ART-006
-      - REG-RCO-ART-007
-      - REG-RCO-ART-008
-      - REG-RCO-ART-009
-      - REG-RCO-ART-010
-      - REG-RCO-ART-011
-      - REG-RCO-ART-013
-      - REG-RCO-ART-026
-      - REG-RPA-ART-029
-      - REG-RPA-ART-032
-      - REG-RPA-ART-033
-      - REG-RPA-ART-037
-      - REG-RPA-ART-038
-      - REG-RPA-ART-040
+    normative_refs:
+      - REG-RPA-ART-018
+      - REG-RPA-ART-045
+      - REG-RPA-ART-046
+      - REG-RPA-ART-047
+      - REG-RPA-ART-048
+      - REG-RPA-ART-049
+      - REG-RPA-ART-050
+      - REG-RPA-ART-051
+      - REG-RPA-ART-052
+      - REG-RPA-ART-054
       - REG-RPA-ART-055
-      - REG-RPA-ART-081
-      - REG-RPA-ART-201
+      - REG-RPA-ART-057
+      - REG-RPA-ART-058
+      - REG-RPA-ART-059
+      - REG-RPA-ART-060
+      - REG-RPA-ART-063
+      - REG-RPA-ART-064
+      - REG-RPA-ART-065
+      - REG-RPA-ART-066
+      - REG-RPA-ART-067
+      - REG-RPA-ART-068
+      - REG-RPA-ART-070
+      - REG-RPA-ART-071
+    decision_refs:
+      - DEC-09
+      - DEC-10
+      - DEC-11
+      - DEC-15
+      - DEC-22
+  - path: /app/oposiciones
+    source_line: 84
+    phase: sprint0
+    purpose: Consulta de convocatorias y peticiones de apertura. Distinguir la necesidad de un cargo permanente, la solicitud del interesado y la disponibilidad presupuestaria.
+    access: "`oposicion:proponer_apertura`, `oposicion:solicitar_apertura`"
+    story_ids:
+      - HU-OPO-04
+      - HU-OPO-05
+      - HU-OPO-06
+      - HU-OPO-07
+      - HU-OPO-08
     operation_ids:
       - getOposiciones
-      - getOposicionesConcursoId
-      - getOposicionesConcursoidMiElegibilidad
       - postOposiciones
+      - postPeticionesAperturaOposicion
+    permissions:
+      - oposicion:proponer_apertura
+      - oposicion:solicitar_apertura
+    normative_refs:
+      - REG-ICO-NOR-001
+      - REG-ICO-NOR-002
+      - REG-ICO-NOR-007
+      - REG-ICO-NOR-008
+      - REG-ICO-PAS-002
+      - REG-RCO-ART-001
+      - REG-RCO-ART-002
+      - REG-RCO-ART-007
+      - REG-RCO-ART-008
+      - REG-RPA-ART-037
+    decision_refs:
+      - DEC-16
+  - path: /app/oposiciones/:concursoId
+    source_line: 84
+    phase: sprint0
+    purpose: Apertura, informe presupuestario vinculante, intervenciones de los consejos y Vicerrector, publicación departamental, inscripciones y cronograma. La negativa y la declaratoria de desierto siguen en revisión.
+    access: "`hitl:responder_intervencion`, `oposicion:autorizar_apertura`, `oposicion:consultar_elegibilidad`, `oposicion:elaborar_cronograma`, `oposicion:gestionar_presupuesto`, `oposicion:inscribirse`, `oposicion:postular_auxiliar`, `oposicion:presentar_apertura_cu`, `oposicion:proponer_apertura`, `oposicion:publicar_convocatoria`, `oposicion:sancionar_apertura`, `presupuesto:certificar_oposicion`, `reglamento:resolver_no_previsto`"
+    story_ids:
+      - HU-OPO-01
+      - HU-OPO-02
+      - HU-OPO-03
+      - HU-OPO-04
+      - HU-OPO-05
+      - HU-OPO-06
+      - HU-OPO-07
+      - HU-OPO-08
+    operation_ids:
+      - getOposicionesConcursoId
+      - getOposicionesConcursoIdInscripciones
+      - getOposicionesConcursoidMiElegibilidad
+      - postOposicionInscripcionesPostulacionAuxiliar
       - postOposicionesConcursoidAprobacionCa
       - postOposicionesConcursoidAvalCad
       - postOposicionesConcursoidCertificacionPresupuestaria
@@ -176,127 +644,82 @@ routes:
       - postOposicionesConcursoidPublicacion
       - postOposicionesConcursoidRequerimientoPresupuesto
       - postOposicionesConcursoidSancionApertura
-      - postPeticionesAperturaOposicion
-    phase: sprint0
-    required_permissions:
+    permissions:
+      - hitl:responder_intervencion
       - oposicion:autorizar_apertura
       - oposicion:consultar_elegibilidad
       - oposicion:elaborar_cronograma
       - oposicion:gestionar_presupuesto
       - oposicion:inscribirse
+      - oposicion:postular_auxiliar
       - oposicion:presentar_apertura_cu
       - oposicion:proponer_apertura
       - oposicion:publicar_convocatoria
       - oposicion:sancionar_apertura
-      - oposicion:solicitar_apertura
       - presupuesto:certificar_oposicion
       - reglamento:resolver_no_previsto
-    route: /oposicion/convocatorias
+    normative_refs:
+      - REG-ICO-NOR-001
+      - REG-ICO-NOR-002
+      - REG-ICO-NOR-004
+      - REG-ICO-NOR-006
+      - REG-ICO-NOR-007
+      - REG-ICO-NOR-009
+      - REG-ICO-PAS-001
+      - REG-ICO-PAS-002
+      - REG-ICO-PAS-003
+      - REG-ICO-PAS-004
+      - REG-ICO-PAS-005
+      - REG-ICO-PAS-006
+      - REG-ICO-PAS-007
+      - REG-ICO-PAS-009
+      - REG-RCO-ART-002
+      - REG-RCO-ART-004
+      - REG-RCO-ART-006
+      - REG-RCO-ART-007
+      - REG-RCO-ART-009
+      - REG-RPA-ART-020
+      - REG-RPA-ART-029
+      - REG-RPA-ART-033
+      - REG-RPA-ART-037
+      - REG-RPA-ART-038
+      - REG-RPA-ART-040
+      - REG-RPA-ART-081
+      - REG-RPA-ART-085
+    decision_refs:
+      - DEC-02
+      - DEC-11
+      - DEC-12
+      - DEC-16
+      - DEC-22
+      - DEC-23
+  - path: /app/oposiciones/:concursoId/inscripciones/:inscripcionId
+    source_line: 85
+    phase: sprint0
+    purpose: Inscripción de contratado o auxiliar, recaudos, tutor y otros dos integrantes del jurado, trabajo, recusación, mejoras, defensa y veredicto. Conservar impugnación, depósito de tres impresos y un ejemplar electrónico, propuesta de ubicación, elevación, resolución y refrendo sin ejecutar efectos pendientes. La exoneración está desactivada.
+    access: "`academico:refrendar_resolucion`, `hitl:responder_intervencion`, `jurado:designar`, `jurado:designar_suplente`, `jurado:proponer_candidatos`, `oposicion:apelar_forma`, `oposicion:cargar_mejoras`, `oposicion:consignar_trabajo`, `oposicion:consultar_veredicto`, `oposicion:defender_trabajo`, `oposicion:depositar_ejemplares`, `oposicion:elevar_cu`, `oposicion:inscribirse`, `oposicion:postular_auxiliar`, `oposicion:presentar_clasificadora`, `oposicion:recibir_acta_deposito`, `oposicion:recibir_impugnacion`, `oposicion:recibir_inscripciones`, `oposicion:recusar_jurado`, `oposicion:sancionar_nombrar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`"
     story_ids:
       - HU-OPO-01
       - HU-OPO-02
       - HU-OPO-03
-      - HU-OPO-04
-      - HU-OPO-05
-      - HU-OPO-06
-    title: Convocatorias de concurso de oposición
-  - normative_refs:
-      - REG-ICO-NOR-003
-      - REG-ICO-NOR-005
-      - REG-ICO-NOR-009
-      - REG-ICO-NOR-010
-      - REG-ICO-NOR-011
-      - REG-ICO-NOR-013
-      - REG-ICO-NOR-014
-      - REG-ICO-NOR-015
-      - REG-ICO-NOR-016
-      - REG-ICO-NOR-017
-      - REG-ICO-NOR-018
-      - REG-ICO-NOR-019
-      - REG-ICO-NOR-020
-      - REG-ICO-NOR-021
-      - REG-ICO-NOR-022
-      - REG-ICO-NOR-023
-      - REG-ICO-NOR-025
-      - REG-ICO-NOR-026
-      - REG-ICO-PAS-007
-      - REG-ICO-PAS-008
-      - REG-ICO-PAS-009
-      - REG-ICO-PAS-010
-      - REG-ICO-PAS-011
-      - REG-ICO-PAS-012
-      - REG-ICO-PAS-013
-      - REG-ICO-PAS-014
-      - REG-ICO-PAS-015
-      - REG-ICO-PAS-016
-      - REG-ICO-PAS-017
-      - REG-ICO-PAS-018
-      - REG-RCO-ART-003
-      - REG-RCO-ART-004
-      - REG-RCO-ART-005
-      - REG-RCO-ART-006
-      - REG-RCO-ART-009
-      - REG-RCO-ART-010
-      - REG-RCO-ART-011
-      - REG-RCO-ART-013
-      - REG-RCO-ART-014
-      - REG-RCO-ART-015
-      - REG-RCO-ART-016
-      - REG-RCO-ART-017
-      - REG-RCO-ART-018
-      - REG-RCO-ART-019
-      - REG-RCO-ART-020
-      - REG-RCO-ART-021
-      - REG-RCO-ART-022
-      - REG-RCO-ART-023
-      - REG-RCO-ART-025
-      - REG-RCO-ART-026
-      - REG-RPA-ART-017
-      - REG-RPA-ART-018
-      - REG-RPA-ART-029
-      - REG-RPA-ART-030
-      - REG-RPA-ART-031
-      - REG-RPA-ART-032
-      - REG-RPA-ART-033
-      - REG-RPA-ART-034
-      - REG-RPA-ART-035
-      - REG-RPA-ART-040
-      - REG-RPA-ART-041
-      - REG-RPA-ART-042
-      - REG-RPA-ART-048
-      - REG-RPA-ART-055
-      - REG-RPA-ART-058
-      - REG-RPA-ART-059
-      - REG-RPA-ART-060
-      - REG-RPA-ART-061
-      - REG-RPA-ART-063
-      - REG-RPA-ART-065
-      - REG-RPA-ART-066
-      - REG-RPA-ART-067
-      - REG-RPA-ART-070
-      - REG-RPA-ART-073
-      - REG-RPA-ART-081
-      - REG-RPA-ART-092
-      - REG-RPA-ART-093
-      - REG-RPA-ART-201
+      - HU-OPO-07
+      - HU-OPO-08
+      - HU-OPO-09
+      - HU-OPO-10
+      - HU-OPO-11
+      - HU-OPO-12
+      - HU-OPO-13A
+      - HU-OPO-13B
+      - HU-OPO-14
+      - HU-OPO-15
+      - HU-OPO-16A
+      - HU-OPO-16B
+      - HU-OPO-17
     operation_ids:
-      - deleteClasificadoraSecretario
-      - getClasificadoraInscripciones
-      - getClasificadoraInscripcionesInscripcionId
-      - getClasificadoraSecretario
       - getInscripcionesOposicionInscripcionidActasCa
       - getInscripcionesOposicionInscripcionidVeredicto
       - getInscripcionesoposicionInscripcionId
-      - getOposicionesConcursoIdInscripciones
-      - postClasificadoraInscripcionesInscripcionidEvaluacionRecaudos
-      - postClasificadoraInscripcionesInscripcionidRecursoCu
-      - postClasificadoraInscripcionesInscripcionidRecursoCuResolucion
-      - postClasificadoraInscripcionesInscripcionidUbicacion
-      - postClasificadoraLibresPersonaidClasificacion
-      - postClasificadoraSesiones
-      - postClasificadoraTrasladosActoadministrativoidDictamen
-      - postClasificadoraTrasladosActoadministrativoidRecursoCu
-      - postClasificadoraTrasladosActoadministrativoidRecursoCuResolucion
+      - getJuradoOposicionParaSuplencia
       - postInscripcionesOposicionInscripcionidActasCaAcuse
       - postInscripcionesOposicionInscripcionidCandidatosJurado
       - postInscripcionesOposicionInscripcionidDefensaPresentacion
@@ -315,20 +738,12 @@ routes:
       - postInscripcionesOposicionInscripcionidTrabajos
       - postInscripcionesOposicionInscripcionidVerificacionArea
       - postInscripcionesOposicionInscripcionidVerificacionDeposito
-      - postOposicionInscripcionesPostulacionAuxiliar
-      - putClasificadoraSecretario
-    phase: sprint0
-    required_permissions:
+      - postJuradosOposicionJuradoidSuplentes
+    permissions:
       - academico:refrendar_resolucion
-      - clasificadora:clasificar_libres
-      - clasificadora:evaluar_recaudos
-      - clasificadora:gestionar_secretario
-      - clasificadora:opinar_traslados
-      - clasificadora:presidir
-      - clasificadora:recurrir_cu
-      - clasificadora:resolver_recurso
-      - clasificadora:ubicar_postveredicto
+      - hitl:responder_intervencion
       - jurado:designar
+      - jurado:designar_suplente
       - jurado:proponer_candidatos
       - oposicion:apelar_forma
       - oposicion:cargar_mejoras
@@ -347,22 +762,185 @@ routes:
       - oposicion:sancionar_nombrar
       - veredicto:recibir_rechazo_voto
       - veredicto:resolver_impugnacion
-    route: /oposicion/inscripciones
+    normative_refs:
+      - REG-ICO-NOR-003
+      - REG-ICO-NOR-009
+      - REG-ICO-NOR-010
+      - REG-ICO-NOR-011
+      - REG-ICO-NOR-013
+      - REG-ICO-NOR-014
+      - REG-ICO-NOR-015
+      - REG-ICO-NOR-016
+      - REG-ICO-NOR-017
+      - REG-ICO-NOR-018
+      - REG-ICO-NOR-019
+      - REG-ICO-NOR-020
+      - REG-ICO-NOR-021
+      - REG-ICO-NOR-022
+      - REG-ICO-NOR-023
+      - REG-ICO-NOR-025
+      - REG-ICO-NOR-026
+      - REG-ICO-PAS-008
+      - REG-ICO-PAS-009
+      - REG-ICO-PAS-010
+      - REG-ICO-PAS-011
+      - REG-ICO-PAS-013
+      - REG-ICO-PAS-014
+      - REG-ICO-PAS-017
+      - REG-ICO-PAS-018
+      - REG-RCO-ART-003
+      - REG-RCO-ART-004
+      - REG-RCO-ART-010
+      - REG-RCO-ART-011
+      - REG-RCO-ART-013
+      - REG-RCO-ART-014
+      - REG-RCO-ART-015
+      - REG-RCO-ART-016
+      - REG-RCO-ART-017
+      - REG-RCO-ART-018
+      - REG-RCO-ART-019
+      - REG-RCO-ART-020
+      - REG-RCO-ART-021
+      - REG-RCO-ART-022
+      - REG-RCO-ART-023
+      - REG-RCO-ART-025
+      - REG-RCO-ART-026
+      - REG-RPA-ART-040
+      - REG-RPA-ART-041
+      - REG-RPA-ART-042
+      - REG-RPA-ART-081
+      - REG-RPA-ART-201
+    decision_refs:
+      - DEC-05
+      - DEC-06
+      - DEC-07
+      - DEC-08
+      - DEC-11
+      - DEC-12
+      - DEC-14
+      - DEC-17
+      - DEC-18
+  - path: /app/jurados
+    source_line: 86
+    phase: sprint0
+    purpose: Bandeja unificada de tribunales asignados (`GET /api/v1/jurados`, distingue `ASCENSO_RPA` vs `OPOSICION_RCO` y enruta al espacio aislado)
+    access: "`ROLE_JURADO`, `ROLE_PRESIDENTE_JURADO`, `ROLE_PROFESOR_TUTOR`"
     story_ids:
-      - HU-OPO-07
-      - HU-OPO-08
+      - HU-ASC-10
+      - HU-ASC-11
+      - HU-ASC-12
+      - HU-ASC-13
+      - HU-ASC-14
+      - HU-ASC-15
+      - HU-ASC-16
       - HU-OPO-09
       - HU-OPO-10
       - HU-OPO-11
       - HU-OPO-12
-      - HU-OPO-15
-      - HU-OPO-16A
+      - HU-OPO-13A
+      - HU-OPO-13B
+    operation_ids:
+      - getJurados
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/jurados/ascenso/:juradoId
+    source_line: 87
+    phase: sprint0
+    purpose: "**Espacio aislado de Jurado de Ascenso (`ASCENSO_RPA`):** visor PDF + `SHA-256`, inicio revisión, impedimentos (`Art. 60`, sin amistad), imposibilidad `>= 15 d.c.` y reasignación Presidencia VRA (`Art. 62`), cronograma/defensa (`+7 d`, `<= 2 m`), devolución mejoras (`30 d.c.`) y reconvocatoria (`<= 1 m` desde 1.ª convocatoria), defensa (`<= 45 min`), veredicto, voto salvado (`<= 3 d.h.`), distribución `3` actas (orig. VRA) o rechazo al CA (`<= 15 d.c.`)"
+    access: "`ascenso:devolver_mejoras`, `ascenso:fijar_defensa`, `ascenso:reasignar_presidencia`, `ascenso:reconvocar_defensa`, `ascenso:remitir_actas`, `jurado:acceder_trabajo`, `jurado:declarar_impedimento`, `jurado:emitir_veredicto`, `jurado:evaluar_defensa`, `jurado:notificar_imposibilidad`, `jurado:salvar_voto`"
+    story_ids:
+      - HU-ASC-10
+      - HU-ASC-11
+      - HU-ASC-12
+      - HU-ASC-13
+      - HU-ASC-14
+      - HU-ASC-15
+      - HU-ASC-16
+    operation_ids:
+      - getJuradosAscensoJuradoid
+      - getJuradosAscensoJuradoidTrabajo
+      - patchJuradosAscensoJuradoidVeredictoVotosMiVotoSalvado
+      - postJuradosAscensoJuradoidDefensas
+      - postJuradosAscensoJuradoidDefensasDefensaidEvaluacion
+      - postJuradosAscensoJuradoidDevolucionesMejoras
+      - postJuradosAscensoJuradoidImpedimentos
+      - postJuradosAscensoJuradoidImposibilidades
+      - postJuradosAscensoJuradoidInicioRevision
+      - postJuradosAscensoJuradoidReasignacionPresidencia
+      - postJuradosAscensoJuradoidReconvocatoriaDefensa
+      - postJuradosAscensoJuradoidVeredicto
+      - postJuradosAscensoJuradoidVeredictoActas
+    permissions:
+      - ascenso:devolver_mejoras
+      - ascenso:fijar_defensa
+      - ascenso:reasignar_presidencia
+      - ascenso:reconvocar_defensa
+      - ascenso:remitir_actas
+      - jurado:acceder_trabajo
+      - jurado:declarar_impedimento
+      - jurado:emitir_veredicto
+      - jurado:evaluar_defensa
+      - jurado:notificar_imposibilidad
+      - jurado:salvar_voto
+    normative_refs:
+      - REG-RPA-ART-057
+      - REG-RPA-ART-059
+      - REG-RPA-ART-060
+      - REG-RPA-ART-061
+      - REG-RPA-ART-062
+      - REG-RPA-ART-063
+      - REG-RPA-ART-065
+      - REG-RPA-ART-066
+      - REG-RPA-ART-092
+    decision_refs:
+      - DEC-15
+  - path: /app/jurados/oposicion/:juradoId
+    source_line: 88
+    phase: sprint0
+    purpose: "**Espacio aislado de Jurado de Oposición (`OPOSICION_RCO`):** aceptación Tutor nato, visor PDF + `SHA-256`, admisibilidad `RCO Art. 17` (`INADMITIDA_ADMISIBILIDAD`), impedimentos (`AMISTAD_MANIFIESTA` incluida), inasistencias `RCO Art. 21`, mejoras `RPA Art. 41` (`DEVUELTA_PARA_MEJORAS`), defensa (`<= 45 min`), veredicto razonado + cita obligatoria de artículos en `APROBADO` y `RECHAZADO`, voto salvado (`<= 3 d.h.`), `4` actas (orig. CA) + remisión VRA"
+    access: "`jurado:acceder_trabajo`, `jurado:declarar_impedimento`, `jurado:emitir_veredicto`, `jurado:evaluar_defensa`, `jurado:notificar_imposibilidad`, `jurado:salvar_voto`, `oposicion:fijar_defensa`, `oposicion:integrar_jurado_nato`, `oposicion:remitir_expediente_vra`, `oposicion:sugerir_mejoras`, `oposicion:verificar_admisibilidad`"
+    story_ids:
+      - HU-OPO-09
+      - HU-OPO-10
+      - HU-OPO-11
+      - HU-OPO-12
+      - HU-OPO-13A
+      - HU-OPO-13B
       - HU-OPO-16B
-      - HU-OPO-17
-      - HU-OPO-18
-    title: Inscripciones en concurso de oposición
-  - normative_refs:
+    operation_ids:
+      - getJuradosOposicionJuradoid
+      - getJuradosOposicionJuradoidTrabajo
+      - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
+      - postJuradosOposicionJuradoidAceptacionTutorNato
+      - postJuradosOposicionJuradoidAdmisibilidad
+      - postJuradosOposicionJuradoidDefensas
+      - postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
+      - postJuradosOposicionJuradoidImpedimentos
+      - postJuradosOposicionJuradoidInasistencias
+      - postJuradosOposicionJuradoidSugerenciasMejoras
+      - postJuradosOposicionJuradoidVeredicto
+      - postJuradosOposicionJuradoidVeredictoRemisionVra
+    permissions:
+      - jurado:acceder_trabajo
+      - jurado:declarar_impedimento
+      - jurado:emitir_veredicto
+      - jurado:evaluar_defensa
+      - jurado:notificar_imposibilidad
+      - jurado:salvar_voto
+      - oposicion:fijar_defensa
+      - oposicion:integrar_jurado_nato
+      - oposicion:remitir_expediente_vra
+      - oposicion:sugerir_mejoras
+      - oposicion:verificar_admisibilidad
+    normative_refs:
       - REG-ICO-NOR-003
+      - REG-ICO-NOR-013
+      - REG-ICO-NOR-014
+      - REG-ICO-NOR-015
       - REG-ICO-NOR-017
       - REG-ICO-NOR-018
       - REG-ICO-NOR-019
@@ -375,175 +953,238 @@ routes:
       - REG-ICO-PAS-012
       - REG-ICO-PAS-013
       - REG-ICO-PAS-014
-      - REG-RCO-ART-003
-      - REG-RCO-ART-004
-      - REG-RCO-ART-009
+      - REG-RCO-ART-013
+      - REG-RCO-ART-014
+      - REG-RCO-ART-015
+      - REG-RCO-ART-017
       - REG-RCO-ART-018
       - REG-RCO-ART-019
       - REG-RCO-ART-020
       - REG-RCO-ART-021
       - REG-RCO-ART-022
       - REG-RCO-ART-023
-      - REG-RCO-ART-024
       - REG-RCO-ART-025
+      - REG-RPA-ART-040
       - REG-RPA-ART-041
-      - REG-RPA-ART-043
-      - REG-RPA-ART-044
-      - REG-RPA-ART-057
-      - REG-RPA-ART-059
-      - REG-RPA-ART-060
-      - REG-RPA-ART-061
-      - REG-RPA-ART-062
-      - REG-RPA-ART-063
-      - REG-RPA-ART-064
-      - REG-RPA-ART-065
-      - REG-RPA-ART-066
-      - REG-RPA-ART-067
-      - REG-RPA-ART-092
-    operation_ids:
-      - getJurados
-      - getJuradosAscensoJuradoid
-      - getJuradosAscensoJuradoidTrabajo
-      - getJuradosOposicionJuradoid
-      - getJuradosOposicionJuradoidTrabajo
-      - patchJuradosAscensoJuradoidVeredictoVotosMiVotoSalvado
-      - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
-      - postJuradosAscensoJuradoidDefensas
-      - postJuradosAscensoJuradoidDefensasDefensaidEvaluacion
-      - postJuradosAscensoJuradoidDevolucionesMejoras
-      - postJuradosAscensoJuradoidImpedimentos
-      - postJuradosAscensoJuradoidImposibilidades
-      - postJuradosAscensoJuradoidInicioRevision
-      - postJuradosAscensoJuradoidReasignacionPresidencia
-      - postJuradosAscensoJuradoidReconvocatoriaDefensa
-      - postJuradosAscensoJuradoidVeredicto
-      - postJuradosAscensoJuradoidVeredictoActas
-      - postJuradosOposicionJuradoidAceptacionTutorNato
-      - postJuradosOposicionJuradoidAdmisibilidad
-      - postJuradosOposicionJuradoidDefensas
-      - postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
-      - postJuradosOposicionJuradoidImpedimentos
-      - postJuradosOposicionJuradoidInasistencias
-      - postJuradosOposicionJuradoidSugerenciasMejoras
-      - postJuradosOposicionJuradoidSuplentes
-      - postJuradosOposicionJuradoidVeredicto
-      - postJuradosOposicionJuradoidVeredictoRemisionVra
+    decision_refs:
+      - DEC-07
+      - DEC-12
+      - DEC-14
+  - path: /app/clasificadora
+    source_line: 89
     phase: sprint0
-    required_permissions:
-      - ascenso:devolver_mejoras
-      - ascenso:fijar_defensa
-      - ascenso:reasignar_presidencia
-      - ascenso:reconvocar_defensa
-      - ascenso:remitir_actas
-      - jurado:acceder_trabajo
-      - jurado:declarar_impedimento
-      - jurado:designar_suplente
-      - jurado:emitir_veredicto
-      - jurado:evaluar_defensa
-      - jurado:notificar_imposibilidad
-      - jurado:salvar_voto
-      - oposicion:fijar_defensa
-      - oposicion:integrar_jurado_nato
-      - oposicion:remitir_expediente_vra
-      - oposicion:sugerir_mejoras
-      - oposicion:verificar_admisibilidad
-    route: /jurados
+    purpose: Presidencia y secretario Comisión Clasificadora, evaluación recaudos, ubicación post-veredicto (Instructor o Asistente, máximo Instructor para auxiliares, Agregado bloqueado por DEC-23), clasificación libres, dictamen traslados y recursos ante el CU
+    access: "`clasificadora:clasificar_libres`, `clasificadora:evaluar_recaudos`, `clasificadora:gestionar_secretario`, `clasificadora:presidir`"
     story_ids:
-      - HU-ASC-10
-      - HU-ASC-11
-      - HU-ASC-12
-      - HU-ASC-13
-      - HU-ASC-14
-      - HU-OPO-13A
-      - HU-OPO-13B
-      - HU-OPO-14
-    title: Evaluación y defensas de jurados
-  - normative_refs:
-      - REG-RPA-ART-007
-      - REG-RPA-ART-008
-      - REG-RPA-ART-011
-      - REG-RPA-ART-012
-      - REG-RPA-ART-020
-      - REG-RPA-ART-030
+      - HU-OPO-16A
+      - HU-OPO-16B
+      - HU-OPO-18
+      - HU-OPO-19
+    operation_ids:
+      - deleteClasificadoraSecretario
+      - getAcademicoLibre
+      - getClasificadoraInscripciones
+      - getClasificadoraSecretario
+      - postClasificadoraLibresPersonaidClasificacion
+      - postClasificadoraSesiones
+      - putClasificadoraSecretario
+    decision_refs:
+      - DEC-07
+      - DEC-23
+    permissions:
+      - clasificadora:clasificar_libres
+      - clasificadora:evaluar_recaudos
+      - clasificadora:gestionar_secretario
+      - clasificadora:presidir
+    normative_refs:
+      - REG-RCO-ART-005
+      - REG-RPA-ART-017
+      - REG-RPA-ART-018
+      - REG-RPA-ART-073
+  - path: /app/clasificadora/inscripciones/:inscripcionId
+    source_line: 89
+    phase: sprint0
+    purpose: Evaluación de recaudos, propuesta de ubicación y recursos ante el Consejo Universitario. Respetar la ruta pendiente, el máximo de Instructor para auxiliares y el bloqueo de Agregado.
+    access: "`clasificadora:evaluar_recaudos`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`, `clasificadora:ubicar_postveredicto`, `hitl:responder_intervencion`"
+    story_ids:
+      - HU-OPO-16B
+      - HU-OPO-18
+    operation_ids:
+      - getClasificadoraInscripcionesInscripcionId
+      - postClasificadoraInscripcionesInscripcionidEvaluacionRecaudos
+      - postClasificadoraInscripcionesInscripcionidRecursoCu
+      - postClasificadoraInscripcionesInscripcionidRecursoCuResolucion
+      - postClasificadoraInscripcionesInscripcionidUbicacion
+    decision_refs:
+      - DEC-02
+      - DEC-07
+      - DEC-12
+      - DEC-22
+      - DEC-23
+    permissions:
+      - clasificadora:evaluar_recaudos
+      - clasificadora:recurrir_cu
+      - clasificadora:resolver_recurso
+      - clasificadora:ubicar_postveredicto
+      - hitl:responder_intervencion
+    normative_refs:
+      - REG-ICO-NOR-004
+      - REG-ICO-NOR-005
+      - REG-ICO-NOR-006
+      - REG-ICO-NOR-025
+      - REG-ICO-PAS-008
+      - REG-ICO-PAS-015
+      - REG-ICO-PAS-016
+      - REG-RCO-ART-004
+      - REG-RCO-ART-005
+      - REG-RCO-ART-006
+      - REG-RCO-ART-009
+      - REG-RCO-ART-025
+      - REG-RPA-ART-018
+      - REG-RPA-ART-029
+      - REG-RPA-ART-031
       - REG-RPA-ART-033
-      - REG-RPA-ART-034
-      - REG-RPA-ART-035
-      - REG-RPA-ART-045
-      - REG-RPA-ART-049
-      - REG-RPA-ART-053
-      - REG-RPA-ART-056
-      - REG-RPA-ART-074
-      - REG-RPA-ART-076
-      - REG-RPA-ART-083
-      - REG-RPA-ART-084
-      - REG-RPA-ART-085
-      - REG-RPA-ART-086
-      - REG-RPA-ART-087
-      - REG-RPA-ART-092
-      - REG-RPA-ART-093
-      - REG-RPA-ART-098
-    operation_ids:
-      - getEscalafonCambiosDedicacion
-      - getEscalafonCambiosdedicacionActoAdministrativoId
-      - getEscalafonFuncionesAdministrativas
-      - getEscalafonFuncionesAdministrativasFuncionadministrativaid
-      - getEscalafonMiExpediente
-      - getEscalafonNominaGeneral
-      - getEscalafonTraslados
-      - getEscalafonTrasladosActoAdministrativoId
-      - getExpedientesMiHistorico
-      - getNotificaciones
-      - getSituacionesAdministrativas
-      - getSituacionesAdministrativasSituacionid
-      - getTramitesTramiteId
-      - getTramitesTramiteIdRecaudos
-      - getTramitesTramiteIdRecaudosRecaudoTramiteIdContenido
-      - patchNotificacionesNotificacionIdLectura
-      - patchSituacionesAdministrativasSituacionid
-      - postEscalafonCambiosDedicacion
-      - postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCa
-      - postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCad
-      - postEscalafonCambiosDedicacionActoadministrativoidSancionCu
-      - postEscalafonFuncionesAdministrativasFuncionadministrativaidEvaluacionCad
-      - postEscalafonFuncionesAdministrativasFuncionadministrativaidExclusion
-      - postEscalafonIngresosMencionHonorifica
-      - postEscalafonMiExpedienteEvaluacionesElegibilidad
-      - postEscalafonTraslados
-      - postEscalafonTrasladosActoadministrativoidAprobacionCa
-      - postEscalafonTrasladosActoadministrativoidSancionCu
-      - postSituacionesAdministrativas
-      - postSituacionesAdministrativasPermisosLaborExterna
+      - REG-RPA-ART-040
+      - REG-RPA-ART-081
+  - path: /app/clasificadora/traslados/:actoAdministrativoId
+    source_line: 89
     phase: sprint0
-    required_permissions:
-      - antiguedad:mantener_situaciones
-      - antiguedad:solicitar_exclusion_adm
-      - dedicacion:evaluar_ca
-      - dedicacion:evaluar_cad
-      - dedicacion:sancionar_cambio
-      - dedicacion:solicitar_cambio
-      - escalafon:aprobar_traslado
-      - escalafon:consultar_general
-      - escalafon:consultar_propio
-      - escalafon:sancionar_traslado
-      - escalafon:solicitar_traslado
-      - expediente:consultar_historico
-    route: /expedientes
+    purpose: Dictamen y recursos de traslados. Separar el traslado de la ubicación inicial por oposición.
+    access: "`clasificadora:opinar_traslados`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`"
     story_ids:
-      - HU-ASC-04
-      - HU-TR-02
+      - HU-OPO-18
+      - HU-OPO-19
+    operation_ids:
+      - postClasificadoraTrasladosActoadministrativoidDictamen
+      - postClasificadoraTrasladosActoadministrativoidRecursoCu
+      - postClasificadoraTrasladosActoadministrativoidRecursoCuResolucion
+    permissions:
+      - clasificadora:opinar_traslados
+      - clasificadora:recurrir_cu
+      - clasificadora:resolver_recurso
+    normative_refs:
+      - REG-RPA-ART-018
+      - REG-RPA-ART-035
+  - path: /app/bandeja-hitl
+    source_line: 90
+    phase: sprint0
+    purpose: Compuertas `solicitud_intervencion_humana` (`PENDIENTE`), evidencias RAG, alertas de antinomias y firma atómica de `acto_administrativo` + `decision_instancia`
+    access: Órganos colegiados y autoridades competentes
+    story_ids:
       - HU-TR-03
-      - HU-TR-07
-      - HU-TR-10
-    title: Consulta de expediente, escalafón y situaciones administrativas
-  - normative_refs:
+    operation_ids:
+      - getHitlIntervenciones
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/bandeja-hitl/:intervencionId
+    source_line: 90
+    phase: sprint0
+    purpose: Compuertas `solicitud_intervencion_humana` (`PENDIENTE`), evidencias RAG, alertas de antinomias y firma atómica de `acto_administrativo` + `decision_instancia`
+    access: "`hitl:responder_intervencion`"
+    story_ids:
+      - HU-TR-03
+    operation_ids:
+      - getHitlIntervencionesIntervencionId
+      - postHitlIntervencionesIntervencionidRespuesta
+    permissions:
+      - hitl:responder_intervencion
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/disciplina
+    source_line: 91
+    phase: sprint0
+    purpose: Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20D.C3`) y regla de no interrupción por renuncia (`Art. 173 PU`)
+    access: "`disciplina:custodiar_domicilio_sancion`, `disciplina:recibir_aviso_previo`, `disciplina:reportar_falta_leve`"
+    story_ids:
+      - HU-OPO-20A
+      - HU-OPO-20B
+      - HU-OPO-20C
+      - HU-OPO-20D
+      - HU-OPO-20E
+    operation_ids:
+      - getDisciplinaDomiciliosPersonaid
+      - getDisciplinaExpedientes
+      - getDisciplinaMisAvisos
+      - postDisciplinaDenunciasLeves
+    permissions:
+      - disciplina:custodiar_domicilio_sancion
+      - disciplina:recibir_aviso_previo
+      - disciplina:reportar_falta_leve
+    normative_refs:
+      - REG-RPA-ART-093
+      - REG-RPA-ART-171
+      - REG-RPA-ART-178
+      - REG-RPA-ART-182
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
+    decision_refs:
+      - DEC-04
+  - path: /app/disciplina/expedientes/:faltaDisciplinariaId
+    source_line: 91
+    phase: sprint0
+    purpose: Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20D.C3`) y regla de no interrupción por renuncia (`Art. 173 PU`)
+    access: "`disciplina:acordar_separacion`, `disciplina:archivar_copia_sancion`, `disciplina:cooperar_instruccion`, `disciplina:custodiar_domicilio_sancion`, `disciplina:decidir_reconsideracion`, `disciplina:designar_instructor`, `disciplina:emitir_informe_legal`, `disciplina:evacuar_pruebas`, `disciplina:formular_cargos`, `disciplina:ordenar_apertura`, `disciplina:proponer_responsabilidad`, `disciplina:recibir_apelacion`, `disciplina:resolver_apelacion`, `disciplina:sancionar_grave`, `disciplina:sancionar_leve`, `disciplina:solicitar_separacion`, `disciplina:sustanciar_sumario`"
+    story_ids:
+      - HU-OPO-20A
+      - HU-OPO-20B
+      - HU-OPO-20C
+      - HU-OPO-20D
+      - HU-OPO-20E
+    operation_ids:
+      - getDisciplinaExpedientesFaltaDisciplinariaId
+      - getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
+      - postDisciplinaExpedientesFaltadisciplinariaidApelacion
+      - postDisciplinaExpedientesFaltadisciplinariaidApelacionResolucion
+      - postDisciplinaExpedientesFaltadisciplinariaidApertura
+      - postDisciplinaExpedientesFaltadisciplinariaidArchivoApelaciones
+      - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
+      - postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
+      - postDisciplinaExpedientesFaltadisciplinariaidInstructor
+      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
+      - postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
+      - postDisciplinaExpedientesFaltadisciplinariaidReconsideracion
+      - postDisciplinaExpedientesFaltadisciplinariaidSancion
+      - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
+      - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarAcuerdo
+      - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarSolicitud
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioApertura
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioPropuesta
+      - postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
+    permissions:
+      - disciplina:acordar_separacion
+      - disciplina:archivar_copia_sancion
+      - disciplina:cooperar_instruccion
+      - disciplina:custodiar_domicilio_sancion
+      - disciplina:decidir_reconsideracion
+      - disciplina:designar_instructor
+      - disciplina:emitir_informe_legal
+      - disciplina:evacuar_pruebas
+      - disciplina:formular_cargos
+      - disciplina:ordenar_apertura
+      - disciplina:proponer_responsabilidad
+      - disciplina:recibir_apelacion
+      - disciplina:resolver_apelacion
+      - disciplina:sancionar_grave
+      - disciplina:sancionar_leve
+      - disciplina:solicitar_separacion
+      - disciplina:sustanciar_sumario
+    normative_refs:
       - REG-ICO-NOR-024
       - REG-RCO-ART-024
+      - REG-RPA-ART-012
       - REG-RPA-ART-043
       - REG-RPA-ART-044
       - REG-RPA-ART-069
       - REG-RPA-ART-080
       - REG-RPA-ART-086
-      - REG-RPA-ART-093
       - REG-RPA-ART-168
       - REG-RPA-ART-169
       - REG-RPA-ART-170
@@ -571,781 +1212,619 @@ routes:
       - REG-RPA-ART-193
       - REG-RPA-ART-195
       - REG-RPA-ART-196
-    operation_ids:
-      - getDisciplinaDomiciliosPersonaid
-      - getDisciplinaExpedientes
-      - getDisciplinaExpedientesFaltaDisciplinariaId
-      - getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
-      - getDisciplinaMisAvisos
-      - postDisciplinaDenunciasLeves
-      - postDisciplinaExpedientesFaltadisciplinariaidApelacion
-      - postDisciplinaExpedientesFaltadisciplinariaidApelacionResolucion
-      - postDisciplinaExpedientesFaltadisciplinariaidApertura
-      - postDisciplinaExpedientesFaltadisciplinariaidArchivoApelaciones
-      - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
-      - postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
-      - postDisciplinaExpedientesFaltadisciplinariaidInstructor
-      - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
-      - postDisciplinaExpedientesFaltadisciplinariaidObservacionesJuridicas
-      - postDisciplinaExpedientesFaltadisciplinariaidReconsideracion
-      - postDisciplinaExpedientesFaltadisciplinariaidSancion
-      - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
-      - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarAcuerdo
-      - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarSolicitud
-      - postDisciplinaExpedientesFaltadisciplinariaidSumarioApertura
-      - postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
-      - postDisciplinaExpedientesFaltadisciplinariaidSumarioPropuesta
-      - postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
+    decision_refs:
+      - DEC-01
+      - DEC-03
+      - DEC-04
+      - DEC-09
+      - DEC-19
+  - path: /app/situaciones-administrativas
+    source_line: 92
     phase: sprint0
-    required_permissions:
-      - disciplina:acordar_separacion
-      - disciplina:archivar_copia_sancion
-      - disciplina:cooperar_instruccion
-      - disciplina:custodiar_domicilio_sancion
-      - disciplina:decidir_reconsideracion
-      - disciplina:designar_instructor
-      - disciplina:emitir_informe_legal
-      - disciplina:evacuar_pruebas
-      - disciplina:formular_cargos
-      - disciplina:ordenar_apertura
-      - disciplina:proponer_responsabilidad
-      - disciplina:recibir_apelacion
-      - disciplina:recibir_aviso_previo
-      - disciplina:reportar_falta_leve
-      - disciplina:resolver_apelacion
-      - disciplina:sancionar_grave
-      - disciplina:sancionar_leve
-      - disciplina:solicitar_separacion
-      - disciplina:sustanciar_sumario
-    route: /disciplina
+    purpose: Historial de situaciones administrativas y declaración de compromisos externos. Para tiempo completo distinguir las horas académicas externas del total declarado, verificar la carga asignada y documentar las autorizaciones del artículo 12.
+    access: "`antiguedad:mantener_situaciones`, `dedicacion:solicitar_cambio`"
     story_ids:
-      - HU-OPO-20A
-      - HU-OPO-20B
-      - HU-OPO-20C
-      - HU-OPO-20D
+      - HU-TR-02
+      - HU-TR-10
+    operation_ids:
+      - getSituacionesAdministrativas
+      - getSituacionesAdministrativasSituacionid
+      - patchSituacionesAdministrativasSituacionid
+      - postSituacionesAdministrativas
+      - postSituacionesAdministrativasPermisosLaborExterna
+    permissions:
+      - antiguedad:mantener_situaciones
+      - dedicacion:solicitar_cambio
+    normative_refs:
+      - REG-RPA-ART-012
+      - REG-RPA-ART-056
+  - path: /app/notificaciones
+    source_line: 93
+    phase: sprint0
+    purpose: Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)
+    access: Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)
+    story_ids:
+      - HU-TR-01
+      - HU-TR-02
+      - HU-TR-03
+      - HU-OPO-17
       - HU-OPO-20E
-    title: Procedimientos disciplinarios y sanciones
-  - normative_refs:
-      - REG-RPA-ART-026
-      - REG-RPA-ART-082
-      - REG-RPA-ART-083
-      - REG-RPA-ART-087
-      - REG-RPA-ART-092
-      - REG-RPA-ART-093
-      - REG-RPA-ART-094
-      - REG-RPA-ART-095
-      - REG-RPA-ART-096
-      - REG-RPA-ART-097
-      - REG-RPA-ART-098
-      - REG-RPA-ART-099
     operation_ids:
-      - getPlanesformacion
-      - getPlanesformacionPlanId
-      - patchPlanesFormacionPlanidSeguimiento
-      - postPlanesFormacion
-      - postPlanesFormacionPlanidAprobacionCad
-      - postPlanesFormacionPlanidCorrectivos
+      - getNotificacion
+      - getNotificaciones
+      - patchNotificacionesNotificacionIdLectura
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/normativa
+    source_line: 93
     phase: sprint0
-    required_permissions:
-      - pifa:aplicar_correctivos
-      - pifa:aprobar
-      - pifa:formular
-      - pifa:registrar_seguimiento
-    route: /pifa
+    purpose: Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)
+    access: Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)
     story_ids:
-      - HU-TR-05
-    title: Planes Individuales de Formación y Actualización (PIFA)
-  - normative_refs:
-      - REG-ICO-NOR-012
-      - REG-RCO-ART-012
-      - REG-RPA-ART-026
-      - REG-RPA-ART-039
-      - REG-RPA-ART-040
-      - REG-RPA-ART-092
-      - REG-RPA-ART-097
+      - HU-TR-01
+      - HU-TR-02
+      - HU-TR-03
     operation_ids:
-      - getTutorias
-      - getTutoriasTutoriaId
-      - patchTutoriasTutoriaidSustitucion
-      - postTutorias
-      - postTutoriasTutoriaidAceptacion
-      - postTutoriasTutoriaidImpedimentos
+      - getNormativaBusqueda
+    permissions: []
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/normativa/casos-no-previstos
+    source_line: 93
     phase: sprint0
-    required_permissions:
-      - tutoria:aceptar_o_impedimento
-      - tutoria:designar_sustituir
-    route: /tutorias
+    purpose: Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)
+    access: "`reglamento:resolver_no_previsto`"
     story_ids:
-      - HU-TR-04
-    title: Designación, aceptación e impedimentos de tutorías
-  - normative_refs:
-      - REG-RPA-ART-039
-      - REG-RPA-ART-047
-      - REG-RPA-ART-082
-      - REG-RPA-ART-083
-      - REG-RPA-ART-084
-      - REG-RPA-ART-085
-      - REG-RPA-ART-086
-      - REG-RPA-ART-087
-      - REG-RPA-ART-092
+      - HU-TR-03
+      - HU-ASC-17
+      - HU-OPO-07
     operation_ids:
-      - getDesempenoInformes
-      - getDesempenoInformesEvaluacionId
-      - getDesempenoInformesEvaluacionIdObservacion
-      - getDesempenoObservaciones
-      - getDesempenoPonderacionesAnio
-      - patchDesempenoInformesEvaluacionid
-      - patchDesempenoInformesEvaluacionidObservacionCierre
-      - patchDesempenoInformesEvaluacionidRevisionAspectos
-      - postDesempenoInformes
-      - postDesempenoInformesEvaluacionidCofirma
-      - postDesempenoInformesEvaluacionidConocimientoCad
-      - postDesempenoInformesEvaluacionidObservacion
-      - postDesempenoInformesEvaluacionidObservacionDecisionCu
-      - postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
-      - postDesempenoInformesEvaluacionidObservacionOpinionCa
-      - putDesempenoInformesEvaluacionidCargaAcademica
-      - putDesempenoPonderacionesAnio
-    phase: sprint0
-    required_permissions:
-      - desempeno:activar_observacion
-      - desempeno:cofirmar_informe
-      - desempeno:conocer_elevar
-      - desempeno:conocer_ponderar
-      - desempeno:elaborar_informe
-      - desempeno:evaluar_aspectos
-      - desempeno:expedir_remocion
-      - desempeno:opinar_remocion
-      - desempeno:ponderar_y_remover
-    route: /desempeno
-    story_ids:
-      - HU-TR-06A
-    title: Evaluación de desempeño docente y etapa de observación
-  - normative_refs:
-      - REG-RPA-ART-020
-      - REG-RPA-ART-027
-      - REG-RPA-ART-030
-      - REG-RPA-ART-034
-      - REG-RPA-ART-035
-      - REG-RPA-ART-072
-      - REG-RPA-ART-074
-      - REG-RPA-ART-076
-    operation_ids:
-      - getContratos
-      - getContratosContratoAcademicoId
-      - postContratosAsesoresAcademicos
-      - postContratosContratoacademicoidConsideracionCa
-      - postContratosContratoacademicoidInformesRenovacion
-      - postContratosContratoacademicoidSancionCu
-      - postContratosNecesidadImpostergable
-    phase: sprint0
-    required_permissions:
-      - contrato:considerar_renovacion_alta
-      - contrato:informar_renovacion
-      - escalafon:sancionar_traslado
-    route: /contratos
-    story_ids:
-      - HU-TR-06B
-      - HU-TR-11
-    title: Renovación y alta de contratos académicos
-  - normative_refs:
-      - REG-ICO-NOR-005
-      - REG-RCO-ART-005
-      - REG-RPA-ART-030
-      - REG-RPA-ART-034
-      - REG-RPA-ART-035
-      - REG-RPA-ART-073
-      - REG-RPA-ART-081
-      - REG-RPA-ART-093
-    operation_ids:
-      - postEscalafonReincorporaciones
-      - postEscalafonReincorporacionesTramiteidResolucion
-      - postIngresosActosActoadministrativoidRevocatoria
-      - postIngresosActosActoadministrativoidRevocatoriaResolucion
-      - postIngresosActosActoadministrativoidRevocatoriaSustanciacion
-    phase: sprint0
-    required_permissions:
-      - escalafon:aprobar_traslado
-      - escalafon:solicitar_traslado
-      - ingreso:procesar_revocatoria
-      - ingreso:revocar_nombramiento
-      - ingreso:solicitar_revocatoria
-    route: /ingresos
-    story_ids:
-      - HU-OPO-19
-    title: Actos de ingreso al escalafón y revocatoria de nombramiento
-  - normative_refs:
-      - REG-RPA-ART-076
-      - REG-RPA-ART-077
-    operation_ids:
-      - getAuxiliaresActividades
-      - getAuxiliaresDedicacion
-      - getAuxiliaresMiSupervisor
-      - patchAuxiliaresActividadesActividadAuxiliarIdValidacion
-      - postAuxiliaresActividades
-    phase: sprint0
-    required_permissions:
-      - auxiliar:consultar_supervisor
-      - auxiliar:registrar_actividades
-    route: /auxiliares
-    story_ids:
-      - HU-TR-08
-    title: Registro y supervisión de actividades de auxiliares docentes
-  - normative_refs:
+      - getReglamentoCasosNoPrevistos
+      - postReglamentoCasosNoPrevistos
+    permissions:
+      - reglamento:resolver_no_previsto
+    normative_refs:
       - REG-RCO-ART-026
       - REG-RPA-ART-201
+  - path: /app/admin/usuarios
+    source_line: 94
+    phase: sprint0
+    purpose: Gestión de usuarios, autenticación y asignaciones de roles.
+    access: "`rbac:gestionar_usuarios_roles`"
+    story_ids:
+      - HU-TR-01
     operation_ids:
-      - deleteAdminDiasNoHabilesDianohabilid
       - deleteAdminUsuariosUsuarioidRolesUsuariorolid
       - deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
-      - getAdminAuditoriaCambios
-      - getAdminAuditoriaEjecucionesAgentes
-      - getAdminColeccionesNormativas
-      - getAdminDiasNoHabiles
-      - getAdminParametrosInstitucionales
-      - getAdminReglasPlazo
       - getAdminUsuarios
       - getAdminUsuariosUsuarioid
       - getAdminUsuariosUsuarioidRoles
-      - getHitlIntervenciones
-      - getHitlIntervencionesIntervencionId
-      - getNormativaBusqueda
-      - getReglamentoCasosNoPrevistos
-      - patchAdminColeccionesNormativasColeccionid
-      - patchAdminParametrosInstitucionales
       - patchAdminUsuariosUsuarioid
-      - postAdminColeccionesNormativas
-      - postAdminColeccionesNormativasColeccionidAprobacion
-      - postAdminDiasNoHabiles
       - postAdminUsuarios
       - postAdminUsuariosUsuarioidRoles
       - postAdminUsuariosUsuarioidRolesUsuariorolidAprobacion
-      - postHitlIntervencionesIntervencionidRespuesta
-      - postReglamentoCasosNoPrevistos
-      - putAdminReglasPlazoReglaplazoid
-    phase: sprint0
-    required_permissions:
-      - auditoria:consultar_bitacora
-      - calendario:configurar_plazos
-      - hitl:responder_intervencion
-      - rag:aprobar_coleccion
-      - rag:gestionar_colecciones
+    permissions:
       - rbac:gestionar_usuarios_roles
-      - reglamento:resolver_no_previsto
-    route: /admin
-    story_ids:
-      - HU-TR-01
-      - HU-TR-09
-    title: Administración RBAC, plazos, reglamento, HITL y auditoría
-  - adr_refs:
-      - ADR-0002
     normative_refs:
       - OPERATIONAL_EXTENSION
-    operation_ids:
-      - deleteAuthSesiones
-      - deleteAuthSesionesSesionUsuarioId
-      - getAuthMe
-      - getAuthSesiones
-      - patchAuthContexto
-      - postAuthLogin
-      - postAuthLogout
-      - postAuthMfaConfirmacion
-      - postAuthMfaEnrolamiento
-      - postAuthMfaVerificacion
-      - postAuthRefresh
-      - putAuthCredencial
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/admin/calendario
+    source_line: 94
     phase: sprint0
-    required_permissions: []
-    route: /auth
+    purpose: Días no hábiles y reglas de plazo por ámbito.
+    access: "`calendario:configurar_plazos`"
     story_ids:
       - HU-TR-01
-    title: Autenticación y verificación MFA
-schema_version: "1.0"
-source:
-  path: docs/normativa/baseline/sigma-ux-api.md
-  sha256: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
-screen_policy:
-  access: Las rutas agrupadas organizan operaciones. Cada pantalla exige además ámbito y permiso de la operación. El rol no basta.
-  common: [/app, /app/notificaciones, /app/normativa]
-  cross_regime:
-    { status: 403, code: REGIMEN_JURADO_INCOMPATIBLE, audit: ACCESO_DENEGADO }
-  fase2:
-    {
-      flag: SIGMA_MODULE_RSI_MDC_ENABLED,
-      default: false,
-      disabled_status: 501,
-      disabled_code: MODULO_FASE2_DESHABILITADO,
-    }
-screens:
-  - path: "/login"
-    source_line: 75
-    phase: sprint0
-    purpose: "Acceso local/SSO, enrolamiento/verificación TOTP/MFA y selección de rol/ámbito activo"
-    access: "Sesión en curso (`usuario`, `sesion_usuario`)"
-    story_scope: "`HU-TR-01`"
-  - path: "/login/mfa"
-    source_line: 75
-    phase: sprint0
-    purpose: "Acceso local/SSO, enrolamiento/verificación TOTP/MFA y selección de rol/ámbito activo"
-    access: "Sesión en curso (`usuario`, `sesion_usuario`)"
-    story_scope: "`HU-TR-01`"
-  - path: "/app"
-    source_line: 76
-    phase: sprint0
-    purpose: "Panel inicial adaptativo: bandeja de pendientes, alertas `plazo_tramite` y accesos rápidos"
-    access: "Todos los roles autenticados"
-    story_scope: "Transversal"
-  - path: "/app/mi-expediente"
-    source_line: 77
-    phase: sprint0
-    purpose: "Escalafón propio, antigüedad determinista, diagnóstico y cortes de elegibilidad (`secuencia_corte`), exclusión de funciones administrativas (`> 2×`), historial, aviso de procesos excluidos y actividades de auxiliar académico (`actividad_auxiliar_academico`)"
-    access: "`escalafon:consultar_propio`, `dedicacion:solicitar_cambio`, `auxiliar:consultar_supervisor`, `auxiliar:registrar_actividades`, `expediente:consultar_historico`"
-    story_scope: "`HU-TR-02`, `HU-TR-08`, `HU-ASC-01`–`04`"
-  - path: "/app/escalafon"
-    source_line: 78
-    phase: sprint0
-    purpose: "Nómina general (honorarios/jubilados), traslados/reincorporaciones (`Arts. 29 b, 30, 34, 35`), mención honorífica (`Art. 29 c)`) y revocatorias (`<= 20 d.c.`)"
-    access: "`escalafon:consultar_general`, `escalafon:solicitar_traslado`, `escalafon:aprobar_traslado`, `escalafon:sancionar_traslado`, `ingreso:solicitar_revocatoria`, `ingreso:procesar_revocatoria`"
-    story_scope: "`HU-TR-08`, `HU-OPO-18`–`19`"
-  - path: "/app/escalafon/traslados/:actoAdministrativoId"
-    source_line: 78
-    phase: sprint0
-    purpose: "Nómina general (honorarios/jubilados), traslados/reincorporaciones (`Arts. 29 b, 30, 34, 35`), mención honorífica (`Art. 29 c)`) y revocatorias (`<= 20 d.c.`)"
-    access: "`escalafon:consultar_general`, `escalafon:solicitar_traslado`, `escalafon:aprobar_traslado`, `escalafon:sancionar_traslado`, `ingreso:solicitar_revocatoria`, `ingreso:procesar_revocatoria`"
-    story_scope: "`HU-TR-08`, `HU-OPO-18`–`19`"
-  - path: "/app/dedicacion"
-    source_line: 79
-    phase: sprint0
-    purpose: "Cambios de dedicación (`DE`/`TC`/`MT`/`TCV <= 7 h`) y solicitudes de exclusión de funciones administrativas (`Art. 53 P1`)"
-    access: "`dedicacion:solicitar_cambio`, `dedicacion:evaluar_cad`, `dedicacion:evaluar_ca`, `dedicacion:sancionar_cambio`"
-    story_scope: "`HU-ASC-03`–`04`"
-  - path: "/app/dedicacion/:actoAdministrativoId"
-    source_line: 79
-    phase: sprint0
-    purpose: "Cambios de dedicación (`DE`/`TC`/`MT`/`TCV <= 7 h`) y solicitudes de exclusión de funciones administrativas (`Art. 53 P1`)"
-    access: "`dedicacion:solicitar_cambio`, `dedicacion:evaluar_cad`, `dedicacion:evaluar_ca`, `dedicacion:sancionar_cambio`"
-    story_scope: "`HU-ASC-03`–`04`"
-  - path: "/app/tutorias"
-    source_line: 80
-    phase: sprint0
-    purpose: "Designación, aceptación obligatoria, declaración de impedimentos (`RCO Art. 12 P2` / `ICO N12.2`) y sustitución del Profesor-Tutor"
-    access: "`tutoria:designar_sustituir` (y aceptación/impedimento de `ROLE_PROFESOR_TUTOR`)"
-    story_scope: "`HU-TR-04`"
-  - path: "/app/tutorias/:tutoriaId"
-    source_line: 80
-    phase: sprint0
-    purpose: "Designación, aceptación obligatoria, declaración de impedimentos (`RCO Art. 12 P2` / `ICO N12.2`) y sustitución del Profesor-Tutor"
-    access: "`tutoria:designar_sustituir` (y aceptación/impedimento de `ROLE_PROFESOR_TUTOR`)"
-    story_scope: "`HU-TR-04`"
-  - path: "/app/planes-formacion"
-    source_line: 81
-    phase: sprint0
-    purpose: "PIFA en `BORRADOR`, aprobación CAD (`VIGENTE`), avances (`CUMPLIDO`) y correctivos formativos (`Art. 83`)"
-    access: "`pifa:formular`, `pifa:aprobar`, `pifa:registrar_seguimiento`, `pifa:aplicar_correctivos`"
-    story_scope: "`HU-TR-05`"
-  - path: "/app/planes-formacion/:planId"
-    source_line: 81
-    phase: sprint0
-    purpose: "PIFA en `BORRADOR`, aprobación CAD (`VIGENTE`), avances (`CUMPLIDO`) y correctivos formativos (`Art. 83`)"
-    access: "`pifa:formular`, `pifa:aprobar`, `pifa:registrar_seguimiento`, `pifa:aplicar_correctivos`"
-    story_scope: "`HU-TR-05`"
-  - path: "/app/desempeno"
-    source_line: 82
-    phase: sprint0
-    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
-    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
-    story_scope: "`HU-TR-06`–`07`"
-  - path: "/app/desempeno/informes/:evaluacionId"
-    source_line: 82
-    phase: sprint0
-    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
-    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
-    story_scope: "`HU-TR-06`–`07`"
-  - path: "/app/desempeno/observacion"
-    source_line: 82
-    phase: sprint0
-    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
-    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
-    story_scope: "`HU-TR-06`–`07`"
-  - path: "/app/desempeno/renovaciones"
-    source_line: 82
-    phase: sprint0
-    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
-    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
-    story_scope: "`HU-TR-06`–`07`"
-  - path: "/app/ascensos"
-    source_line: 83
-    phase: sprint0
-    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
-    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
-    story_scope: "`HU-ASC-05`–`19`"
-  - path: "/app/ascensos/nuevo"
-    source_line: 83
-    phase: sprint0
-    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
-    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
-    story_scope: "`HU-ASC-05`–`19`"
-  - path: "/app/ascensos/tablero-plazos"
-    source_line: 83
-    phase: sprint0
-    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
-    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
-    story_scope: "`HU-ASC-05`–`19`"
-  - path: "/app/ascensos/:tramiteId"
-    source_line: 83
-    phase: sprint0
-    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
-    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
-    story_scope: "`HU-ASC-05`–`19`"
-  - path: "/app/oposiciones"
-    source_line: 84
-    phase: sprint0
-    purpose: "Convocatorias (`concurso_oposicion`, máx. `2`/año): peticiones, aval CAD, elevación CA, aprobación CA, presupuesto vinculante `[extensión operativa]`, elevación VRA, sanción CU, publicación Dpto, cronograma CAD y declaratoria de desierto"
-    access: "`oposicion:solicitar_apertura`, `oposicion:proponer_apertura`, `oposicion:autorizar_apertura`, `oposicion:gestionar_presupuesto`, `presupuesto:certificar_oposicion`, `oposicion:presentar_apertura_cu`, `oposicion:sancionar_apertura`, `oposicion:publicar_convocatoria`, `oposicion:elaborar_cronograma`, `reglamento:resolver_no_previsto`"
-    story_scope: "`HU-OPO-04`–`08`"
-  - path: "/app/oposiciones/:concursoId"
-    source_line: 84
-    phase: sprint0
-    purpose: "Convocatorias (`concurso_oposicion`, máx. `2`/año): peticiones, aval CAD, elevación CA, aprobación CA, presupuesto vinculante `[extensión operativa]`, elevación VRA, sanción CU, publicación Dpto, cronograma CAD y declaratoria de desierto"
-    access: "`oposicion:solicitar_apertura`, `oposicion:proponer_apertura`, `oposicion:autorizar_apertura`, `oposicion:gestionar_presupuesto`, `presupuesto:certificar_oposicion`, `oposicion:presentar_apertura_cu`, `oposicion:sancionar_apertura`, `oposicion:publicar_convocatoria`, `oposicion:elaborar_cronograma`, `reglamento:resolver_no_previsto`"
-    story_scope: "`HU-OPO-04`–`08`"
-  - path: "/app/oposiciones/:concursoId/inscripciones/:inscripcionId"
-    source_line: 85
-    phase: sprint0
-    purpose: "Inscripción individual (`inscripcion_concurso`): elegibilidad (`permite_exoneracion_postgrado = false` por defecto), inscripción contratado/auxiliar, chequeo Jefe Área, propuesta CAD Tutor+2, designación jurado CA y suplentes, trabajo de mérito, recusación, mejoras, defensa, veredicto, impugnación (`criterio_normativo_aplicado`), depósito `3+1`, Clasificadora, elevación VRA, sanción CU y refrendo"
-    access: "`oposicion:inscribirse`, `oposicion:postular_auxiliar`, `oposicion:recibir_inscripciones`, `oposicion:consignar_trabajo`, `oposicion:recusar_jurado`, `oposicion:cargar_mejoras`, `oposicion:defender_trabajo`, `oposicion:consultar_veredicto`, `oposicion:apelar_forma`, `oposicion:recibir_impugnacion`, `oposicion:depositar_ejemplares`, `oposicion:recibir_acta_deposito`, `oposicion:presentar_clasificadora`, `oposicion:elevar_cu`, `oposicion:sancionar_nombrar`, `jurado:proponer_candidatos`, `jurado:designar`, `jurado:designar_suplente`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
-    story_scope: "`HU-OPO-01`–`03`, `07`–`17`"
-  - path: "/app/jurados"
-    source_line: 86
-    phase: sprint0
-    purpose: "Bandeja unificada de tribunales asignados (`GET /api/v1/jurados`, distingue `ASCENSO_RPA` vs `OPOSICION_RCO` y enruta al espacio aislado)"
-    access: "`ROLE_JURADO`, `ROLE_PRESIDENTE_JURADO`, `ROLE_PROFESOR_TUTOR`"
-    story_scope: "`HU-ASC-10`–`16`, `HU-OPO-09`–`13`"
-  - path: "/app/jurados/ascenso/:juradoId"
-    source_line: 87
-    phase: sprint0
-    purpose: "**Espacio aislado de Jurado de Ascenso (`ASCENSO_RPA`):** visor PDF + `SHA-256`, inicio revisión, impedimentos (`Art. 60`, sin amistad), imposibilidad `>= 15 d.c.` y reasignación Presidencia VRA (`Art. 62`), cronograma/defensa (`+7 d`, `<= 2 m`), devolución mejoras (`30 d.c.`) y reconvocatoria (`<= 1 m` desde 1.ª convocatoria), defensa (`<= 45 min`), veredicto, voto salvado (`<= 3 d.h.`), distribución `3` actas (orig. VRA) o rechazo al CA (`<= 15 d.c.`)"
-    access: "`jurado:acceder_trabajo`, `jurado:declarar_impedimento`, `jurado:notificar_imposibilidad`, `jurado:evaluar_defensa`, `jurado:emitir_veredicto`, `jurado:salvar_voto`, `ascenso:fijar_defensa`, `ascenso:devolver_mejoras`, `ascenso:reconvocar_defensa`, `ascenso:remitir_actas`, `ascenso:reasignar_presidencia`"
-    story_scope: "`HU-ASC-10`–`16`"
-  - path: "/app/jurados/oposicion/:juradoId"
-    source_line: 88
-    phase: sprint0
-    purpose: "**Espacio aislado de Jurado de Oposición (`OPOSICION_RCO`):** aceptación Tutor nato, visor PDF + `SHA-256`, admisibilidad `RCO Art. 17` (`INADMITIDA_ADMISIBILIDAD`), impedimentos (`AMISTAD_MANIFIESTA` incluida), inasistencias `RCO Art. 21`, mejoras `RPA Art. 41` (`DEVUELTA_PARA_MEJORAS`), defensa (`<= 45 min`), veredicto razonado + cita obligatoria de artículos en `APROBADO` y `RECHAZADO`, voto salvado (`<= 3 d.h.`), `4` actas (orig. CA) + remisión VRA"
-    access: "`oposicion:integrar_jurado_nato`, `jurado:acceder_trabajo`, `oposicion:verificar_admisibilidad`, `jurado:declarar_impedimento`, `jurado:notificar_imposibilidad`, `oposicion:sugerir_mejoras`, `oposicion:fijar_defensa`, `jurado:evaluar_defensa`, `jurado:emitir_veredicto`, `jurado:salvar_voto`, `oposicion:remitir_expediente_vra`"
-    story_scope: "`HU-OPO-09`–`13`, `16`"
-  - path: "/app/clasificadora"
-    source_line: 89
-    phase: sprint0
-    purpose: "Presidencia y secretario Comisión Clasificadora, evaluación recaudos, ubicación post-veredicto (`Instructor`/`Asistente`/`Agregado`), clasificación libres, dictamen traslados y recursos ante el CU"
-    access: "`clasificadora:presidir`, `clasificadora:gestionar_secretario`, `clasificadora:evaluar_recaudos`, `clasificadora:ubicar_postveredicto`, `clasificadora:clasificar_libres`, `clasificadora:opinar_traslados`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`"
-    story_scope: "`HU-OPO-16`, `18`–`19`"
-  - path: "/app/clasificadora/inscripciones/:inscripcionId"
-    source_line: 89
-    phase: sprint0
-    purpose: "Presidencia y secretario Comisión Clasificadora, evaluación recaudos, ubicación post-veredicto (`Instructor`/`Asistente`/`Agregado`), clasificación libres, dictamen traslados y recursos ante el CU"
-    access: "`clasificadora:presidir`, `clasificadora:gestionar_secretario`, `clasificadora:evaluar_recaudos`, `clasificadora:ubicar_postveredicto`, `clasificadora:clasificar_libres`, `clasificadora:opinar_traslados`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`"
-    story_scope: "`HU-OPO-16`, `18`–`19`"
-  - path: "/app/clasificadora/traslados/:actoAdministrativoId"
-    source_line: 89
-    phase: sprint0
-    purpose: "Presidencia y secretario Comisión Clasificadora, evaluación recaudos, ubicación post-veredicto (`Instructor`/`Asistente`/`Agregado`), clasificación libres, dictamen traslados y recursos ante el CU"
-    access: "`clasificadora:presidir`, `clasificadora:gestionar_secretario`, `clasificadora:evaluar_recaudos`, `clasificadora:ubicar_postveredicto`, `clasificadora:clasificar_libres`, `clasificadora:opinar_traslados`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`"
-    story_scope: "`HU-OPO-16`, `18`–`19`"
-  - path: "/app/bandeja-hitl"
-    source_line: 90
-    phase: sprint0
-    purpose: "Compuertas `solicitud_intervencion_humana` (`PENDIENTE`), evidencias RAG, alertas de antinomias y firma atómica de `acto_administrativo` + `decision_instancia`"
-    access: "Órganos colegiados y autoridades competentes"
-    story_scope: "`HU-TR-03`"
-  - path: "/app/bandeja-hitl/:intervencionId"
-    source_line: 90
-    phase: sprint0
-    purpose: "Compuertas `solicitud_intervencion_humana` (`PENDIENTE`), evidencias RAG, alertas de antinomias y firma atómica de `acto_administrativo` + `decision_instancia`"
-    access: "Órganos colegiados y autoridades competentes"
-    story_scope: "`HU-TR-03`"
-  - path: "/app/disciplina"
-    source_line: 91
-    phase: sprint0
-    purpose: "Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20 C5`) y regla de no interrupción por renuncia (`Art. 173 PU`)"
-    access: "Los `19` permisos de `disciplina:*`"
-    story_scope: "`HU-OPO-20`"
-  - path: "/app/disciplina/expedientes/:faltaDisciplinariaId"
-    source_line: 91
-    phase: sprint0
-    purpose: "Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20 C5`) y regla de no interrupción por renuncia (`Art. 173 PU`)"
-    access: "Los `19` permisos de `disciplina:*`"
-    story_scope: "`HU-OPO-20`"
-  - path: "/app/situaciones-administrativas"
-    source_line: 92
-    phase: sprint0
-    purpose: "Mantenimiento histórico de situaciones administrativas (sin flujos ni alertas; guardias `6` años `Art. 165 b)` y `12` años pasiva `Art. 167`)"
-    access: "`antiguedad:mantener_situaciones`"
-    story_scope: "`HU-TR-02`"
-  - path: "/app/notificaciones"
-    source_line: 93
-    phase: sprint0
-    purpose: "Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)"
-    access: "Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)"
-    story_scope: "`HU-TR-01`–`03`, `HU-OPO-17`"
-  - path: "/app/normativa"
-    source_line: 93
-    phase: sprint0
-    purpose: "Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)"
-    access: "Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)"
-    story_scope: "`HU-TR-01`–`03`, `HU-OPO-17`"
-  - path: "/app/normativa/casos-no-previstos"
-    source_line: 93
-    phase: sprint0
-    purpose: "Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)"
-    access: "Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)"
-    story_scope: "`HU-TR-01`–`03`, `HU-OPO-17`"
-  - path: "/app/admin/usuarios"
+    operation_ids:
+      - deleteAdminDiasNoHabilesDianohabilid
+      - getAdminDiasNoHabiles
+      - getAdminReglasPlazo
+      - getDiaNoHabil
+      - getReglaPlazo
+      - postAdminDiasNoHabiles
+      - putAdminReglasPlazoReglaplazoid
+    permissions:
+      - calendario:configurar_plazos
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/admin/rag
     source_line: 94
     phase: sprint0
-    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
-    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
-    story_scope: "`HU-TR-01`"
-  - path: "/app/admin/calendario"
+    purpose: Gestión y aprobación de colecciones normativas con separación de funciones.
+    access: "`rag:aprobar_coleccion`, `rag:gestionar_colecciones`"
+    story_ids:
+      - HU-TR-01
+    operation_ids:
+      - getAdminColeccionesNormativas
+      - getColeccionNormativa
+      - patchAdminColeccionesNormativasColeccionid
+      - postAdminColeccionesNormativas
+      - postAdminColeccionesNormativasColeccionidAprobacion
+    permissions:
+      - rag:aprobar_coleccion
+      - rag:gestionar_colecciones
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/admin/parametros
     source_line: 94
     phase: sprint0
-    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
-    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
-    story_scope: "`HU-TR-01`"
-  - path: "/app/admin/rag"
+    purpose: Consulta y ajuste auditado de parámetros institucionales.
+    access: "`calendario:configurar_plazos`"
+    story_ids:
+      - HU-TR-01
+    operation_ids:
+      - getAdminParametrosInstitucionales
+      - patchAdminParametrosInstitucionales
+    permissions:
+      - calendario:configurar_plazos
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/admin/auditoria
     source_line: 94
     phase: sprint0
-    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
-    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
-    story_scope: "`HU-TR-01`"
-  - path: "/app/admin/parametros"
-    source_line: 94
-    phase: sprint0
-    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
-    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
-    story_scope: "`HU-TR-01`"
-  - path: "/app/admin/auditoria"
-    source_line: 94
-    phase: sprint0
-    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
-    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
-    story_scope: "`HU-TR-01`"
-  - path: "/app/mi-perfil-laboral"
+    purpose: Lectura de cambios y ejecuciones de agentes.
+    access: "`auditoria:consultar_bitacora`"
+    story_ids:
+      - HU-TR-01
+    operation_ids:
+      - getAdminAuditoriaCambios
+      - getAdminAuditoriaEjecucionesAgentes
+    permissions:
+      - auditoria:consultar_bitacora
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/mi-perfil-laboral
     source_line: 102
     phase: fase2
-    purpose: "Perfil RAC/Obrero, evaluaciones administrativas (`escala_maxima` parametrizable), elegibles, oferta de servicios, pruebas, prima TSU/Prof., inducción y prueba (`3 m`)"
-    access: "`admin:consultar_perfil_rac`, `obrero:consultar_perfil`, `rsi:optar_ascenso_interno`, `rsi:consultar_elegibilidad`, `rsi:consignar_oferta`, `rsi:atender_seleccion_pruebas`, `rsi:cargar_soportes_prima`, `rsi:seguir_induccion_prueba`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/mdc"
+    purpose: Perfil RAC/Obrero, evaluaciones administrativas (`escala_maxima` parametrizable), elegibles, oferta de servicios, pruebas, prima TSU/Prof., inducción y prueba (`3 m`)
+    access: "`admin:consultar_perfil_rac`, `desempeno:evaluar_admin`, `obrero:consultar_perfil`, `rsi:consultar_elegibilidad`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiMiElegibilidad
+      - getAdminRsiObrerosMiPerfil
+      - getAdminRsiRacMiPerfil
+      - postAdminRsiDesempenoEvaluaciones
+    permissions:
+      - admin:consultar_perfil_rac
+      - desempeno:evaluar_admin
+      - obrero:consultar_perfil
+      - rsi:consultar_elegibilidad
+  - path: /app/mdc
     source_line: 103
     phase: fase2
-    purpose: "Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial"
-    access: "`mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:coaprobar_fichas`, `mdc:coaprobar_estructura`, `mdc:sancionar_estructura`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/mdc/cargos/:claseCargoId"
+    purpose: Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial
+    access: "`mdc:coaprobar_estructura`, `mdc:coaprobar_fichas`, `mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:sancionar_estructura`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiEstructura
+      - getAdminRsiMdcFichas
+      - postAdminRsiMdcEstructuraSancionCu
+      - postAdminRsiMdcFichas
+    permissions:
+      - mdc:coaprobar_estructura
+      - mdc:coaprobar_fichas
+      - mdc:consultar_rutas
+      - mdc:elaborar_fichas
+      - mdc:revisar_fichas
+      - mdc:sancionar_estructura
+  - path: /app/mdc/cargos/:claseCargoId
     source_line: 103
     phase: fase2
-    purpose: "Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial"
-    access: "`mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:coaprobar_fichas`, `mdc:coaprobar_estructura`, `mdc:sancionar_estructura`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/mdc/rutas"
+    purpose: Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial
+    access: "`mdc:coaprobar_estructura`, `mdc:coaprobar_fichas`, `mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:sancionar_estructura`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiMdcFichasClasecargoid
+      - patchAdminRsiMdcFichasClasecargoid
+      - postAdminRsiMdcFichasClasecargoidCoaprobacionDpei
+      - postAdminRsiMdcFichasClasecargoidCoaprobacionPersonal
+      - postAdminRsiMdcFichasClasecargoidRevision
+    permissions:
+      - mdc:coaprobar_estructura
+      - mdc:coaprobar_fichas
+      - mdc:consultar_rutas
+      - mdc:elaborar_fichas
+      - mdc:revisar_fichas
+      - mdc:sancionar_estructura
+  - path: /app/mdc/rutas
     source_line: 103
     phase: fase2
-    purpose: "Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial"
-    access: "`mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:coaprobar_fichas`, `mdc:coaprobar_estructura`, `mdc:sancionar_estructura`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/rsi/solicitudes"
+    purpose: Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial
+    access: "`mdc:consultar_rutas`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiMdcRutas
+    permissions:
+      - mdc:consultar_rutas
+  - path: /app/rsi/solicitudes
     source_line: 104
     phase: fase2
-    purpose: "Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa"
-    access: "`rsi:verificar_vacante_rac`, `presupuesto:certificar_rac`, `rsi:solicitar_personal`, `rsi:recibir_tramitar_solicitud`, `rsi:exceptuar_seleccion`, `rsi:asignar_solicitud`, `rsi:determinar_perfil`, `rsi:evaluar_internos_baremo`, `rsi:administrar_elegibles`, `rsi:gestionar_reclutamiento_ext`, `rsi:cotejar_ofertas_externas`, `rsi:preseleccionar_terna`, `rsi:entrevistar_terna`, `rsi:seleccionar_ganador`, `rsi:notificar_ofertar_sueldo`, `rsi:entrevistar_ingreso`, `rsi:coordinar_preempleo`, `rsi:monitorear_sla`, `rsi:supervisar_gestion`, `rsi:impartir_induccion_cargo`, `desempeno:evaluar_admin`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/rsi/solicitudes/:solicitudId"
+    purpose: Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa
+    access: "`presupuesto:certificar_rac`, `rsi:administrar_elegibles`, `rsi:solicitar_personal`, `rsi:verificar_vacante_rac`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiRacPlazasPlazaracidDisponibilidad
+      - getAdminRsiRegistroElegible
+      - getAdminRsiSolicitudPersonalLista
+      - postAdminRsiElegibles
+      - postAdminRsiRacPlazasPlazaracidCertificacionPresupuestaria
+      - postAdminRsiSolicitudes
+    permissions:
+      - presupuesto:certificar_rac
+      - rsi:administrar_elegibles
+      - rsi:solicitar_personal
+      - rsi:verificar_vacante_rac
+  - path: /app/rsi/solicitudes/:solicitudId
     source_line: 104
     phase: fase2
-    purpose: "Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa"
-    access: "`rsi:verificar_vacante_rac`, `presupuesto:certificar_rac`, `rsi:solicitar_personal`, `rsi:recibir_tramitar_solicitud`, `rsi:exceptuar_seleccion`, `rsi:asignar_solicitud`, `rsi:determinar_perfil`, `rsi:evaluar_internos_baremo`, `rsi:administrar_elegibles`, `rsi:gestionar_reclutamiento_ext`, `rsi:cotejar_ofertas_externas`, `rsi:preseleccionar_terna`, `rsi:entrevistar_terna`, `rsi:seleccionar_ganador`, `rsi:notificar_ofertar_sueldo`, `rsi:entrevistar_ingreso`, `rsi:coordinar_preempleo`, `rsi:monitorear_sla`, `rsi:supervisar_gestion`, `rsi:impartir_induccion_cargo`, `desempeno:evaluar_admin`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/rsi/tableros"
+    purpose: Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa
+    access: "`rsi:administrar_elegibles`, `rsi:archivar_inducir_nomina`, `rsi:asignar_solicitud`, `rsi:atender_seleccion_pruebas`, `rsi:cargar_soportes_prima`, `rsi:consignar_oferta`, `rsi:coordinar_preempleo`, `rsi:cotejar_ofertas_externas`, `rsi:determinar_perfil`, `rsi:entrevistar_ingreso`, `rsi:entrevistar_terna`, `rsi:evaluar_internos_baremo`, `rsi:exceptuar_seleccion`, `rsi:gestionar_reclutamiento_ext`, `rsi:impartir_induccion_cargo`, `rsi:notificar_ofertar_sueldo`, `rsi:optar_ascenso_interno`, `rsi:preseleccionar_terna`, `rsi:recibir_tramitar_solicitud`, `rsi:seguir_induccion_prueba`, `rsi:seleccionar_ganador`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiCandidatura
+      - getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
+      - getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+      - getAdminRsiSolicitudPersonalDetalle
+      - getAdminRsiSolicitudesSolicitudidPerfilCargo
+      - getAdminRsiVersionAsignacion
+      - patchAdminRsiElegiblesRegistroelegibleid
+      - patchAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+      - postAdminRsiCandidaturasCandidaturaidCotejo
+      - postAdminRsiCandidaturasCandidaturaidEntrevistaIngreso
+      - postAdminRsiCandidaturasCandidaturaidEntrevistaSupervisor
+      - postAdminRsiCandidaturasCandidaturaidNotificacionOferta
+      - postAdminRsiCandidaturasCandidaturaidPreempleo
+      - postAdminRsiCandidaturasCandidaturaidPruebasNotificacionesConfirmacion
+      - postAdminRsiCandidaturasCandidaturaidSoportesPrima
+      - postAdminRsiIngresosAsignacioncargoidArchivoNomina
+      - postAdminRsiIngresosAsignacioncargoidInduccionCargo
+      - postAdminRsiSolicitudesSolicitudidAcusePersonal
+      - postAdminRsiSolicitudesSolicitudidAsignacion
+      - postAdminRsiSolicitudesSolicitudidBaremoInterno
+      - postAdminRsiSolicitudesSolicitudidExcepcionRectoral
+      - postAdminRsiSolicitudesSolicitudidOfertas
+      - postAdminRsiSolicitudesSolicitudidPostulacionesInternas
+      - postAdminRsiSolicitudesSolicitudidReclutamientoExterno
+      - postAdminRsiSolicitudesSolicitudidSeleccionGanador
+      - postAdminRsiSolicitudesSolicitudidTerna
+    permissions:
+      - rsi:administrar_elegibles
+      - rsi:archivar_inducir_nomina
+      - rsi:asignar_solicitud
+      - rsi:atender_seleccion_pruebas
+      - rsi:cargar_soportes_prima
+      - rsi:consignar_oferta
+      - rsi:coordinar_preempleo
+      - rsi:cotejar_ofertas_externas
+      - rsi:determinar_perfil
+      - rsi:entrevistar_ingreso
+      - rsi:entrevistar_terna
+      - rsi:evaluar_internos_baremo
+      - rsi:exceptuar_seleccion
+      - rsi:gestionar_reclutamiento_ext
+      - rsi:impartir_induccion_cargo
+      - rsi:notificar_ofertar_sueldo
+      - rsi:optar_ascenso_interno
+      - rsi:preseleccionar_terna
+      - rsi:recibir_tramitar_solicitud
+      - rsi:seguir_induccion_prueba
+      - rsi:seleccionar_ganador
+  - path: /app/rsi/tableros
     source_line: 104
     phase: fase2
-    purpose: "Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa"
-    access: "`rsi:verificar_vacante_rac`, `presupuesto:certificar_rac`, `rsi:solicitar_personal`, `rsi:recibir_tramitar_solicitud`, `rsi:exceptuar_seleccion`, `rsi:asignar_solicitud`, `rsi:determinar_perfil`, `rsi:evaluar_internos_baremo`, `rsi:administrar_elegibles`, `rsi:gestionar_reclutamiento_ext`, `rsi:cotejar_ofertas_externas`, `rsi:preseleccionar_terna`, `rsi:entrevistar_terna`, `rsi:seleccionar_ganador`, `rsi:notificar_ofertar_sueldo`, `rsi:entrevistar_ingreso`, `rsi:coordinar_preempleo`, `rsi:monitorear_sla`, `rsi:supervisar_gestion`, `rsi:impartir_induccion_cargo`, `desempeno:evaluar_admin`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/rsi/puntos-cuenta"
+    purpose: Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa
+    access: "`rsi:monitorear_sla`, `rsi:supervisar_gestion`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiTablerosGestion
+      - getAdminRsiTablerosSla
+    permissions:
+      - rsi:monitorear_sla
+      - rsi:supervisar_gestion
+  - path: /app/rsi/puntos-cuenta
     source_line: 105
     phase: fase2
-    purpose: "Elaboración (`<= 2 d.h.`), firma, verificación presupuestaria, traspaso, autorización por adscripción, aprobación `4` ramas (`D-01`), imputación, Resolución Gaceta, refrendo (`[extensión operativa]`), archivo y Nómina/parasistemas"
-    access: "`rsi:elaborar_punto_cuenta`, `rsi:firmar_punto_cuenta`, `rsi:cursar_punto_cuenta`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:coaprobar_traspaso`, `rsi:autorizar_punto_cuenta_rect`, `rsi:autorizar_punto_cuenta_vra`, `rsi:autorizar_punto_cuenta_vrad`, `rsi:autorizar_punto_cuenta_sec`, `rsi:aprobar_ingreso_fijo`, `rsi:aprobar_suplencia_corta`, `rsi:sancionar_contratado`, `cu:refrendar_resolucion`, `rsi:notificar_imputacion`, `presupuesto:asentar_imputacion`, `rsi:emitir_resolucion_ingreso`, `rsi:archivar_inducir_nomina`"
-    story_scope: "Fase 2 diferida"
-  - path: "/app/rsi/puntos-cuenta/:puntoCuentaId"
+    purpose: Elaboración (`<= 2 d.h.`), firma, verificación presupuestaria, traspaso, autorización por adscripción, aprobación `4` ramas (`D-01`), imputación, Resolución Gaceta, refrendo (`[extensión operativa]`), archivo y Nómina/parasistemas
+    access: "`rsi:elaborar_punto_cuenta`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiPuntoCuentaLista
+      - postAdminRsiPuntosCuenta
+    permissions:
+      - rsi:elaborar_punto_cuenta
+  - path: /app/rsi/puntos-cuenta/:puntoCuentaId
     source_line: 105
     phase: fase2
-    purpose: "Elaboración (`<= 2 d.h.`), firma, verificación presupuestaria, traspaso, autorización por adscripción, aprobación `4` ramas (`D-01`), imputación, Resolución Gaceta, refrendo (`[extensión operativa]`), archivo y Nómina/parasistemas"
-    access: "`rsi:elaborar_punto_cuenta`, `rsi:firmar_punto_cuenta`, `rsi:cursar_punto_cuenta`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:coaprobar_traspaso`, `rsi:autorizar_punto_cuenta_rect`, `rsi:autorizar_punto_cuenta_vra`, `rsi:autorizar_punto_cuenta_vrad`, `rsi:autorizar_punto_cuenta_sec`, `rsi:aprobar_ingreso_fijo`, `rsi:aprobar_suplencia_corta`, `rsi:sancionar_contratado`, `cu:refrendar_resolucion`, `rsi:notificar_imputacion`, `presupuesto:asentar_imputacion`, `rsi:emitir_resolucion_ingreso`, `rsi:archivar_inducir_nomina`"
-    story_scope: "Fase 2 diferida"
+    purpose: Elaboración (`<= 2 d.h.`), firma, verificación presupuestaria, traspaso, autorización por adscripción, aprobación `4` ramas (`D-01`), imputación, Resolución Gaceta, refrendo (`[extensión operativa]`), archivo y Nómina/parasistemas
+    access: "`cu:refrendar_resolucion`, `presupuesto:asentar_imputacion`, `presupuesto:coaprobar_traspaso`, `presupuesto:tramitar_traspaso`, `presupuesto:verificar_punto_cuenta`, `rsi:aprobar_ingreso_fijo`, `rsi:aprobar_suplencia_corta`, `rsi:autorizar_punto_cuenta_rect`, `rsi:autorizar_punto_cuenta_sec`, `rsi:autorizar_punto_cuenta_vra`, `rsi:autorizar_punto_cuenta_vrad`, `rsi:cursar_punto_cuenta`, `rsi:emitir_resolucion_ingreso`, `rsi:firmar_punto_cuenta`, `rsi:notificar_imputacion`, `rsi:sancionar_contratado`"
+    story_ids: []
+    operation_ids:
+      - getAdminRsiPuntoCuentaDetalle
+      - postAdminRsiPuntosCuentaPuntocuentaidAprobacionFijo
+      - postAdminRsiPuntosCuentaPuntocuentaidAprobacionSuplenciaCorta
+      - postAdminRsiPuntosCuentaPuntocuentaidAutorizacionAdscripcion
+      - postAdminRsiPuntosCuentaPuntocuentaidFirmaSeleccion
+      - postAdminRsiPuntosCuentaPuntocuentaidImputacion
+      - postAdminRsiPuntosCuentaPuntocuentaidNotificacionImputacion
+      - postAdminRsiPuntosCuentaPuntocuentaidRefrendoSecretario
+      - postAdminRsiPuntosCuentaPuntocuentaidRemision
+      - postAdminRsiPuntosCuentaPuntocuentaidResolucionIngreso
+      - postAdminRsiPuntosCuentaPuntocuentaidSancionCu
+      - postAdminRsiPuntosCuentaPuntocuentaidTraspaso
+      - postAdminRsiPuntosCuentaPuntocuentaidTraspasoCoaprobacion
+      - postAdminRsiPuntosCuentaPuntocuentaidVerificacionPresupuesto
+    permissions:
+      - cu:refrendar_resolucion
+      - presupuesto:asentar_imputacion
+      - presupuesto:coaprobar_traspaso
+      - presupuesto:tramitar_traspaso
+      - presupuesto:verificar_punto_cuenta
+      - rsi:aprobar_ingreso_fijo
+      - rsi:aprobar_suplencia_corta
+      - rsi:autorizar_punto_cuenta_rect
+      - rsi:autorizar_punto_cuenta_sec
+      - rsi:autorizar_punto_cuenta_vra
+      - rsi:autorizar_punto_cuenta_vrad
+      - rsi:cursar_punto_cuenta
+      - rsi:emitir_resolucion_ingreso
+      - rsi:firmar_punto_cuenta
+      - rsi:notificar_imputacion
+      - rsi:sancionar_contratado
+  - path: /app/admin/catalogos
+    source_file: docs/normativa/baseline/sigma-epicas.md
+    source_line: 171
+    phase: sprint0
+    purpose: Mantenimiento de divisiones territoriales, sedes, unidades, departamentos, áreas, categorías y tipos de recaudo.
+    story_ids:
+      - HU-TR-09
+    operation_ids:
+      - deleteAreaConocimiento
+      - deleteCategoriaEscalafon
+      - deleteDepartamentoAcademico
+      - deleteDivisionTerritorial
+      - deleteSede
+      - deleteTipoRecaudo
+      - deleteUnidadOrganizativa
+      - getAreaConocimiento
+      - getCategoriaEscalafon
+      - getDepartamentoAcademico
+      - getDivisionTerritorial
+      - getListaAreaConocimiento
+      - getListaCategoriaEscalafon
+      - getListaDepartamentoAcademico
+      - getListaDivisionTerritorial
+      - getListaSede
+      - getListaTipoRecaudo
+      - getListaUnidadOrganizativa
+      - getSede
+      - getTipoRecaudo
+      - getUnidadOrganizativa
+      - patchAreaConocimiento
+      - patchCategoriaEscalafon
+      - patchDepartamentoAcademico
+      - patchDivisionTerritorial
+      - patchSede
+      - patchTipoRecaudo
+      - patchUnidadOrganizativa
+      - postAreaConocimiento
+      - postCategoriaEscalafon
+      - postDepartamentoAcademico
+      - postDivisionTerritorial
+      - postSede
+      - postTipoRecaudo
+      - postUnidadOrganizativa
+    permissions:
+      - catalogo:mantener_base
+    access: "`catalogo:mantener_base`"
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
+  - path: /app/personas
+    source_file: docs/normativa/baseline/sigma-epicas.md
+    source_line: 172
+    phase: sprint0
+    purpose: Registro y actualización del expediente académico y sus datos de contacto, formación y adscripción.
+    story_ids:
+      - HU-TR-09
+    operation_ids:
+      - getListaPersona
+      - getPersona
+      - patchPersona
+      - postPersona
+    permissions:
+      - persona:mantener_expediente
+    access: "`persona:mantener_expediente`"
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+    adr_refs:
+      - ADR-0002
+      - ADR-0003
 access_by_role:
   ROLE_PROFESOR_ORDINARIO:
     source_line: 113
-    phase: "S0"
+    phase: S0
     home: "`/app/mi-expediente`"
     access: "`/app/mi-expediente`, `/app/planes-formacion` (lectura propia Instructor, `HU-ASC-02 C1`), `/app/ascensos`, `/app/dedicacion`, `/app/escalafon`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`"
   ROLE_PROFESOR_CONTRATADO:
     source_line: 114
-    phase: "S0"
+    phase: S0
     home: "`/app/oposiciones`"
-    access: "`/app/mi-expediente` (lectura propia), `/app/planes-formacion` (lectura propia), `/app/oposiciones`, `/app/desempeno`, `/app/clasificadora`"
+    access: "`/app/mi-expediente` (lectura propia), `/app/planes-formacion` (lectura propia), `/app/oposiciones`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`"
   ROLE_AUXILIAR_ACADEMICO:
     source_line: 115
-    phase: "S0"
+    phase: S0
     home: "`/app/mi-expediente`"
-    access: "`/app/mi-expediente`, `/app/oposiciones`, `/app/clasificadora`"
+    access: "`/app/mi-expediente`, `/app/oposiciones`, `/app/clasificadora`, `/app/desempeno`, `/app/disciplina`"
   ROLE_HONORARIO:
     source_line: 116
-    phase: "S0"
+    phase: S0
     home: "`/app/mi-expediente`"
     access: "`/app/mi-expediente`, `/app/escalafon` (solo lectura)"
   ROLE_JUBILADO:
     source_line: 116
-    phase: "S0"
+    phase: S0
     home: "`/app/mi-expediente`"
     access: "`/app/mi-expediente`, `/app/escalafon` (solo lectura)"
   ROLE_PROFESOR_TUTOR:
     source_line: 117
-    phase: "S0"
+    phase: S0
     home: "`/app/planes-formacion`"
     access: "`/app/tutorias`, `/app/planes-formacion`, `/app/desempeno`, `/app/jurados`, **`/app/jurados/oposicion/:juradoId`**"
   ROLE_JEFE_AREA:
     source_line: 118
-    phase: "S0"
+    phase: S0
     home: "`/app/bandeja-hitl`"
     access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/disciplina`"
   ROLE_JEFE_DEPARTAMENTO:
     source_line: 119
-    phase: "S0"
+    phase: S0
     home: "`/app/bandeja-hitl`"
     access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/disciplina`"
   ROLE_CAD:
     source_line: 120
-    phase: "S0"
+    phase: S0
     home: "`/app/bandeja-hitl`"
     access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/tutorias`, `/app/planes-formacion`, `/app/desempeno`, `/app/dedicacion`"
   ROLE_COORD_PROYECTO_CARRERA:
     source_line: 121
-    phase: "S0"
+    phase: S0
     home: "`/app/disciplina`"
     access: "`/app/disciplina`"
   ROLE_UNIDAD_PUBLICACIONES:
     source_line: 122
-    phase: "S0"
+    phase: S0
     home: "`/app/ascensos`"
     access: "`/app/ascensos` (panel depósitos `Art. 70`)"
   ROLE_CONSEJO_ACADEMICO:
     source_line: 123
-    phase: "S0"
+    phase: S0
     home: "`/app/bandeja-hitl`"
     access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`"
   ROLE_CONSEJO_UNIVERSITARIO:
     source_line: 124
-    phase: "S0+F2"
+    phase: S0+F2
     home: "`/app/bandeja-hitl`"
     access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/clasificadora`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`, `/app/disciplina`, `/app/normativa/casos-no-previstos` · *(F2: `/app/rsi/puntos-cuenta`, `/app/mdc`)*"
   ROLE_VICERRECTOR_ACADEMICO:
     source_line: 125
-    phase: "S0+F2"
+    phase: S0+F2
     home: "`/app/bandeja-hitl`"
-    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/ascensos/tablero-plazos`, `/app/oposiciones`, `/app/clasificadora`, `/app/jurados/ascenso/:juradoId` (reasignación `Art. 62`) · *(F2: `/app/rsi/puntos-cuenta`)*"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/ascensos/tablero-plazos`, `/app/oposiciones`, `/app/clasificadora`, `/app/jurados/ascenso/:juradoId` (reasignación `Art. 62`) · *(F2: `/app/rsi/puntos-cuenta`)*, `/app/desempeno/renovaciones`"
   ROLE_COMISION_CLASIFICADORA:
     source_line: 126
-    phase: "S0"
+    phase: S0
     home: "`/app/clasificadora`"
     access: "`/app/bandeja-hitl`, `/app/clasificadora`"
   ROLE_JURADO:
     source_line: 127
-    phase: "S0"
+    phase: S0
     home: "`/app/jurados`"
     access: "`/app/jurados`, **`/app/jurados/ascenso/:juradoId`** (solo `ASCENSO_RPA`), **`/app/jurados/oposicion/:juradoId`** (solo `OPOSICION_RCO`)"
   ROLE_PRESIDENTE_JURADO:
     source_line: 127
-    phase: "S0"
+    phase: S0
     home: "`/app/jurados`"
     access: "`/app/jurados`, **`/app/jurados/ascenso/:juradoId`** (solo `ASCENSO_RPA`), **`/app/jurados/oposicion/:juradoId`** (solo `OPOSICION_RCO`)"
   ROLE_RECTOR:
     source_line: 128
-    phase: "S0+F2"
+    phase: S0+F2
     home: "`/app/bandeja-hitl`"
     access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/disciplina` · *(F2: `/app/rsi/solicitudes`, `/app/rsi/puntos-cuenta`)*"
   ROLE_INSTRUCTOR_AVERIGUACION:
     source_line: 129
-    phase: "S0"
+    phase: S0
     home: "`/app/disciplina`"
     access: "`/app/disciplina`"
   ROLE_CONSULTORIA_JURIDICA:
     source_line: 129
-    phase: "S0"
+    phase: S0
     home: "`/app/disciplina`"
     access: "`/app/disciplina`"
   ROLE_CONSEJO_APELACIONES:
     source_line: 129
-    phase: "S0"
+    phase: S0
     home: "`/app/disciplina`"
     access: "`/app/disciplina`"
   ROLE_FORMULACION_PRESUPUESTO:
     source_line: 130
-    phase: "S0+F2"
+    phase: S0+F2
     home: "`/app/oposiciones`"
     access: "`/app/oposiciones` (certificación presupuestaria) · *(F2: `/app/rsi/solicitudes`, `/app/rsi/puntos-cuenta`)*"
   ROLE_DIRECCION_PERSONAL:
     source_line: 131
-    phase: "S0+F2"
+    phase: S0+F2
     home: "`/app/situaciones-administrativas`"
-    access: "`/app/situaciones-administrativas`, `/app/disciplina` · *(F2: `/app/rsi/solicitudes`, `/app/rsi/puntos-cuenta`, `/app/mdc`)*"
+    access: "`/app/situaciones-administrativas`, `/app/disciplina` · *(F2: `/app/rsi/solicitudes`, `/app/rsi/puntos-cuenta`, `/app/mdc`)*, `/app/personas`"
   ROLE_ADMIN_SISTEMA:
     source_line: 132
-    phase: "S0"
+    phase: S0
     home: "`/app/admin/usuarios`"
-    access: "`/app/admin/*` (`403 ACCESO_DENEGADO` en las 8 tablas decisorias)"
+    access: "`/app/admin/*` (`403 ACCESO_DENEGADO` en las 8 tablas decisorias), `/app/admin/catalogos`"
   ROLE_PERSONAL_ADMINISTRATIVO:
     source_line: 133
-    phase: "F2"
+    phase: F2
     home: "`/app/mi-perfil-laboral`"
     access: "`/app/mi-perfil-laboral`, `/app/mdc`"
   ROLE_PERSONAL_OBRERO:
     source_line: 134
-    phase: "F2"
+    phase: F2
     home: "`/app/mi-perfil-laboral`"
     access: "`/app/mi-perfil-laboral`"
   ROLE_SUPERVISOR_UNIDAD:
     source_line: 135
-    phase: "F2"
+    phase: F2
     home: "`/app/rsi/solicitudes`"
     access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
   ROLE_JEFE_SELECCION_CLASIF:
     source_line: 135
-    phase: "F2"
+    phase: F2
     home: "`/app/rsi/solicitudes`"
     access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
   ROLE_ANALISTA_PERSONAL:
     source_line: 135
-    phase: "F2"
+    phase: F2
     home: "`/app/rsi/solicitudes`"
     access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
   ROLE_VICERRECTOR_ADMINISTRATIVO:
     source_line: 135
-    phase: "F2"
+    phase: F2
     home: "`/app/rsi/solicitudes`"
     access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
   ROLE_PLANIFICACION_EVALUACION:
     source_line: 136
-    phase: "F2"
+    phase: F2
     home: "`/app/rsi/puntos-cuenta`"
     access: "`/app/rsi/puntos-cuenta`, `/app/mdc`"
   ROLE_SECRETARIO:
     source_line: 137
-    phase: "F2"
+    phase: F2
     home: "`/app/rsi/puntos-cuenta`"
     access: "`/app/rsi/puntos-cuenta`"
   ROLE_SECRETARIA_ACTAS:
     source_line: 137
-    phase: "F2"
+    phase: F2
     home: "`/app/rsi/puntos-cuenta`"
     access: "`/app/rsi/puntos-cuenta`"

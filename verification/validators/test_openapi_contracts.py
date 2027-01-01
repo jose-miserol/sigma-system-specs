@@ -20,21 +20,29 @@ def verify_sprint0_openapi_contracts(
     oa: dict[str, Any], ux: dict[str, Any], rbac: dict[str, Any]
 ) -> tuple[int, int]:
     schemas = set((oa.get("components") or {}).get("schemas") or {})
-    ux_ops = {oid for r in ux.get("routes") or [] for oid in r.get("operation_ids") or []}
+    ux_ops = {oid for r in ux.get("screens") or [] for oid in r.get("operation_ids") or []}
     used_perms: set[str] = set()
     writes, resp_2xx = 0, 0
 
     for path, pitem in (oa.get("paths") or {}).items():
         for method, op in pitem.items():
-            if not isinstance(op, dict) or op.get("x-phase") == "fase2":
+            if not isinstance(op, dict):
                 continue
             op_id = op["operationId"]
+            active = op["x-phase"] == "sprint0"
+            if not active:
+                deferred = "#/components/responses/ModuloDeshabilitado"
+                assert op["responses"]["501"]["$ref"] == deferred
+                headers = oa["components"]["responses"]["ModuloDeshabilitado"]["headers"]
+                ref = headers["Cache-Control"]["$ref"]
+                assert ref == "#/components/headers/CacheControlNoStore"
             assert op.get("x-source-line", 0) > 0, f"{op_id}: x-source-line invalido"
             if path.startswith("/internal/v1/"):
                 assert op_id not in ux_ops, f"{op_id}: operación interna expuesta en UX"
                 assert op["security"] == [{"agentCertificate": [], "serviceJwt": []}]
             else:
-                assert op_id in ux_ops, f"{op_id}: operacion Sprint 0 sin ruta en ux-routes.yaml"
+                assert op_id in ux_ops, f"{op_id}: operación sin pantalla en ux-routes.yaml"
+                assert "429" in op["responses"]
             if op.get("x-required-permission"):
                 used_perms.add(op["x-required-permission"])
             if method.lower() in {"post", "put", "patch"}:
@@ -53,7 +61,9 @@ def verify_sprint0_openapi_contracts(
                 assert ref.startswith("#/components/schemas/"), f"{op_id} ({path}): sin requestBody"
                 sname = ref.removeprefix("#/components/schemas/")
                 assert sname in schemas, f"{op_id}: schema requestBody inexistente {sname}"
-                writes += 1
+                if "multipart/form-data" in content:
+                    assert {"413", "415"} <= op["responses"].keys()
+                writes += active
             for code, robj in (op.get("responses") or {}).items():
                 if str(code) == "201":
                     assert "Location" in (robj.get("headers") or {}), (
@@ -77,7 +87,7 @@ def verify_sprint0_openapi_contracts(
                         assert ref.startswith("#/components/schemas/"), f"{op_id}: 2xx sin schema"
                         sname = ref.removeprefix("#/components/schemas/")
                         assert sname in schemas, f"{op_id}: schema 2xx inexistente {sname}"
-                    resp_2xx += 1
+                    resp_2xx += active
 
     active_perms = {p["id"] for p in rbac.get("permissions") or [] if p.get("status") == "active"}
     assert "oposicion:postular_auxiliar" in used_perms

@@ -19,6 +19,7 @@ EXPECTED_SPRINT0_ROLES = 24
 EXPECTED_PHASE2_ROLES = 9
 EXPECTED_AGENTS = 9
 EXPECTED_PERMISSIONS = 188
+EXPECTED_EXTENSIONS = 5
 EXPECTED_PHASE2_PERMISSIONS = 53
 EXPECTED_DEFERRED_AGENT = "CALCULADOR_DE_BAREMO"
 
@@ -85,8 +86,9 @@ def validate_rules(data: dict, *, require_grants: bool = True) -> None:
                 f"agente {a['id']}: solo {EXPECTED_DEFERRED_AGENT} puede estar diferido en Fase 2"
             )
 
-    if len(perms) != EXPECTED_PERMISSIONS:
-        raise RbacError(f"se esperaban {EXPECTED_PERMISSIONS} permisos, hay {len(perms)}")
+    if (len(perms) != EXPECTED_PERMISSIONS + EXPECTED_EXTENSIONS
+            or sum("extension_story" in p for p in perms.values()) != EXPECTED_EXTENSIONS):
+        raise RbacError("inventario de permisos de base y extensiones incorrecto")
     bloqueados = [p for p in perms.values() if p["status"] == "blocked"]
     if len(bloqueados) != EXPECTED_PHASE2_PERMISSIONS:
         raise RbacError(f"se esperaban {EXPECTED_PHASE2_PERMISSIONS} permisos de Fase 2")
@@ -151,7 +153,7 @@ def validate_source(data: dict, root: Path = ROOT) -> None:
         linea_idx = refs_p[0] - 1
         if 0 <= linea_idx < len(lineas_lista):
             texto = lineas_lista[linea_idx].lower()
-            tiene_ext = "extensión operativa" in texto
+            tiene_ext = "extensión operativa" in texto or "extension_story" in p
             if p.get("operational_extension") is not tiene_ext:
                 raise RbacError(
                     f"permiso {p['id']}: operational_extension={p.get('operational_extension')} "

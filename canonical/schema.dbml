@@ -342,29 +342,32 @@ Enum gravedad_falta {
 Enum causal_falta {
   PERMANENCIA_MAYOR_AL_DOBLE [note: 'Falta grave salvo Titulares (RPA Arts. 53 y 170.1 [2004: 52])']
   INDICE_ACADEMICO_INSUFICIENTE [note: 'Falta grave tras año de observación con índice < 7.5 (RPA Arts. 86 y 170.2)']
-  RECHAZO_TRABAJO_ASCENSO [note: 'Falta grave por dos rechazos del trabajo de ascenso (RPA Arts. 69 y 170.9)']
+  RECHAZO_TRABAJO_ASCENSO [note: 'Rechazo del trabajo de ascenso (RPA Art. 170.9). Contrastar con Art. 69 antes de determinar efectos']
   RECHAZO_TRABAJO_MERITO_INGRESO [note: 'Falta grave en RPA Art. 43 / 170.9; muy grave en ICO Norma 24']
   REPROBACION_CONCURSO_OPOSICION [note: 'Falta muy grave (RPA Arts. 44 y 169.11)']
-  USO_INDEBIDO_O_NO_REINTEGRO_PERMISO [note: 'Falta grave por desvío de finalidad o mora > 15 d.h. (RPA Arts. 152, 154, 170.5, 170.7)']
-  OTRA [note: 'Otras causales RPA Arts. 169-171 gestionadas fuera de SIGMA']
-  VIOLACION_PRINCIPIOS_CONSTITUCIONALES [note: 'Falta muy grave (RPA Art. 169)']
-  ALTERACION_ORDEN_ACADEMICO [note: 'Falta muy grave (RPA Art. 169)']
-  FALSIFICACION_DOCUMENTAL [note: 'Falta muy grave (RPA Art. 169)']
-  PLAGIO_ACADEMICO [note: 'Falta muy grave (RPA Art. 169)']
-  USURPACION_FUNCIONES [note: 'Falta muy grave (RPA Art. 169)']
-  ACOSO_O_DISCRIMINACION [note: 'Falta muy grave (RPA Art. 169)']
-  CORRUPCION_O_SOBORNO [note: 'Falta muy grave (RPA Art. 169)']
-  DANO_INTENCIONAL_PATRIMONIO [note: 'Falta muy grave (RPA Art. 169)']
-  ABANDONO_INJUSTIFICADO_CARGO [note: 'Falta muy grave (RPA Art. 169)']
-  CONDENA_PENAL_FIRME [note: 'Falta muy grave (RPA Art. 169)']
-  REINCIDENCIA_FALTA_GRAVE [note: 'Falta muy grave (RPA Art. 169)']
-  TRES_AMONESTACIONES_EN_UN_ANO [note: 'Falta grave (RPA Art. 170.3)']
-  NEGLIGENCIA_FUNCIONES [note: 'Falta grave (RPA Art. 170.4)']
-  PERJUICIO_BIENES_INSTITUCIONALES [note: 'Falta grave (RPA Art. 170.6)']
-  INCUMPLIMIENTO_OBLIGACIONES_ELECTORALES [note: 'Falta grave (RPA Art. 170.8)']
-  DOS_FALTAS_LEVES [note: 'Falta grave (RPA Art. 170.10)']
-  INASISTENCIA_INJUSTIFICADA_ACTOS [note: 'Falta leve (RPA Art. 171.1)']
-  COMPORTAMIENTO_CONTRARIO_DISCIPLINA [note: 'Falta leve (RPA Art. 171.2)']
+  USO_INDEBIDO_O_NO_REINTEGRO_PERMISO [note: 'Lectura histórica. Los artículos 152 a 154 no equiparan el solo retraso al desvío de finalidad del numeral 170.7']
+  OTRA [note: 'Solo lectura histórica. No habilita nuevas causales']
+  PRINCIPIOS_DDHH_Y_CONSTITUCION [note: 'RPA Art. 169.1. Cuando individual o colectivamente participen en actividades o manifestaciones que lesionen los principios consagrados por las Naciones Unidas en la Declaración Universal de los Derechos Humanos y la Constitución de la República Bolivariana de Venezuela.']
+  INVIOLABILIDAD_INTEGRIDAD_O_DIGNIDAD [note: 'RPA Art. 169.2. Cuando participen o se solidaricen, activa o pasivamente, con actos o medidas que atenten contra la inviolabilidad del recinto universitario o contra la integridad de la Institución o la dignidad de ella o de cualquiera de sus miembros.']
+  NOTORIA_MALA_CONDUCTA [note: 'RPA Art. 169.3. Por notoria mala conducta pública o privada']
+  HECHOS_CONSTITUTIVOS_DE_DELITO [note: 'RPA Art. 169.4. Las constitutivas de delito.']
+  CESE_INJUSTIFICADO_DE_FUNCIONES [note: 'RPA Art. 169.5. Por dejar de ejercer sus funciones sin motivo justificado.']
+  INASISTENCIA_CLASES_O_INCUMPLIMIENTO_INVESTIGACION_EXTENSION [note: 'RPA Art. 169.6. Por haber dejado de concurrir, sin causa justificada, a más del 15% de las clases que debe dictar en un período o por incumplimiento en las labores de investigación y extensión.']
+  FALTA_PROBIDAD_VIAS_HECHO_OFENSA_INJURIA_O_INSUBORDINACION [note: 'RPA Art. 169.7. La falta de probidad en el ejercicio de sus obligaciones, las vías de hecho ejecutadas, la ofensa grave y la injuria contra autoridades, profesores, trabajadores administrativos y técnicos, obreros y estudiantes de la Universidad, así como la insubordinación contra autoridades y sus supervisores.']
+  PERJUICIO_GRAVE_AL_PATRIMONIO [note: 'RPA Art. 169.8. El perjuicio grave causado intencionalmente o por negligencia manifiesta al patrimonio de la Universidad.']
+  INSTIGACION_O_PROPAGANDA_VIOLENTA [note: 'RPA Art. 169.9. La instigación o realización de propaganda que incite a la violencia dentro del campus universitario.']
+  LESION_MORAL_Y_ETICA_UNIVERSITARIA [note: 'RPA Art. 169.10. Por notorio comportamiento que lesione la moral y la ética universitaria.']
+  DOS_FALTAS_GRAVES [note: 'RPA Art. 169.12. La comisión de dos (2) faltas graves.']
+  TRES_AMONESTACIONES_EN_UN_ANO [note: 'RPA Art. 170.3. Haber sido objeto de tres (3) amonestaciones en un (1) año.']
+  NEGLIGENCIA_FUNCIONES [note: 'RPA Art. 170.4. Negligencia en el ejercicio de la función inherente a su cargo, cuando dicha negligencia perturbe el normal desarrollo de las actividades.']
+  FALTA_TOMA_POSESION [note: 'RPA Art. 170.5. La falta de toma de posesión de los cargos en los cambios de destino o cuando se trate de culminación del disfrute de licencias.']
+  PERJUICIO_BIENES_INSTITUCIONALES [note: 'RPA Art. 170.6. El perjuicio causado a los bienes de la Universidad, siempre que el mismo no sea considerado como muy grave.']
+  INCUMPLIMIENTO_OBLIGACIONES_ELECTORALES [note: 'RPA Art. 170.8. Dejar de cumplir las obligaciones como electores.']
+  DOS_FALTAS_LEVES [note: 'RPA Art. 170.10. La comisión de dos (2) faltas leves.']
+  INASISTENCIA_INJUSTIFICADA_ACTOS [note: 'RPA Art. 171.1. La inasistencia injustificada a los actos universitarios que sea expresamente convocado.']
+  COMPORTAMIENTO_CONTRARIO_DISCIPLINA [note: 'RPA Art. 171.2. Cualquier comportamiento reñido con la disciplina académica que debe existir en la Universidad, ya sea dentro o fuera de sus aulas, siempre que dicha falta no constituya una de mayor gravedad.']
+  USO_INDEBIDO_PERMISO [note: 'RPA Art. 170.7. Utilizar el o los permisos para fines distintos a aquellos para los cuales fue otorgado.']
+  DATOS_INEXACTOS_O_INICIO_ANTICIPADO_LABOR_EXTERNA [note: 'RPA Art. 12, parágrafo segundo. Inexactitud o falta de sinceridad de los datos o inicio de la actividad antes de la aprobación del Consejo Universitario']
 }
 
 Enum estado_expediente_disciplinario {
@@ -1383,6 +1386,7 @@ Table contrato_academico {
   fecha_inicio date [not null, note: 'Fecha de inicio del contrato firmado antes de incorporarse (RPA Art. 20 P3)']
   fecha_fin date [not null, note: 'Duración máxima de 1 año (RPA Art. 20) o cierre del ejercicio fiscal en curso en NECESIDAD_IMPOSTERGABLE (RPA Art. 27 PU)']
   es_renovacion boolean [not null, default: false, note: 'Renovación anual en octubre sujeta a evaluación de desempeño (RPA Art. 20 P2)']
+  objetivos text [null, note: 'Objetivos concretos para asesoría académica (RPA Art. 74)']
   monto_remuneracion decimal(12,2) [null, note: 'Remuneración fijada conforme a categoría y dedicación (RPA Art. 72)']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
@@ -1394,12 +1398,13 @@ Table contrato_academico {
     id_categoria_equivalente [name: 'ix_contrato_categoria']
   }
   checks {
+    `via <> 'ASESORIA_SIN_CONCURSO' or nullif(btrim(objetivos), '') is not null` [name: 'ck_contrato_objetivos_asesoria']
     `fecha_fin > fecha_inicio` [name: 'ck_contrato_fechas_validas']
     `fecha_fin <= (fecha_inicio + interval '1 year')::date` [name: 'ck_contrato_max_un_anio']
     `via <> 'NECESIDAD_IMPOSTERGABLE' or extract(year from fecha_fin) = extract(year from fecha_inicio)` [name: 'ck_contrato_cierre_ejercicio_fiscal']
     `(via = 'NECESIDAD_IMPOSTERGABLE' and causal_necesidad_impostergable is not null) or (via <> 'NECESIDAD_IMPOSTERGABLE' and causal_necesidad_impostergable is null)` [name: 'ck_contrato_causal_impostergable']
   }
-  Note: 'Entidad débil de academico_especial. Permite computar años ininterrumpidos para optar al Concurso de Oposición (RPA Arts. 20 y 29.a); NO computa para ascensos posteriores (RPA Art. 20 P1). [REG-RPA-ART-027] [REG-RPA-ART-072] [REG-RPA-ART-073] [REG-RPA-ART-074] [REG-RPA-ART-076] [REG-RPA-ART-079]'
+  Note: 'Entidad débil de academico_especial. Permite computar años ininterrumpidos para optar al Concurso de Oposición (RPA Arts. 20 y 29.a); NO computa para ascensos posteriores (RPA Art. 20 P1). [REG-RPA-ART-027] [REG-RPA-ART-072] [REG-RPA-ART-073] [REG-RPA-ART-074] [REG-RPA-ART-076] [REG-RPA-ART-079] [REG-RPA-ART-020]'
 }
 
 Table historial_categoria {
@@ -1700,13 +1705,18 @@ Table permiso_licencia {
   instancia_otorgante instancia_otorgante_permiso [not null, note: 'Competencia según duración o no remuneración (RPA Arts. 145 y 149 [2004: 144, 148])']
   tiene_visto_bueno_unidad boolean [null, note: 'Constancia de visto bueno de la Coordinación de Proyecto o Dirección Académico-Administrativa donde el profesor presta servicios (RPA Art. 145 PU, pág. 47)']
   es_prorroga boolean [not null, default: false, note: 'Prórroga concedida por el mismo órgano dentro de su límite (RPA Art. 150)']
-  horas_semanales_externas smallint [null, note: 'Horas semanales externas remuneradas bajo tope total <= 40 h (RPA Art. 12 P2-P3)']
+  horas_semanales_externas decimal(5,2) [null, note: 'Tiempo externo total declarado, incluidas actividades administrativas y profesionales (RPA Art. 12 P2)']
+  horas_academicas_externas decimal(5,2) [null, note: 'Componente académico de los compromisos externos en tiempo completo (RPA Art. 12 P3)']
+  carga_academica_asignada decimal(5,2) [null, note: 'Carga vigente verificada por la institución al evaluar la compatibilidad. No se deriva de las horas de dedicación']
+  compromisos_academicos text [null, note: 'Declaración académica externa']
+  compromisos_administrativos text [null, note: 'Declaración administrativa externa']
+  compromisos_profesionales text [null, note: 'Declaración profesional externa']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
   checks {
     `tipo_situacion = 'PERMISO_LICENCIA'` [name: 'ck_permiso_licencia_tipo']
-    `horas_semanales_externas is null or (horas_semanales_externas >= 0 and horas_semanales_externas <= 40)` [name: 'ck_permiso_horas_externas_40']
+    `(horas_semanales_externas is null or horas_semanales_externas >= 0) and (horas_academicas_externas is null or (horas_semanales_externas is not null and horas_academicas_externas between 0 and horas_semanales_externas and (horas_academicas_externas = 0 or (carga_academica_asignada is not null and carga_academica_asignada >= 0 and carga_academica_asignada + horas_academicas_externas <= 40)))) and (compromisos_academicos is null or horas_academicas_externas is not null)` [name: 'ck_permiso_horas_externas_40']
   }
   Note: 'SUBTIPO parcialmente excluido (RPA Arts. 143-154 [2004: 142-153]). Sin flujos de aprobación automatizados en SIGMA. [REG-RPA-ART-012] [REG-RPA-ART-053] [REG-RPA-ART-143] [REG-RPA-ART-144] [REG-RPA-ART-145] [REG-RPA-ART-146] [REG-RPA-ART-147] [REG-RPA-ART-148] [REG-RPA-ART-149] [REG-RPA-ART-150] [REG-RPA-ART-151] [REG-RPA-ART-152] [REG-RPA-ART-153] [REG-RPA-ART-154]'
 }
@@ -1749,7 +1759,7 @@ Table falta_disciplinaria {
   id_persona uuid [not null, note: 'FK hacia personal_academico involucrado']
   id_tramite uuid [null, note: 'Trámite de ascenso o concurso donde se configuró la causal']
   gravedad gravedad_falta [not null, note: 'LEVE, GRAVE o MUY_GRAVE (RPA Art. 168 [2004: 167])']
-  causal causal_falta [not null, note: 'Tipificación vinculada a permanencia, índice, rechazos o concurso (RPA Arts. 43-44, 53, 69, 86, 169-171)']
+  causal causal_falta [not null, note: 'Tipificación humana y origen literal en analisis-normalizado.yaml (RPA Arts. 12, 43-44, 53, 69, 86, 169-171)']
   descripcion varchar(400) [not null, note: 'Relación sucinta de los hechos detectados']
   fecha_conocimiento date [not null, note: 'Inicia cómputo de prescripción anual salvo patrimonio nacional (RPA Art. 174 [2004: 173])']
   contra_patrimonio_nacional boolean [not null, default: false, note: 'Imprescriptible según RPA Art. 174 PU']
@@ -1765,7 +1775,7 @@ Table falta_disciplinaria {
     (id_persona, fecha_conocimiento) [name: 'ix_falta_persona_fecha']
     id_tramite [name: 'ix_falta_tramite']
   }
-  Note: 'Entidad débil de personal_academico. Registra faltas detectables por agentes y su desenlace sin modelar la sustanciación procesal externa. [REG-ICO-NOR-024] [REG-RCO-ART-024] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-053] [REG-RPA-ART-069] [REG-RPA-ART-080] [REG-RPA-ART-086] [REG-RPA-ART-093] [REG-RPA-ART-144] [REG-RPA-ART-152] [REG-RPA-ART-168] [REG-RPA-ART-169] [REG-RPA-ART-170] [REG-RPA-ART-171] [REG-RPA-ART-172] [REG-RPA-ART-173] [REG-RPA-ART-174] [REG-RPA-ART-175] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-181] [REG-RPA-ART-182] [REG-RPA-ART-183] [REG-RPA-ART-184] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-187] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-190] [REG-RPA-ART-191] [REG-RPA-ART-196]'
+  Note: 'Entidad débil de personal_academico. Registra faltas detectables por agentes y su desenlace sin modelar la sustanciación procesal externa. [REG-RPA-ART-012] [REG-ICO-NOR-024] [REG-RCO-ART-024] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-053] [REG-RPA-ART-069] [REG-RPA-ART-080] [REG-RPA-ART-086] [REG-RPA-ART-093] [REG-RPA-ART-144] [REG-RPA-ART-152] [REG-RPA-ART-168] [REG-RPA-ART-169] [REG-RPA-ART-170] [REG-RPA-ART-171] [REG-RPA-ART-172] [REG-RPA-ART-173] [REG-RPA-ART-174] [REG-RPA-ART-175] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-181] [REG-RPA-ART-182] [REG-RPA-ART-183] [REG-RPA-ART-184] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-187] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-190] [REG-RPA-ART-191] [REG-RPA-ART-196]'
 }
 
 Table sancion_disciplinaria {
@@ -1837,7 +1847,7 @@ Table tramite {
   id_tramite uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único del expediente transaccional']
   id_persona_solicitante uuid [not null, note: 'Actor que inicia el trámite: docente, Jefe de Dpto. o Supervisor de Unidad']
   codigo_expediente varchar(30) [not null, unique, note: 'Código correlativo legible del expediente institucional']
-  tipo_tramite tipo_tramite [not null, note: 'Atributo discriminante MERE: SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO']
+  tipo_tramite tipo_tramite [not null, note: 'Discriminante con cuatro subtipos de clave compartida y dos extensiones de dominio, TRASLADO y EXPEDIENTE_DISCIPLINARIO']
   fecha_apertura timestamptz [not null, default: `now()`, note: 'Inicio formal del trámite']
   fecha_cierre timestamptz [null, note: 'Cierre por sanción definitiva, negativa o desistimiento']
   observacion varchar(400) [null, note: 'Anotaciones generales del expediente']
@@ -1853,7 +1863,7 @@ Table tramite {
   checks {
     `fecha_cierre is null or fecha_cierre >= fecha_apertura` [name: 'ck_tramite_fechas']
   }
-  Note: 'SUPERTIPO MERE. Especialización Disjunta [d] y Total en 4 subtipos con Estrategia Estándar (PK=FK 1:1). Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes. [REG-ICO-NOR-001] [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-ICO-PAS-002] [REG-RCO-ART-002] [REG-RCO-ART-007] [REG-RCO-ART-008] [REG-RCO-ART-009] [REG-RCO-ART-010] [REG-RCO-ART-011] [REG-RCO-ART-013] [REG-RCO-ART-014] [REG-RCO-ART-015] [REG-RCO-ART-016] [REG-RCO-ART-017] [REG-RCO-ART-018] [REG-RCO-ART-022] [REG-RCO-ART-024] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-035] [REG-RPA-ART-037] [REG-RPA-ART-038] [REG-RPA-ART-046]'
+  Note: 'SUPERTIPO MERE. Los cuatro subtipos de la línea base comparten clave (PK=FK 1:1). Los dominios adicionales no tienen subtipo propio. Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes. [REG-ICO-NOR-001] [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-ICO-PAS-002] [REG-RCO-ART-002] [REG-RCO-ART-007] [REG-RCO-ART-008] [REG-RCO-ART-009] [REG-RCO-ART-010] [REG-RCO-ART-011] [REG-RCO-ART-013] [REG-RCO-ART-014] [REG-RCO-ART-015] [REG-RCO-ART-016] [REG-RCO-ART-017] [REG-RCO-ART-018] [REG-RCO-ART-022] [REG-RCO-ART-024] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-035] [REG-RPA-ART-037] [REG-RPA-ART-038] [REG-RPA-ART-046]'
 }
 
 Table decision_instancia {
@@ -1876,7 +1886,7 @@ Table decision_instancia {
   checks {
     `secuencia > 0` [name: 'ck_decision_secuencia_positiva']
   }
-  Note: 'AGREGACIÓN MATERIALIZADA de tramite <-> acto_administrativo. Traza la ruta colegiada completa en RPA (Arts. 46, 48, 71), ICO (Sec. V) y RSI. [REG-ICO-NOR-002] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-003] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-046] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-201]'
+  Note: 'AGREGACIÓN MATERIALIZADA de tramite <-> acto_administrativo. Traza la ruta colegiada completa en RPA (Arts. 46, 48, 71), ICO (Sec. V) y RSI. [REG-ICO-NOR-002] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-003] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-046] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-201] [REG-RPA-ART-018]'
 }
 
 Table tipo_recaudo {
@@ -2059,7 +2069,7 @@ Table inscripcion_concurso {
     `tipo_tramite = 'INSCRIPCION_CONCURSO'` [name: 'ck_inscripcion_tipo_tramite']
     `(exonerado_requisito_postgrado = false and causal_exoneracion = 'NINGUNA' and id_titulo_exoneracion is null and id_credencial_exoneracion is null) or (exonerado_requisito_postgrado = true and causal_exoneracion = 'PPI_PEII_NIVEL_I_O_SUPERIOR' and id_credencial_exoneracion is not null and id_titulo_exoneracion is null) or (exonerado_requisito_postgrado = true and causal_exoneracion not in ('NINGUNA', 'PPI_PEII_NIVEL_I_O_SUPERIOR') and id_titulo_exoneracion is not null and id_credencial_exoneracion is null)` [name: 'ck_inscripcion_exoneracion_coherente']
   }
-  Note: 'SUBTIPO de tramite y AGREGACIÓN N:M concurso_oposicion <-> academico_especial. Las UC aprobadas, promedio >= 8.00 y Metodología (RCO Art. 4.1; ICO Norma 4) se derivan de credito_postgrado; la exoneración requiere regla_ingreso_escalafon.permite_exoneracion_postgrado = true (desactivada por defecto tras derogatoria Res. CU-O-14-812). [REG-ICO-NOR-009] [REG-ICO-NOR-025] [REG-ICO-NOR-026] [REG-ICO-PAS-007] [REG-ICO-PAS-008] [REG-ICO-PAS-015] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-003] [REG-RCO-ART-004] [REG-RCO-ART-005] [REG-RCO-ART-009] [REG-RCO-ART-017] [REG-RCO-ART-024] [REG-RCO-ART-025] [REG-RPA-ART-029] [REG-RPA-ART-031] [REG-RPA-ART-037] [REG-RPA-ART-040] [REG-RPA-ART-042] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-055] [REG-RPA-ART-081]'
+  Note: 'SUBTIPO de tramite y AGREGACIÓN N:M concurso_oposicion <-> academico_especial. Las UC aprobadas, promedio >= 8.00 y Metodología (RCO Art. 4.1; ICO Norma 4) se derivan de credito_postgrado; la exoneración requiere regla_ingreso_escalafon.permite_exoneracion_postgrado = true (desactivada por defecto tras derogatoria Res. CU-O-14-812). [REG-ICO-NOR-009] [REG-ICO-NOR-025] [REG-ICO-NOR-026] [REG-ICO-PAS-007] [REG-ICO-PAS-008] [REG-ICO-PAS-015] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-003] [REG-RCO-ART-004] [REG-RCO-ART-005] [REG-RCO-ART-009] [REG-RCO-ART-017] [REG-RCO-ART-024] [REG-RCO-ART-025] [REG-RPA-ART-029] [REG-RPA-ART-031] [REG-RPA-ART-037] [REG-RPA-ART-040] [REG-RPA-ART-042] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-055] [REG-RPA-ART-081] [REG-RPA-ART-018]'
 }
 
 Table trabajo_merito {

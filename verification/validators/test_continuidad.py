@@ -90,9 +90,12 @@ def test_jury_composition_and_regime(api, transitions):
         ]
         if regime == "ASCENSO_RPA":
             members.append(dict(members[2], tipo="SUPLENTE", idPersona="3"))
+            members.append(dict(members[1], tipo="SUPLENTE", idPersona="4"))
         data = {"regimen": regime, "idActoDesignacion": "a", "miembros": members}
         validator = jsonschema.Draft202012Validator(schemas["JuradoDesignacionRequest"])
         validator.validate(data)
+        if regime == "ASCENSO_RPA":
+            assert not validator.is_valid(dict(data, miembros=members[:-1]))
         members[0]["origenDesignacion"] = origin
         assert not validator.is_valid(data)
         members[0]["origenDesignacion"] = "CA_DESDE_PROPUESTA_CAD"
@@ -107,23 +110,33 @@ def test_single_executor_and_prior_evidence(transitions):
     for grant in load_yaml_strict(CANON / "rbac.yaml")["grants"]:
         grants[grant["permission"]].add(grant["role"])
     for t in transitions.values():
-        assert set.intersection(*(grants[p] for p in t["required_permissions"]))
+        if t["transition_id"] in {"ASC-T14", "ASC-T15", "CONV-T10", "INSC-T11B"}:
+            assert t["actor_type"] == "AGENT" and t["agent"] == "ORQUESTADOR"
+            assert t["required_permissions"] == []
+        else:
+            assert set.intersection(*(grants[p] for p in t["required_permissions"]))
         for group in t.get("prior_evidence", []):
             assert all(grants[p] for p in group["any_of"])
     assert transitions["ASC-T10"]["required_permissions"] == ["ascenso:reconvocar_defensa"]
     assert transitions["ASC-T10"]["prior_evidence"] == [{"any_of": ["ascenso:cargar_mejoras"]}]
-    assert sum("prior_evidence" in t for t in transitions.values()) == 24
+    assert sum("prior_evidence" in t for t in transitions.values()) == 21
 
 
 def test_catalog_projection(transitions):
     sql = (CANON / "migrations/0017_catalogo_transiciones.sql").read_text(encoding="utf8")
     rows = [line for line in sql.splitlines() if line.startswith("  ('")]
-    assert len(rows) == len(transitions)
+    pairs = {(t["machine"], t["source_state"], t["target_state"]) for t in transitions.values()}
+    assert len(rows) == len(pairs)
     for tid, t in transitions.items():
-        (row,) = [r for r in rows if f"'{tid} " in r]
+        (row,) = [r for r in rows if tid in r.split("'")[-2].split()]
         assert f"'{t['source_state']}','{t['target_state']}'" in row
         if tid in {"ASC-T34", "ASC-T35", "INSC-T17", "ASC-T22"}:
             assert ",false)" in row
+        if ",false)" in row:
+            conditions = t["db_preconditions"]
+            assert any(f"{d}.blocking_gate_active = false" in conditions and
+                       f"{d}.ratification_status = UNEG_RATIFIED" in conditions
+                       for d in t["decision_refs"])
 
 
 def test_every_criterion_preserved():
@@ -157,6 +170,8 @@ def test_screens_and_role_scope():
             if line.startswith("|")
             for p in re.findall(r"`(/[^`]+)`", line.split("|")[1])
         }
+        if phase == "sprint0":
+            expected.update({"/app/admin/catalogos", "/app/personas"})
         assert {r["path"] for r in ux["screens"] if r["phase"] == phase} == expected
     assert not ux["screen_policy"]["fase2"]["default"]
     assert ux["screen_policy"]["cross_regime"]["status"] == 403
@@ -179,7 +194,7 @@ def test_baseline_api_and_separation(api):
         if isinstance(op, dict) and "operationId" in op
     }
     assert len(expected) == 313 and expected <= ops.keys()
-    assert len(ops) == len({op["operationId"] for op in ops.values()}) == 322
+    assert len(ops) == len({op["operationId"] for op in ops.values()}) == 375
     agents = {x["id"]: x["phase"] for x in load_yaml_strict(CANON / "rbac.yaml")["agents"]}
     internal = [op for (_, path), op in ops.items() if path.startswith("/internal/")]
     assert {op["x-agent"]: op["x-phase"] for op in internal} == agents

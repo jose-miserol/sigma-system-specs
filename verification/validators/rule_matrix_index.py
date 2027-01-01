@@ -123,8 +123,8 @@ def load_canonical_index(repo_root: Path) -> dict[str, Any]:
             for p in load_yaml_strict(repo_root / "canonical/rbac.yaml").get("permissions", [])
         },
         "routes": {
-            r["route"]: r
-            for r in load_yaml_strict(repo_root / "canonical/ux-routes.yaml").get("routes", [])
+            r["path"]: r
+            for r in load_yaml_strict(repo_root / "canonical/ux-routes.yaml").get("screens", [])
         },
         "adrs": {p.stem for p in adr_dir.glob("ADR-*.md")} if adr_dir.is_dir() else set(),
     }
