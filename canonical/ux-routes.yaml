@@ -864,3 +864,488 @@ schema_version: "1.0"
 source:
   path: docs/normativa/baseline/sigma-ux-api.md
   sha256: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
+screen_policy:
+  access: Las rutas agrupadas organizan operaciones. Cada pantalla exige además ámbito y permiso de la operación. El rol no basta.
+  common: [/app, /app/notificaciones, /app/normativa]
+  cross_regime:
+    { status: 403, code: REGIMEN_JURADO_INCOMPATIBLE, audit: ACCESO_DENEGADO }
+  fase2:
+    {
+      flag: SIGMA_MODULE_RSI_MDC_ENABLED,
+      default: false,
+      disabled_status: 501,
+      disabled_code: MODULO_FASE2_DESHABILITADO,
+    }
+screens:
+  - path: "/login"
+    source_line: 75
+    phase: sprint0
+    purpose: "Acceso local/SSO, enrolamiento/verificación TOTP/MFA y selección de rol/ámbito activo"
+    access: "Sesión en curso (`usuario`, `sesion_usuario`)"
+    story_scope: "`HU-TR-01`"
+  - path: "/login/mfa"
+    source_line: 75
+    phase: sprint0
+    purpose: "Acceso local/SSO, enrolamiento/verificación TOTP/MFA y selección de rol/ámbito activo"
+    access: "Sesión en curso (`usuario`, `sesion_usuario`)"
+    story_scope: "`HU-TR-01`"
+  - path: "/app"
+    source_line: 76
+    phase: sprint0
+    purpose: "Panel inicial adaptativo: bandeja de pendientes, alertas `plazo_tramite` y accesos rápidos"
+    access: "Todos los roles autenticados"
+    story_scope: "Transversal"
+  - path: "/app/mi-expediente"
+    source_line: 77
+    phase: sprint0
+    purpose: "Escalafón propio, antigüedad determinista, diagnóstico y cortes de elegibilidad (`secuencia_corte`), exclusión de funciones administrativas (`> 2×`), historial, aviso de procesos excluidos y actividades de auxiliar académico (`actividad_auxiliar_academico`)"
+    access: "`escalafon:consultar_propio`, `dedicacion:solicitar_cambio`, `auxiliar:consultar_supervisor`, `auxiliar:registrar_actividades`, `expediente:consultar_historico`"
+    story_scope: "`HU-TR-02`, `HU-TR-08`, `HU-ASC-01`–`04`"
+  - path: "/app/escalafon"
+    source_line: 78
+    phase: sprint0
+    purpose: "Nómina general (honorarios/jubilados), traslados/reincorporaciones (`Arts. 29 b, 30, 34, 35`), mención honorífica (`Art. 29 c)`) y revocatorias (`<= 20 d.c.`)"
+    access: "`escalafon:consultar_general`, `escalafon:solicitar_traslado`, `escalafon:aprobar_traslado`, `escalafon:sancionar_traslado`, `ingreso:solicitar_revocatoria`, `ingreso:procesar_revocatoria`"
+    story_scope: "`HU-TR-08`, `HU-OPO-18`–`19`"
+  - path: "/app/escalafon/traslados/:actoAdministrativoId"
+    source_line: 78
+    phase: sprint0
+    purpose: "Nómina general (honorarios/jubilados), traslados/reincorporaciones (`Arts. 29 b, 30, 34, 35`), mención honorífica (`Art. 29 c)`) y revocatorias (`<= 20 d.c.`)"
+    access: "`escalafon:consultar_general`, `escalafon:solicitar_traslado`, `escalafon:aprobar_traslado`, `escalafon:sancionar_traslado`, `ingreso:solicitar_revocatoria`, `ingreso:procesar_revocatoria`"
+    story_scope: "`HU-TR-08`, `HU-OPO-18`–`19`"
+  - path: "/app/dedicacion"
+    source_line: 79
+    phase: sprint0
+    purpose: "Cambios de dedicación (`DE`/`TC`/`MT`/`TCV <= 7 h`) y solicitudes de exclusión de funciones administrativas (`Art. 53 P1`)"
+    access: "`dedicacion:solicitar_cambio`, `dedicacion:evaluar_cad`, `dedicacion:evaluar_ca`, `dedicacion:sancionar_cambio`"
+    story_scope: "`HU-ASC-03`–`04`"
+  - path: "/app/dedicacion/:actoAdministrativoId"
+    source_line: 79
+    phase: sprint0
+    purpose: "Cambios de dedicación (`DE`/`TC`/`MT`/`TCV <= 7 h`) y solicitudes de exclusión de funciones administrativas (`Art. 53 P1`)"
+    access: "`dedicacion:solicitar_cambio`, `dedicacion:evaluar_cad`, `dedicacion:evaluar_ca`, `dedicacion:sancionar_cambio`"
+    story_scope: "`HU-ASC-03`–`04`"
+  - path: "/app/tutorias"
+    source_line: 80
+    phase: sprint0
+    purpose: "Designación, aceptación obligatoria, declaración de impedimentos (`RCO Art. 12 P2` / `ICO N12.2`) y sustitución del Profesor-Tutor"
+    access: "`tutoria:designar_sustituir` (y aceptación/impedimento de `ROLE_PROFESOR_TUTOR`)"
+    story_scope: "`HU-TR-04`"
+  - path: "/app/tutorias/:tutoriaId"
+    source_line: 80
+    phase: sprint0
+    purpose: "Designación, aceptación obligatoria, declaración de impedimentos (`RCO Art. 12 P2` / `ICO N12.2`) y sustitución del Profesor-Tutor"
+    access: "`tutoria:designar_sustituir` (y aceptación/impedimento de `ROLE_PROFESOR_TUTOR`)"
+    story_scope: "`HU-TR-04`"
+  - path: "/app/planes-formacion"
+    source_line: 81
+    phase: sprint0
+    purpose: "PIFA en `BORRADOR`, aprobación CAD (`VIGENTE`), avances (`CUMPLIDO`) y correctivos formativos (`Art. 83`)"
+    access: "`pifa:formular`, `pifa:aprobar`, `pifa:registrar_seguimiento`, `pifa:aplicar_correctivos`"
+    story_scope: "`HU-TR-05`"
+  - path: "/app/planes-formacion/:planId"
+    source_line: 81
+    phase: sprint0
+    purpose: "PIFA en `BORRADOR`, aprobación CAD (`VIGENTE`), avances (`CUMPLIDO`) y correctivos formativos (`Art. 83`)"
+    access: "`pifa:formular`, `pifa:aprobar`, `pifa:registrar_seguimiento`, `pifa:aplicar_correctivos`"
+    story_scope: "`HU-TR-05`"
+  - path: "/app/desempeno"
+    source_line: 82
+    phase: sprint0
+    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
+    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
+    story_scope: "`HU-TR-06`–`07`"
+  - path: "/app/desempeno/informes/:evaluacionId"
+    source_line: 82
+    phase: sprint0
+    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
+    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
+    story_scope: "`HU-TR-06`–`07`"
+  - path: "/app/desempeno/observacion"
+    source_line: 82
+    phase: sprint0
+    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
+    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
+    story_scope: "`HU-TR-06`–`07`"
+  - path: "/app/desempeno/renovaciones"
+    source_line: 82
+    phase: sprint0
+    purpose: "Informe anual cofirmado (3 partes), ponderaciones CA+CU (`1–10`), observación (`< 7,5`, cierre `SUPERADO`/`PERSISTE_DEFICIENCIA`, alerta antinomia `Art. 86` vs `170.2`/`172 b)`/`177`) y renovaciones de octubre"
+    access: "`desempeno:elaborar_informe`, `desempeno:cofirmar_informe`, `desempeno:conocer_elevar`, `desempeno:evaluar_aspectos`, `desempeno:activar_observacion`, `desempeno:conocer_ponderar`, `desempeno:opinar_remocion`, `desempeno:ponderar_y_remover`, `desempeno:expedir_remocion`, `contrato:informar_renovacion`, `contrato:considerar_renovacion_alta`, `escalafon:sancionar_traslado`"
+    story_scope: "`HU-TR-06`–`07`"
+  - path: "/app/ascensos"
+    source_line: 83
+    phase: sprint0
+    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
+    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
+    story_scope: "`HU-ASC-05`–`19`"
+  - path: "/app/ascensos/nuevo"
+    source_line: 83
+    phase: sprint0
+    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
+    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
+    story_scope: "`HU-ASC-05`–`19`"
+  - path: "/app/ascensos/tablero-plazos"
+    source_line: 83
+    phase: sprint0
+    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
+    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
+    story_scope: "`HU-ASC-05`–`19`"
+  - path: "/app/ascensos/:tramiteId"
+    source_line: 83
+    phase: sprint0
+    purpose: "Ciclo completo Ascenso Ordinario (`ASCENSO_RPA`, 6 fases), tablero VRA de plazos (`Art. 64`), depósitos `1+1` UPP+Dpto, elevación directa VRA→CU sin voto CA, sanción retroactiva, refrendo y cierre excepcional (`Art. 201`)"
+    access: "`ascenso:*` (no privativos del jurado), `jurado:proponer_candidatos`, `jurado:designar`, `jurado:ratificar_o_reemplazar`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
+    story_scope: "`HU-ASC-05`–`19`"
+  - path: "/app/oposiciones"
+    source_line: 84
+    phase: sprint0
+    purpose: "Convocatorias (`concurso_oposicion`, máx. `2`/año): peticiones, aval CAD, elevación CA, aprobación CA, presupuesto vinculante `[extensión operativa]`, elevación VRA, sanción CU, publicación Dpto, cronograma CAD y declaratoria de desierto"
+    access: "`oposicion:solicitar_apertura`, `oposicion:proponer_apertura`, `oposicion:autorizar_apertura`, `oposicion:gestionar_presupuesto`, `presupuesto:certificar_oposicion`, `oposicion:presentar_apertura_cu`, `oposicion:sancionar_apertura`, `oposicion:publicar_convocatoria`, `oposicion:elaborar_cronograma`, `reglamento:resolver_no_previsto`"
+    story_scope: "`HU-OPO-04`–`08`"
+  - path: "/app/oposiciones/:concursoId"
+    source_line: 84
+    phase: sprint0
+    purpose: "Convocatorias (`concurso_oposicion`, máx. `2`/año): peticiones, aval CAD, elevación CA, aprobación CA, presupuesto vinculante `[extensión operativa]`, elevación VRA, sanción CU, publicación Dpto, cronograma CAD y declaratoria de desierto"
+    access: "`oposicion:solicitar_apertura`, `oposicion:proponer_apertura`, `oposicion:autorizar_apertura`, `oposicion:gestionar_presupuesto`, `presupuesto:certificar_oposicion`, `oposicion:presentar_apertura_cu`, `oposicion:sancionar_apertura`, `oposicion:publicar_convocatoria`, `oposicion:elaborar_cronograma`, `reglamento:resolver_no_previsto`"
+    story_scope: "`HU-OPO-04`–`08`"
+  - path: "/app/oposiciones/:concursoId/inscripciones/:inscripcionId"
+    source_line: 85
+    phase: sprint0
+    purpose: "Inscripción individual (`inscripcion_concurso`): elegibilidad (`permite_exoneracion_postgrado = false` por defecto), inscripción contratado/auxiliar, chequeo Jefe Área, propuesta CAD Tutor+2, designación jurado CA y suplentes, trabajo de mérito, recusación, mejoras, defensa, veredicto, impugnación (`criterio_normativo_aplicado`), depósito `3+1`, Clasificadora, elevación VRA, sanción CU y refrendo"
+    access: "`oposicion:inscribirse`, `oposicion:postular_auxiliar`, `oposicion:recibir_inscripciones`, `oposicion:consignar_trabajo`, `oposicion:recusar_jurado`, `oposicion:cargar_mejoras`, `oposicion:defender_trabajo`, `oposicion:consultar_veredicto`, `oposicion:apelar_forma`, `oposicion:recibir_impugnacion`, `oposicion:depositar_ejemplares`, `oposicion:recibir_acta_deposito`, `oposicion:presentar_clasificadora`, `oposicion:elevar_cu`, `oposicion:sancionar_nombrar`, `jurado:proponer_candidatos`, `jurado:designar`, `jurado:designar_suplente`, `veredicto:recibir_rechazo_voto`, `veredicto:resolver_impugnacion`, `reglamento:resolver_no_previsto`, `academico:refrendar_resolucion`"
+    story_scope: "`HU-OPO-01`–`03`, `07`–`17`"
+  - path: "/app/jurados"
+    source_line: 86
+    phase: sprint0
+    purpose: "Bandeja unificada de tribunales asignados (`GET /api/v1/jurados`, distingue `ASCENSO_RPA` vs `OPOSICION_RCO` y enruta al espacio aislado)"
+    access: "`ROLE_JURADO`, `ROLE_PRESIDENTE_JURADO`, `ROLE_PROFESOR_TUTOR`"
+    story_scope: "`HU-ASC-10`–`16`, `HU-OPO-09`–`13`"
+  - path: "/app/jurados/ascenso/:juradoId"
+    source_line: 87
+    phase: sprint0
+    purpose: "**Espacio aislado de Jurado de Ascenso (`ASCENSO_RPA`):** visor PDF + `SHA-256`, inicio revisión, impedimentos (`Art. 60`, sin amistad), imposibilidad `>= 15 d.c.` y reasignación Presidencia VRA (`Art. 62`), cronograma/defensa (`+7 d`, `<= 2 m`), devolución mejoras (`30 d.c.`) y reconvocatoria (`<= 1 m` desde 1.ª convocatoria), defensa (`<= 45 min`), veredicto, voto salvado (`<= 3 d.h.`), distribución `3` actas (orig. VRA) o rechazo al CA (`<= 15 d.c.`)"
+    access: "`jurado:acceder_trabajo`, `jurado:declarar_impedimento`, `jurado:notificar_imposibilidad`, `jurado:evaluar_defensa`, `jurado:emitir_veredicto`, `jurado:salvar_voto`, `ascenso:fijar_defensa`, `ascenso:devolver_mejoras`, `ascenso:reconvocar_defensa`, `ascenso:remitir_actas`, `ascenso:reasignar_presidencia`"
+    story_scope: "`HU-ASC-10`–`16`"
+  - path: "/app/jurados/oposicion/:juradoId"
+    source_line: 88
+    phase: sprint0
+    purpose: "**Espacio aislado de Jurado de Oposición (`OPOSICION_RCO`):** aceptación Tutor nato, visor PDF + `SHA-256`, admisibilidad `RCO Art. 17` (`INADMITIDA_ADMISIBILIDAD`), impedimentos (`AMISTAD_MANIFIESTA` incluida), inasistencias `RCO Art. 21`, mejoras `RPA Art. 41` (`DEVUELTA_PARA_MEJORAS`), defensa (`<= 45 min`), veredicto razonado + cita obligatoria de artículos en `APROBADO` y `RECHAZADO`, voto salvado (`<= 3 d.h.`), `4` actas (orig. CA) + remisión VRA"
+    access: "`oposicion:integrar_jurado_nato`, `jurado:acceder_trabajo`, `oposicion:verificar_admisibilidad`, `jurado:declarar_impedimento`, `jurado:notificar_imposibilidad`, `oposicion:sugerir_mejoras`, `oposicion:fijar_defensa`, `jurado:evaluar_defensa`, `jurado:emitir_veredicto`, `jurado:salvar_voto`, `oposicion:remitir_expediente_vra`"
+    story_scope: "`HU-OPO-09`–`13`, `16`"
+  - path: "/app/clasificadora"
+    source_line: 89
+    phase: sprint0
+    purpose: "Presidencia y secretario Comisión Clasificadora, evaluación recaudos, ubicación post-veredicto (`Instructor`/`Asistente`/`Agregado`), clasificación libres, dictamen traslados y recursos ante el CU"
+    access: "`clasificadora:presidir`, `clasificadora:gestionar_secretario`, `clasificadora:evaluar_recaudos`, `clasificadora:ubicar_postveredicto`, `clasificadora:clasificar_libres`, `clasificadora:opinar_traslados`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`"
+    story_scope: "`HU-OPO-16`, `18`–`19`"
+  - path: "/app/clasificadora/inscripciones/:inscripcionId"
+    source_line: 89
+    phase: sprint0
+    purpose: "Presidencia y secretario Comisión Clasificadora, evaluación recaudos, ubicación post-veredicto (`Instructor`/`Asistente`/`Agregado`), clasificación libres, dictamen traslados y recursos ante el CU"
+    access: "`clasificadora:presidir`, `clasificadora:gestionar_secretario`, `clasificadora:evaluar_recaudos`, `clasificadora:ubicar_postveredicto`, `clasificadora:clasificar_libres`, `clasificadora:opinar_traslados`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`"
+    story_scope: "`HU-OPO-16`, `18`–`19`"
+  - path: "/app/clasificadora/traslados/:actoAdministrativoId"
+    source_line: 89
+    phase: sprint0
+    purpose: "Presidencia y secretario Comisión Clasificadora, evaluación recaudos, ubicación post-veredicto (`Instructor`/`Asistente`/`Agregado`), clasificación libres, dictamen traslados y recursos ante el CU"
+    access: "`clasificadora:presidir`, `clasificadora:gestionar_secretario`, `clasificadora:evaluar_recaudos`, `clasificadora:ubicar_postveredicto`, `clasificadora:clasificar_libres`, `clasificadora:opinar_traslados`, `clasificadora:recurrir_cu`, `clasificadora:resolver_recurso`"
+    story_scope: "`HU-OPO-16`, `18`–`19`"
+  - path: "/app/bandeja-hitl"
+    source_line: 90
+    phase: sprint0
+    purpose: "Compuertas `solicitud_intervencion_humana` (`PENDIENTE`), evidencias RAG, alertas de antinomias y firma atómica de `acto_administrativo` + `decision_instancia`"
+    access: "Órganos colegiados y autoridades competentes"
+    story_scope: "`HU-TR-03`"
+  - path: "/app/bandeja-hitl/:intervencionId"
+    source_line: 90
+    phase: sprint0
+    purpose: "Compuertas `solicitud_intervencion_humana` (`PENDIENTE`), evidencias RAG, alertas de antinomias y firma atómica de `acto_administrativo` + `decision_instancia`"
+    access: "Órganos colegiados y autoridades competentes"
+    story_scope: "`HU-TR-03`"
+  - path: "/app/disciplina"
+    source_line: 91
+    phase: sprint0
+    purpose: "Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20 C5`) y regla de no interrupción por renuncia (`Art. 173 PU`)"
+    access: "Los `19` permisos de `disciplina:*`"
+    story_scope: "`HU-OPO-20`"
+  - path: "/app/disciplina/expedientes/:faltaDisciplinariaId"
+    source_line: 91
+    phase: sprint0
+    purpose: "Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20 C5`) y regla de no interrupción por renuncia (`Art. 173 PU`)"
+    access: "Los `19` permisos de `disciplina:*`"
+    story_scope: "`HU-OPO-20`"
+  - path: "/app/situaciones-administrativas"
+    source_line: 92
+    phase: sprint0
+    purpose: "Mantenimiento histórico de situaciones administrativas (sin flujos ni alertas; guardias `6` años `Art. 165 b)` y `12` años pasiva `Art. 167`)"
+    access: "`antiguedad:mantener_situaciones`"
+    story_scope: "`HU-TR-02`"
+  - path: "/app/notificaciones"
+    source_line: 93
+    phase: sprint0
+    purpose: "Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)"
+    access: "Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)"
+    story_scope: "`HU-TR-01`–`03`, `HU-OPO-17`"
+  - path: "/app/normativa"
+    source_line: 93
+    phase: sprint0
+    purpose: "Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)"
+    access: "Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)"
+    story_scope: "`HU-TR-01`–`03`, `HU-OPO-17`"
+  - path: "/app/normativa/casos-no-previstos"
+    source_line: 93
+    phase: sprint0
+    purpose: "Avisos (0 en procesos excluidos), consulta RAG, listado informativo de procesos excluidos y registro de resoluciones de casos no previstos (`Art. 201` / `RCO Art. 26`)"
+    access: "Todos (`reglamento:resolver_no_previsto` en `/casos-no-previstos` para `ROLE_CONSEJO_UNIVERSITARIO`)"
+    story_scope: "`HU-TR-01`–`03`, `HU-OPO-17`"
+  - path: "/app/admin/usuarios"
+    source_line: 94
+    phase: sprint0
+    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
+    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
+    story_scope: "`HU-TR-01`"
+  - path: "/app/admin/calendario"
+    source_line: 94
+    phase: sprint0
+    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
+    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
+    story_scope: "`HU-TR-01`"
+  - path: "/app/admin/rag"
+    source_line: 94
+    phase: sprint0
+    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
+    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
+    story_scope: "`HU-TR-01`"
+  - path: "/app/admin/parametros"
+    source_line: 94
+    phase: sprint0
+    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
+    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
+    story_scope: "`HU-TR-01`"
+  - path: "/app/admin/auditoria"
+    source_line: 94
+    phase: sprint0
+    purpose: "Administración técnica (`ROLE_ADMIN_SISTEMA`): usuarios/MFA/sesiones/`usuario_rol`, `regla_plazo` y `dia_no_habil`, RAG, los `13` parámetros `[VERIFICAR CON LA UNIVERSIDAD]` y bitácora inmutable"
+    access: "`rbac:gestionar_usuarios_roles`, `calendario:configurar_plazos`, `rag:gestionar_colecciones`, `auditoria:consultar_bitacora`"
+    story_scope: "`HU-TR-01`"
+  - path: "/app/mi-perfil-laboral"
+    source_line: 102
+    phase: fase2
+    purpose: "Perfil RAC/Obrero, evaluaciones administrativas (`escala_maxima` parametrizable), elegibles, oferta de servicios, pruebas, prima TSU/Prof., inducción y prueba (`3 m`)"
+    access: "`admin:consultar_perfil_rac`, `obrero:consultar_perfil`, `rsi:optar_ascenso_interno`, `rsi:consultar_elegibilidad`, `rsi:consignar_oferta`, `rsi:atender_seleccion_pruebas`, `rsi:cargar_soportes_prima`, `rsi:seguir_induccion_prueba`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/mdc"
+    source_line: 103
+    phase: fase2
+    purpose: "Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial"
+    access: "`mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:coaprobar_fichas`, `mdc:coaprobar_estructura`, `mdc:sancionar_estructura`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/mdc/cargos/:claseCargoId"
+    source_line: 103
+    phase: fase2
+    purpose: "Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial"
+    access: "`mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:coaprobar_fichas`, `mdc:coaprobar_estructura`, `mdc:sancionar_estructura`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/mdc/rutas"
+    source_line: 103
+    phase: fase2
+    purpose: "Catálogo MDC (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`), rutas y flujo editorial"
+    access: "`mdc:consultar_rutas`, `mdc:elaborar_fichas`, `mdc:revisar_fichas`, `mdc:coaprobar_fichas`, `mdc:coaprobar_estructura`, `mdc:sancionar_estructura`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/rsi/solicitudes"
+    source_line: 104
+    phase: fase2
+    purpose: "Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa"
+    access: "`rsi:verificar_vacante_rac`, `presupuesto:certificar_rac`, `rsi:solicitar_personal`, `rsi:recibir_tramitar_solicitud`, `rsi:exceptuar_seleccion`, `rsi:asignar_solicitud`, `rsi:determinar_perfil`, `rsi:evaluar_internos_baremo`, `rsi:administrar_elegibles`, `rsi:gestionar_reclutamiento_ext`, `rsi:cotejar_ofertas_externas`, `rsi:preseleccionar_terna`, `rsi:entrevistar_terna`, `rsi:seleccionar_ganador`, `rsi:notificar_ofertar_sueldo`, `rsi:entrevistar_ingreso`, `rsi:coordinar_preempleo`, `rsi:monitorear_sla`, `rsi:supervisar_gestion`, `rsi:impartir_induccion_cargo`, `desempeno:evaluar_admin`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/rsi/solicitudes/:solicitudId"
+    source_line: 104
+    phase: fase2
+    purpose: "Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa"
+    access: "`rsi:verificar_vacante_rac`, `presupuesto:certificar_rac`, `rsi:solicitar_personal`, `rsi:recibir_tramitar_solicitud`, `rsi:exceptuar_seleccion`, `rsi:asignar_solicitud`, `rsi:determinar_perfil`, `rsi:evaluar_internos_baremo`, `rsi:administrar_elegibles`, `rsi:gestionar_reclutamiento_ext`, `rsi:cotejar_ofertas_externas`, `rsi:preseleccionar_terna`, `rsi:entrevistar_terna`, `rsi:seleccionar_ganador`, `rsi:notificar_ofertar_sueldo`, `rsi:entrevistar_ingreso`, `rsi:coordinar_preempleo`, `rsi:monitorear_sla`, `rsi:supervisar_gestion`, `rsi:impartir_induccion_cargo`, `desempeno:evaluar_admin`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/rsi/tableros"
+    source_line: 104
+    phase: fase2
+    purpose: "Cobertura RAC (`8 d.h.`), excepción rectoral (`Norma 7`), baremo interno (`m09`), elegibles, reclutamiento externo, terna, selección, pre-empleo (`6 d.h.`), referencias (`7 d.h.`), SLA, inducción de cargo y evaluación administrativa"
+    access: "`rsi:verificar_vacante_rac`, `presupuesto:certificar_rac`, `rsi:solicitar_personal`, `rsi:recibir_tramitar_solicitud`, `rsi:exceptuar_seleccion`, `rsi:asignar_solicitud`, `rsi:determinar_perfil`, `rsi:evaluar_internos_baremo`, `rsi:administrar_elegibles`, `rsi:gestionar_reclutamiento_ext`, `rsi:cotejar_ofertas_externas`, `rsi:preseleccionar_terna`, `rsi:entrevistar_terna`, `rsi:seleccionar_ganador`, `rsi:notificar_ofertar_sueldo`, `rsi:entrevistar_ingreso`, `rsi:coordinar_preempleo`, `rsi:monitorear_sla`, `rsi:supervisar_gestion`, `rsi:impartir_induccion_cargo`, `desempeno:evaluar_admin`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/rsi/puntos-cuenta"
+    source_line: 105
+    phase: fase2
+    purpose: "Elaboración (`<= 2 d.h.`), firma, verificación presupuestaria, traspaso, autorización por adscripción, aprobación `4` ramas (`D-01`), imputación, Resolución Gaceta, refrendo (`[extensión operativa]`), archivo y Nómina/parasistemas"
+    access: "`rsi:elaborar_punto_cuenta`, `rsi:firmar_punto_cuenta`, `rsi:cursar_punto_cuenta`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:coaprobar_traspaso`, `rsi:autorizar_punto_cuenta_rect`, `rsi:autorizar_punto_cuenta_vra`, `rsi:autorizar_punto_cuenta_vrad`, `rsi:autorizar_punto_cuenta_sec`, `rsi:aprobar_ingreso_fijo`, `rsi:aprobar_suplencia_corta`, `rsi:sancionar_contratado`, `cu:refrendar_resolucion`, `rsi:notificar_imputacion`, `presupuesto:asentar_imputacion`, `rsi:emitir_resolucion_ingreso`, `rsi:archivar_inducir_nomina`"
+    story_scope: "Fase 2 diferida"
+  - path: "/app/rsi/puntos-cuenta/:puntoCuentaId"
+    source_line: 105
+    phase: fase2
+    purpose: "Elaboración (`<= 2 d.h.`), firma, verificación presupuestaria, traspaso, autorización por adscripción, aprobación `4` ramas (`D-01`), imputación, Resolución Gaceta, refrendo (`[extensión operativa]`), archivo y Nómina/parasistemas"
+    access: "`rsi:elaborar_punto_cuenta`, `rsi:firmar_punto_cuenta`, `rsi:cursar_punto_cuenta`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:coaprobar_traspaso`, `rsi:autorizar_punto_cuenta_rect`, `rsi:autorizar_punto_cuenta_vra`, `rsi:autorizar_punto_cuenta_vrad`, `rsi:autorizar_punto_cuenta_sec`, `rsi:aprobar_ingreso_fijo`, `rsi:aprobar_suplencia_corta`, `rsi:sancionar_contratado`, `cu:refrendar_resolucion`, `rsi:notificar_imputacion`, `presupuesto:asentar_imputacion`, `rsi:emitir_resolucion_ingreso`, `rsi:archivar_inducir_nomina`"
+    story_scope: "Fase 2 diferida"
+access_by_role:
+  ROLE_PROFESOR_ORDINARIO:
+    source_line: 113
+    phase: "S0"
+    home: "`/app/mi-expediente`"
+    access: "`/app/mi-expediente`, `/app/planes-formacion` (lectura propia Instructor, `HU-ASC-02 C1`), `/app/ascensos`, `/app/dedicacion`, `/app/escalafon`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`"
+  ROLE_PROFESOR_CONTRATADO:
+    source_line: 114
+    phase: "S0"
+    home: "`/app/oposiciones`"
+    access: "`/app/mi-expediente` (lectura propia), `/app/planes-formacion` (lectura propia), `/app/oposiciones`, `/app/desempeno`, `/app/clasificadora`"
+  ROLE_AUXILIAR_ACADEMICO:
+    source_line: 115
+    phase: "S0"
+    home: "`/app/mi-expediente`"
+    access: "`/app/mi-expediente`, `/app/oposiciones`, `/app/clasificadora`"
+  ROLE_HONORARIO:
+    source_line: 116
+    phase: "S0"
+    home: "`/app/mi-expediente`"
+    access: "`/app/mi-expediente`, `/app/escalafon` (solo lectura)"
+  ROLE_JUBILADO:
+    source_line: 116
+    phase: "S0"
+    home: "`/app/mi-expediente`"
+    access: "`/app/mi-expediente`, `/app/escalafon` (solo lectura)"
+  ROLE_PROFESOR_TUTOR:
+    source_line: 117
+    phase: "S0"
+    home: "`/app/planes-formacion`"
+    access: "`/app/tutorias`, `/app/planes-formacion`, `/app/desempeno`, `/app/jurados`, **`/app/jurados/oposicion/:juradoId`**"
+  ROLE_JEFE_AREA:
+    source_line: 118
+    phase: "S0"
+    home: "`/app/bandeja-hitl`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/disciplina`"
+  ROLE_JEFE_DEPARTAMENTO:
+    source_line: 119
+    phase: "S0"
+    home: "`/app/bandeja-hitl`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/disciplina`"
+  ROLE_CAD:
+    source_line: 120
+    phase: "S0"
+    home: "`/app/bandeja-hitl`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/tutorias`, `/app/planes-formacion`, `/app/desempeno`, `/app/dedicacion`"
+  ROLE_COORD_PROYECTO_CARRERA:
+    source_line: 121
+    phase: "S0"
+    home: "`/app/disciplina`"
+    access: "`/app/disciplina`"
+  ROLE_UNIDAD_PUBLICACIONES:
+    source_line: 122
+    phase: "S0"
+    home: "`/app/ascensos`"
+    access: "`/app/ascensos` (panel depósitos `Art. 70`)"
+  ROLE_CONSEJO_ACADEMICO:
+    source_line: 123
+    phase: "S0"
+    home: "`/app/bandeja-hitl`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`"
+  ROLE_CONSEJO_UNIVERSITARIO:
+    source_line: 124
+    phase: "S0+F2"
+    home: "`/app/bandeja-hitl`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/clasificadora`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`, `/app/disciplina`, `/app/normativa/casos-no-previstos` · *(F2: `/app/rsi/puntos-cuenta`, `/app/mdc`)*"
+  ROLE_VICERRECTOR_ACADEMICO:
+    source_line: 125
+    phase: "S0+F2"
+    home: "`/app/bandeja-hitl`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/ascensos/tablero-plazos`, `/app/oposiciones`, `/app/clasificadora`, `/app/jurados/ascenso/:juradoId` (reasignación `Art. 62`) · *(F2: `/app/rsi/puntos-cuenta`)*"
+  ROLE_COMISION_CLASIFICADORA:
+    source_line: 126
+    phase: "S0"
+    home: "`/app/clasificadora`"
+    access: "`/app/bandeja-hitl`, `/app/clasificadora`"
+  ROLE_JURADO:
+    source_line: 127
+    phase: "S0"
+    home: "`/app/jurados`"
+    access: "`/app/jurados`, **`/app/jurados/ascenso/:juradoId`** (solo `ASCENSO_RPA`), **`/app/jurados/oposicion/:juradoId`** (solo `OPOSICION_RCO`)"
+  ROLE_PRESIDENTE_JURADO:
+    source_line: 127
+    phase: "S0"
+    home: "`/app/jurados`"
+    access: "`/app/jurados`, **`/app/jurados/ascenso/:juradoId`** (solo `ASCENSO_RPA`), **`/app/jurados/oposicion/:juradoId`** (solo `OPOSICION_RCO`)"
+  ROLE_RECTOR:
+    source_line: 128
+    phase: "S0+F2"
+    home: "`/app/bandeja-hitl`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/disciplina` · *(F2: `/app/rsi/solicitudes`, `/app/rsi/puntos-cuenta`)*"
+  ROLE_INSTRUCTOR_AVERIGUACION:
+    source_line: 129
+    phase: "S0"
+    home: "`/app/disciplina`"
+    access: "`/app/disciplina`"
+  ROLE_CONSULTORIA_JURIDICA:
+    source_line: 129
+    phase: "S0"
+    home: "`/app/disciplina`"
+    access: "`/app/disciplina`"
+  ROLE_CONSEJO_APELACIONES:
+    source_line: 129
+    phase: "S0"
+    home: "`/app/disciplina`"
+    access: "`/app/disciplina`"
+  ROLE_FORMULACION_PRESUPUESTO:
+    source_line: 130
+    phase: "S0+F2"
+    home: "`/app/oposiciones`"
+    access: "`/app/oposiciones` (certificación presupuestaria) · *(F2: `/app/rsi/solicitudes`, `/app/rsi/puntos-cuenta`)*"
+  ROLE_DIRECCION_PERSONAL:
+    source_line: 131
+    phase: "S0+F2"
+    home: "`/app/situaciones-administrativas`"
+    access: "`/app/situaciones-administrativas`, `/app/disciplina` · *(F2: `/app/rsi/solicitudes`, `/app/rsi/puntos-cuenta`, `/app/mdc`)*"
+  ROLE_ADMIN_SISTEMA:
+    source_line: 132
+    phase: "S0"
+    home: "`/app/admin/usuarios`"
+    access: "`/app/admin/*` (`403 ACCESO_DENEGADO` en las 8 tablas decisorias)"
+  ROLE_PERSONAL_ADMINISTRATIVO:
+    source_line: 133
+    phase: "F2"
+    home: "`/app/mi-perfil-laboral`"
+    access: "`/app/mi-perfil-laboral`, `/app/mdc`"
+  ROLE_PERSONAL_OBRERO:
+    source_line: 134
+    phase: "F2"
+    home: "`/app/mi-perfil-laboral`"
+    access: "`/app/mi-perfil-laboral`"
+  ROLE_SUPERVISOR_UNIDAD:
+    source_line: 135
+    phase: "F2"
+    home: "`/app/rsi/solicitudes`"
+    access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
+  ROLE_JEFE_SELECCION_CLASIF:
+    source_line: 135
+    phase: "F2"
+    home: "`/app/rsi/solicitudes`"
+    access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
+  ROLE_ANALISTA_PERSONAL:
+    source_line: 135
+    phase: "F2"
+    home: "`/app/rsi/solicitudes`"
+    access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
+  ROLE_VICERRECTOR_ADMINISTRATIVO:
+    source_line: 135
+    phase: "F2"
+    home: "`/app/rsi/solicitudes`"
+    access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
+  ROLE_PLANIFICACION_EVALUACION:
+    source_line: 136
+    phase: "F2"
+    home: "`/app/rsi/puntos-cuenta`"
+    access: "`/app/rsi/puntos-cuenta`, `/app/mdc`"
+  ROLE_SECRETARIO:
+    source_line: 137
+    phase: "F2"
+    home: "`/app/rsi/puntos-cuenta`"
+    access: "`/app/rsi/puntos-cuenta`"
+  ROLE_SECRETARIA_ACTAS:
+    source_line: 137
+    phase: "F2"
+    home: "`/app/rsi/puntos-cuenta`"
+    access: "`/app/rsi/puntos-cuenta`"

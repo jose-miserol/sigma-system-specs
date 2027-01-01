@@ -30,7 +30,11 @@ def verify_sprint0_openapi_contracts(
                 continue
             op_id = op["operationId"]
             assert op.get("x-source-line", 0) > 0, f"{op_id}: x-source-line invalido"
-            assert op_id in ux_ops, f"{op_id}: operacion Sprint 0 sin ruta en ux-routes.yaml"
+            if path.startswith("/internal/v1/"):
+                assert op_id not in ux_ops, f"{op_id}: operación interna expuesta en UX"
+                assert op["security"] == [{"agentCertificate": [], "serviceJwt": []}]
+            else:
+                assert op_id in ux_ops, f"{op_id}: operacion Sprint 0 sin ruta en ux-routes.yaml"
             if op.get("x-required-permission"):
                 used_perms.add(op["x-required-permission"])
             if method.lower() in {"post", "put", "patch"}:

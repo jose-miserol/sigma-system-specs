@@ -4,7 +4,7 @@ repository: sigma-system-specs
 rules:
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -15,7 +15,7 @@ rules:
     openapi_operations:
       - postOposiciones
       - postOposicionesConcursoidSancionApertura
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
+    rationale: "Representada en el modelo de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
     rbac_permissions:
       - oposicion:proponer_apertura
       - oposicion:sancionar_apertura
@@ -31,7 +31,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -42,7 +42,7 @@ rules:
       - postOposicionesConcursoidAprobacionCa
       - postOposicionesConcursoidAvalCad
       - postOposicionesConcursoidPresentacionCu
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El ingreso de Personal Académico Ordinario se hará mediante Concurso de Oposición, previa autorización del Consejo Académico y Universitario presentada ante el "
+    rationale: "Representada en el modelo de Sprint 0: El ingreso de Personal Académico Ordinario se hará mediante Concurso de Oposición, previa autorización del Consejo Académico y Universitario presentada ante el "
     rbac_permissions:
       - oposicion:autorizar_apertura
       - oposicion:presentar_apertura_cu
@@ -61,7 +61,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -69,7 +69,7 @@ rules:
       - postInscripcionesOposicionInscripcionidDefensaPresentacion
       - postInscripcionesOposicionInscripcionidTrabajos
       - postJuradosOposicionJuradoidDefensas
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición consiste en la presentación oral y escrita de un trabajo de mérito ante un jurado."
+    rationale: "Representada en el modelo de Sprint 0: El Concurso de Oposición consiste en la presentación oral y escrita de un trabajo de mérito ante un jurado."
     rbac_permissions:
       - jurado:evaluar_defensa
       - oposicion:consignar_trabajo
@@ -115,13 +115,13 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidUbicacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Todo profesor que se inicie como Personal Académico Ordinario lo hará como Instructor, a menos que por sus méritos profesionales, docentes o científicos, pueda "
+    rationale: "Representada en el modelo de Sprint 0: Todo profesor que se inicie como Personal Académico Ordinario lo hará como Instructor, a menos que por sus méritos profesionales, docentes o científicos, pueda "
     rbac_permissions:
       - clasificadora:ubicar_postveredicto
     rule_id: REG-ICO-NOR-005
@@ -137,14 +137,18 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
-    decision_refs: []
+    coverage_status: BLOCKED_BY_DECISION
+    decision_refs:
+      - DEC-23
     external_refs:
       - EXT-NORMAS-CNU
-    fsm_transitions: []
+    fsm_transitions:
+      - INSC-T15
+      - INSC-T16
     openapi_operations:
+      - postClasificadoraInscripcionesInscripcionidUbicacion
       - getOposicionesConcursoidMiElegibilidad
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para ingresar al escalafón universitario con la categoría de Profesor Agregado, el profesor debe poseer titulo de maestría o grado equivalente, otorgado por una"
+    rationale: "DEC-23 bloquea la ubicación automática como Agregado hasta resolver requisitos de antigüedad y titulación. Se mantienen las demás decisiones aplicables."
     rbac_permissions:
       - oposicion:consultar_elegibilidad
     rule_id: REG-ICO-NOR-006
@@ -160,7 +164,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -168,7 +172,7 @@ rules:
       - postOposiciones
       - postOposicionesConcursoidCertificacionPresupuestaria
       - postOposicionesConcursoidRequerimientoPresupuesto
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la apertura del Concurso de Oposición se deben cumplir los siguientes requisitos: a) Que exista la necesidad de crear o suplir un cargo académico cuya natu"
+    rationale: "Representada en el modelo de Sprint 0: Para la apertura del Concurso de Oposición se deben cumplir los siguientes requisitos: a) Que exista la necesidad de crear o suplir un cargo académico cuya natu"
     rbac_permissions:
       - oposicion:gestionar_presupuesto
       - oposicion:proponer_apertura
@@ -186,13 +190,13 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postOposiciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición lo inicia el Jefe del Departamento, previa revisión de la detección de necesidades de crear o suplir cargos permanentes."
+    rationale: "Representada en el modelo de Sprint 0: El Concurso de Oposición lo inicia el Jefe del Departamento, previa revisión de la detección de necesidades de crear o suplir cargos permanentes."
     rbac_permissions:
       - oposicion:proponer_apertura
     rule_id: REG-ICO-NOR-008
@@ -207,7 +211,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -216,7 +220,7 @@ rules:
     openapi_operations:
       - postInscripcionesOposicionInscripcionidVerificacionArea
       - postOposicionesConcursoidInscripciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La inscripción en el Concurso de Oposición debe hacerla el profesor contratado ante el Jefe de Área correspondiente, acompañada de los siguientes recaudos: • Ce"
+    rationale: "Representada en el modelo de Sprint 0: La inscripción en el Concurso de Oposición debe hacerla el profesor contratado ante el Jefe de Área correspondiente, acompañada de los siguientes recaudos: • Ce"
     rbac_permissions:
       - clasificadora:evaluar_recaudos
       - oposicion:inscribirse
@@ -236,13 +240,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de mérito requerido por la Universidad Nacional Experimental de Guayana para el ingreso al Escalafón Universitario, habrá de constituir un esfuerzo i"
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de mérito requerido por la Universidad Nacional Experimental de Guayana para el ingreso al Escalafón Universitario, habrá de constituir un esfuerzo i"
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-ICO-NOR-010
@@ -256,14 +260,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de grado presentado como requisito para la obtención de un grado académico de postgrado, una vez aprobado, puede satisfacer el requerimiento exigido "
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de grado presentado como requisito para la obtención de un grado académico de postgrado, una vez aprobado, puede satisfacer el requerimiento exigido "
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-ICO-NOR-011
@@ -277,7 +281,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-13
     external_refs: []
@@ -287,7 +291,7 @@ rules:
       - postTutorias
       - postTutoriasTutoriaidAceptacion
       - postTutoriasTutoriaidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la realización del Trabajo de Mérito, se le asignará al profesor contratado un Profesor Tutor, el cual deberá ser miembro del Personal Académico Ordinario "
+    rationale: "Representada en el modelo de Sprint 0: Para la realización del Trabajo de Mérito, se le asignará al profesor contratado un Profesor Tutor, el cual deberá ser miembro del Personal Académico Ordinario "
     rbac_permissions:
       - tutoria:aceptar_o_impedimento
       - tutoria:designar_sustituir
@@ -303,14 +307,14 @@ rules:
       - /tutorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de mérito para el ingreso al Escalafón Universitario deberá reunir los siguientes requisitos: a) Ser original y constituir un aporte a la ciencia, te"
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de mérito para el ingreso al Escalafón Universitario deberá reunir los siguientes requisitos: a) Ser original y constituir un aporte a la ciencia, te"
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-ICO-NOR-013
@@ -325,14 +329,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-20
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los trabajos de mérito pueden concebirse dentro de las modalidades y enfoques de investigación adecuados a la naturaleza del objeto de estudio y con la profundi"
+    rationale: "Representada en el modelo de Sprint 0: Los trabajos de mérito pueden concebirse dentro de las modalidades y enfoques de investigación adecuados a la naturaleza del objeto de estudio y con la profundi"
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-ICO-NOR-014
@@ -344,14 +348,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-NORMAS-APA
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La presentación formal del trabajo deberá ajustarse a las normas APA vigentes."
+    rationale: "Representada en el modelo de Sprint 0: La presentación formal del trabajo deberá ajustarse a las normas APA vigentes."
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-ICO-NOR-015
@@ -363,7 +367,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-17
     external_refs: []
@@ -371,7 +375,7 @@ rules:
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDepositos
       - postInscripcionesOposicionInscripcionidVerificacionDeposito
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Profesor entregará en el Departamento correspondiente tres (3) ejemplares impresos y uno (1) en formato electrónico del trabajo de mérito aprobado."
+    rationale: "Representada en el modelo de Sprint 0: El Profesor entregará en el Departamento correspondiente tres (3) ejemplares impresos y uno (1) en formato electrónico del trabajo de mérito aprobado."
     rbac_permissions:
       - oposicion:depositar_ejemplares
       - oposicion:recibir_acta_deposito
@@ -385,14 +389,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - INSC-T04
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: No se aceptarán como trabajo de mérito para el ingreso al escalafón universitario: Aquellos que hayan sido el producto de proyectos específicos exigidos por la "
+    rationale: "Representada en el modelo de Sprint 0: No se aceptarán como trabajo de mérito para el ingreso al escalafón universitario: Aquellos que hayan sido el producto de proyectos específicos exigidos por la "
     rbac_permissions:
       - oposicion:consignar_trabajo
       - oposicion:verificar_admisibilidad
@@ -407,13 +411,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postJuradosOposicionJuradoidDefensas
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El acto de defensa del trabajo de mérito para ingreso al escalafón, será público y en este acto el autor hará una exposición resumida del contenido del trabajo "
+    rationale: "Representada en el modelo de Sprint 0: El acto de defensa del trabajo de mérito para ingreso al escalafón, será público y en este acto el autor hará una exposición resumida del contenido del trabajo "
     rbac_permissions:
       - jurado:evaluar_defensa
       - oposicion:fijar_defensa
@@ -426,7 +430,12 @@ rules:
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
-    columns: []
+    columns:
+      [jurado.regimen, miembro_jurado.origen_designacion, miembro_jurado.tipo]
+    evidence:
+      scope: "Origen de principales al designar"
+      level: "IMPUESTA"
+      control: "canonical/migrations/0016_designacion_y_ubicacion.sql#fn_validar_designacion"
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-06
@@ -458,13 +467,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postJuradosOposicionJuradoidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La designación como miembro del jurado es de obligatoria aceptación para los miembros Ordinarios del Personal Académico de la universidad."
+    rationale: "Representada en el modelo de Sprint 0: La designación como miembro del jurado es de obligatoria aceptación para los miembros Ordinarios del Personal Académico de la universidad."
     rbac_permissions:
       - jurado:declarar_impedimento
       - oposicion:recusar_jurado
@@ -479,7 +488,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-14
     external_refs: []
@@ -487,7 +496,7 @@ rules:
     openapi_operations:
       - postJuradosOposicionJuradoidInasistencias
       - postJuradosOposicionJuradoidSuplentes
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son causas justificadas de inasistencia del jurado a las pruebas del concurso las siguientes. a) Enfermedad comprobada. b) Causas de fuerza mayor c) Cumplimient"
+    rationale: "Representada en el modelo de Sprint 0: Son causas justificadas de inasistencia del jurado a las pruebas del concurso las siguientes. a) Enfermedad comprobada. b) Causas de fuerza mayor c) Cumplimient"
     rbac_permissions:
       - jurado:designar_suplente
       - jurado:notificar_imposibilidad
@@ -534,7 +543,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -544,7 +553,7 @@ rules:
       - postInscripcionesOposicionInscripcionidActasCaAcuse
       - postInscripcionesOposicionInscripcionidVerificacionDeposito
       - postJuradosOposicionJuradoidVeredicto
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su fallo por mayoría de votos, en un solo acto y en presencia del total de sus integrantes."
+    rationale: "Representada en el modelo de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su fallo por mayoría de votos, en un solo acto y en presencia del total de sus integrantes."
     rbac_permissions:
       - jurado:emitir_veredicto
       - jurado:salvar_voto
@@ -636,13 +645,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postOposicionesConcursoidAvalCad
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Consejo Asesor Departamental | 1.- Autoriza la apertura del Concurso de Oposición, a solicitud del Jefe de Departamento respectivo."
+    rationale: "Representada en el modelo de Sprint 0: Consejo Asesor Departamental | 1.- Autoriza la apertura del Concurso de Oposición, a solicitud del Jefe de Departamento respectivo."
     rbac_permissions:
       - oposicion:autorizar_apertura
     rule_id: REG-ICO-PAS-001
@@ -655,7 +664,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -663,7 +672,7 @@ rules:
       - CONV-T04
     openapi_operations:
       - postOposiciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Jefe de Departamento | 2.- Presenta en Consejo Académico Solicitud de Apertura de Concurso de Oposición."
+    rationale: "Representada en el modelo de Sprint 0: Jefe de Departamento | 2.- Presenta en Consejo Académico Solicitud de Apertura de Concurso de Oposición."
     rbac_permissions:
       - oposicion:proponer_apertura
     rule_id: REG-ICO-PAS-002
@@ -676,14 +685,14 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - CONV-T06
     openapi_operations:
       - postOposicionesConcursoidAprobacionCa
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Consejo Académico | 3.- Aprueba la apertura del Concurso de Oposición."
+    rationale: "Representada en el modelo de Sprint 0: Consejo Académico | 3.- Aprueba la apertura del Concurso de Oposición."
     rbac_permissions:
       - oposicion:autorizar_apertura
     rule_id: REG-ICO-PAS-003
@@ -695,13 +704,13 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postOposicionesConcursoidPresentacionCu
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Vicerrector Académico | 4.- Presenta ante el Consejo Universitario la Solicitud de Apertura de Concurso de Oposición."
+    rationale: "Representada en el modelo de Sprint 0: Vicerrector Académico | 4.- Presenta ante el Consejo Universitario la Solicitud de Apertura de Concurso de Oposición."
     rbac_permissions:
       - oposicion:presentar_apertura_cu
     rule_id: REG-ICO-PAS-004
@@ -714,14 +723,14 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - CONV-T01
     openapi_operations:
       - postOposicionesConcursoidSancionApertura
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Consejo Universitario | 5.- Aprueba la Apertura del Concurso de Oposición."
+    rationale: "Representada en el modelo de Sprint 0: Consejo Universitario | 5.- Aprueba la Apertura del Concurso de Oposición."
     rbac_permissions:
       - oposicion:sancionar_apertura
     rule_id: REG-ICO-PAS-005
@@ -734,13 +743,13 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postOposicionesConcursoidPublicacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Departamento Académico | 6.- Publica fecha de Apertura del Concurso de Oposición y requisitos."
+    rationale: "Representada en el modelo de Sprint 0: Departamento Académico | 6.- Publica fecha de Apertura del Concurso de Oposición y requisitos."
     rbac_permissions:
       - oposicion:publicar_convocatoria
     rule_id: REG-ICO-PAS-006
@@ -752,14 +761,14 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-16
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postOposicionesConcursoidInscripciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Personal Académico Contratado | 7.- Proceden a inscribirse aquellos miembros del Personal Académico que cumplan los requisitos e hicieron su solicitud."
+    rationale: "Representada en el modelo de Sprint 0: Personal Académico Contratado | 7.- Proceden a inscribirse aquellos miembros del Personal Académico que cumplan los requisitos e hicieron su solicitud."
     rbac_permissions:
       - oposicion:inscribirse
     rule_id: REG-ICO-PAS-007
@@ -773,7 +782,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -782,7 +791,7 @@ rules:
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidEvaluacionRecaudos
       - postInscripcionesOposicionInscripcionidVerificacionArea
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Jefe de Área | 8.- Chequea los recaudos y los presenta ante el Consejo Asesor Departamental."
+    rationale: "Representada en el modelo de Sprint 0: Jefe de Área | 8.- Chequea los recaudos y los presenta ante el Consejo Asesor Departamental."
     rbac_permissions:
       - clasificadora:evaluar_recaudos
       - oposicion:recibir_inscripciones
@@ -797,7 +806,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -805,7 +814,7 @@ rules:
     openapi_operations:
       - postInscripcionesOposicionInscripcionidCandidatosJurado
       - postOposicionesConcursoidCronograma
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Consejo Asesor Departamental | 9.- Elabora Cronograma de Concursos de Oposición y propone jurado para cada uno de los aspirantes, ante el Consejo Académico."
+    rationale: "Representada en el modelo de Sprint 0: Consejo Asesor Departamental | 9.- Elabora Cronograma de Concursos de Oposición y propone jurado para cada uno de los aspirantes, ante el Consejo Académico."
     rbac_permissions:
       - jurado:proponer_candidatos
       - oposicion:elaborar_cronograma
@@ -843,14 +852,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDefensaPresentacion
       - postJuradosOposicionJuradoidDefensas
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Personal Académico Contratado | 11.- Presenta trabajo de mérito ante el Jurado Calificador en un tiempo máximo de cuarenta y cinco (45) minutos y seguidamente p"
+    rationale: "Representada en el modelo de Sprint 0: Personal Académico Contratado | 11.- Presenta trabajo de mérito ante el Jurado Calificador en un tiempo máximo de cuarenta y cinco (45) minutos y seguidamente p"
     rbac_permissions:
       - oposicion:defender_trabajo
       - oposicion:fijar_defensa
@@ -867,14 +876,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
       - postJuradosOposicionJuradoidVeredicto
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Jurado Calificador | 12.- Evalúa la presentación del trabajo de mérito de acuerdo a los criterios establecidos en Reglamento y las Normativas establecidas para "
+    rationale: "Representada en el modelo de Sprint 0: Jurado Calificador | 12.- Evalúa la presentación del trabajo de mérito de acuerdo a los criterios establecidos en Reglamento y las Normativas establecidas para "
     rbac_permissions:
       - jurado:emitir_veredicto
       - jurado:evaluar_defensa
@@ -891,7 +900,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -899,7 +908,7 @@ rules:
       - getInscripcionesOposicionInscripcionidActasCa
       - postInscripcionesOposicionInscripcionidActasCaAcuse
       - postJuradosOposicionJuradoidVeredicto
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Jurado Calificador | 13.- Aprueba o rechaza."
+    rationale: "Representada en el modelo de Sprint 0: Jurado Calificador | 13.- Aprueba o rechaza."
     rbac_permissions:
       - jurado:emitir_veredicto
       - veredicto:recibir_rechazo_voto
@@ -940,13 +949,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidUbicacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Comisión Clasificadora | 15.- Determina la ubicación del docente en la categoría correspondiente según las normas de evaluación."
+    rationale: "Representada en el modelo de Sprint 0: Comisión Clasificadora | 15.- Determina la ubicación del docente en la categoría correspondiente según las normas de evaluación."
     rbac_permissions:
       - clasificadora:ubicar_postveredicto
     rule_id: REG-ICO-PAS-015
@@ -960,13 +969,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidUbicacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Comisión Clasificadora | 16.- Emite comunicación de ubicación del docente y remite al Vicerrector Académico."
+    rationale: "Representada en el modelo de Sprint 0: Comisión Clasificadora | 16.- Emite comunicación de ubicación del docente y remite al Vicerrector Académico."
     rbac_permissions:
       - clasificadora:ubicar_postveredicto
     rule_id: REG-ICO-PAS-016
@@ -1002,13 +1011,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidSancionNombramiento
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Consejo Universitario | 18.- Procede al nombramiento correspondiente a través de Resolución."
+    rationale: "Representada en el modelo de Sprint 0: Consejo Universitario | 18.- Procede al nombramiento correspondiente a través de Resolución."
     rbac_permissions:
       - oposicion:sancionar_nombrar
     rule_id: REG-ICO-PAS-018
@@ -1063,14 +1072,14 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - CONV-T01
     openapi_operations:
       - postOposiciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
+    rationale: "Representada en el modelo de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
     rbac_permissions:
       - oposicion:proponer_apertura
     rule_id: REG-RCO-ART-001
@@ -1081,7 +1090,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -1095,7 +1104,7 @@ rules:
       - postOposicionesConcursoidAvalCad
       - postOposicionesConcursoidPresentacionCu
       - postOposicionesConcursoidSancionApertura
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El ingreso de Personal Académico Ordinario se hará mediante Concurso de Oposición, previa autorización del Consejo Académico y Universitario presentada ante el "
+    rationale: "Representada en el modelo de Sprint 0: El ingreso de Personal Académico Ordinario se hará mediante Concurso de Oposición, previa autorización del Consejo Académico y Universitario presentada ante el "
     rbac_permissions:
       - oposicion:autorizar_apertura
       - oposicion:proponer_apertura
@@ -1115,14 +1124,14 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDefensaPresentacion
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición consiste en la presentación oral y escrita de un trabajo de mérito ante un jurado."
+    rationale: "Representada en el modelo de Sprint 0: El Concurso de Oposición consiste en la presentación oral y escrita de un trabajo de mérito ante un jurado."
     rbac_permissions:
       - jurado:emitir_veredicto
       - jurado:evaluar_defensa
@@ -1203,16 +1212,20 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
-    decision_refs: []
+    coverage_status: BLOCKED_BY_DECISION
+    decision_refs:
+      - DEC-23
     external_refs:
       - EXT-NORMAS-CNU
     fsm_transitions:
+      - INSC-T15
+      - INSC-T16
       - INSC-T01
       - INSC-T02
     openapi_operations:
+      - postClasificadoraInscripcionesInscripcionidUbicacion
       - getOposicionesConcursoidMiElegibilidad
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para ingresar al escalafón universitario con la categoría de Profesor Agregado, el docente debe poseer título de Maestría o grado equivalente."
+    rationale: "DEC-23 bloquea la ubicación automática como Agregado hasta resolver requisitos de antigüedad y titulación. Se mantienen las demás decisiones aplicables."
     rbac_permissions:
       - clasificadora:evaluar_recaudos
       - oposicion:consultar_elegibilidad
@@ -1230,7 +1243,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -1240,7 +1253,7 @@ rules:
       - postOposicionesConcursoidCertificacionPresupuestaria
       - postOposicionesConcursoidPresentacionCu
       - postOposicionesConcursoidRequerimientoPresupuesto
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la apertura del Concurso de Oposición se deben cumplir los siguientes requisitos: 1) Que exista la necesidad de crear o suplir un cargo académico cuya natu"
+    rationale: "Representada en el modelo de Sprint 0: Para la apertura del Concurso de Oposición se deben cumplir los siguientes requisitos: 1) Que exista la necesidad de crear o suplir un cargo académico cuya natu"
     rbac_permissions:
       - oposicion:gestionar_presupuesto
       - oposicion:presentar_apertura_cu
@@ -1259,7 +1272,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-16
     external_refs: []
@@ -1267,7 +1280,7 @@ rules:
       - CONV-T01
     openapi_operations:
       - postOposiciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición lo inicia el Jefe de Departamento, previa revisión de la detección de necesidades de crear o suplir cargos permanentes."
+    rationale: "Representada en el modelo de Sprint 0: El Concurso de Oposición lo inicia el Jefe de Departamento, previa revisión de la detección de necesidades de crear o suplir cargos permanentes."
     rbac_permissions:
       - oposicion:proponer_apertura
     rule_id: REG-RCO-ART-008
@@ -1281,7 +1294,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -1290,7 +1303,7 @@ rules:
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidEvaluacionRecaudos
       - postOposicionesConcursoidInscripciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La inscripción en el Concurso de Oposición debe hacerla el profesor contratado ante el Jefe de Área correspondiente, acompañada de los siguientes recaudos: 1) C"
+    rationale: "Representada en el modelo de Sprint 0: La inscripción en el Concurso de Oposición debe hacerla el profesor contratado ante el Jefe de Área correspondiente, acompañada de los siguientes recaudos: 1) C"
     rbac_permissions:
       - clasificadora:evaluar_recaudos
       - oposicion:inscribirse
@@ -1310,13 +1323,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de mérito requerido por la Universidad Nacional Experimental de Guayana para el ingreso al Escalafón Universitario, habrá de constituir un esfuerzo i"
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de mérito requerido por la Universidad Nacional Experimental de Guayana para el ingreso al Escalafón Universitario, habrá de constituir un esfuerzo i"
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-RCO-ART-010
@@ -1331,7 +1344,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-12
     external_refs: []
@@ -1339,7 +1352,7 @@ rules:
       - CONV-T11
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de grado presentado como requisito para la obtención de un grado académico de postgrado, una vez aprobado, puede satisfacer el requerimiento exigido "
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de grado presentado como requisito para la obtención de un grado académico de postgrado, una vez aprobado, puede satisfacer el requerimiento exigido "
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-RCO-ART-011
@@ -1354,7 +1367,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-13
     external_refs: []
@@ -1364,7 +1377,7 @@ rules:
       - postTutorias
       - postTutoriasTutoriaidAceptacion
       - postTutoriasTutoriaidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la realización del Trabajo de Mérito, se le asignará al profesor contratado un Profesor-Tutor, el cual deberá ser miembro del Personal Académico Ordinario "
+    rationale: "Representada en el modelo de Sprint 0: Para la realización del Trabajo de Mérito, se le asignará al profesor contratado un Profesor-Tutor, el cual deberá ser miembro del Personal Académico Ordinario "
     rbac_permissions:
       - tutoria:aceptar_o_impedimento
       - tutoria:designar_sustituir
@@ -1381,14 +1394,14 @@ rules:
       - /tutorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-12
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de mérito para el ingreso al Escalafón Universitario deberá reunir los siguientes requisitos: 1) Ser original y constituir un aporte a la ciencia, la"
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de mérito para el ingreso al Escalafón Universitario deberá reunir los siguientes requisitos: 1) Ser original y constituir un aporte a la ciencia, la"
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-RCO-ART-013
@@ -1403,14 +1416,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-20
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de mérito puede concebirse dentro de las modalidades y enfoques de investigación adecuados a la naturaleza del objeto de estudio y con la profundidad"
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de mérito puede concebirse dentro de las modalidades y enfoques de investigación adecuados a la naturaleza del objeto de estudio y con la profundidad"
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-RCO-ART-014
@@ -1423,14 +1436,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-NORMAS-APA
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La presentación formal del trabajo deberá ajustarse a las normas APA vigentes."
+    rationale: "Representada en el modelo de Sprint 0: La presentación formal del trabajo deberá ajustarse a las normas APA vigentes."
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-RCO-ART-015
@@ -1443,7 +1456,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-17
     external_refs: []
@@ -1452,7 +1465,7 @@ rules:
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDepositos
       - postInscripcionesOposicionInscripcionidVerificacionDeposito
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Profesor entregará en el Departamento correspondiente tres (3) ejemplares impresos y uno (1) en formato electrónico del trabajo de mérito aprobado."
+    rationale: "Representada en el modelo de Sprint 0: El Profesor entregará en el Departamento correspondiente tres (3) ejemplares impresos y uno (1) en formato electrónico del trabajo de mérito aprobado."
     rbac_permissions:
       - oposicion:depositar_ejemplares
       - oposicion:recibir_acta_deposito
@@ -1468,14 +1481,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - INSC-T04
     openapi_operations:
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: No se aceptarán como trabajo de mérito para el ingreso al escalafón universitario: Aquellos que hayan sido el producto de proyectos específicos exigidos por la "
+    rationale: "Representada en el modelo de Sprint 0: No se aceptarán como trabajo de mérito para el ingreso al escalafón universitario: Aquellos que hayan sido el producto de proyectos específicos exigidos por la "
     rbac_permissions:
       - oposicion:consignar_trabajo
     rule_id: REG-RCO-ART-017
@@ -1491,13 +1504,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidDefensaPresentacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El acto de defensa del trabajo de mérito para ingreso al escalafón, será público y en el mismo el autor hará una exposición resumida del contenido del trabajo e"
+    rationale: "Representada en el modelo de Sprint 0: El acto de defensa del trabajo de mérito para ingreso al escalafón, será público y en el mismo el autor hará una exposición resumida del contenido del trabajo e"
     rbac_permissions:
       - oposicion:defender_trabajo
       - oposicion:fijar_defensa
@@ -1513,7 +1526,12 @@ rules:
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
-    columns: []
+    columns:
+      [jurado.regimen, miembro_jurado.origen_designacion, miembro_jurado.tipo]
+    evidence:
+      scope: "Origen de principales al designar"
+      level: "IMPUESTA"
+      control: "canonical/migrations/0016_designacion_y_ubicacion.sql#fn_validar_designacion"
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-06
@@ -1546,14 +1564,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postInscripcionesOposicionInscripcionidJuradoRecusaciones
       - postJuradosOposicionJuradoidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La designación como miembro del jurado es de obligatoria aceptación para los miembros Ordinarios del Personal Académico de la Universidad, salvo en los casos qu"
+    rationale: "Representada en el modelo de Sprint 0: La designación como miembro del jurado es de obligatoria aceptación para los miembros Ordinarios del Personal Académico de la Universidad, salvo en los casos qu"
     rbac_permissions:
       - jurado:declarar_impedimento
       - oposicion:recusar_jurado
@@ -1569,7 +1587,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-14
     external_refs: []
@@ -1577,7 +1595,7 @@ rules:
     openapi_operations:
       - postJuradosOposicionJuradoidInasistencias
       - postJuradosOposicionJuradoidSuplentes
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son causas justificadas de inasistencia del jurado a las pruebas del concurso las siguientes: 1) Enfermedad comprobada."
+    rationale: "Representada en el modelo de Sprint 0: Son causas justificadas de inasistencia del jurado a las pruebas del concurso las siguientes: 1) Enfermedad comprobada."
     rbac_permissions:
       - jurado:designar_suplente
       - jurado:notificar_imposibilidad
@@ -1630,7 +1648,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -1641,7 +1659,7 @@ rules:
       - getInscripcionesOposicionInscripcionidVeredicto
       - patchJuradosOposicionJuradoidVeredictoVotosMiVotoSalvado
       - postInscripcionesOposicionInscripcionidActasCaAcuse
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su fallo por mayoría de votos, en un solo acto y en presencia del total de sus integrantes."
+    rationale: "Representada en el modelo de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su fallo por mayoría de votos, en un solo acto y en presencia del total de sus integrantes."
     rbac_permissions:
       - jurado:salvar_voto
       - oposicion:consultar_veredicto
@@ -1769,13 +1787,13 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-RG-UNEG
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Personal Académico de la Universidad Nacional Experimental de Guayana, está constituido por quienes cumplan funciones docentes, de investigación y de extensi"
+    rationale: "Representada en el modelo de Sprint 0: El Personal Académico de la Universidad Nacional Experimental de Guayana, está constituido por quienes cumplan funciones docentes, de investigación y de extensi"
     rbac_permissions: []
     rule_id: REG-RPA-ART-001
     stories: []
@@ -1785,12 +1803,12 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los miembros del personal académico propiciarán una visión compartida de la Institución, en torno a la integralidad de la labor académica en un ambiente de libe"
+    rationale: "Representada en el modelo de Sprint 0: Los miembros del personal académico propiciarán una visión compartida de la Institución, en torno a la integralidad de la labor académica en un ambiente de libe"
     rbac_permissions: []
     rule_id: REG-RPA-ART-002
     stories: []
@@ -1813,12 +1831,12 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los miembros del personal académico se clasifican en Miembros Ordinarios, Especiales, Honorarios y Jubilados."
+    rationale: "Representada en el modelo de Sprint 0: Los miembros del personal académico se clasifican en Miembros Ordinarios, Especiales, Honorarios y Jubilados."
     rbac_permissions: []
     rule_id: REG-RPA-ART-004
     stories: []
@@ -1846,12 +1864,12 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son Miembros Especiales del Personal Académico los investigadores y docentes libres, los contratados y los auxiliares académicos."
+    rationale: "Representada en el modelo de Sprint 0: Son Miembros Especiales del Personal Académico los investigadores y docentes libres, los contratados y los auxiliares académicos."
     rbac_permissions: []
     rule_id: REG-RPA-ART-006
     stories: []
@@ -1860,12 +1878,12 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son Miembros Honorarios del Personal Académico, quienes por sus excepcionales méritos en labores científicas, culturales o profesionales, sean considerados mere"
+    rationale: "Representada en el modelo de Sprint 0: Son Miembros Honorarios del Personal Académico, quienes por sus excepcionales méritos en labores científicas, culturales o profesionales, sean considerados mere"
     rbac_permissions:
       - escalafon:consultar_general
       - expediente:consultar_historico
@@ -1877,13 +1895,13 @@ rules:
       - /expedientes
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-RJP-UNEG
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son jubilados los miembros del personal académico declarados como tales por el Consejo Universitario, previo el cumplimiento de los requisitos establecidos para"
+    rationale: "Representada en el modelo de Sprint 0: Son jubilados los miembros del personal académico declarados como tales por el Consejo Universitario, previo el cumplimiento de los requisitos establecidos para"
     rbac_permissions:
       - escalafon:consultar_general
       - expediente:consultar_historico
@@ -1895,12 +1913,12 @@ rules:
       - /expedientes
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Se denominan investigadores y docentes libres aquellas personas que, por el valor de sus trabajos e investigaciones, o por el mérito de su labor profesional, se"
+    rationale: "Representada en el modelo de Sprint 0: Se denominan investigadores y docentes libres aquellas personas que, por el valor de sus trabajos e investigaciones, o por el mérito de su labor profesional, se"
     rbac_permissions: []
     rule_id: REG-RPA-ART-009
     stories: []
@@ -1909,12 +1927,12 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Miembros Ordinarios y Especiales del Personal Académico, de acuerdo al tiempo que dediquen a la Universidad, se clasificarán en: a) Profesores a Dedicación "
+    rationale: "Representada en el modelo de Sprint 0: Los Miembros Ordinarios y Especiales del Personal Académico, de acuerdo al tiempo que dediquen a la Universidad, se clasificarán en: a) Profesores a Dedicación "
     rbac_permissions: []
     rule_id: REG-RPA-ART-010
     stories: []
@@ -1923,8 +1941,14 @@ rules:
       - historial_dedicacion
     ux_routes: []
   - amendment_note:
-    columns: []
-    coverage_status: IMPLEMENTED
+    columns: [dedicacion.codigo, dedicacion.horas_semanales]
+    evidence:
+      scope: "Horas semanales de DE"
+      level: "PROBADA"
+      control: "canonical/migrations/0018_horas_dedicacion.sql#ck_horas_por_dedicacion"
+      positive: "verification/continuidad.sql#INSERT INTO sigma_core.dedicacion"
+      negative: "verification/continuidad.sql#horas_semanales=r.invalido"
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-REGL-OBVENCIONES-UNEG
@@ -1935,7 +1959,7 @@ rules:
       - postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCa
       - postEscalafonCambiosDedicacionActoadministrativoidEvaluacionCad
       - postEscalafonCambiosDedicacionActoadministrativoidSancionCu
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La Dedicación Exclusiva exige treinta y ocho (38) horas semanales en actividades académico-administrativas y será otorgada por el Consejo Universitario, previa "
+    rationale: "Representada en el modelo de Sprint 0: La Dedicación Exclusiva exige treinta y ocho (38) horas semanales en actividades académico-administrativas y será otorgada por el Consejo Universitario, previa "
     rbac_permissions:
       - dedicacion:evaluar_ca
       - dedicacion:evaluar_cad
@@ -1952,8 +1976,14 @@ rules:
     ux_routes:
       - /expedientes
   - amendment_note:
-    columns: []
-    coverage_status: IMPLEMENTED
+    columns: [dedicacion.codigo, dedicacion.horas_semanales]
+    evidence:
+      scope: "Horas semanales de TC"
+      level: "PROBADA"
+      control: "canonical/migrations/0018_horas_dedicacion.sql#ck_horas_por_dedicacion"
+      positive: "verification/continuidad.sql#INSERT INTO sigma_core.dedicacion"
+      negative: "verification/continuidad.sql#horas_semanales=r.invalido"
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -1961,7 +1991,7 @@ rules:
       - getEscalafonCambiosDedicacion
       - postEscalafonCambiosDedicacion
       - postSituacionesAdministrativasPermisosLaborExterna
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La dedicación a Tiempo Completo exige treinta y cuatro (34) horas semanales en actividades académico-administrativas y será otorgada por el Consejo Universitari"
+    rationale: "Representada en el modelo de Sprint 0: La dedicación a Tiempo Completo exige treinta y cuatro (34) horas semanales en actividades académico-administrativas y será otorgada por el Consejo Universitari"
     rbac_permissions:
       - dedicacion:evaluar_ca
       - dedicacion:evaluar_cad
@@ -1979,13 +2009,19 @@ rules:
     ux_routes:
       - /expedientes
   - amendment_note:
-    columns: []
-    coverage_status: IMPLEMENTED
+    columns: [dedicacion.codigo, dedicacion.horas_semanales]
+    evidence:
+      scope: "Horas semanales de MT"
+      level: "PROBADA"
+      control: "canonical/migrations/0018_horas_dedicacion.sql#ck_horas_por_dedicacion"
+      positive: "verification/continuidad.sql#INSERT INTO sigma_core.dedicacion"
+      negative: "verification/continuidad.sql#horas_semanales=r.invalido"
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La dedicación a Medio Tiempo exige diecisiete (17) horas semanales en actividades académicas y será otorgada por el Consejo Universitario, previa aprobación del"
+    rationale: "Representada en el modelo de Sprint 0: La dedicación a Medio Tiempo exige diecisiete (17) horas semanales en actividades académicas y será otorgada por el Consejo Universitario, previa aprobación del"
     rbac_permissions: []
     rule_id: REG-RPA-ART-013
     stories: []
@@ -1995,14 +2031,20 @@ rules:
       - historial_dedicacion
     ux_routes: []
   - amendment_note: Modificado por Resolución CD/CU-01-003 del 14-01-2015 e incorporado en el texto consolidado CU-O-11-249 del 20-06-2022.
-    columns: []
-    coverage_status: IMPLEMENTED
+    columns: [dedicacion.codigo, dedicacion.horas_semanales]
+    evidence:
+      scope: "Horas semanales de TCV"
+      level: "PROBADA"
+      control: "canonical/migrations/0018_horas_dedicacion.sql#ck_horas_por_dedicacion"
+      positive: "verification/continuidad.sql#INSERT INTO sigma_core.dedicacion"
+      negative: "verification/continuidad.sql#horas_semanales=r.invalido"
+    coverage_status: MODELADA
     decision_refs:
       - DEC-22
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La dedicación a Tiempo Convencional exige hasta siete (7) horas semanales en actividades académicas y será otorgada por el Consejo Universitario, previa aprobac"
+    rationale: "Representada en el modelo de Sprint 0: La dedicación a Tiempo Convencional exige hasta siete (7) horas semanales en actividades académicas y será otorgada por el Consejo Universitario, previa aprobac"
     rbac_permissions: []
     rule_id: REG-RPA-ART-014
     stories: []
@@ -2014,12 +2056,12 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: A los miembros del personal académico a Dedicación Exclusiva y Tiempo Completo, además de sus actividades de docencia directa, se les reconocerá el tiempo dedic"
+    rationale: "Representada en el modelo de Sprint 0: A los miembros del personal académico a Dedicación Exclusiva y Tiempo Completo, además de sus actividades de docencia directa, se les reconocerá el tiempo dedic"
     rbac_permissions: []
     rule_id: REG-RPA-ART-015
     stories: []
@@ -2045,7 +2087,7 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -2099,7 +2141,7 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-16
     external_refs: []
@@ -2188,7 +2230,7 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -2197,7 +2239,7 @@ rules:
       - postTutorias
       - postTutoriasTutoriaidAceptacion
       - postTutoriasTutoriaidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Consejo Departamental correspondiente le designará al personal académico contratado, un Profesor-Tutor seleccionado entre los miembros del personal académico"
+    rationale: "Representada en el modelo de Sprint 0: El Consejo Departamental correspondiente le designará al personal académico contratado, un Profesor-Tutor seleccionado entre los miembros del personal académico"
     rbac_permissions:
       - pifa:aplicar_correctivos
       - pifa:aprobar
@@ -2219,13 +2261,13 @@ rules:
       - /tutorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postContratosNecesidadImpostergable
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Consejo Universitario, a propuesta del Vicerrector Académico, podrá contratar un miembro del Personal Académico, ante la necesidad impostergable de atender a"
+    rationale: "Representada en el modelo de Sprint 0: El Consejo Universitario, a propuesta del Vicerrector Académico, podrá contratar un miembro del Personal Académico, ante la necesidad impostergable de atender a"
     rbac_permissions: []
     rule_id: REG-RPA-ART-027
     stories:
@@ -2236,14 +2278,14 @@ rules:
       - /contratos
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-LU
       - EXT-RG-UNEG
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Personal Académico Ordinario está constituido por quienes ingresen en el escalafón universitario, de acuerdo con los requisitos establecidos en la Ley de Uni"
+    rationale: "Representada en el modelo de Sprint 0: El Personal Académico Ordinario está constituido por quienes ingresen en el escalafón universitario, de acuerdo con los requisitos establecidos en la Ley de Uni"
     rbac_permissions: []
     rule_id: REG-RPA-ART-028
     stories: []
@@ -2253,14 +2295,14 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - INSC-T01
     openapi_operations:
       - postClasificadoraInscripcionesInscripcionidUbicacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El ingreso del Personal Académico Ordinario se hará mediante: a) Concurso de Oposición para los profesores contratados a Dedicación Exclusiva o Tiempo Completo "
+    rationale: "Representada en el modelo de Sprint 0: El ingreso del Personal Académico Ordinario se hará mediante: a) Concurso de Oposición para los profesores contratados a Dedicación Exclusiva o Tiempo Completo "
     rbac_permissions:
       - clasificadora:ubicar_postveredicto
       - oposicion:consultar_elegibilidad
@@ -2281,7 +2323,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -2289,7 +2331,7 @@ rules:
       - postEscalafonTraslados
       - postEscalafonTrasladosActoadministrativoidAprobacionCa
       - postEscalafonTrasladosActoadministrativoidSancionCu
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La incorporación de un profesor ordinario, procedente de otra Universidad Nacional, podrá realizarse por traslado o por prestación simultánea de servicios, sin "
+    rationale: "Representada en el modelo de Sprint 0: La incorporación de un profesor ordinario, procedente de otra Universidad Nacional, podrá realizarse por traslado o por prestación simultánea de servicios, sin "
     rbac_permissions:
       - escalafon:aprobar_traslado
       - escalafon:sancionar_traslado
@@ -2332,13 +2374,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - INSC-T01
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El ingreso como miembro ordinario del personal académico de la Universidad Nacional Experimental de Guayana puede producirse, también, en categoría superior a l"
+    rationale: "Representada en el modelo de Sprint 0: El ingreso como miembro ordinario del personal académico de la Universidad Nacional Experimental de Guayana puede producirse, también, en categoría superior a l"
     rbac_permissions:
       - clasificadora:ubicar_postveredicto
     rule_id: REG-RPA-ART-032
@@ -2359,14 +2401,18 @@ rules:
     decision_refs:
       - DEC-02
       - DEC-22
+      - DEC-23
     external_refs:
       - EXT-NORMAS-CNU
     fsm_transitions:
+      - INSC-T15
+      - INSC-T16
       - INSC-T01
     openapi_operations:
+      - postClasificadoraInscripcionesInscripcionidUbicacion
       - postClasificadoraInscripcionesInscripcionidEvaluacionRecaudos
       - postEscalafonMiExpedienteEvaluacionesElegibilidad
-    rationale: "Rama bloqueada fail-closed por decisión CLASS_3 pendiente UNEG (DEC-02): El profesor que participe en un Concurso de Oposición y sea declarado ganador, podrá ser incorporado en el escalafón universitario"
+    rationale: "DEC-23 bloquea la ubicación automática como Agregado hasta resolver requisitos de antigüedad y titulación. Se mantienen las demás decisiones aplicables."
     rbac_permissions:
       - clasificadora:evaluar_recaudos
       - escalafon:consultar_propio
@@ -2389,14 +2435,14 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postEscalafonReincorporaciones
       - postEscalafonReincorporacionesTramiteidResolucion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los miembros del personal académico ordinario que se hayan separado de la Universidad Nacional Experimental de Guayana por renuncia o traslado a otras universid"
+    rationale: "Representada en el modelo de Sprint 0: Los miembros del personal académico ordinario que se hayan separado de la Universidad Nacional Experimental de Guayana por renuncia o traslado a otras universid"
     rbac_permissions:
       - escalafon:aprobar_traslado
       - escalafon:sancionar_traslado
@@ -2416,7 +2462,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -2427,7 +2473,7 @@ rules:
       - postEscalafonTraslados
       - postEscalafonTrasladosActoadministrativoidAprobacionCa
       - postEscalafonTrasladosActoadministrativoidSancionCu
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El miembro ordinario del personal académico de otra universidad nacional podrá incorporarse a requerimiento de la Universidad Nacional Experimental de Guayana, "
+    rationale: "Representada en el modelo de Sprint 0: El miembro ordinario del personal académico de otra universidad nacional podrá incorporarse a requerimiento de la Universidad Nacional Experimental de Guayana, "
     rbac_permissions:
       - clasificadora:opinar_traslados
       - escalafon:aprobar_traslado
@@ -2452,12 +2498,12 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
+    rationale: "Representada en el modelo de Sprint 0: El Concurso de Oposición es un procedimiento académico administrativo que tiene por finalidad la escogencia del personal académico más idóneo para desempeñar lo"
     rbac_permissions: []
     rule_id: REG-RPA-ART-036
     stories: []
@@ -2466,7 +2512,7 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-16
     external_refs: []
@@ -2480,7 +2526,7 @@ rules:
       - postOposicionesConcursoidPresentacionCu
       - postOposicionesConcursoidRequerimientoPresupuesto
       - postPeticionesAperturaOposicion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la apertura de los Concursos de Oposición se deben cumplir los siguientes requisitos: a) Que exista la necesidad de crear o suplir un cargo cuya naturaleza"
+    rationale: "Representada en el modelo de Sprint 0: Para la apertura de los Concursos de Oposición se deben cumplir los siguientes requisitos: a) Que exista la necesidad de crear o suplir un cargo cuya naturaleza"
     rbac_permissions:
       - oposicion:autorizar_apertura
       - oposicion:gestionar_presupuesto
@@ -2500,7 +2546,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -2513,7 +2559,7 @@ rules:
       - postOposicionesConcursoidAvalCad
       - postOposicionesConcursoidPresentacionCu
       - postOposicionesConcursoidSancionApertura
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La apertura de Concursos de Oposición para el ingreso del Personal Académico Ordinario será autorizada por el Consejo Académico y el Consejo Universitario, pres"
+    rationale: "Representada en el modelo de Sprint 0: La apertura de Concursos de Oposición para el ingreso del Personal Académico Ordinario será autorizada por el Consejo Académico y el Consejo Universitario, pres"
     rbac_permissions:
       - oposicion:autorizar_apertura
       - oposicion:sancionar_apertura
@@ -2531,7 +2577,7 @@ rules:
       - /oposicion/convocatorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -2541,7 +2587,7 @@ rules:
       - postTutorias
       - postTutoriasTutoriaidAceptacion
       - postTutoriasTutoriaidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la participación en los Concursos de Oposición, el Personal Académico contratado debe haber cumplido con un proceso de formación, bajo la responsabilidad d"
+    rationale: "Representada en el modelo de Sprint 0: Para la participación en los Concursos de Oposición, el Personal Académico contratado debe haber cumplido con un proceso de formación, bajo la responsabilidad d"
     rbac_permissions:
       - desempeno:cofirmar_informe
       - desempeno:elaborar_informe
@@ -2605,7 +2651,6 @@ rules:
       - INSC-T05
       - INSC-T06
       - INSC-T07
-      - INSC-T08
     openapi_operations:
       - getJuradosOposicionJuradoid
       - postInscripcionesOposicionInscripcionidJurado
@@ -2646,7 +2691,12 @@ rules:
       - /jurados
       - /oposicion/inscripciones
   - amendment_note:
-    columns: []
+    columns:
+      [
+        inscripcion_concurso.fecha_cumplimiento_requisitos,
+        academico_ordinario.fecha_ingreso_escalafon,
+        historial_categoria.fecha_inicio,
+      ]
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-08
@@ -2718,7 +2768,7 @@ rules:
       - /jurados
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-LU
@@ -2731,7 +2781,7 @@ rules:
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los miembros del Personal Académico Ordinario podrán ascender en el escalafón universitario previo cumplimiento de los requisitos contemplados en la Ley de Univ"
+    rationale: "Representada en el modelo de Sprint 0: Los miembros del Personal Académico Ordinario podrán ascender en el escalafón universitario previo cumplimiento de los requisitos contemplados en la Ley de Univ"
     rbac_permissions:
       - ascenso:consignar_trabajo
       - ascenso:iniciar_solicitud
@@ -2752,7 +2802,7 @@ rules:
       - /expedientes
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -2764,7 +2814,7 @@ rules:
       - postAscensosTramiteidRecaudos
       - postAscensosTramiteidRecepcionArea
       - postAscensosTramiteidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La solicitud de ascenso al escalafón deberá: (a) ir acompañada de los recaudos necesarios que avalen el ascenso; (b) ser consignada ante la jefatura de área cor"
+    rationale: "Representada en el modelo de Sprint 0: La solicitud de ascenso al escalafón deberá: (a) ir acompañada de los recaudos necesarios que avalen el ascenso; (b) ser consignada ante la jefatura de área cor"
     rbac_permissions:
       - ascenso:consignar_trabajo
       - ascenso:emitir_acuerdo
@@ -2792,7 +2842,7 @@ rules:
       - /ascensos
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -2800,7 +2850,7 @@ rules:
       - postAscensosTramiteidRecaudos
       - postDesempenoInformes
       - postDesempenoInformesEvaluacionidCofirma
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La solicitud de ascenso en el escalafón debe contener la evaluación de desempeño académico del profesor en las actividades realizadas durante su permanencia en "
+    rationale: "Representada en el modelo de Sprint 0: La solicitud de ascenso en el escalafón debe contener la evaluación de desempeño académico del profesor en las actividades realizadas durante su permanencia en "
     rbac_permissions:
       - ascenso:consignar_trabajo
       - ascenso:iniciar_solicitud
@@ -2819,7 +2869,7 @@ rules:
       - /desempeno
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -2828,7 +2878,7 @@ rules:
       - postAscensosTramiteidJurado
       - postAscensosTramiteidTerna
       - postAscensosTramiteidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para ascender de una categoría a la siguiente en el escalafón, será necesario presentar a la consideración de un jurado, un trabajo original como credencial de "
+    rationale: "Representada en el modelo de Sprint 0: Para ascender de una categoría a la siguiente en el escalafón, será necesario presentar a la consideración de un jurado, un trabajo original como credencial de "
     rbac_permissions:
       - ascenso:proponer_terna
       - jurado:designar
@@ -2851,7 +2901,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-22
     external_refs: []
@@ -2865,7 +2915,7 @@ rules:
       - postAscensos
       - postAscensosTramiteidTrabajos
       - postEscalafonCambiosDedicacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Aquellos profesores que ingresen al escalafón con la categoría de Instructor, podrán ascender a la categoría de Profesor Asistente después de un mínimo de dos ("
+    rationale: "Representada en el modelo de Sprint 0: Aquellos profesores que ingresen al escalafón con la categoría de Instructor, podrán ascender a la categoría de Profesor Asistente después de un mínimo de dos ("
     rbac_permissions:
       - ascenso:consignar_trabajo
       - ascenso:iniciar_solicitud
@@ -2890,7 +2940,7 @@ rules:
       - /expedientes
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-22
     external_refs: []
@@ -2902,7 +2952,7 @@ rules:
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para ascender a la categoría de Profesor Agregado, se requiere un mínimo de cuatro (4) años como Profesor Asistente con una dedicación a tiempo completo o dedic"
+    rationale: "Representada en el modelo de Sprint 0: Para ascender a la categoría de Profesor Agregado, se requiere un mínimo de cuatro (4) años como Profesor Asistente con una dedicación a tiempo completo o dedic"
     rbac_permissions:
       - ascenso:consignar_trabajo
       - ascenso:iniciar_solicitud
@@ -2922,7 +2972,7 @@ rules:
       - /ascensos
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-22
     external_refs: []
@@ -2934,7 +2984,7 @@ rules:
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para ascender a la categoría de Profesor Asociado se requiere un mínimo de cuatro (4) años como Profesor Agregado con una dedicación a tiempo completo o dedicac"
+    rationale: "Representada en el modelo de Sprint 0: Para ascender a la categoría de Profesor Asociado se requiere un mínimo de cuatro (4) años como Profesor Agregado con una dedicación a tiempo completo o dedicac"
     rbac_permissions:
       - ascenso:consignar_trabajo
       - ascenso:iniciar_solicitud
@@ -2954,7 +3004,7 @@ rules:
       - /ascensos
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-22
     external_refs: []
@@ -2966,7 +3016,7 @@ rules:
     openapi_operations:
       - postAscensos
       - postAscensosTramiteidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para ascender a la categoría de Profesor Titular se requiere un mínimo de cinco (5) años como Profesor Asociado con una dedicación a tiempo completo o dedicació"
+    rationale: "Representada en el modelo de Sprint 0: Para ascender a la categoría de Profesor Titular se requiere un mínimo de cinco (5) años como Profesor Asociado con una dedicación a tiempo completo o dedicació"
     rbac_permissions:
       - ascenso:consignar_trabajo
       - ascenso:iniciar_solicitud
@@ -2985,14 +3035,14 @@ rules:
       - /ascensos
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - getEscalafonMiExpediente
       - postEscalafonFuncionesAdministrativasFuncionadministrativaidExclusion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La permanencia en una categoría por más del doble del tiempo, se considerará falta grave."
+    rationale: "Representada en el modelo de Sprint 0: La permanencia en una categoría por más del doble del tiempo, se considerará falta grave."
     rbac_permissions:
       - antiguedad:solicitar_exclusion_adm
       - escalafon:consultar_propio
@@ -3012,14 +3062,14 @@ rules:
       - /expedientes
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
       - ASC-T01
     openapi_operations:
       - postAscensosTramiteidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El trabajo de ascenso requerido por la Universidad, habrá de constituir un producto intelectual original del autor."
+    rationale: "Representada en el modelo de Sprint 0: El trabajo de ascenso requerido por la Universidad, habrá de constituir un producto intelectual original del autor."
     rbac_permissions:
       - ascenso:consignar_trabajo
     rule_id: REG-RPA-ART-054
@@ -3035,14 +3085,14 @@ rules:
       - /ascensos
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postAscensosTramiteidTrabajos
       - postInscripcionesOposicionInscripcionidTrabajos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los trabajos de Grado de Especialización, Maestría o Doctorado, se aceptarán como mérito para ascender a la categoría de Profesor Agregado."
+    rationale: "Representada en el modelo de Sprint 0: Los trabajos de Grado de Especialización, Maestría o Doctorado, se aceptarán como mérito para ascender a la categoría de Profesor Agregado."
     rbac_permissions:
       - ascenso:consignar_trabajo
       - oposicion:consignar_trabajo
@@ -3063,7 +3113,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -3071,7 +3121,7 @@ rules:
       - getEscalafonMiExpediente
       - getSituacionesAdministrativas
       - postSituacionesAdministrativas
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los años de servicios requeridos en cada categoría del escalafón, deben cumplirse separada y sucesivamente."
+    rationale: "Representada en el modelo de Sprint 0: Los años de servicios requeridos en cada categoría del escalafón, deben cumplirse separada y sucesivamente."
     rbac_permissions:
       - antiguedad:mantener_situaciones
       - dedicacion:solicitar_cambio
@@ -3088,15 +3138,21 @@ rules:
       - /ascensos
       - /expedientes
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
-    columns: []
-    coverage_status: IMPLEMENTED
+    columns: [miembro_jurado.id_categoria_escalafon, categoria_escalafon.orden]
+    evidence:
+      scope: "Categoría al designar el jurado de ascenso"
+      level: "PROBADA"
+      control: "canonical/migrations/0016_designacion_y_ubicacion.sql#fn_validar_designacion"
+      positive: "verification/continuidad.sql#INSERT INTO solicitud_ascenso"
+      negative: "verification/continuidad.sql#Categoría insuficiente aceptada"
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - getJuradosAscensoJuradoid
       - postAscensosTramiteidJurado
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado de los trabajos de ascenso estará integrado por miembros ordinarios del personal académico de la Universidad o de otra Universidad oficial, de igual o"
+    rationale: "Representada en el modelo de Sprint 0: El jurado de los trabajos de ascenso estará integrado por miembros ordinarios del personal académico de la Universidad o de otra Universidad oficial, de igual o"
     rbac_permissions: []
     rule_id: REG-RPA-ART-057
     stories:
@@ -3112,8 +3168,13 @@ rules:
       - /ascensos
       - /jurados
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
-    columns: []
-    coverage_status: IMPLEMENTED
+    columns:
+      [jurado.regimen, miembro_jurado.origen_designacion, miembro_jurado.tipo]
+    evidence:
+      scope: "Origen de principales al designar"
+      level: "IMPUESTA"
+      control: "canonical/migrations/0016_designacion_y_ubicacion.sql#fn_validar_designacion"
+    coverage_status: MODELADA
     decision_refs:
       - DEC-15
     external_refs: []
@@ -3124,7 +3185,7 @@ rules:
       - postAscensosTramiteidJurado
       - postAscensosTramiteidTerna
       - postAscensosTramiteidTrabajosTrabajoidRecepcionDepartamento
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado estará constituido por tres (03) miembros principales y los suplentes quienes serán designados por el Consejo Académico a proposición del Consejo Depa"
+    rationale: "Representada en el modelo de Sprint 0: El jurado estará constituido por tres (03) miembros principales y los suplentes quienes serán designados por el Consejo Académico a proposición del Consejo Depa"
     rbac_permissions:
       - ascenso:proponer_terna
       - ascenso:recibir_trabajo
@@ -3151,7 +3212,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -3160,7 +3221,7 @@ rules:
       - postInscripcionesOposicionInscripcionidJuradoRecusaciones
       - postJuradosAscensoJuradoidImpedimentos
       - postJuradosOposicionJuradoidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La aceptación como miembro del jurado es obligatoria para los miembros del Personal Académico de esta Universidad, salvo aquellos casos de impedimento justifica"
+    rationale: "Representada en el modelo de Sprint 0: La aceptación como miembro del jurado es obligatoria para los miembros del Personal Académico de esta Universidad, salvo aquellos casos de impedimento justifica"
     rbac_permissions:
       - ascenso:recusar_jurado
       - jurado:declarar_impedimento
@@ -3179,7 +3240,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -3187,7 +3248,7 @@ rules:
       - postInscripcionesOposicionInscripcionidJuradoRecusaciones
       - postJuradosAscensoJuradoidImpedimentos
       - postJuradosOposicionJuradoidImpedimentos
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: No podrán ser miembros del jurado: 1) El cónyuge o concubino del aspirante, ni sus parientes dentro del cuarto grado de consanguinidad y segundo de afinidad."
+    rationale: "Representada en el modelo de Sprint 0: No podrán ser miembros del jurado: 1) El cónyuge o concubino del aspirante, ni sus parientes dentro del cuarto grado de consanguinidad y segundo de afinidad."
     rbac_permissions:
       - ascenso:recusar_jurado
       - jurado:declarar_impedimento
@@ -3206,7 +3267,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-18
     external_refs: []
@@ -3217,7 +3278,7 @@ rules:
       - postJuradosAscensoJuradoidDefensas
       - postJuradosAscensoJuradoidInicioRevision
       - postJuradosAscensoJuradoidReasignacionPresidencia
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Presidente del jurado será designado por el Consejo Académico, quien será responsable de convocar a los demás miembros para la entrega del trabajo de ascenso"
+    rationale: "Representada en el modelo de Sprint 0: El Presidente del jurado será designado por el Consejo Académico, quien será responsable de convocar a los demás miembros para la entrega del trabajo de ascenso"
     rbac_permissions:
       - ascenso:fijar_defensa
       - ascenso:reasignar_presidencia
@@ -3239,7 +3300,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs:
       - DEC-15
     external_refs: []
@@ -3248,7 +3309,7 @@ rules:
       - postJuradosAscensoJuradoidImposibilidades
       - postJuradosAscensoJuradoidReasignacionPresidencia
       - postJuradosOposicionJuradoidInasistencias
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La imposibilidad de uno de los miembros principales en asumir sus funciones, deberá ser notificada al presidente del jurado, con al menos quince (15) días conti"
+    rationale: "Representada en el modelo de Sprint 0: La imposibilidad de uno de los miembros principales en asumir sus funciones, deberá ser notificada al presidente del jurado, con al menos quince (15) días conti"
     rbac_permissions:
       - ascenso:reasignar_presidencia
       - jurado:notificar_imposibilidad
@@ -3298,13 +3359,13 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postAscensosTramiteidDemoras
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Vicerrectorado Académico garantizará el cumplimiento de los plazos señalados en los artículos 61,62 y 63. SECCIÓN CUARTA: DE LA DEFENSA Y VEREDICTO DEL TRABA"
+    rationale: "Representada en el modelo de Sprint 0: El Vicerrectorado Académico garantizará el cumplimiento de los plazos señalados en los artículos 61,62 y 63. SECCIÓN CUARTA: DE LA DEFENSA Y VEREDICTO DEL TRABA"
     rbac_permissions:
       - ascenso:reportar_demora_vra
       - ascenso:vigilar_plazos
@@ -3321,14 +3382,14 @@ rules:
       - /jurados
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postJuradosAscensoJuradoidDefensasDefensaidEvaluacion
       - postJuradosOposicionJuradoidDefensasDefensaidEvaluacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El acto de defensa del trabajo de ascenso será público."
+    rationale: "Representada en el modelo de Sprint 0: El acto de defensa del trabajo de ascenso será público."
     rbac_permissions:
       - ascenso:defender_trabajo
       - jurado:evaluar_defensa
@@ -3347,7 +3408,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -3360,7 +3421,7 @@ rules:
       - postJuradosAscensoJuradoidVeredicto
       - postJuradosAscensoJuradoidVeredictoActas
       - postJuradosOposicionJuradoidVeredicto
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su veredicto por mayoría de votos de los miembros principales, en un solo acto y en presencia del to"
+    rationale: "Representada en el modelo de Sprint 0: Finalizada la defensa pública, el jurado procederá a emitir su veredicto por mayoría de votos de los miembros principales, en un solo acto y en presencia del to"
     rbac_permissions:
       - ascenso:consultar_veredicto
       - ascenso:remitir_actas
@@ -3384,7 +3445,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -3398,7 +3459,7 @@ rules:
       - postAscensosTramiteidImpugnaciones
       - postAscensosTramiteidImpugnacionesVeredictoidResolucion
       - postInscripcionesOposicionInscripcionidImpugnacionesVeredictoidResolucion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El jurado podrá aprobar o rechazar el trabajo y, en este último caso, este veredicto deberá ser razonado y consignado como parte del acta ante el Consejo Académ"
+    rationale: "Representada en el modelo de Sprint 0: El jurado podrá aprobar o rechazar el trabajo y, en este último caso, este veredicto deberá ser razonado y consignado como parte del acta ante el Consejo Académ"
     rbac_permissions:
       - ascenso:apelar_forma
       - veredicto:resolver_impugnacion
@@ -3467,14 +3528,24 @@ rules:
       - /ascensos
       - /disciplina
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
-    columns: []
+    columns:
+      [
+        regla_plazo.cantidad,
+        deposito_trabajo_merito.ejemplares_impresos,
+        solicitud_ascenso.estado,
+      ]
+    evidence:
+      scope: "Sin denegación por vencimiento en el grafo"
+      level: "PROBADA"
+      control: "verification/validators/check_efsm.py#_validate_expiry_alerts"
+      positive: "verification/validators/test_efsm.py#test_real_canonical_fsm_passes"
+      negative: "verification/validators/test_efsm.py#test_deadline_preserves_ordinary_path"
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-11
     external_refs: []
     fsm_transitions:
       - ASC-T20
-      - ASC-T36
     openapi_operations:
       - postAscensosTramiteidDepositos
       - postAscensosTramiteidDepositosDepositotrabajoidValidacionUpp
@@ -3503,7 +3574,18 @@ rules:
       - /ascensos
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
-    columns: []
+    columns:
+      [
+        veredicto.fecha_acta,
+        historial_categoria.fecha_inicio,
+        solicitud_ascenso.estado,
+      ]
+    evidence:
+      scope: "Sin denegación por demora en el grafo"
+      level: "PROBADA"
+      control: "verification/validators/check_efsm.py#_validate_expiry_alerts"
+      positive: "verification/validators/test_efsm.py#test_real_canonical_fsm_passes"
+      negative: "verification/validators/test_efsm.py#test_deadline_preserves_ordinary_path"
     coverage_status: BLOCKED_BY_DECISION
     decision_refs:
       - DEC-10
@@ -3513,7 +3595,6 @@ rules:
       - ASC-T22
       - ASC-T23
       - ASC-T24
-      - ASC-T37
     openapi_operations:
       - postAscensosTramiteidElevacionCu
       - postAscensosTramiteidRefrendo
@@ -3537,13 +3618,13 @@ rules:
       - /ascensos
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postContratosContratoacademicoidSancionCu
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La Universidad podrá contratar profesores para determinadas actividades académicas, previa solicitud del Consejo Departamental y aprobación de los Concursos de "
+    rationale: "Representada en el modelo de Sprint 0: La Universidad podrá contratar profesores para determinadas actividades académicas, previa solicitud del Consejo Departamental y aprobación de los Concursos de "
     rbac_permissions: []
     rule_id: REG-RPA-ART-072
     stories:
@@ -3557,13 +3638,13 @@ rules:
       - /contratos
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postClasificadoraLibresPersonaidClasificacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La contratación de Investigadores y Docentes Libres, será responsabilidad del Consejo Departamental y del Consejo Académico, previa aprobación del Consejo Unive"
+    rationale: "Representada en el modelo de Sprint 0: La contratación de Investigadores y Docentes Libres, será responsabilidad del Consejo Departamental y del Consejo Académico, previa aprobación del Consejo Unive"
     rbac_permissions:
       - clasificadora:clasificar_libres
     rule_id: REG-RPA-ART-073
@@ -3579,7 +3660,7 @@ rules:
       - /oposicion/inscripciones
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -3588,12 +3669,12 @@ rules:
       - postContratosContratoacademicoidConsideracionCa
       - postContratosContratoacademicoidSancionCu
       - postContratosNecesidadImpostergable
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Se entiende por Asesores Académicos, aquellos profesores que por su conocimiento y experiencia en un área específica del saber científico y/o humanístico, sea c"
+    rationale: "Representada en el modelo de Sprint 0: Se entiende por Asesores Académicos, aquellos profesores que por su conocimiento y experiencia en un área específica del saber científico y/o humanístico, sea c"
     rbac_permissions:
       - contrato:considerar_renovacion_alta
       - escalafon:sancionar_traslado
     rule_id: REG-RPA-ART-074
-    stories: []
+    stories: [HU-TR-11]
     tables:
       - academico_especial
       - contrato_academico
@@ -3602,12 +3683,12 @@ rules:
       - /expedientes
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: En caso de ser extranjero, se requiere que los Investigadores y Docentes Libres hayan prestado servicios en instituciones de rango universitario de reconocido p"
+    rationale: "Representada en el modelo de Sprint 0: En caso de ser extranjero, se requiere que los Investigadores y Docentes Libres hayan prestado servicios en instituciones de rango universitario de reconocido p"
     rbac_permissions: []
     rule_id: REG-RPA-ART-075
     stories: []
@@ -3618,7 +3699,7 @@ rules:
     ux_routes: []
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -3630,7 +3711,7 @@ rules:
       - postContratosContratoacademicoidConsideracionCa
       - postContratosContratoacademicoidSancionCu
       - postContratosNecesidadImpostergable
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son Auxiliares Académicos quienes asisten al personal académico de manera directa cuando lo permita la naturaleza de la asignatura, los proyectos de investigaci"
+    rationale: "Representada en el modelo de Sprint 0: Son Auxiliares Académicos quienes asisten al personal académico de manera directa cuando lo permita la naturaleza de la asignatura, los proyectos de investigaci"
     rbac_permissions:
       - auxiliar:consultar_supervisor
       - auxiliar:registrar_actividades
@@ -3649,14 +3730,14 @@ rules:
       - /expedientes
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - getAuxiliaresActividades
       - postAuxiliaresActividades
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Auxiliares Académicos deberán estar en capacidad de colaborar en la realización de clases teóricas, de laboratorio y talleres, preparar material instruccion"
+    rationale: "Representada en el modelo de Sprint 0: Los Auxiliares Académicos deberán estar en capacidad de colaborar en la realización de clases teóricas, de laboratorio y talleres, preparar material instruccion"
     rbac_permissions:
       - auxiliar:registrar_actividades
     rule_id: REG-RPA-ART-077
@@ -3667,13 +3748,13 @@ rules:
       - /auxiliares
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-NORMAS-CNU
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para los fines de ubicación en la categoría, ascenso y demás beneficios sociales, los Auxiliares Académicos se regirán por las Normas establecidas por el Consej"
+    rationale: "Representada en el modelo de Sprint 0: Para los fines de ubicación en la categoría, ascenso y demás beneficios sociales, los Auxiliares Académicos se regirán por las Normas establecidas por el Consej"
     rbac_permissions: []
     rule_id: REG-RPA-ART-078
     stories: []
@@ -3682,12 +3763,12 @@ rules:
     ux_routes: []
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La dedicación de los Auxiliares Académicos se regirá por lo establecido en el Capítulo II del presente Reglamento."
+    rationale: "Representada en el modelo de Sprint 0: La dedicación de los Auxiliares Académicos se regirá por lo establecido en el Capítulo II del presente Reglamento."
     rbac_permissions: []
     rule_id: REG-RPA-ART-079
     stories: []
@@ -3697,14 +3778,14 @@ rules:
     ux_routes: []
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Auxiliares Académicos, en cuanto al aspecto disciplinario, se regirán por lo dispuesto en el presente Reglamento."
+    rationale: "Representada en el modelo de Sprint 0: Los Auxiliares Académicos, en cuanto al aspecto disciplinario, se regirán por lo dispuesto en el presente Reglamento."
     rbac_permissions:
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-080
@@ -3719,7 +3800,7 @@ rules:
       - /disciplina
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions:
@@ -3729,7 +3810,7 @@ rules:
       - postInscripcionesOposicionInscripcionidTrabajos
       - postOposicionInscripcionesPostulacionAuxiliar
       - postOposicionesConcursoidInscripciones
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Los Auxiliares Académicos de la Universidad Nacional Experimental de Guayana, podrán optar al cambio de su condición académica por la vía del Concurso de Oposic"
+    rationale: "Representada en el modelo de Sprint 0: Los Auxiliares Académicos de la Universidad Nacional Experimental de Guayana, podrán optar al cambio de su condición académica por la vía del Concurso de Oposic"
     rbac_permissions:
       - oposicion:postular_auxiliar
     rule_id: REG-RPA-ART-081
@@ -3774,7 +3855,7 @@ rules:
       - /pifa
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-RG-UNEG
@@ -3782,7 +3863,7 @@ rules:
     openapi_operations:
       - postDesempenoInformesEvaluacionidConocimientoCad
       - postDesempenoInformesEvaluacionidObservacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: En la UNEG la evaluación del desempeño académico de los profesores cumple funciones formativas y sumativas."
+    rationale: "Representada en el modelo de Sprint 0: En la UNEG la evaluación del desempeño académico de los profesores cumple funciones formativas y sumativas."
     rbac_permissions:
       - desempeno:activar_observacion
       - desempeno:conocer_elevar
@@ -3802,7 +3883,7 @@ rules:
       - /pifa
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -3810,7 +3891,7 @@ rules:
       - getDesempenoPonderacionesAnio
       - postDesempenoInformes
       - putDesempenoPonderacionesAnio
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El informe evaluativo del desempeño académico de cada profesor, contemplará los aspectos considerados en el artículo 36 de este Reglamento."
+    rationale: "Representada en el modelo de Sprint 0: El informe evaluativo del desempeño académico de cada profesor, contemplará los aspectos considerados en el artículo 36 de este Reglamento."
     rbac_permissions:
       - desempeno:conocer_ponderar
       - desempeno:evaluar_aspectos
@@ -3825,14 +3906,14 @@ rules:
       - /expedientes
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - patchDesempenoInformesEvaluacionidObservacionCierre
       - postDesempenoInformesEvaluacionidObservacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Todo miembro del personal académico debe mantener anualmente un índice académico igual o superior a 7,5 puntos."
+    rationale: "Representada en el modelo de Sprint 0: Todo miembro del personal académico debe mantener anualmente un índice académico igual o superior a 7,5 puntos."
     rbac_permissions:
       - desempeno:activar_observacion
     rule_id: REG-RPA-ART-085
@@ -3876,13 +3957,13 @@ rules:
       - /expedientes
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDesempenoInformesEvaluacionidObservacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El proceso de evaluación del desempeño académico de los profesores así como el de recuperación del índice, estará sometido permanentemente a revisión por parte "
+    rationale: "Representada en el modelo de Sprint 0: El proceso de evaluación del desempeño académico de los profesores así como el de recuperación del índice, estará sometido permanentemente a revisión por parte "
     rbac_permissions:
       - desempeno:activar_observacion
       - desempeno:conocer_elevar
@@ -3955,7 +4036,7 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-LEFP
@@ -3966,7 +4047,7 @@ rules:
       - getJuradosAscensoJuradoid
       - patchTutoriasTutoriaidSustitucion
       - postDesempenoInformes
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son obligaciones de los miembros del personal académico de la Universidad Nacional Experimental de Guayana: 1. Respetar y defender la autonomía de la Universida"
+    rationale: "Representada en el modelo de Sprint 0: Son obligaciones de los miembros del personal académico de la Universidad Nacional Experimental de Guayana: 1. Respetar y defender la autonomía de la Universida"
     rbac_permissions:
       - desempeno:elaborar_informe
       - pifa:formular
@@ -3993,7 +4074,7 @@ rules:
       - /tutorias
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-REGL-OBVENCIONES-UNEG
@@ -4003,7 +4084,7 @@ rules:
       - getEscalafonCambiosDedicacion
       - postEscalafonCambiosDedicacion
       - postIngresosActosActoadministrativoidRevocatoria
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Son derechos de los miembros del personal académico de la Universidad Nacional Experimental de Guayana: 1. Dirigir peticiones y obtener respuesta oportuna ante "
+    rationale: "Representada en el modelo de Sprint 0: Son derechos de los miembros del personal académico de la Universidad Nacional Experimental de Guayana: 1. Dirigir peticiones y obtener respuesta oportuna ante "
     rbac_permissions:
       - dedicacion:solicitar_cambio
       - disciplina:recibir_aviso_previo
@@ -4029,14 +4110,14 @@ rules:
       - /pifa
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - patchPlanesFormacionPlanidSeguimiento
       - postPlanesFormacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La formación y mejoramiento del personal académico obedecerá a planes coherentes, basados en las necesidades y prioridades de la enseñanza de la investigación y"
+    rationale: "Representada en el modelo de Sprint 0: La formación y mejoramiento del personal académico obedecerá a planes coherentes, basados en las necesidades y prioridades de la enseñanza de la investigación y"
     rbac_permissions:
       - pifa:aprobar
       - pifa:formular
@@ -4051,13 +4132,13 @@ rules:
       - /pifa
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postPlanesFormacionPlanidAprobacionCad
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Es responsabilidad de los Departamentos Académicos revisar y actualizar periódicamente los Planes Individuales de Formación Académica, unidades que se apoyarán "
+    rationale: "Representada en el modelo de Sprint 0: Es responsabilidad de los Departamentos Académicos revisar y actualizar periódicamente los Planes Individuales de Formación Académica, unidades que se apoyarán "
     rbac_permissions:
       - pifa:aprobar
     rule_id: REG-RPA-ART-095
@@ -4071,13 +4152,13 @@ rules:
       - /pifa
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postPlanesFormacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La Universidad adoptará las medidas y previsiones pertinentes con el objeto de facilitar el cumplimiento de los programas de formación y mejoramiento de su pers"
+    rationale: "Representada en el modelo de Sprint 0: La Universidad adoptará las medidas y previsiones pertinentes con el objeto de facilitar el cumplimiento de los programas de formación y mejoramiento de su pers"
     rbac_permissions:
       - pifa:formular
     rule_id: REG-RPA-ART-096
@@ -4089,7 +4170,7 @@ rules:
       - /pifa
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-LU
@@ -4097,7 +4178,7 @@ rules:
     openapi_operations:
       - postPlanesFormacion
       - postTutoriasTutoriaidAceptacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: De acuerdo con la Ley de Universidades y las características de las funciones desempeñadas, el Instructor es un profesor en proceso de formación y su preparació"
+    rationale: "Representada en el modelo de Sprint 0: De acuerdo con la Ley de Universidades y las características de las funciones desempeñadas, el Instructor es un profesor en proceso de formación y su preparació"
     rbac_permissions:
       - pifa:formular
       - tutoria:aceptar_o_impedimento
@@ -4114,13 +4195,13 @@ rules:
       - /tutorias
   - amendment_note: Modificada por las resoluciones del preámbulo (CU-O-08-314 del 30-05-2005, CU-O-10-451 del 29-06-2005, CU-O-03-151 del 12-02-2007) renumeradas en CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postEscalafonMiExpedienteEvaluacionesElegibilidad
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para ascender a la Categoría de Asistente, el Instructor deberá cumplir con los programas de formación académica que le han sido aprobados por las instancias re"
+    rationale: "Representada en el modelo de Sprint 0: Para ascender a la Categoría de Asistente, el Instructor deberá cumplir con los programas de formación académica que le han sido aprobados por las instancias re"
     rbac_permissions:
       - pifa:aprobar
     rule_id: REG-RPA-ART-098
@@ -4137,13 +4218,13 @@ rules:
       - /pifa
   - amendment_note: Modificada por las resoluciones del preámbulo (CU-O-08-314 del 30-05-2005, CU-O-10-451 del 29-06-2005, CU-O-03-151 del 12-02-2007) renumeradas en CU-O-11-249 del 20-06-2022.
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postPlanesFormacion
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Las unidades académicas están obligadas a tomar las previsiones que posibiliten el cumplimiento de los planes de formación de los Instructores."
+    rationale: "Representada en el modelo de Sprint 0: Las unidades académicas están obligadas a tomar las previsiones que posibiliten el cumplimiento de los planes de formación de los Instructores."
     rbac_permissions:
       - pifa:aprobar
       - pifa:formular
@@ -5091,13 +5172,13 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Las faltas cometidas por el personal académico serán consideradas muy graves, graves y leves."
+    rationale: "Representada en el modelo de Sprint 0: Las faltas cometidas por el personal académico serán consideradas muy graves, graves y leves."
     rbac_permissions: []
     rule_id: REG-RPA-ART-168
     stories:
@@ -5148,13 +5229,13 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Se consideran faltas leves: 1. La inasistencia injustificada a los actos universitarios que sea expresamente convocado."
+    rationale: "Representada en el modelo de Sprint 0: Se consideran faltas leves: 1. La inasistencia injustificada a los actos universitarios que sea expresamente convocado."
     rbac_permissions: []
     rule_id: REG-RPA-ART-171
     stories:
@@ -5189,13 +5270,13 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La responsabilidad disciplinaria de los miembros del personal académico se extinguirá: a) Por el cumplimiento de la sanción. b) Por prescripción de la falta."
+    rationale: "Representada en el modelo de Sprint 0: La responsabilidad disciplinaria de los miembros del personal académico se extinguirá: a) Por el cumplimiento de la sanción. b) Por prescripción de la falta."
     rbac_permissions: []
     rule_id: REG-RPA-ART-173
     stories:
@@ -5224,13 +5305,13 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: No podrá imponerse sanción a los miembros del personal académico sin la previa instrucción del expediente correspondiente."
+    rationale: "Representada en el modelo de Sprint 0: No podrá imponerse sanción a los miembros del personal académico sin la previa instrucción del expediente correspondiente."
     rbac_permissions:
       - disciplina:ordenar_apertura
     rule_id: REG-RPA-ART-175
@@ -5306,7 +5387,7 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs:
       - EXT-RG-UNEG
@@ -5330,7 +5411,7 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioPropuesta
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La iniciación del expediente la acordará el Rector, de oficio, por denuncia o por solicitud motivada de cualquier miembro de la comunicad universitaria, dentro "
+    rationale: "Representada en el modelo de Sprint 0: La iniciación del expediente la acordará el Rector, de oficio, por denuncia o por solicitud motivada de cualquier miembro de la comunicad universitaria, dentro "
     rbac_permissions:
       - disciplina:cooperar_instruccion
       - disciplina:ordenar_apertura
@@ -5368,14 +5449,14 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El instructor designado elaborará un expediente foliado en letras y números, que contendrá la declaraciones del profesor investigado, las declaraciones de los t"
+    rationale: "Representada en el modelo de Sprint 0: El instructor designado elaborará un expediente foliado en letras y números, que contendrá la declaraciones del profesor investigado, las declaraciones de los t"
     rbac_permissions:
       - disciplina:evacuar_pruebas
       - disciplina:formular_cargos
@@ -5410,14 +5491,14 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioCargos
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioPruebas
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: En la oportunidad de la contestación, el profesor investigado expondrá las razones en las que se fundamenta su defensa, pudiendo acompañar los documentos que cr"
+    rationale: "Representada en el modelo de Sprint 0: En la oportunidad de la contestación, el profesor investigado expondrá las razones en las que se fundamenta su defensa, pudiendo acompañar los documentos que cr"
     rbac_permissions:
       - disciplina:evacuar_pruebas
       - disciplina:formular_cargos
@@ -5449,14 +5530,14 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidInformeLegal
       - postDisciplinaExpedientesFaltadisciplinariaidSumarioPropuesta
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Vencido el lapso probatorio y no habiendo lugar a pruebas, el Instructor formulará dentro de los diez (10) días hábiles siguientes propuesta fundamentada de res"
+    rationale: "Representada en el modelo de Sprint 0: Vencido el lapso probatorio y no habiendo lugar a pruebas, el Instructor formulará dentro de los diez (10) días hábiles siguientes propuesta fundamentada de res"
     rbac_permissions:
       - disciplina:emitir_informe_legal
       - disciplina:proponer_responsabilidad
@@ -5472,14 +5553,14 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: El Rector decidirá si procede o no la sanción dentro de los quince (15) días hábiles siguientes, contados a partir de la fecha en que recibió el expediente y di"
+    rationale: "Representada en el modelo de Sprint 0: El Rector decidirá si procede o no la sanción dentro de los quince (15) días hábiles siguientes, contados a partir de la fecha en que recibió el expediente y di"
     rbac_permissions:
       - disciplina:sancionar_grave
       - disciplina:sancionar_leve
@@ -5495,7 +5576,7 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
@@ -5504,7 +5585,7 @@ rules:
       - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Si la decisión del Rector contemplare la aplicación de alguna sanción, ésta se hará efectiva a partir de la fecha en que sea notificado el profesor del contenid"
+    rationale: "Representada en el modelo de Sprint 0: Si la decisión del Rector contemplare la aplicación de alguna sanción, ésta se hará efectiva a partir de la fecha en que sea notificado el profesor del contenid"
     rbac_permissions:
       - disciplina:sancionar_grave
       - disciplina:sancionar_leve
@@ -5544,14 +5625,14 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarAcuerdo
       - postDisciplinaExpedientesFaltadisciplinariaidSeparacionCautelarSolicitud
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Cuando para realizar una investigación fuese conveniente, a los fines de la misma, separar algún miembro del personal académico de las funciones sobre las cuale"
+    rationale: "Representada en el modelo de Sprint 0: Cuando para realizar una investigación fuese conveniente, a los fines de la misma, separar algún miembro del personal académico de las funciones sobre las cuale"
     rbac_permissions:
       - disciplina:acordar_separacion
       - disciplina:solicitar_separacion
@@ -5606,15 +5687,15 @@ rules:
     ux_routes:
       - /disciplina
   - amendment_note:
-    columns: []
-    coverage_status: IMPLEMENTED
+    columns: [notificacion.numero_cartel, notificacion.id_falta_disciplinaria]
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - getDisciplinaDomiciliosPersonaid
       - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: La notificación deberá practicarse personalmente mediante comunicación escrita que será entregada en cualquiera de los siguientes lugares: 1. Las instalaciones "
+    rationale: "Representada en el modelo de Sprint 0: La notificación deberá practicarse personalmente mediante comunicación escrita que será entregada en cualquiera de los siguientes lugares: 1. Las instalaciones "
     rbac_permissions:
       - disciplina:custodiar_domicilio_sancion
       - disciplina:sustanciar_sumario
@@ -5628,14 +5709,14 @@ rules:
       - /disciplina
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - getDisciplinaDomiciliosPersonaid
       - postDisciplinaExpedientesFaltadisciplinariaidNotificacionesCartel
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Todas las notificaciones que sea necesario practicar en aplicación de estas normas deberán ser ejecutadas conforme al procedimiento establecido en el anterior a"
+    rationale: "Representada en el modelo de Sprint 0: Todas las notificaciones que sea necesario practicar en aplicación de estas normas deberán ser ejecutadas conforme al procedimiento establecido en el anterior a"
     rbac_permissions:
       - disciplina:custodiar_domicilio_sancion
       - disciplina:sustanciar_sumario
@@ -5662,14 +5743,14 @@ rules:
     ux_routes: []
   - amendment_note:
     columns: []
-    coverage_status: IMPLEMENTED
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: Para la imposición de las medidas disciplinarias al personal académico, se tomarán en cuenta las circunstancias que puedan ser consideradas como atenuantes o ag"
+    rationale: "Representada en el modelo de Sprint 0: Para la imposición de las medidas disciplinarias al personal académico, se tomarán en cuenta las circunstancias que puedan ser consideradas como atenuantes o ag"
     rbac_permissions:
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-195
@@ -5736,7 +5817,7 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations: []
-    rationale: "Cubierta en artefactos canónicos de Sprint 0: A partir de la entrada en vigencia de este Reglamento, todos los ingresos, años sabáticos, permisos, becas, cambios de dedicación, ascensos, concursos de creden"
+    rationale: "Representada en el modelo de Sprint 0: A partir de la entrada en vigencia de este Reglamento, todos los ingresos, años sabáticos, permisos, becas, cambios de dedicación, ascensos, concursos de creden"
     rbac_permissions: []
     rule_id: REG-RPA-ART-199
     stories: []

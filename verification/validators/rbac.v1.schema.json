@@ -14,6 +14,34 @@
   ],
   "properties": {
     "schema_version": { "const": "1.0" },
+    "separation_of_duties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "exclusive_role",
+        "dual_approval_roles",
+        "bootstrap",
+        "forbidden_agent_writes",
+        "emergency"
+      ],
+      "properties": {
+        "source": { "type": "string" },
+        "exclusive_role": { "const": "ROLE_ADMIN_SISTEMA" },
+        "dual_approval_roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "forbidden_agent_writes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "bootstrap": { "const": "HU-TR-01.C2" },
+        "emergency": { "type": "string" }
+      }
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,

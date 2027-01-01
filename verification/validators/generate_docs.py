@@ -30,6 +30,7 @@ RULE_CSV_FILENAME = "rule-coverage-matrix.csv"
 RULE_COLUMNS = (
     "rule_id",
     "coverage_status",
+    "evidence",
     "tables",
     "columns",
     "stories",
@@ -184,8 +185,9 @@ def generate_rule_matrix(data: dict[str, Any]) -> tuple[str, str]:
         row = {
             "rule_id": str(item.get("rule_id", "")),
             "coverage_status": str(item.get("coverage_status", "")),
+            "evidence": " · ".join(str(v) for v in item.get("evidence", {}).values()),
             "amendment_note": str(item.get("amendment_note") or ""),
-            "rationale": str(item.get("rationale", "")),
+            "rationale": str(item.get("rationale", "")).rstrip(),
         }
         for fld in list_fields:
             row[fld] = ";".join(str(v) for v in (item.get(fld) or []))

@@ -51,12 +51,27 @@
           "type": "string",
           "enum": [
             "IMPLEMENTED",
+            "MODELADA",
             "PARTIALLY_IMPLEMENTED_SENIORITY_ONLY",
             "BLOCKED_BY_DECISION",
             "EXTERNAL_LAW_BOUNDARY",
             "DECLARATIVE_NO_SOFTWARE_FLOW",
             "OUT_OF_SPRINT0_SCOPE"
           ]
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scope", "level", "control"],
+          "properties": {
+            "scope": { "$ref": "#/$defs/non_blank" },
+            "level": { "enum": ["IMPUESTA", "PROBADA"] },
+            "control": { "$ref": "#/$defs/non_blank" },
+            "positive": { "$ref": "#/$defs/non_blank" },
+            "negative": { "$ref": "#/$defs/non_blank" }
+          },
+          "if": { "properties": { "level": { "const": "PROBADA" } } },
+          "then": { "required": ["positive", "negative"] }
         },
         "rationale": { "$ref": "#/$defs/non_blank" },
         "tables": {
@@ -115,7 +130,9 @@
       "allOf": [
         {
           "if": {
-            "properties": { "coverage_status": { "const": "IMPLEMENTED" } }
+            "properties": {
+              "coverage_status": { "enum": ["IMPLEMENTED", "MODELADA"] }
+            }
           },
           "then": {
             "anyOf": [

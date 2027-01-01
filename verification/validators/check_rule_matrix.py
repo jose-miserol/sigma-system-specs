@@ -127,9 +127,9 @@ def _check_precedence(
             raise RuleMatrixError(f"{rid}: EXTERNAL_LAW_BOUNDARY exige external_refs completo")
     elif status == "EXTERNAL_LAW_BOUNDARY":
         raise RuleMatrixError(f"{rid}: EXTERNAL_LAW_BOUNDARY inválido")
-    elif status == "IMPLEMENTED":
+    elif status in {"IMPLEMENTED", "MODELADA"}:
         if not has_art:
-            raise RuleMatrixError(f"{rid}: IMPLEMENTED exige >= 1 artefacto")
+            raise RuleMatrixError(f"{rid}: {status} exige >= 1 artefacto")
     elif status == "DECLARATIVE_NO_SOFTWARE_FLOW":
         if has_art:
             raise RuleMatrixError(f"{rid}: DECLARATIVE_NO_SOFTWARE_FLOW no admite artefactos")

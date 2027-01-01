@@ -4164,3 +4164,31 @@ unmapped_actors:
     reason: tramite_via_mesa_ca_sin_credencial_previa
     source_refs:
       - 431
+separation_of_duties:
+  source: sigma-roles-y-permisos.md#L939-L942
+  exclusive_role: ROLE_ADMIN_SISTEMA
+  dual_approval_roles:
+    [
+      "ROLE_ADMIN_SISTEMA",
+      "ROLE_CONSEJO_UNIVERSITARIO",
+      "ROLE_CONSEJO_ACADEMICO",
+      "ROLE_RECTOR",
+      "ROLE_VICERRECTOR_ACADEMICO",
+      "ROLE_VICERRECTOR_ADMINISTRATIVO",
+      "ROLE_CONSEJO_APELACIONES",
+      "ROLE_SECRETARIO",
+      "ROLE_DIRECCION_PERSONAL",
+    ]
+  bootstrap: HU-TR-01.C2
+  forbidden_agent_writes:
+    [
+      "decision_instancia",
+      "veredicto",
+      "voto_jurado",
+      "impugnacion_veredicto",
+      "acto_administrativo",
+      "sancion_disciplinaria",
+      "punto_cuenta",
+      "asignacion_cargo",
+    ]
+  emergency: Exige acto del Consejo Universitario y protocolo auditado ante un único administrador activo.

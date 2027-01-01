@@ -90,7 +90,7 @@ def test_real_corpus_full_integrity_with_assets() -> None:
 def test_real_decisions_and_boundary_full_integrity() -> None:
     """Valida decisiones institucionales y frontera externa reales con cross-check."""
     result = run_decisions_checks(REPO_ROOT, require_files=True, require_rule_cross_check=True)
-    assert result["decisions"] == 22
+    assert result["decisions"] == 23
     assert result["external_sources"] == 11
 
 
@@ -104,7 +104,7 @@ def test_real_uneg_consultation_dossier_full_integrity() -> None:
     """Valida el dossier temprano UNEG real contra decisiones y frontera externa."""
     result = run_dossier_checks(REPO_ROOT, require_file=True)
     assert result == {
-        "class3_blocking": 13,
+        "class3_blocking": 14,
         "class2_provisional": 8,
         "class1_neutral": 1,
         "external_sources": 11,
