@@ -52,7 +52,7 @@ _FILES = {
     ),
     "canonical/fsm.yaml": f"machines:\n  ASC:\n    transitions:\n      - {{transition_id: ASC-T01, normative_refs: [{_R41}]}}\n",  # noqa: E501
     "canonical/rbac.yaml": f"permissions:\n  - {_P1}\n  - {{id: 'rsi:ver', phase: fase2, status: locked}}\n",  # noqa: E501
-    "canonical/ux-routes.yaml": f"routes:\n  - {{route: /ascenso, phase: sprint0, normative_refs: [{_R41}]}}\n",  # noqa: E501
+    "canonical/ux-routes.yaml": f"screens:\n  - {{path: /ascenso, phase: sprint0, normative_refs: [{_R41}]}}\n",  # noqa: E501
     "docs/normativa/institutional-decisions.yaml": (
         "decisions:\n"
         "  - {decision_id: DEC-01, decision_class: CLASS_3_FLOW_BLOCKING, "
@@ -171,7 +171,7 @@ def test_mini_repo_passes_and_rejects_all_negative_cases(tmp_path: Path) -> None
     p2 = f"{{id: 'rsi:ver', phase: fase2, status: locked, normative_refs: [{_R41}]}}"
     asym_yml = "machines:\n  ASC:\n    transitions:\n      - {transition_id: ASC-T01, normative_refs: [OPERATIONAL_EXTENSION], adr_refs: [ADR-0001]}\n"  # noqa: E501
     opext_yml = (
-        "routes:\n  - {route: /ascenso, phase: sprint0, normative_refs: [OPERATIONAL_EXTENSION]}\n"  # noqa: E501
+        "screens:\n  - {path: /ascenso, phase: sprint0, normative_refs: [OPERATIONAL_EXTENSION]}\n"  # noqa: E501
     )
     for name, rel, txt, chk, match in (
         ("asym", "canonical/fsm.yaml", asym_yml, True, "Asimetría"),

@@ -107,7 +107,14 @@
     "role": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type", "status", "phase", "source_refs"],
+      "required": [
+        "id",
+        "type",
+        "status",
+        "phase",
+        "source_refs",
+        "data_scope"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -115,6 +122,17 @@
           "maxLength": 40
         },
         "type": { "const": "human" },
+        "data_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_line", "any_of", "restriction"],
+          "properties": {
+            "source_line": { "type": "integer", "minimum": 1 },
+            "any_of": { "$ref": "#/$defs/conditions" },
+            "all_of": { "$ref": "#/$defs/conditions" },
+            "restriction": { "type": "string", "minLength": 1 }
+          }
+        },
         "status": { "enum": ["active", "blocked"] },
         "phase": { "$ref": "#/$defs/phase" },
         "source_refs": { "$ref": "#/$defs/source_refs" },
@@ -147,6 +165,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z_]+:[a-z0-9_]+$" },
         "operational_extension": { "type": "boolean" },
+        "extension_story": { "type": "string", "pattern": "^HU-TR-[0-9]{2}$" },
         "status": { "enum": ["active", "blocked"] },
         "phase": { "$ref": "#/$defs/phase" },
         "source_refs": { "$ref": "#/$defs/source_refs" },
@@ -183,6 +202,12 @@
         "reason": { "type": "string", "pattern": "^[a-z_]+$" },
         "source_refs": { "$ref": "#/$defs/source_refs" }
       }
+    },
+    "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
     }
   }
 }

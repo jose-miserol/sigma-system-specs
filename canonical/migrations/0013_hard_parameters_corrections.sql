@@ -37,6 +37,6 @@ COMMENT ON CONSTRAINT "ck_eval_det_horas_carga_40" ON sigma_core."evaluacion_des
   'Tope operativo <= 40 h semanales derivado de RPA Art. 12 Párrafo Tercero (carga combinada TC; prohibición externa en DE por RPA Art. 11).';
 
 COMMENT ON CONSTRAINT "ck_permiso_horas_externas_40" ON sigma_core."permiso_licencia" IS
-  'Cota local <= 40 h semanales (RPA Art. 12 Párrafo Tercero); la validación de aplicación/negocio exige además suma(carga_uneg + horas_semanales_externas) <= 40 en TC y prohibición en DE (RPA Art. 11).';
+  'RPA Art. 12 P3. En tiempo completo sumar carga académica asignada y compromisos académicos externos. Conservar el total declarado y verificar compatibilidad y autorizaciones por separado.';
 
 COMMIT;

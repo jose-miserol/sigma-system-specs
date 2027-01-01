@@ -45,10 +45,14 @@ flowchart LR
 ## 6. Contratos recuperados y controles de ejecución
 
 Las pantallas viven en `canonical/ux-routes.yaml#screens`. Cada entrada conserva la línea de origen.
-`access_by_role` delimita la navegación. `routes` agrupa operaciones humanas y no expone las de
+`access_by_role` delimita la navegación. Cada pantalla enlaza historias y operaciones públicas mediante
+`story_ids` y `operation_ids`. Las operaciones de servicio permanecen aisladas bajo
 `/internal/v1`. La red de servicios exige certificado mutuo y token de servicio. El gateway debe
 comprobar el agente, el ámbito y la lista de escritura de cada operación. El rol compartido
 `sigma_agent` solo acota el conjunto común en PostgreSQL. Las rutas diferidas siguen desactivadas.
+
+El servidor combina permisos alternativos con `data_scope` y consulta `x-etag-source` para `If-Match`.
+Las condiciones y los límites de cada caso se documentan en `docs/normativa/analisis-normalizado.yaml`.
 
 En `canonical/fsm.yaml`, `prior_evidence` identifica actuaciones previas del mismo caso.
 `required_permissions` se exige al ejecutor. `0017_catalogo_transiciones.sql` controla pares de

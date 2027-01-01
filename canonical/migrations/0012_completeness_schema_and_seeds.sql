@@ -17,6 +17,60 @@ ALTER TABLE sigma_core."falta_disciplinaria" ADD COLUMN "separacion_cautelar_act
 ALTER TABLE sigma_core."falta_disciplinaria" ADD COLUMN "separacion_cautelar_hasta" date;
 ALTER TABLE sigma_core."falta_disciplinaria" ADD COLUMN "funciones_reasignadas" varchar(300);
 
+-- REG-RPA-ART-012 y artículos 169 a 171. Se valida la pareja declarada, nunca se infiere una falta de un hecho.
+-- Los dos códigos históricos se conservan para consultar expedientes previos sin reclasificarlos.
+CREATE FUNCTION sigma_core.fn_validar_tipificacion() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (OLD.causal, OLD.gravedad) IS NOT DISTINCT FROM (NEW.causal, NEW.gravedad) THEN
+    RETURN NEW;
+  END IF;
+  IF NOT (
+    (NEW.gravedad = 'MUY_GRAVE' AND NEW.causal IN (
+      'PRINCIPIOS_DDHH_Y_CONSTITUCION',
+      'INVIOLABILIDAD_INTEGRIDAD_O_DIGNIDAD',
+      'NOTORIA_MALA_CONDUCTA',
+      'HECHOS_CONSTITUTIVOS_DE_DELITO',
+      'CESE_INJUSTIFICADO_DE_FUNCIONES',
+      'INASISTENCIA_CLASES_O_INCUMPLIMIENTO_INVESTIGACION_EXTENSION',
+      'FALTA_PROBIDAD_VIAS_HECHO_OFENSA_INJURIA_O_INSUBORDINACION',
+      'PERJUICIO_GRAVE_AL_PATRIMONIO',
+      'INSTIGACION_O_PROPAGANDA_VIOLENTA',
+      'LESION_MORAL_Y_ETICA_UNIVERSITARIA',
+      'REPROBACION_CONCURSO_OPOSICION',
+      'DOS_FALTAS_GRAVES'
+    ))
+    OR
+    (NEW.gravedad = 'GRAVE' AND NEW.causal IN (
+      'PERMANENCIA_MAYOR_AL_DOBLE',
+      'INDICE_ACADEMICO_INSUFICIENTE',
+      'TRES_AMONESTACIONES_EN_UN_ANO',
+      'NEGLIGENCIA_FUNCIONES',
+      'FALTA_TOMA_POSESION',
+      'PERJUICIO_BIENES_INSTITUCIONALES',
+      'DATOS_INEXACTOS_O_INICIO_ANTICIPADO_LABOR_EXTERNA',
+      'USO_INDEBIDO_PERMISO',
+      'INCUMPLIMIENTO_OBLIGACIONES_ELECTORALES',
+      'RECHAZO_TRABAJO_ASCENSO',
+      'RECHAZO_TRABAJO_MERITO_INGRESO',
+      'DOS_FALTAS_LEVES'
+    ))
+    OR
+    (NEW.gravedad = 'LEVE' AND NEW.causal IN (
+      'INASISTENCIA_INJUSTIFICADA_ACTOS',
+      'COMPORTAMIENTO_CONTRARIO_DISCIPLINA'
+    ))
+  ) THEN
+    RAISE EXCEPTION 'Tipificación sin correspondencia entre causal y gravedad'
+      USING ERRCODE = '23514', CONSTRAINT = 'tipificacion_falta';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+ALTER FUNCTION sigma_core.fn_validar_tipificacion() OWNER TO sigma_migrator;
+CREATE TRIGGER validar_tipificacion BEFORE INSERT OR UPDATE OF causal, gravedad ON sigma_core.falta_disciplinaria
+  FOR EACH ROW EXECUTE FUNCTION sigma_core.fn_validar_tipificacion();
+
 -- REG-RPA-ART-195: circunstancias atenuantes o agravantes estructuradas en sanción
 ALTER TABLE sigma_core."sancion_disciplinaria" ADD COLUMN "circunstancias_atenuantes_agravantes" text;
 
@@ -30,15 +84,29 @@ ALTER TABLE sigma_core."notificacion" ADD CONSTRAINT "ck_notificacion_numero_car
 ALTER TABLE sigma_core."evaluacion_desempeno_detalle" ADD COLUMN "horas_carga_semanal" decimal(5,2);
 ALTER TABLE sigma_core."evaluacion_desempeno_detalle" ADD CONSTRAINT "ck_eval_det_horas_carga_40" CHECK (horas_carga_semanal IS NULL OR (horas_carga_semanal >= 0 AND horas_carga_semanal <= 40));
 
+-- REG-RPA-ART-074. El objetivo de la asesoría debe poder persistirse.
+ALTER TABLE sigma_core."contrato_academico" ADD COLUMN "objetivos" text;
+ALTER TABLE sigma_core."contrato_academico" ADD CONSTRAINT ck_contrato_objetivos_asesoria
+  CHECK (via <> 'ASESORIA_SIN_CONCURSO' OR nullif(btrim(objetivos), '') IS NOT NULL);
 -- REG-RPA-ART-072: remuneración en contrato_academico
 ALTER TABLE sigma_core."contrato_academico" ADD COLUMN "monto_remuneracion" decimal(12,2);
 
 -- REG-RPA-ART-075: verificación de prestigio universitario para extranjeros
 ALTER TABLE sigma_core."experiencia_laboral" ADD COLUMN "prestigio_universitario_verificado" boolean NOT NULL DEFAULT false;
 
--- REG-RPA-ART-012: control de tope de 40 h semanales totales para labor externa remunerada
-ALTER TABLE sigma_core."permiso_licencia" ADD COLUMN "horas_semanales_externas" smallint;
-ALTER TABLE sigma_core."permiso_licencia" ADD CONSTRAINT "ck_permiso_horas_externas_40" CHECK (horas_semanales_externas IS NULL OR (horas_semanales_externas >= 0 AND horas_semanales_externas <= 40));
+-- REG-RPA-ART-012. El tope conjunto solo abarca el componente académico en tiempo completo.
+ALTER TABLE sigma_core."permiso_licencia" ADD COLUMN "horas_semanales_externas" decimal(5,2);
+ALTER TABLE sigma_core."permiso_licencia" ADD COLUMN "horas_academicas_externas" decimal(5,2);
+ALTER TABLE sigma_core."permiso_licencia" ADD COLUMN "carga_academica_asignada" decimal(5,2);
+ALTER TABLE sigma_core."permiso_licencia" ADD COLUMN "compromisos_academicos" text;
+ALTER TABLE sigma_core."permiso_licencia" ADD COLUMN "compromisos_administrativos" text;
+ALTER TABLE sigma_core."permiso_licencia" ADD COLUMN "compromisos_profesionales" text;
+ALTER TABLE sigma_core."permiso_licencia" ADD CONSTRAINT "ck_permiso_horas_externas_40" CHECK (
+  (horas_semanales_externas is null OR horas_semanales_externas >= 0)
+  AND (horas_academicas_externas is null OR (horas_semanales_externas is not null AND horas_academicas_externas between 0 AND horas_semanales_externas
+  AND (horas_academicas_externas = 0 OR (carga_academica_asignada is not null AND carga_academica_asignada >= 0 AND carga_academica_asignada + horas_academicas_externas <= 40))))
+  AND (compromisos_academicos is null OR horas_academicas_externas is not null)
+);
 
 -- Semillas deterministas de plazos EFSM y disciplinarios (REG-RPA-ART-063/068/070/071/179/185/186, ICO, RCO)
 INSERT INTO sigma_core.regla_plazo (codigo, descripcion, tipo_tramite, cantidad, unidad, base_normativa, activa)

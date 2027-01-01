@@ -166,6 +166,14 @@ def _validate_machine_structure(
         if not tid.strip() or tid in seen_ids:
             raise EfsmError(f"{name}: transition_id vacío o duplicado: {tid!r}")
         seen_ids.add(tid)
+        perms = t["required_permissions"]
+        if t["event"] in {"VENCER_IMPUGNACION", "CERRAR_INSCRIPCIONES", "VENCER_PLAZO_IMPUGNACION"}:
+            if t.get("actor_type") != "AGENT" or t.get("agent") != "ORQUESTADOR" or perms:
+                raise EfsmError(f"{tid}: ejecución técnica no autorizada")
+        elif t.get("actor_type", "HUMAN") != "HUMAN" or t.get("agent"):
+            raise EfsmError(f"{tid}: ejecución técnica no autorizada")
+        elif not perms or "calendario:configurar_plazos" in perms:
+            raise EfsmError(f"{tid}: se requiere permiso funcional del ejecutor")
         if t["machine"] != name:
             raise EfsmError(f"{name}: {tid} declara machine={t['machine']!r} != {name!r}")
         if not t["guard_expression"].strip():
@@ -194,6 +202,18 @@ def _validate_machine_structure(
             raise EfsmError(f"{name}: 'waiting_states' debe ser una lista")
         waiting_set = set(waiting)
     waiting_set -= _validate_expiry_alerts(name, m, transitions)
+    ordinary = {
+        ("CONV", "AVALADO_CONSEJO_DEPARTAMENTAL"): {"EN_CONSEJO_ACADEMICO", "PROPUESTO"},
+        ("INSC", "TRABAJO_APROBADO"): {"TRABAJO_DEPOSITADO", "UBICADA_POR_COMISION"},
+        ("INSC", "TRABAJO_DEPOSITADO"): {"UBICADA_POR_COMISION"},
+        ("INSC", "UBICADA_POR_COMISION"): {"INGRESO_SANCIONADO"},
+    }
+    for (machine, state), allowed in ordinary.items():
+        if machine == name and state in all_states:
+            targets = {t["target_state"] for t in transitions if t["source_state"] == state}
+            if targets != allowed:
+                raise EfsmError(f"{name}: continuación inválida desde {state}")
+            waiting_set.discard(state)
     raw_expiry = m.get("expiry_exit_states")
     if raw_expiry is not None:
         if not isinstance(raw_expiry, list) or not raw_expiry:

@@ -1,0 +1,672 @@
+catalog: docs/normativa/rule-catalog.yaml
+catalog_sha256: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+method: Ubicar cada unidad por instrumento, versión, página y huella del PDF en el catálogo. Separar sujetos, supuesto, actuación, condición de tiempo y excepciones. Contrastar las disposiciones concurrentes antes de asignar permisos, estados o tipos. Conservar los textos íntegros en las fuentes, incluidas las condiciones que no caben en el nombre de un código. Remitir toda discrepancia a revisión sin decidir por analogía.
+controls:
+  REG-RPA-ART-027: La propuesta del Vicerrector Académico y la decisión del Consejo Universitario son actos distintos. El literal g queda a juicio del Consejo. El parágrafo único limita la duración al ejercicio en curso y exige concurso de credenciales si persiste la necesidad.
+  REG-RPA-ART-169: La gravedad descrita no autoriza sanción automática. DEC-01 mantiene en disputa el numeral 11 frente al artículo 170.9. DEC-19 conserva la frontera jurídica externa.
+  REG-RPA-ART-170: Dos códigos distinguen los trabajos del numeral 9. La parte de no reintegro del código heredado se contrasta con los artículos 152 y 154, no se deduce del numeral 7. El índice del numeral 2 no habilita remoción automática.
+  REG-RPA-ART-171: No ampliar la falta leve del numeral 2 a hechos de mayor gravedad.
+  OTRA: Valor de lectura histórica de la línea base, excluido de las nuevas tipificaciones.
+  USO_INDEBIDO_O_NO_REINTEGRO_PERMISO: El código histórico no distingue el uso para otro fin de la falta de reincorporación. No convertirlo automáticamente al numeral 170.7.
+  REG-RPA-ART-012: Falta grave expresa fuera de los numerales del artículo 170. El supuesto se limita a los datos de la declaración para labor remunerada o al inicio de esa actividad antes de la aprobación universitaria. No confundirlo con exceder el límite de compromisos académicos ni con el uso indebido de un permiso ya otorgado.
+sources:
+  decisions: docs/normativa/institutional-decisions.yaml
+  boundary: docs/normativa/external-boundary.yaml
+  projection: canonical/rule-matrix.yaml
+provenance:
+  REG-RCO-ART-004:
+    paragraph: Segundo
+    page: 2
+    text_source: docs/normativa/transcripts/RCO_2006_CU-E-03-168/page-002.txt
+    image: docs/normativa/images/RCO_2006_CU-E-03-168/page-002.png
+    correction: Restitución en el catálogo de la línea sobre la UNEG y el título de Maestría o grado equivalente, presente en la transcripción de página y en la imagen. El crédito de revisión histórica corresponde a esa fuente. Esta corrección queda pendiente de revisión independiente.
+interpretation: Los apartados siguientes explican interacciones relevantes para los contratos. Los identificadores de decisión remiten solo a los puntos expresamente registrados. Una lista vacía no acredita ratificación. El efecto técnico de un caso controvertido se limita al registro de hechos y al tratamiento por una persona competente.
+cases:
+  - subject: Permanencia y título en oposición
+    rule_ids:
+      - REG-RPA-ART-029
+      - REG-RCO-ART-004
+      - REG-ICO-NOR-004
+    decision_refs:
+      - DEC-02
+      - DEC-06
+    condition: El literal a del artículo 29 distingue más de dos años ininterrumpidos a dedicación exclusiva o tiempo completo, más de cuatro a medio tiempo y más de seis a tiempo convencional.
+    effect: Para medio tiempo y tiempo convencional, contrastar Maestría o Especialización en el reglamento de 2022 con Maestría o grado equivalente en los dos instrumentos de 2006. Conservar el diagnóstico por fuente.
+    limit: La cita al artículo 26 en el reglamento de 2006 es histórica. El artículo 26 consolidado trata la tutoría. No resolver por código la equivalencia de la Especialización ni extender el calificativo ininterrumpidos. DEC-02 trata créditos y DEC-06 trata el jurado, sin dirimir esta diferencia de títulos.
+  - subject: Formación del profesor contratado
+    rule_ids:
+      - REG-RPA-ART-026
+      - REG-RPA-ART-083
+      - REG-RPA-ART-084
+    decision_refs: []
+    condition: El Consejo Departamental designa al tutor del área entre el personal ordinario.
+    effect: El Consejo Departamental y el tutor elaboran el plan individual. El tutor hace seguimiento y propone correctivos. La evaluación anual recoge el cumplimiento del plan.
+    limit: La calificación de cada actividad va de 1 a 10. Los consejos Académico y Universitario fijan criterios de ponderación. Conservar las condiciones y los correctivos del parágrafo del artículo 84.
+  - subject: Contratación y asesoría
+    rule_ids:
+      - REG-RPA-ART-020
+      - REG-RPA-ART-027
+      - REG-RPA-ART-074
+    decision_refs:
+      - DEC-16
+    condition: Identificar la vía y la autoridad antes de registrar el contrato.
+    effect: Para la necesidad impostergable, propuesta del Vicerrector Académico, causal literal y decisión del Consejo Universitario. Para la asesoría, objetivos concretos, tiempo determinado y autorización previa de ambos consejos.
+    limit: La propuesta no perfecciona el contrato. La duración máxima hasta el fin del ejercicio fiscal en curso es propia del artículo 27. El proceso de concurso de credenciales está fuera de alcance.
+  - subject: Apertura de oposición
+    rule_ids:
+      - REG-RPA-ART-037
+      - REG-RPA-ART-038
+      - REG-ICO-PAS-001
+      - REG-ICO-PAS-002
+      - REG-ICO-PAS-003
+      - REG-ICO-PAS-004
+      - REG-ICO-PAS-005
+      - REG-ICO-PAS-006
+    decision_refs:
+      - DEC-11
+    condition: Necesidad de cargo permanente, disponibilidad presupuestaria y financiera con informe vinculante y solicitud escrita.
+    effect: Distinguir solicitud de la jefatura, autorización departamental, intervención del Consejo Académico, presentación por el Vicerrector Académico, aprobación del Consejo Universitario y publicación del Departamento Académico.
+    limit: Exigir constancia de las actuaciones previas. Los cierres excepcionales y la negativa no se deducen de los pasos afirmativos.
+  - subject: Cronograma y trabajo de mérito
+    rule_ids:
+      - REG-ICO-PAS-009
+      - REG-RCO-ART-011
+    decision_refs:
+      - DEC-12
+    condition: Distinguir la programación del concurso de la acreditación del trabajo.
+    effect: El Consejo Asesor Departamental elabora el cronograma y propone jurados. Un trabajo de grado de postgrado aprobado puede satisfacer el requisito del trabajo de mérito.
+    limit: La admisibilidad en caso de Especialización sigue pendiente.
+  - subject: Jurado de oposición
+    rule_ids:
+      - REG-RCO-ART-004
+      - REG-RCO-ART-019
+      - REG-ICO-NOR-019
+      - REG-ICO-PAS-010
+      - REG-RCO-ART-023
+      - REG-RPA-ART-041
+      - REG-RPA-ART-061
+    decision_refs:
+      - DEC-06
+      - DEC-18
+    condition: Tres profesores ordinarios de categoría igual o superior a la aspirada, incluido el tutor del trabajo.
+    effect: Comprobar la composición sin mezclarla con la del jurado de ascenso. Preservar el original para el Consejo Académico y las copias para Departamento Académico, aspirante y presidente.
+    limit: El artículo 4.2 y el artículo 19 difieren sobre la designación. La mención del presidente como destinatario no define su designación inicial. No trasladar por analogía la regla de ascenso. El artículo 41 incorpora al tutor y el 61 se refiere al trabajo de ascenso.
+  - subject: Jurado de ascenso
+    rule_ids:
+      - REG-RPA-ART-057
+      - REG-RPA-ART-058
+      - REG-RPA-ART-061
+      - REG-RPA-ART-062
+    decision_refs:
+      - DEC-15
+    condition: Consignación del trabajo en la jefatura departamental de adscripción.
+    effect: El Consejo Académico designa dentro de treinta días hábiles. Dos principales y suplencia por selección directa, un principal y un suplente de la terna. Ante imposibilidad del presidente, el Vicerrector Académico designa entre los otros dos principales.
+    limit: El número exacto de suplentes directos y el cómputo de los quince días del aviso del presidente siguen pendientes.
+  - subject: Nuevo trabajo de ascenso
+    rule_ids:
+      - REG-RPA-ART-067
+      - REG-RPA-ART-068
+      - REG-RPA-ART-069
+      - REG-RPA-ART-070
+      - REG-RPA-ART-071
+      - REG-RPA-ART-170
+    decision_refs:
+      - DEC-09
+      - DEC-11
+    condition: Rechazo razonado del jurado. La impugnación por vicios de procedimiento y forma tiene plazo de tres días hábiles.
+    effect: El aspirante dispone de hasta seis meses para consignar un nuevo trabajo. Según su contenido, el Consejo Académico puede ratificar el jurado o designar otro.
+    limit: El vencimiento del plazo no constituye rechazo ni impone una sanción. Contrastar el artículo 69 y el numeral 9 del 170 antes de calificar una falta.
+  - subject: Clasificación e ingreso
+    rule_ids:
+      - REG-RPA-ART-018
+      - REG-RPA-ART-031
+      - REG-RPA-ART-033
+      - REG-RPA-ART-081
+      - REG-RCO-ART-005
+      - REG-RCO-ART-006
+      - REG-ICO-NOR-006
+      - REG-RPA-ART-005
+    decision_refs:
+      - DEC-10
+      - DEC-23
+    condition: La Comisión Clasificadora valora las credenciales y emite la recomendación. Solo cabe recurso ante el Consejo Universitario sobre esa materia.
+    effect: La categoría ordinaria de entrada es Instructor. Asociado y Titular requieren ascenso o traslado. Para el auxiliar con seis años o más de antigüedad académica en la UNEG y título de Ingeniero o Licenciado, el máximo es Instructor.
+    limit: Preservar la calificación de universidad pública del traslado en el artículo 5 del reglamento de concurso. No habilitar Agregado en el ingreso automático ni extender la intervención de la Comisión a ascensos sin resolver el punto pendiente. El artículo 5 del reglamento del personal académico menciona únicamente ascenso para Asociado y Titular. Conservar la diferencia con el parágrafo del artículo 31 y no decidir la vía de traslado por inferencia.
+  - subject: Desempeño en observación
+    rule_ids:
+      - REG-RPA-ART-083
+      - REG-RPA-ART-084
+      - REG-RPA-ART-085
+      - REG-RPA-ART-086
+      - REG-RPA-ART-170
+      - REG-RPA-ART-172
+      - REG-RPA-ART-177
+    decision_refs:
+      - DEC-03
+    condition: Índice inferior a 7,5 durante la evaluación anual.
+    effect: Abrir un año de observación con plan especial concertado y apoyo. Si persiste al término, distinguir instrucción del expediente, opiniones del Consejo Asesor Departamental y del Consejo Académico, decisión del Consejo Universitario y actuación rectoral.
+    limit: Una evaluación insuficiente no habilita por sí sola la remoción ni permite sustituir una opinión por otra. La instrucción y la suspensión previstas para faltas graves en los artículos 170.2, 172.b y 177 deben contrastarse con la remoción prevista en el artículo 86.
+  - subject: Calificación disciplinaria
+    rule_ids:
+      - REG-RPA-ART-169
+      - REG-RPA-ART-170
+      - REG-RPA-ART-171
+    decision_refs:
+      - DEC-01
+      - DEC-03
+      - DEC-09
+      - DEC-19
+    condition: Registrar hechos y la tipificación planteada por una persona competente.
+    effect: Resolver las etiquetas mediante el numeral literal correspondiente y conservar los antecedentes de la decisión.
+    limit: No deducir sanción ni resolver colisiones sobre reprobación de oposición, rechazo de trabajos o desempeño. Usar los códigos únicamente en el alcance de los numerales transcritos.
+  - subject: Notificación disciplinaria
+    rule_ids:
+      - REG-RPA-ART-192
+      - REG-RPA-ART-193
+    decision_refs: []
+    condition: Notificación escrita personal en la Universidad o en el domicilio que consta en Recursos Humanos.
+    effect: En el domicilio, el familiar receptor debe identificarse y firmar la copia. Si falla la vía personal, se admite la publicación de tres carteles en cartelera universitaria dentro de quince días hábiles.
+    limit: Numerar los carteles es una solución de registro. Un solo asiento no acredita los tres carteles ni el cómputo del plazo.
+  - subject: Impedimento por parentesco o relación personal
+    rule_ids:
+      - REG-RPA-ART-060
+      - REG-RCO-ART-020
+      - REG-ICO-NOR-020
+      - REG-RCO-ART-012
+      - REG-ICO-NOR-012
+    decision_refs:
+      - DEC-13
+    condition: En ascenso y oposición comprobar vínculo conyugal o concubinato, consanguinidad hasta cuarto grado y afinidad hasta segundo.
+    effect: En ascenso se recoge la enemistad manifiesta. En oposición también la amistad manifiesta. Mantener la causal en el régimen correspondiente.
+    limit: En tutoría el artículo 12 del RCO y el numeral 12.2 del ICO divergen. La aceptación de las causales adicionales requiere pronunciamiento.
+  - subject: Inasistencia y suplencia
+    rule_ids:
+      - REG-RPA-ART-062
+      - REG-RCO-ART-021
+      - REG-ICO-NOR-021
+      - REG-RCO-ART-019
+      - REG-ICO-NOR-019
+    decision_refs:
+      - DEC-14
+      - DEC-18
+    condition: Separar el aviso de imposibilidad en ascenso de la inasistencia justificada en oposición.
+    effect: En oposición, enfermedad comprobada o fuerza mayor. Para el tercer supuesto, respetar el texto de cada fuente y el acto respaldatorio.
+    limit: La designación por funciones de interés público o universitarias difiere entre instrumentos. No inferir un reemplazo automático ni la autoridad competente.
+  - subject: Mejoras antes de la defensa
+    rule_ids:
+      - REG-RPA-ART-063
+      - REG-RPA-ART-041
+    decision_refs: []
+    condition: Para ascenso, la entrega escrita al aspirante inicia los treinta días continuos de mejoras.
+    effect: El presidente de ascenso convoca de nuevo dentro del mes siguiente a la primera convocatoria. Para oposición, el artículo 41 del RPA permite sugerencias previas y sitúa la defensa un mes después.
+    limit: No trasladar a oposición el plazo de treinta días continuos para incorporar observaciones.
+  - subject: Exposición pública
+    rule_ids:
+      - REG-RPA-ART-065
+      - REG-RCO-ART-018
+      - REG-ICO-NOR-018
+    decision_refs: []
+    condition: El aspirante presenta su trabajo en acto público.
+    effect: En ambos regímenes la exposición dura como máximo cuarenta y cinco minutos.
+    limit: Distinguir tiempo de exposición y duración total del acto.
+  - subject: Distribución del acta
+    rule_ids:
+      - REG-RPA-ART-066
+      - REG-RCO-ART-023
+      - REG-ICO-NOR-023
+      - REG-RCO-ART-025
+      - REG-ICO-PAS-014
+    decision_refs:
+      - DEC-07
+    condition: Tras la defensa debe constar el resultado de la votación y distinguirse el original de las copias.
+    effect: En ascenso, original para Vicerrectorado Académico y dos copias. En oposición, original para Consejo Académico y tres copias. El aspirante y el presidente reciben copia en ambos casos y el Departamento Académico también en oposición.
+    limit: Separar la distribución de actas de la remisión del expediente para su elevación. La ruta final de oposición queda sujeta a decisión.
+  - subject: Impugnación por vicios de forma o procedimiento
+    rule_ids:
+      - REG-RPA-ART-067
+      - REG-RCO-ART-022
+      - REG-ICO-NOR-022
+    decision_refs:
+      - DEC-05
+    condition: El fondo del veredicto es inapelable con la excepción procedimental documentada en cada instrumento.
+    effect: Conservar el escrito y el plazo de tres días hábiles. En oposición el RCO cuenta desde la defensa pública.
+    limit: No resolver la diferencia entre Consejo Académico y Departamento Académico para la recepción y resolución en oposición.
+  - subject: Depósito del trabajo aprobado
+    rule_ids:
+      - REG-RPA-ART-070
+      - REG-RCO-ART-016
+      - REG-ICO-NOR-016
+      - REG-RPA-ART-042
+    decision_refs:
+      - DEC-17
+    condition: Distinguir cantidad, destino y plazo por régimen.
+    effect: Oposición exige al Departamento tres impresos y un ejemplar electrónico. Ascenso prevé un ejemplar impreso encuadernado y una copia digitalizada para la Unidad de Publicaciones Periódicas y el Departamento.
+    limit: El plazo de quince días continuos del artículo 70 corresponde a ascenso. En oposición el seguimiento de quince días es una propuesta operativa pendiente y no condiciona por sí mismo la remisión. El artículo 42 prevé la sanción del concurso por el Consejo Universitario. El efecto de un refrendo rectoral en la vigencia y la nómina sigue pendiente.
+  - subject: Solicitud de apertura y renovación del contrato
+    rule_ids:
+      - REG-RPA-ART-020
+      - REG-RPA-ART-029
+      - REG-RPA-ART-037
+      - REG-RCO-ART-008
+      - REG-ICO-PAS-007
+    decision_refs:
+      - DEC-16
+    condition: El artículo 20 permite solicitar la apertura cumplidos dos años ininterrumpidos. El ingreso por el artículo 29.a tiene requisitos propios. El artículo 37.c sí menciona una solicitud escrita del interesado.
+    effect: Conservar por separado la solicitud escrita, la iniciativa de la jefatura por necesidad de cargo y la inscripción de quienes cumplan los requisitos e hicieron la solicitud. Para miembros especiales, contrato por un año como máximo, firma previa a la incorporación y renovación en octubre sujeta a desempeño e informe de la jefatura ante ambos consejos.
+    limit: No fijar un máximo de renovaciones consecutivas ni decidir si cada interesado debió solicitar la apertura antes de la convocatoria. El reconocimiento del tiempo contratado para ingreso y jubilación está sujeto a las condiciones citadas y no se extiende al ascenso.
+  - subject: Créditos de postgrado y ubicación inicial
+    rule_ids:
+      - REG-RPA-ART-033
+      - REG-RPA-ART-039
+      - REG-RPA-ART-040
+      - REG-RCO-ART-004
+      - REG-ICO-NOR-004
+    decision_refs:
+      - DEC-02
+    condition: Distinguir el acceso al concurso de la ubicación del ganador. Para tiempo completo o dedicación exclusiva, el artículo 33.a contempla dos años como mínimo en la categoría I de la UNEG y diez unidades crédito cursadas. El literal b prevé dos años en I o II y veinte aprobadas. Ambos indican Maestría o Especialización y promedio de al menos ocho sobre diez.
+    effect: El artículo 4 y la norma 4 piden al menos veinte unidades de postgrado durante la contratación, incluida metodología de la investigación, y aprobación con promedio mínimo de ocho sobre diez o equivalente. Conservar además tutoría, trabajo, evaluación favorable y cursos del plan individual.
+    limit: No resolver el umbral de Instructor por comparación numérica. El texto consolidado del artículo 40 carece del antiguo parágrafo tercero. La exoneración de postgrado sigue desactivada.
+  - subject: Ingreso como Agregado
+    rule_ids:
+      - REG-RPA-ART-033
+      - REG-RCO-ART-006
+      - REG-ICO-NOR-006
+    decision_refs:
+      - DEC-23
+    condition: El artículo 33.c distingue seis años en categoría III, con al menos cuatro en la UNEG, o seis en categoría II en la UNEG. Indica Maestría o Especialización con trabajo de grado.
+    effect: Los instrumentos de 2006 indican Maestría o grado equivalente. El reglamento menciona universidades nacionales y el instructivo instituciones de educación superior. Preservar institución, categoría, antigüedad, dedicación, título y trabajo para comparar cada fuente.
+    limit: No combinar los requisitos en una fórmula nueva ni emitir una ubicación automática como Agregado. La restricción se refiere al ingreso por oposición y no impide por sí misma un ascenso.
+  - subject: Tiempo de servicio y dedicación
+    rule_ids:
+      - REG-RPA-ART-014
+      - REG-RPA-ART-033
+      - REG-RPA-ART-049
+      - REG-RPA-ART-050
+      - REG-RPA-ART-051
+      - REG-RPA-ART-052
+    decision_refs:
+      - DEC-22
+    condition: Para medio tiempo y tiempo convencional se requiere tiempo equivalente. El límite de siete horas semanales en el artículo 14 corresponde a la dedicación convencional.
+    effect: Separar la ubicación inicial del ascenso. En el ascenso se exigen como mínimo dos años de Instructor para Asistente, cuatro de Asistente para Agregado, cuatro de Agregado para Asociado y cinco de Asociado para Titular. Cada paso requiere trabajo de mérito. Los artículos 50 y 51 añaden requisitos de titulación distintos.
+    limit: No deducir del tope horario un factor oficial de equivalencia, ni asumir que las horas asignadas o los valores semilla resuelven el cálculo.
+  - subject: Admisibilidad y fechas del trabajo de grado
+    rule_ids:
+      - REG-RPA-ART-040
+      - REG-RCO-ART-011
+      - REG-RCO-ART-013
+      - REG-ICO-NOR-011
+      - REG-ICO-NOR-013
+    decision_refs:
+      - DEC-12
+    condition: El artículo 40 permite optar con trabajo aprobado de Especialización, Maestría o Doctorado y expresa una vigencia máxima de dos años desde el acta. El artículo y norma 11 se refieren al postgrado en general.
+    effect: El artículo 13 y la norma 13 distinguen originalidad, aporte y tema, elaboración desde el ingreso contractual y aprobación de la Maestría o tesis doctoral respecto de la inscripción. Conservar ambas fechas, la fecha del acta y los años de contratación que menciona el instructivo.
+    limit: No confundir los puntos iniciales de los plazos ni resolver automáticamente el caso de Especialización. Conservar la exigencia de nivel para Agregado y la prohibición de reutilizar esos trabajos para ascender.
+  - subject: Catálogo de enfoques de investigación
+    rule_ids:
+      - REG-RCO-ART-014
+      - REG-ICO-NOR-014
+    decision_refs:
+      - DEC-20
+    condition: Las fuentes exigen adecuación del enfoque al objeto de estudio, profundidad y calidad.
+    effect: El catálogo de enfoques facilita el registro. La concurrencia de solicitudes, la seguridad y la auditoría son controles técnicos documentados en la misma decisión.
+    limit: DEC-20 es una definición de ingeniería sin bloqueo. No atribuir al texto una lista cerrada de enfoques ni usar un código como dictamen de calidad.
+  - subject: Ruta del expediente de ingreso
+    rule_ids:
+      - REG-RPA-ART-031
+      - REG-RCO-ART-025
+      - REG-ICO-NOR-025
+      - REG-ICO-NOR-026
+      - REG-ICO-PAS-014
+      - REG-ICO-PAS-015
+      - REG-ICO-PAS-016
+      - REG-ICO-PAS-017
+    decision_refs:
+      - DEC-07
+    condition: Aprobado el trabajo, el artículo 25 contempla envío de acta y recaudos por el presidente al Vicerrectorado Académico y elevación al Consejo Universitario.
+    effect: Conservar asimismo la presentación a la Comisión Clasificadora, su ubicación y comunicación al Vicerrector, y las menciones a los consejos Académico y Universitario en la norma 26 y al Universitario en el paso 17.
+    limit: El parágrafo único del artículo 25 se refiere a la fecha de ingreso. La ruta está en el cuerpo del artículo. No automatizar una ruta única de elevación mientras subsista la diferencia.
+  - subject: Fecha de ingreso por oposición
+    rule_ids:
+      - REG-RPA-ART-042
+      - REG-RCO-ART-025
+      - REG-ICO-NOR-025
+    decision_refs:
+      - DEC-08
+    condition: Distinguir la fecha de aprobación de la defensa, la fecha en que se cumplen todos los requisitos y la sanción del concurso por el Consejo Universitario.
+    effect: El parágrafo del artículo 25 parte de la aprobación de la defensa y exige además cumplir los requisitos. El artículo 42 y la nota de la norma 25 parten del cumplimiento de todos los requisitos.
+    limit: No sustituir una fecha por otra, ni usar la solución del ascenso para hacer efectivo el ingreso o la nómina.
+  - subject: Elevación del ascenso
+    rule_ids:
+      - REG-RPA-ART-018
+      - REG-RPA-ART-070
+      - REG-RPA-ART-071
+    decision_refs:
+      - DEC-10
+    condition: Tras la aprobación, la jefatura verifica el depósito y lo comunica al Vicerrectorado Académico.
+    effect: Conservar el plazo máximo de treinta días hábiles del artículo 71 para elevar el acta al Consejo Universitario, y la fecha del acta de aprobación para categoría y remuneración cuando correspondan.
+    limit: El artículo 18.c contempla recomendación de la Comisión Clasificadora ante el veredicto de ingreso o ascenso. No imponer ni omitir automáticamente ese paso en el ascenso ordinario.
+  - subject: Vencimientos y casos no previstos
+    rule_ids:
+      - REG-RPA-ART-041
+      - REG-RPA-ART-063
+      - REG-RPA-ART-064
+      - REG-RPA-ART-070
+      - REG-RPA-ART-201
+      - REG-RCO-ART-026
+    decision_refs:
+      - DEC-11
+    condition: La expiración de un plazo y el veredicto son hechos distintos. El Vicerrectorado Académico garantiza los plazos de los artículos 61 a 63.
+    effect: Registrar vencimiento y avisos. En ambos reglamentos el Consejo Universitario resuelve lo no previsto.
+    limit: No derivar del vencimiento un rechazo, una negativa, un retiro después del veredicto o una declaratoria de desierto. Todo cierre excepcional conserva su condición pendiente.
+  - subject: Informe de desempeño de la jefatura
+    rule_ids:
+      - REG-RPA-ART-082
+    decision_refs:
+      - DEC-21
+    condition: El plan individual lo aprueba el Consejo Asesor Departamental. La jefatura de adscripción y el tutor son responsables del informe y lo firman con el evaluado, quien puede pronunciarse sobre la calificación.
+    effect: Distinguir el informe, las firmas y el pronunciamiento del evaluado. La restricción técnica ck_eval_acad_jefe_distinto evita la autoevaluación.
+    limit: Si coinciden evaluado y jefatura, la autoridad sustituta queda sin determinar. No asignarla al Vicerrectorado ni omitir la firma por inferencia.
+  - subject: Reprobación del concurso y del trabajo de mérito
+    rule_ids:
+      - REG-RPA-ART-043
+      - REG-RPA-ART-044
+      - REG-RPA-ART-169
+      - REG-RPA-ART-170
+      - REG-RPA-ART-172
+      - REG-RCO-ART-024
+      - REG-ICO-NOR-024
+    decision_refs:
+      - DEC-01
+    condition: Separar la reprobación del trabajo y la del concurso, aunque coincidan en un expediente. El artículo 43, el 170.9 y el 24 del reglamento de oposición relacionan el trabajo con falta grave.
+    effect: Los artículos 44 y 169.11 se refieren al concurso como falta muy grave. La norma 24 del instructivo usa esa calificación para el rechazo del trabajo. Preservar el hecho, el tipo de pronunciamiento y el instrumento que lo sustenta.
+    limit: El artículo 172 distingue suspensión y destitución para el personal ordinario. No extenderlo por analogía, inferir la causal de un veredicto ni resolver por código la calificación o la sanción.
+  - subject: Prescripción, defensa e instrucción disciplinaria
+    rule_ids:
+      - REG-RPA-ART-174
+      - REG-RPA-ART-178
+      - REG-RPA-ART-182
+      - REG-RPA-ART-184
+      - REG-RPA-ART-188
+      - REG-RPA-ART-196
+    decision_refs:
+      - DEC-04
+    condition: Registrar el conocimiento del hecho por denuncia formal, el acuerdo de inicio que interrumpe la prescripción anual y la excepción relativa al patrimonio nacional. El artículo 196 exige archivo en Recursos Humanos y copia al Consejo de Apelaciones.
+    effect: Separar la defensa escrita de tres días del artículo 178, la decisión en tres días hábiles, la contestación de cargos de ocho días hábiles desde la notificación del artículo 182 y el lapso de pruebas de ocho días hábiles del 184, prorrogable por igual tiempo a juicio del instructor en circunstancia especial.
+    limit: El artículo 182 remite al 188 y el 196 al parágrafo del 174. Conservar las remisiones tal como aparecen. No corregirlas por analogía, extender la imprescriptibilidad ni unificar los procedimientos.
+  - subject: Recursos disciplinarios
+    rule_ids:
+      - REG-RPA-ART-178
+      - REG-RPA-ART-188
+      - REG-RPA-ART-190
+      - REG-RPA-ART-191
+    decision_refs:
+      - DEC-04
+    condition: Registrar la notificación de la medida y el recibo del recurso. Distinguir los quince días para recurrir ante el Rector de los quince días hábiles para su decisión. El artículo 190 excluye una segunda reconsideración.
+    effect: El artículo 191 contempla cinco días hábiles para apelar tras la notificación de improcedencia, y el agotamiento de la vía administrativa tras la decisión del Consejo de Apelaciones.
+    limit: No presumir que la remisión del artículo 188, la vía del 178 y los artículos 190 y 191 tienen idénticos presupuestos ni cerrar automáticamente la vía recursiva.
+  - subject: Referencias externas y competencia
+    rule_ids:
+      - REG-RPA-ART-005
+      - REG-RPA-ART-088
+      - REG-RPA-ART-169
+      - REG-RPA-ART-178
+      - REG-RPA-ART-180
+      - REG-RPA-ART-188
+      - REG-RCO-ART-005
+    decision_refs:
+      - DEC-19
+    condition: Los instrumentos remiten a la Constitución, a normas universitarias y a la legislación de procedimientos administrativos. Los artículos 5 de los dos reglamentos no describen del mismo modo la obtención de las categorías superiores.
+    effect: Conservar la remisión junto con el supuesto interno. En el artículo 180, distinguir la apertura de oficio por el Rector, la designación de instructor y los treinta días hábiles de averiguación desde el auto de apertura, con posible prórroga por una sola vez.
+    limit: No fijar una duración de prórroga por inferencia, ni completar desde fuera del corpus causales de inhibición, requisitos de admisión, jerarquías o vías de recurso. Consultar el inventario de fronteras externas.
+  - subject: Uso del permiso y reincorporación
+    rule_ids:
+      - REG-RPA-ART-152
+      - REG-RPA-ART-153
+      - REG-RPA-ART-154
+      - REG-RPA-ART-170
+    decision_refs: []
+    condition: Separar el desvío de finalidad del permiso y la omisión de reincorporación al vencimiento. El artículo 152 también menciona motivos y comprobantes falsos o alterados.
+    effect: El artículo 153 prevé comunicación escrita al órgano otorgante con copia al supervisor y copia al expediente. El artículo 154 ordena la instrucción transcurridos quince días hábiles desde la fecha debida de reincorporación en el supuesto indicado.
+    limit: La instrucción del expediente no determina la calificación. El numeral 170.7 se refiere a utilizar permisos para fines distintos. El dato histórico combinado no permite reconstruir por sí solo cuál fue el hecho.
+  - subject: Ingreso por distinción académica y retorno de un ordinario
+    rule_ids:
+      - REG-RPA-ART-029
+      - REG-RPA-ART-030
+      - REG-RPA-ART-031
+      - REG-RPA-ART-032
+      - REG-RPA-ART-034
+      - REG-RPA-ART-035
+    decision_refs: []
+    condition: Distinguir la mención honorífica, el traslado, la prestación simultánea y la reincorporación. El artículo 29.c menciona requerimiento institucional, egresados del Sistema Nacional de Universidades, Magna Cum Laude o Summa Cum Laude, Instructor y dedicación no menor a tiempo completo.
+    effect: El artículo 30 preserva categoría, dedicación y años en los dos supuestos allí indicados. El 34 permite solicitar reincorporación tras renuncia o traslado, a requerimiento institucional, con la antigua categoría y verificación de sus requisitos.
+    limit: Los seis recaudos del artículo 35 corresponden al supuesto de incorporación allí descrito. No trasladarlos en bloque al ingreso por mención ni a toda solicitud de reincorporación.
+  - subject: Recaudos de oposición y postulación auxiliar
+    rule_ids:
+      - REG-RPA-ART-081
+      - REG-RCO-ART-009
+      - REG-ICO-NOR-009
+    decision_refs: []
+    condition: La inscripción del profesor contratado se presenta ante la jefatura de área.
+    effect: La certificación de servicios en la UNEG, la evaluación de desempeño y las notas certificadas de postgrado con promedio son los tres recaudos enumerados. Para el auxiliar verificar también los seis años mínimos y el título de Ingeniero o Licenciado en el supuesto del parágrafo del artículo 81.
+    limit: La evidencia de título para el auxiliar no equivale a exoneración de postgrado. La forma de cargar los documentos es una decisión técnica.
+  - subject: Trabajo en ascenso y exclusiones de oposición
+    rule_ids:
+      - REG-RPA-ART-048
+      - REG-RPA-ART-055
+      - REG-RCO-ART-015
+      - REG-ICO-NOR-015
+      - REG-RCO-ART-017
+      - REG-ICO-NOR-017
+    decision_refs: []
+    condition: Para ascender a Agregado el artículo 55 prevé trabajos de Especialización, Maestría o Doctorado y para Asociado o Titular, tesis de Doctorado. La vigencia de dos años se cuenta desde defensa y aprobación.
+    effect: Para oposición distinguir la presentación conforme a las normas APA de las exclusiones por trabajo exigido en proyectos específicos, falta de deslinde de autoría colectiva o reproducción de trabajos publicados incluso con difusión limitada.
+    limit: Conservar la admisión de otros trabajos derivados de esos proyectos. No inferir del artículo 55 que la misma opción se extienda a Asistente ni convertir una inadmisibilidad en veredicto.
+  - subject: Sustitución de tutor
+    rule_ids:
+      - REG-RPA-ART-026
+      - REG-RPA-ART-040
+      - REG-RCO-ART-012
+      - REG-ICO-NOR-012
+    decision_refs:
+      - DEC-13
+    condition: Distinguir el impedimento para aceptar la tutoría de la causa de finalización de una tutoría activa.
+    effect: Los instrumentos de 2006 contemplan enfermedad comprobada, incumplimiento del tutor e incumplimiento del profesor contratado. El instructivo añade una categoría abierta. Conservar la designación al contratar y el supuesto de contratación anterior al 11 de octubre de 2004.
+    limit: La causa abierta requiere revisión. El registro del motivo no produce por sí mismo sustitución ni termina el plan individual.
+  - subject: Resolución sancionadora y notificación
+    rule_ids:
+      - REG-RPA-ART-086
+      - REG-RPA-ART-172
+      - REG-RPA-ART-173
+      - REG-RPA-ART-177
+      - REG-RPA-ART-178
+      - REG-RPA-ART-179
+      - REG-RPA-ART-186
+      - REG-RPA-ART-187
+      - REG-RPA-ART-195
+    decision_refs:
+      - DEC-03
+      - DEC-04
+    condition: Distinguir amonestación verbal o escrita, suspensión y destitución. La remoción por desempeño pertenece al supuesto del artículo 86. La renuncia durante el procedimiento tiene el tratamiento específico del artículo 173.
+    effect: El Rector dicta resolución razonada dentro de quince días hábiles desde la recepción del expediente. Registrar hechos, fundamentos, decisión y notificación que determina la efectividad. Para suspensión, verificar período lectivo mínimo y tres años máximos, sin remuneración, con las inhabilitaciones del artículo 172.
+    limit: La aplicación de una sanción requiere la decisión correspondiente. Registrar la comunicación a otras instituciones en los supuestos de destitución y renuncia sin marcarla realizada por el mero dictado del acto.
+  - subject: Labor remunerada y carga académica
+    rule_ids:
+      - REG-RPA-ART-011
+      - REG-RPA-ART-012
+      - REG-RPA-ART-015
+    decision_refs: []
+    condition: Distinguir las treinta y ocho horas de dedicación exclusiva de las treinta y cuatro a tiempo completo. En exclusiva se prohíbe otra actividad remunerada. Las obvenciones requieren las autorizaciones y los supuestos del parágrafo del artículo 11.
+    effect: En tiempo completo el permiso para toda labor remunerada externa se tramita ante el departamento y requiere aprobación de los consejos Académico y Universitario. Declarar compromisos y tiempo semanal. Contrastar la carga académica asignada con el componente académico externo para el tope conjunto de cuarenta horas.
+    limit: Conservar la verificación de compatibilidad por índole y horario para las actividades profesionales. No extender la suma académica a todo trabajo externo ni fijar la carga asignada a partir de las horas de dedicación. El parágrafo segundo califica dos supuestos de falta grave. La aplicación requiere valoración humana.
+clauses:
+  - rule_id: REG-RPA-ART-012
+    clause: Parágrafo Segundo
+    text: Para ejercer cualquier labor remunerada fuera de la Universidad, los profesores a Tiempo Completo deberán tramitar el permiso ante el Departamento de adscripción para su aprobación por el Consejo Académico y el Consejo Universitario, a cuyo efecto estarán obligados a declarar sus compromisos académicos, administrativos o profesionales fuera de la UNEG, así como el tiempo semanal que le dediquen. La inexactitud o falta de sinceridad en los datos aportados a tal efecto, así como el inicio de la actividad objeto del permiso antes de su aprobación por el Consejo Universitario, será considerada falta grave.
+    codes:
+      - DATOS_INEXACTOS_O_INICIO_ANTICIPADO_LABOR_EXTERNA
+  - rule_id: REG-RPA-ART-027
+    clause: a
+    text: Renuncia irrevocable o intempestiva de un profesor.
+    codes:
+      - RENUNCIA_INTEMPESTIVA
+  - rule_id: REG-RPA-ART-027
+    clause: b
+    text: Para ocupar un cargo vacante de un miembro del Personal Académico, en caso de enfermedad, accidente, muerte o aplicación de sanción disciplinaria.
+    codes:
+      - VACANTE_ENFERMEDAD_MUERTE_SANCION
+  - rule_id: REG-RPA-ART-027
+    clause: c
+    text: Para cumplir actividades académicas o institucionales impostergables.
+    codes:
+      - ACTIVIDAD_IMPOSTERGABLE
+  - rule_id: REG-RPA-ART-027
+    clause: d
+    text: Cuando resultare imposible cumplir todas y cada una de las fases previstas en un Concurso de Credenciales.
+    codes:
+      - IMPOSIBILIDAD_CONCURSO_CREDENCIALES
+  - rule_id: REG-RPA-ART-027
+    clause: e
+    text: Cuando en un Concurso de credenciales resultare que un cargo es declarado desierto y debiera, de acuerdo a la necesidad del recurso, ser ocupado de inmediato.
+    codes:
+      - CONCURSO_DESIERTO
+  - rule_id: REG-RPA-ART-027
+    clause: f
+    text: Cuando la realización de una actividad académica específica, requiera de la contratación de un aspirante que evidencie cualidades reconocidas, donde su trayectoria y aportes sean considerados significativos para la sociedad venezolana.
+    codes:
+      - TRAYECTORIA_SIGNIFICATIVA
+  - rule_id: REG-RPA-ART-027
+    clause: g
+    text: Cualquier otra a juicio del Consejo Universitario.
+    codes:
+      - OTRA_JUICIO_CU
+  - rule_id: REG-RPA-ART-169
+    clause: "1"
+    text: Cuando individual o colectivamente participen en actividades o manifestaciones que lesionen los principios consagrados por las Naciones Unidas en la Declaración Universal de los Derechos Humanos y la Constitución de la República Bolivariana de Venezuela.
+    codes:
+      - PRINCIPIOS_DDHH_Y_CONSTITUCION
+  - rule_id: REG-RPA-ART-169
+    clause: "2"
+    text: Cuando participen o se solidaricen, activa o pasivamente, con actos o medidas que atenten contra la inviolabilidad del recinto universitario o contra la integridad de la Institución o la dignidad de ella o de cualquiera de sus miembros.
+    codes:
+      - INVIOLABILIDAD_INTEGRIDAD_O_DIGNIDAD
+  - rule_id: REG-RPA-ART-169
+    clause: "3"
+    text: Por notoria mala conducta pública o privada
+    codes:
+      - NOTORIA_MALA_CONDUCTA
+  - rule_id: REG-RPA-ART-169
+    clause: "4"
+    text: Las constitutivas de delito.
+    codes:
+      - HECHOS_CONSTITUTIVOS_DE_DELITO
+  - rule_id: REG-RPA-ART-169
+    clause: "5"
+    text: Por dejar de ejercer sus funciones sin motivo justificado.
+    codes:
+      - CESE_INJUSTIFICADO_DE_FUNCIONES
+  - rule_id: REG-RPA-ART-169
+    clause: "6"
+    text: Por haber dejado de concurrir, sin causa justificada, a más del 15% de las clases que debe dictar en un período o por incumplimiento en las labores de investigación y extensión.
+    codes:
+      - INASISTENCIA_CLASES_O_INCUMPLIMIENTO_INVESTIGACION_EXTENSION
+  - rule_id: REG-RPA-ART-169
+    clause: "7"
+    text: La falta de probidad en el ejercicio de sus obligaciones, las vías de hecho ejecutadas, la ofensa grave y la injuria contra autoridades, profesores, trabajadores administrativos y técnicos, obreros y estudiantes de la Universidad, así como la insubordinación contra autoridades y sus supervisores.
+    codes:
+      - FALTA_PROBIDAD_VIAS_HECHO_OFENSA_INJURIA_O_INSUBORDINACION
+  - rule_id: REG-RPA-ART-169
+    clause: "8"
+    text: El perjuicio grave causado intencionalmente o por negligencia manifiesta al patrimonio de la Universidad.
+    codes:
+      - PERJUICIO_GRAVE_AL_PATRIMONIO
+  - rule_id: REG-RPA-ART-169
+    clause: "9"
+    text: La instigación o realización de propaganda que incite a la violencia dentro del campus universitario.
+    codes:
+      - INSTIGACION_O_PROPAGANDA_VIOLENTA
+  - rule_id: REG-RPA-ART-169
+    clause: "10"
+    text: Por notorio comportamiento que lesione la moral y la ética universitaria.
+    codes:
+      - LESION_MORAL_Y_ETICA_UNIVERSITARIA
+  - rule_id: REG-RPA-ART-169
+    clause: "11"
+    text: Por reprobación del concurso de oposición para ingresar al escalafón universitario.
+    codes:
+      - REPROBACION_CONCURSO_OPOSICION
+    decision_refs:
+      - DEC-01
+  - rule_id: REG-RPA-ART-169
+    clause: "12"
+    text: La comisión de dos (2) faltas graves.
+    codes:
+      - DOS_FALTAS_GRAVES
+  - rule_id: REG-RPA-ART-170
+    clause: "1"
+    text: La permanencia en una categoría, a excepción de los titulares, por más del doble del tiempo para cada categoría.
+    codes:
+      - PERMANENCIA_MAYOR_AL_DOBLE
+  - rule_id: REG-RPA-ART-170
+    clause: "2"
+    text: Si el profesor mantiene un índice académico inferior a 7,5 puntos, una vez cumplido la etapa de observación sobre su desempeño.
+    codes:
+      - INDICE_ACADEMICO_INSUFICIENTE
+  - rule_id: REG-RPA-ART-170
+    clause: "3"
+    text: Haber sido objeto de tres (3) amonestaciones en un (1) año.
+    codes:
+      - TRES_AMONESTACIONES_EN_UN_ANO
+  - rule_id: REG-RPA-ART-170
+    clause: "4"
+    text: Negligencia en el ejercicio de la función inherente a su cargo, cuando dicha negligencia perturbe el normal desarrollo de las actividades.
+    codes:
+      - NEGLIGENCIA_FUNCIONES
+  - rule_id: REG-RPA-ART-170
+    clause: "5"
+    text: La falta de toma de posesión de los cargos en los cambios de destino o cuando se trate de culminación del disfrute de licencias.
+    codes:
+      - FALTA_TOMA_POSESION
+  - rule_id: REG-RPA-ART-170
+    clause: "6"
+    text: El perjuicio causado a los bienes de la Universidad, siempre que el mismo no sea considerado como muy grave.
+    codes:
+      - PERJUICIO_BIENES_INSTITUCIONALES
+  - rule_id: REG-RPA-ART-170
+    clause: "7"
+    text: Utilizar el o los permisos para fines distintos a aquellos para los cuales fue otorgado.
+    codes:
+      - USO_INDEBIDO_PERMISO
+  - rule_id: REG-RPA-ART-170
+    clause: "8"
+    text: Dejar de cumplir las obligaciones como electores.
+    codes:
+      - INCUMPLIMIENTO_OBLIGACIONES_ELECTORALES
+  - rule_id: REG-RPA-ART-170
+    clause: "9"
+    text: Haber sido rechazado el trabajo de ascenso en el escalafón o el de mérito para optar a personal ordinario.
+    codes:
+      - RECHAZO_TRABAJO_ASCENSO
+      - RECHAZO_TRABAJO_MERITO_INGRESO
+    decision_refs:
+      - DEC-01
+  - rule_id: REG-RPA-ART-170
+    clause: "10"
+    text: La comisión de dos (2) faltas leves.
+    codes:
+      - DOS_FALTAS_LEVES
+  - rule_id: REG-RPA-ART-171
+    clause: "1"
+    text: La inasistencia injustificada a los actos universitarios que sea expresamente convocado.
+    codes:
+      - INASISTENCIA_INJUSTIFICADA_ACTOS
+  - rule_id: REG-RPA-ART-171
+    clause: "2"
+    text: Cualquier comportamiento reñido con la disciplina académica que debe existir en la Universidad, ya sea dentro o fuera de sus aulas, siempre que dicha falta no constituya una de mayor gravedad.
+    codes:
+      - COMPORTAMIENTO_CONTRARIO_DISCIPLINA
+closing_units:
+  rule_ids:
+    - REG-RPA-ART-201
+    - REG-RCO-ART-026
+    - REG-ICO-PAS-018
+  scope: Delimitar el último artículo o paso en su enunciado. Las firmas, sellos y datos editoriales se conservan en las páginas originales fuera de la disposición normativa.
