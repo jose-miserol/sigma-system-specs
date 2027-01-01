@@ -41,3 +41,27 @@ flowchart LR
 - **Accesibilidad:** WCAG 2.2 AA (0 violaciones `critical`/`serious` en `@axe-core/playwright`).
 - **Trazabilidad normativa atómica (`ADR-0005`):** `canonical/rule-matrix.yaml` (esquema `rule-matrix.v1.schema.json`) y las `4` vistas derivadas en `docs/generated/` (`traceability-matrix.{md,csv}` y `rule-coverage-matrix.{md,csv}`) garantizan cobertura bidireccional `1:1` entre `docs/normativa/rule-catalog.yaml` y los `6` archivos de `canonical/` en Sprint 0, verificada en `qa-stage-1` junto a `audit/hard-parameters-expected.yaml` (`test_hard_parameters.py`).
 - **Convergencia física PostgreSQL 15 (`0014`):** `canonical/migrations/0014_triggers_pg15_constraints_and_seeds.sql` materializa los `10` disparadores de negocio de Sprint 0 (`fn_*`), los índices `UNIQUE NULLS NOT DISTINCT`, los índices únicos parciales, las restricciones `EXCLUDE USING gist (daterange)` y las semillas de `regla_plazo` (`RPA Arts. 58–67, 192`), verificados en CI con `verification/pgtap/04_triggers_and_pg15_constraints.sql`. El particionamiento mensual declarativo de `auditoria_cambio`, `evento_tramite` y `notificacion` se mantiene como decisión operativa diferida al aprovisionamiento inicial de producción para preservar la inmutabilidad aditiva de `0002..0006`.
+
+## 6. Contratos recuperados y controles de ejecución
+
+Las pantallas viven en `canonical/ux-routes.yaml#screens`. Cada entrada conserva la línea de origen.
+`access_by_role` delimita la navegación. `routes` agrupa operaciones humanas y no expone las de
+`/internal/v1`. La red de servicios exige certificado mutuo y token de servicio. El gateway debe
+comprobar el agente, el ámbito y la lista de escritura de cada operación. El rol compartido
+`sigma_agent` solo acota el conjunto común en PostgreSQL. Las rutas diferidas siguen desactivadas.
+
+En `canonical/fsm.yaml`, `prior_evidence` identifica actuaciones previas del mismo caso.
+`required_permissions` se exige al ejecutor. `0017_catalogo_transiciones.sql` controla pares de
+estados y bloquea rutas pendientes. Un par activo aún requiere guardas, permisos y evidencia
+antes de ejecutarse. Cambiar el catálogo sin actualizar la máquina y sus pruebas rompe el contrato.
+
+Las migraciones 0015 a 0018 se prueban en una base vacía con las anteriores en orden y con
+`verification/continuidad.sql`. Los casos sintéticos se revierten al final de cada transacción.
+La prueba de designación usa una solicitud temporal y relaciones reales de jurado y categoría.
+La de ubicación aísla la función de la compuerta general para verificar DEC-23 de forma independiente.
+
+Las referencias `x-baseline-contract` y `baseline_text` registran procedencia. Las discrepancias
+identificadas y los supuestos pendientes de confirmación no autorizan el cierre de un expediente.
+En `canonical/rule-matrix.yaml` el campo `evidence.scope` acota exactamente qué se impone o prueba.
+Las filas MODELADA solo prueban correspondencia entre artefactos. La certificación independiente
+de los enlaces se conserva separada de las pruebas automatizadas.

@@ -1308,6 +1308,7 @@ Table dedicacion {
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
   checks {
+    `(codigo = 'DE' AND horas_semanales = 38 AND NOT permite_actividad_externa) OR (codigo = 'TC' AND horas_semanales = 34) OR (codigo = 'MT' AND horas_semanales = 17) OR (codigo = 'TCV' AND horas_semanales BETWEEN 1 AND 7)` [name: 'ck_horas_por_dedicacion']
     `horas_semanales between 1 and 40` [name: 'ck_dedicacion_horas']
     `factor_equivalencia_tiempo > 0 and factor_equivalencia_tiempo <= 1` [name: 'ck_dedicacion_factor']
   }

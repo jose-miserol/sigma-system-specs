@@ -3,7 +3,7 @@
 Comprueba por cada máquina declarada (ASC, CONV, INSC):
 1. Tuplas completas de 12 elementos en cada transición y tipos estrictos.
 2. Estados terminales absorbentes (0 transiciones salientes).
-3. Salidas explícitas a EXPIRADA y CANCELADA desde estados de espera (HITL/presupuestarios).
+3. Salidas de espera o avisos sin cierre para los artículos 70 y 71 del RPA.
 4. Alcanzabilidad del 100 % desde initial_state mediante transiciones satisfacibles.
 5. Cero estados trampa ni ciclos sin salida dirigida hacia algún estado terminal.
 6. Propiedad MECE (exclusión mutua y cobertura completa) en todo par (source_state, event).
@@ -92,6 +92,34 @@ def load_yaml_strict(path: Path) -> dict[str, Any]:
     return data
 
 
+def _validate_expiry_alerts(
+    name: str, machine: dict[str, Any], transitions: list[dict[str, Any]]
+) -> set[str]:
+    """Los plazos posteriores al veredicto no son causas de denegación."""
+    alerts = machine.get("expiry_alerts", {})
+    articles = {"APROBADA_POR_JURADO": 70, "DEPOSITADA_PUBLICACIONES": 71}
+    expected = articles if name == "ASC" else {}
+    if not isinstance(alerts, dict) or alerts.keys() != expected.keys():
+        raise EfsmError(f"{name}: estados con avisos de vencimiento incorrectos")
+    for state, article in expected.items():
+        rule = f"PLAZO_RPA_ART_{article}"
+        if alerts[state] != {
+            "expiry_rule": rule,
+            "normative_ref": f"REG-RPA-ART-{article:03}",
+            "notify_roles": ["ROLE_VICERRECTOR_ACADEMICO", "ROLE_CONSEJO_UNIVERSITARIO"],
+        }:
+            raise EfsmError(f"{name}: aviso de vencimiento inválido para {state}")
+        outgoing = [t for t in transitions if t["source_state"] == state]
+        if not outgoing or any(
+            t["expiry_rule"] is not None
+            or t["target_state"] in machine["terminal_states"]
+            or t["event"] == "CIERRE_EXCEPCIONAL"
+            for t in outgoing
+        ):
+            raise EfsmError(f"{name}: {state} requiere avance ordinario sin cierre por demora")
+    return set(alerts)
+
+
 def _validate_machine_structure(
     name: str, m: dict[str, Any]
 ) -> tuple[set[str], set[str], list[dict[str, Any]]]:
@@ -165,6 +193,7 @@ def _validate_machine_structure(
         if not isinstance(waiting, list):
             raise EfsmError(f"{name}: 'waiting_states' debe ser una lista")
         waiting_set = set(waiting)
+    waiting_set -= _validate_expiry_alerts(name, m, transitions)
     raw_expiry = m.get("expiry_exit_states")
     if raw_expiry is not None:
         if not isinstance(raw_expiry, list) or not raw_expiry:

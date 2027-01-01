@@ -50,7 +50,7 @@ def _transition(
 
 def test_real_canonical_fsm_passes() -> None:
     summary = run_checks(DEFAULT_FSM_PATH)
-    assert summary == {"ASC": 37, "CONV": 15, "INSC": 26}
+    assert summary == {"ASC": 35, "CONV": 15, "INSC": 25}
 
 
 def test_integer_enum_and_mutex_axioms_mece_pass() -> None:
@@ -166,7 +166,7 @@ def test_rejects_var_vs_var_comparison_and_undeclared_variable() -> None:
 def test_rejects_sql_enum_drift() -> None:
     data = _base_fsm()
     sql_enums = load_sql_enums(DEFAULT_MIGRATIONS_DIR)
-    assert validate_fsm_data(data, sql_enums=sql_enums) == {"ASC": 37, "CONV": 15, "INSC": 26}
+    assert validate_fsm_data(data, sql_enums=sql_enums) == {"ASC": 35, "CONV": 15, "INSC": 25}
 
     bad_enums = {k: set(v) for k, v in sql_enums.items()}
     bad_enums["estado_solicitud_ascenso"].discard("CONSIGNADA")
@@ -188,4 +188,46 @@ def test_rejects_duplicate_yaml_keys_and_missing_tuple_field(tmp_path: Path) -> 
     data = _base_fsm()
     del data["machines"]["ASC"]["transitions"][0]["retry_policy"]
     with pytest.raises(EfsmError, match="retry_policy"):
+        validate_fsm_data(data)
+
+
+@pytest.mark.parametrize(
+    ("state", "tid", "target", "condition"),
+    [
+        (
+            "APROBADA_POR_JURADO",
+            "ASC-T20",
+            "DEPOSITADA_PUBLICACIONES",
+            "depositos.upp_y_dpto_completos = true",
+        ),
+        (
+            "DEPOSITADA_PUBLICACIONES",
+            "ASC-T21",
+            "EN_CONSEJO_UNIVERSITARIO",
+            "acta_veredicto.recibida = true",
+        ),
+    ],
+)
+def test_deadline_preserves_ordinary_path(
+    state: str, tid: str, target: str, condition: str
+) -> None:
+    data = _base_fsm()
+    asc = data["machines"]["ASC"]
+    ordinary = next(t for t in asc["transitions"] if t["transition_id"] == tid)
+    assert (ordinary["source_state"], ordinary["target_state"]) == (state, target)
+    assert condition in ordinary["db_preconditions"]
+    alert = asc["expiry_alerts"][state]
+    asc["transitions"].append(
+        _transition(
+            "ASC-T99", "ASC", state, "CIERRE_EXCEPCIONAL", "true", "NEGADA", alert["expiry_rule"]
+        )
+    )
+    with pytest.raises(EfsmError, match="sin cierre por demora"):
+        validate_fsm_data(data)
+    asc["transitions"].pop()
+    alert["target_state"] = "NEGADA"
+    with pytest.raises(EfsmError, match="aviso de vencimiento inválido"):
+        validate_fsm_data(data)
+    del asc["expiry_alerts"][state]
+    with pytest.raises(EfsmError, match="estados con avisos"):
         validate_fsm_data(data)

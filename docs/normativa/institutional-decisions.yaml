@@ -326,3 +326,17 @@ decisions:
     endorsement_expiry_date: null
     uneg_minutes_ref: null
     reclassification_history: []
+  - decision_id: "DEC-23"
+    title: "Ingreso como Agregado por concurso de oposición"
+    summary: "Pendiente UNEG. Determinar si procede la Especialización con trabajo de grado, el ámbito institucional de los seis años y los requisitos por categoría y años en UNEG. Bloquear la ubicación automática como Agregado sin decidir la prevalencia de RPA 33.c, RCO 6 e ICO 6."
+    decision_class: "CLASS_3_FLOW_BLOCKING"
+    conflict_type: "NORMATIVE_ANTINOMY"
+    ratification_status: "PENDING_UNEG"
+    blocking_gate_active: true
+    conflicting_rules:
+      - "REG-RPA-ART-033"
+      - "REG-RCO-ART-006"
+      - "REG-ICO-NOR-006"
+    endorsement_expiry_date: null
+    uneg_minutes_ref: null
+    reclassification_history: []

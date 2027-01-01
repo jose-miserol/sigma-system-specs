@@ -19,6 +19,7 @@ Estado de despacho: pendiente de envío institucional a la Universidad Nacional 
 - **DEC-11**: Cierres excepcionales no previstos en los reglamentos (`PENDING_UNEG`, `blocking_gate_active=true`, reglas: REG-RPA-ART-041, REG-RPA-ART-063, REG-RPA-ART-070, REG-RPA-ART-201, REG-RCO-ART-026).
 - **DEC-19**: Confirmación jurídica frente a fuentes externas de nivel 1 y estatuto universitario (`PENDING_UNEG`, `blocking_gate_active=true`, reglas: REG-RPA-ART-005, REG-RPA-ART-088, REG-RPA-ART-169, REG-RPA-ART-178, REG-RPA-ART-180, REG-RPA-ART-188, REG-RCO-ART-005).
 - **DEC-21**: Autoridad sustituta para evaluación de desempeño cuando el evaluado es Jefe de Departamento (`PENDING_UNEG`, `blocking_gate_active=true`, reglas: REG-RPA-ART-082).
+- **DEC-23**: Ingreso como Agregado por concurso de oposición (`PENDING_UNEG`, `blocking_gate_active=true`, reglas: REG-RPA-ART-033, REG-RCO-ART-006, REG-ICO-NOR-006).
 
 ## Decisiones provisionales pendientes de aval vigente o ratificación institucional (CLASS_2_PROVISIONAL_APPROVAL)
 

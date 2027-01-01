@@ -1,5 +1,9 @@
 %YAML 1.2
 ---
+permission_semantics:
+  required_permissions: Todos los permisos del ejecutor en su ámbito y régimen activos.
+  prior_evidence: Cada grupo requiere evidencia previa del mismo expediente por un actor autorizado para una de sus alternativas.
+  decision_refs: Las citas identifican decisiones relacionadas. Un bloqueo se aplica solo al supuesto en disputa.
 machines:
   ASC:
     domains:
@@ -21,6 +25,17 @@ machines:
           - CON_LUGAR
           - SIN_LUGAR_INTENTO_1
           - SIN_LUGAR_INTENTO_2
+    # Avisos operativos sin transición ni concesión automática de prórroga.
+    # Las decisiones DEC-10 y DEC-11 siguen pendientes de la UNEG.
+    expiry_alerts:
+      APROBADA_POR_JURADO:
+        expiry_rule: PLAZO_RPA_ART_70
+        normative_ref: REG-RPA-ART-070
+        notify_roles: [ROLE_VICERRECTOR_ACADEMICO, ROLE_CONSEJO_UNIVERSITARIO]
+      DEPOSITADA_PUBLICACIONES:
+        expiry_rule: PLAZO_RPA_ART_71
+        normative_ref: REG-RPA-ART-071
+        notify_roles: [ROLE_VICERRECTOR_ACADEMICO, ROLE_CONSEJO_UNIVERSITARIO]
     expiry_exit_states:
       - NEGADA
       - DESISTIDA
@@ -249,8 +264,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-063
+        prior_evidence:
+          - any_of: [ascenso:cargar_mejoras]
         required_permissions:
-          - ascenso:cargar_mejoras
           - ascenso:reconvocar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: DEVUELTA_PARA_MEJORAS
@@ -414,8 +430,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-068
+        prior_evidence:
+          - any_of: [ascenso:consignar_nuevo_trabajo]
         required_permissions:
-          - ascenso:consignar_nuevo_trabajo
           - ascenso:recibir_trabajo
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: ESPERANDO_NUEVO_TRABAJO
@@ -465,7 +482,13 @@ machines:
           - DEC-10
       - atomic_effects:
           - set_estado=ASCENSO_SANCIONADO
+          - cerrar_tramo_vigente_sin_solapamiento
+          - crear_historial_categoria(via=ASCENSO,fecha_inicio=veredicto.fecha_acta,categoria=regla_ascenso.id_categoria_destino)
+          - vigencia_remuneracion=veredicto.fecha_acta
         db_preconditions:
+          - veredicto.resultado = APROBADO
+          - veredicto.fecha_acta IS NOT NULL
+          - DEC-17.condicion_refrendo_cumplida = true
           - hitl.confirmado = true
         emitted_events:
           - ascenso.sancionado
@@ -482,6 +505,7 @@ machines:
         target_state: ASCENSO_SANCIONADO
         transition_id: ASC-T22
         decision_refs:
+          - DEC-17
           - DEC-10
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
@@ -535,8 +559,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -557,8 +582,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -579,8 +605,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -601,8 +628,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -623,8 +651,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -645,8 +674,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -667,8 +697,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -689,8 +720,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -711,8 +743,9 @@ machines:
         machine: ASC
         normative_refs:
           - REG-RPA-ART-201
+        prior_evidence:
+          - any_of: [ascenso:iniciar_solicitud]
         required_permissions:
-          - ascenso:iniciar_solicitud
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -725,6 +758,9 @@ machines:
           - set_estado=NEGADA
         db_preconditions:
           - plazo_vencido = true
+          - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.cierre_excepcional
         event: CIERRE_EXCEPCIONAL
@@ -745,6 +781,9 @@ machines:
           - set_estado=NEGADA
         db_preconditions:
           - plazo_vencido = true
+          - hitl.confirmado = true
+          - DEC-11.ratification_status = UNEG_RATIFIED
+          - DEC-11.blocking_gate_active = false
         emitted_events:
           - ascenso.cierre_excepcional
         event: CIERRE_EXCEPCIONAL
@@ -761,47 +800,6 @@ machines:
         transition_id: ASC-T35
         decision_refs:
           - DEC-09
-          - DEC-11
-      - atomic_effects:
-          - set_estado=NEGADA
-        db_preconditions:
-          - plazo_vencido = true
-        emitted_events:
-          - ascenso.cierre_excepcional
-        event: CIERRE_EXCEPCIONAL
-        expiry_rule: PLAZO_RPA_ART_70
-        guard_expression: "true"
-        machine: ASC
-        normative_refs:
-          - REG-RPA-ART-070
-        required_permissions:
-          - reglamento:resolver_no_previsto
-        retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: APROBADA_POR_JURADO
-        target_state: NEGADA
-        transition_id: ASC-T36
-        decision_refs:
-          - DEC-11
-      - atomic_effects:
-          - set_estado=NEGADA
-        db_preconditions:
-          - plazo_vencido = true
-        emitted_events:
-          - ascenso.cierre_excepcional
-        event: CIERRE_EXCEPCIONAL
-        expiry_rule: PLAZO_RPA_ART_71
-        guard_expression: "true"
-        machine: ASC
-        normative_refs:
-          - REG-RPA-ART-071
-        required_permissions:
-          - reglamento:resolver_no_previsto
-        retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: DEPOSITADA_PUBLICACIONES
-        target_state: NEGADA
-        transition_id: ASC-T37
-        decision_refs:
-          - DEC-10
           - DEC-11
   CONV:
     expiry_exit_states:
@@ -939,8 +937,9 @@ machines:
         normative_refs:
           - REG-ICO-NOR-001
           - REG-ICO-PAS-003
+        prior_evidence:
+          - any_of: [oposicion:autorizar_apertura]
         required_permissions:
-          - oposicion:autorizar_apertura
           - oposicion:presentar_apertura_cu
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_CONSEJO_ACADEMICO
@@ -976,8 +975,9 @@ machines:
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-002
+        prior_evidence:
+          - any_of: [oposicion:sancionar_apertura]
         required_permissions:
-          - oposicion:sancionar_apertura
           - oposicion:publicar_convocatoria
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_CONSEJO_UNIVERSITARIO
@@ -1045,6 +1045,8 @@ machines:
           - set_estado=CONCLUIDO
         db_preconditions:
           - plazas_sancionadas >= 1
+          - plazas_sancionadas <= concurso_oposicion.numero_cargos
+          - inscripciones_activas_no_terminales = 0
         emitted_events:
           - concurso.concluido
         event: CONCLUIR_CONCURSO
@@ -1123,6 +1125,12 @@ machines:
         decision_refs:
           - DEC-11
   INSC:
+    deadline_notices:
+      - source_state: DEVUELTA_PARA_MEJORAS
+        expiry_rule: PLAZO_RCO_DEFENSA
+        normative_refs: [REG-RPA-ART-041]
+        decision_refs: [DEC-11]
+        effect: registrar_demora_sin_veredicto_ni_cambio_de_estado
     domains:
       admisibilidad:
         type: enum
@@ -1308,34 +1316,14 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RPA-ART-041
+        prior_evidence:
+          - any_of: [oposicion:cargar_mejoras]
         required_permissions:
-          - oposicion:cargar_mejoras
           - oposicion:fijar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: DEVUELTA_PARA_MEJORAS
         target_state: DEFENSA_CONVOCADA
         transition_id: INSC-T07
-        decision_refs:
-          - DEC-11
-      - atomic_effects:
-          - set_estado=TRABAJO_RECHAZADO
-        db_preconditions:
-          - plazo_mejoras_vencido = true
-        emitted_events:
-          - inscripcion.rechazada_vencimiento
-        event: VENCER_MEJORAS
-        expiry_rule: PLAZO_RCO_DEFENSA
-        guard_expression: "true"
-        machine: INSC
-        normative_refs:
-          - REG-RPA-ART-041
-        required_permissions:
-          - hitl:responder_intervencion
-          - reglamento:resolver_no_previsto
-        retry_policy: IDEMPOTENT_NO_RETRY
-        source_state: DEVUELTA_PARA_MEJORAS
-        target_state: TRABAJO_RECHAZADO
-        transition_id: INSC-T08
         decision_refs:
           - DEC-11
       - atomic_effects:
@@ -1477,8 +1465,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-016
+        prior_evidence:
+          - any_of: [oposicion:depositar_ejemplares]
         required_permissions:
-          - oposicion:depositar_ejemplares
           - oposicion:recibir_acta_deposito
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: TRABAJO_APROBADO
@@ -1489,6 +1478,8 @@ machines:
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
+          - categoria_solicitada != AGREGADO OR DEC-23.blocking_gate_active = false
+          - auxiliar = false OR categoria_solicitada = INSTRUCTOR
           - hitl.confirmado = true
         emitted_events:
           - inscripcion.ubicada
@@ -1497,6 +1488,9 @@ machines:
         guard_expression: "true"
         machine: INSC
         normative_refs:
+          - REG-RPA-ART-033
+          - REG-RCO-ART-006
+          - REG-ICO-NOR-006
           - REG-RPA-ART-031
         required_permissions:
           - clasificadora:ubicar_postveredicto
@@ -1505,10 +1499,13 @@ machines:
         target_state: UBICADA_POR_COMISION
         transition_id: INSC-T15
         decision_refs:
+          - DEC-23
           - DEC-07
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
+          - categoria_solicitada != AGREGADO OR DEC-23.blocking_gate_active = false
+          - auxiliar = false OR categoria_solicitada = INSTRUCTOR
           - hitl.confirmado = true
         emitted_events:
           - inscripcion.ubicada_tras_deposito
@@ -1517,6 +1514,9 @@ machines:
         guard_expression: "true"
         machine: INSC
         normative_refs:
+          - REG-RPA-ART-033
+          - REG-RCO-ART-006
+          - REG-ICO-NOR-006
           - REG-RPA-ART-031
         required_permissions:
           - clasificadora:ubicar_postveredicto
@@ -1525,10 +1525,21 @@ machines:
         target_state: UBICADA_POR_COMISION
         transition_id: INSC-T16
         decision_refs:
+          - DEC-23
           - DEC-07
       - atomic_effects:
           - set_estado=INGRESO_SANCIONADO
+          - conservar_hitos(fecha_cumplimiento_requisitos,defensa.fecha_hora_realizacion)
+          - crear_academico_ordinario(modalidad_ingreso=CONCURSO_OPOSICION,fecha_ingreso_escalafon=fecha_resuelta_por_DEC_08)
+          - asignar_rol=ROLE_PROFESOR_ORDINARIO
+          - crear_historial_categoria(via=INGRESO,fecha_inicio=fecha_resuelta_por_DEC_08,categoria=inscripcion_concurso.id_categoria_ubicacion)
+          - reevaluar_cierre_concurso(CONV-T12)
         db_preconditions:
+          - DEC-08.blocking_gate_active = false
+          - DEC-17.condicion_refrendo_cumplida = true
+          - fecha_cumplimiento_requisitos IS NOT NULL
+          - defensa.fecha_hora_realizacion IS NOT NULL
+          - plazas_sancionadas < concurso_oposicion.numero_cargos
           - hitl.confirmado = true
         emitted_events:
           - inscripcion.ingreso_sancionado
@@ -1539,8 +1550,9 @@ machines:
         normative_refs:
           - REG-RCO-ART-025
           - REG-RPA-ART-042
+        prior_evidence:
+          - any_of: [oposicion:elevar_cu]
         required_permissions:
-          - oposicion:elevar_cu
           - oposicion:sancionar_nombrar
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: UBICADA_POR_COMISION
@@ -1562,8 +1574,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1584,8 +1597,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1606,8 +1620,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1628,8 +1643,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1650,8 +1666,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1672,8 +1689,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1694,8 +1712,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1716,8 +1735,9 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RCO-ART-026
+        prior_evidence:
+          - any_of: [oposicion:inscribirse, oposicion:postular_auxiliar]
         required_permissions:
-          - oposicion:inscribirse
           - hitl:responder_intervencion
           - reglamento:resolver_no_previsto
         retry_policy: IDEMPOTENT_NO_RETRY
