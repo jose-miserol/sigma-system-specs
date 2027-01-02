@@ -1479,7 +1479,7 @@ Table funcion_administrativa_academico {
   denominacion_cargo varchar(150) [not null, note: 'Cargo desempeñado (Rector, Vicerrector, Director, Jefe de Dpto., Coordinador, etc.)']
   fecha_inicio date [not null, note: 'Inicio de funciones administrativas']
   fecha_fin date [null, note: 'Cese en el cargo administrativo']
-  solicito_exclusion_permanencia_maxima boolean [not null, default: false, note: 'Excluye este lapso del cómputo de falta grave por exceder el doble del tiempo (RPA Art. 53 P1 [2004: 52 P1])']
+  solicito_exclusion_permanencia_maxima boolean [not null, default: false, note: 'Registra la solicitud de excluir el intervalo del examen de permanencia máxima. La solicitud por sí sola no aplica el descuento (RPA Art. 53 P1 [2004: 52 P1])']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 

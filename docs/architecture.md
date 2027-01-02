@@ -172,3 +172,9 @@ Los agentes comprueban primero el plazo y después la transición. Cada ejecuci�
 ## Relación entre operaciones y transiciones
 
 El contrato de la interfaz identifica la transición que corresponde a cada actuación. El [índice de operaciones por transición](generated/operaciones-por-transicion.csv) se regenera con `python -m verification.validators.operaciones`. La máquina se puede validar sin consultar la interfaz. Las referencias inversas distinguen las transiciones directas de la evidencia previa, las respuestas condicionadas por una señal, la conclusión del concurso y los vencimientos. El interesado conserva la facultad de solicitar un desistimiento o retiro. El servicio compara la señal, el expediente, la versión y el acto antes de evaluar el efecto de la decisión. La revisión de una demora no concede la facultad de cerrar un expediente. Los estados pendientes de la Universidad se conservan incluso si la petición tiene una respuesta favorable.
+
+## Solicitudes, cortes y constancias
+
+La primera consulta de elegibilidad admite un diagnóstico sin corte. El registro verifica la versión del concurso, preserva la secuencia por fecha y devuelve la identidad del corte persistido. Una condición pendiente que impida decidir devuelve el error de bloqueo con estado 422. El estado 412 indica que cambió el recurso cuya versión se protegía.
+
+La reincorporación y el traslado disponen de entradas separadas. El solicitante de una exclusión acredita la petición en su propia función administrativa. Su solicitud no concede la exclusión. En ascenso la remisión de un rechazo razonado al Consejo Académico se registra aparte del reparto ordinario, con constancia de envío y acuse. El auditor aporta evidencia de la alerta y el orquestador registra el evento del expediente.

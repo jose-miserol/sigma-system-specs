@@ -62,6 +62,65 @@ components:
             $ref: '#/components/schemas/ProblemDetails'
       description: Error interno sin datos sensibles, detalles de implementación ni trazas. Conservar requestId para correlación.
   schemas:
+    CorteElegibilidadOposicionResponse:
+      allOf:
+        - $ref: '#/components/schemas/TramiteOperationResponse'
+        - type: object
+          description: Resultado guardado del interesado en el concurso. El identificador principal corresponde al expediente del concurso.
+          properties:
+            resultado:
+              $ref: '#/components/schemas/CorteElegibilidad'
+          required:
+            - resultado
+      examples:
+        - id: 00000000-0000-4000-8000-000000000002
+          estado: PUBLICADO
+          actualizadoEn: '2026-06-10T10:15:00-04:00'
+          resultado:
+            idEvaluacionElegibilidad: 00000000-0000-4000-8000-000000000001
+            fechaCorte: '2026-06-10'
+            secuenciaCorte: 1
+            cumpleTiempoMinimo: true
+      x-invalid-examples:
+        - id: 00000000-0000-4000-8000-000000000002
+          estado: PUBLICADO
+          actualizadoEn: '2026-06-10T10:15:00-04:00'
+        - id: 00000000-0000-4000-8000-000000000002
+          estado: PUBLICADO
+          actualizadoEn: '2026-06-10T10:15:00-04:00'
+          resultado:
+            idEvaluacionElegibilidad: 00000000-0000-4000-8000-000000000001
+            fechaCorte: '2026-06-10'
+            secuenciaCorte: 0
+            cumpleTiempoMinimo: true
+    ResolucionReincorporacionRequest:
+      type: object
+      properties:
+        idActoAdministrativo:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+        - idActoAdministrativo
+      examples:
+        - idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+      x-invalid-examples:
+        - actoAdministrativo: {}
+        - idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          decision: APROBADO
+    SolicitudExclusionPermanenciaRequest:
+      type: object
+      properties:
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 500
+      additionalProperties: false
+      examples:
+        - {}
+      x-invalid-examples:
+        - idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+        - decision: APROBADO
     ExpedienteHistoricoPropio:
       type: object
       properties:
@@ -1200,6 +1259,7 @@ components:
         properties:
           estadoReposicion: {}
           alcanceReposicion: {}
+        additionalProperties: true
       else:
         not:
           anyOf:
@@ -1785,9 +1845,6 @@ components:
         idInstitucionProcedencia:
           type: string
           format: uuid
-        recaudosTrasladoCompletos:
-          type: boolean
-          deprecated: true
         recaudosUri:
           type: array
           items:
@@ -1811,6 +1868,11 @@ components:
         - idPersona: 00000000-0000-4000-8000-000000000001
           modalidadIngreso: MENCION_HONORIFICA
           idCategoriaEscalafon: 00000000-0000-4000-8000-000000000003
+        - idPersona: 00000000-0000-4000-8000-000000000001
+          modalidadIngreso: REINCORPORACION
+          idCategoriaEscalafon: 00000000-0000-4000-8000-000000000003
+          recaudosTrasladoCompletos: true
+      additionalProperties: false
     DisciplinaSancionLeveRequest:
       allOf:
         - $ref: "#/components/schemas/DisciplinaSancionRequest"
@@ -5124,7 +5186,9 @@ components:
         - diasEfectivosEquivalentes
       properties:
         corte:
-          $ref: "#/components/schemas/CorteElegibilidad"
+          oneOf:
+            - $ref: '#/components/schemas/CorteElegibilidad'
+            - type: 'null'
         cumpleTitulo:
           type: boolean
         cumpleDesempeno:
@@ -5140,7 +5204,51 @@ components:
         fechaElegibilidadEstimada:
           type: string
           format: date
+        fechaCorte:
+          type: string
+          format: date
       description: Corte de diagnóstico. El resultado sobre desempeño informa sobre el índice anual y no supone exclusión automática. El requisito del título para medio tiempo y tiempo convencional conserva la divergencia entre RPA 29.a, RCO 4 y la nota de ICO 4.
+      if:
+        type: object
+        required:
+          - corte
+        properties:
+          corte:
+            type: 'null'
+      then:
+        required:
+          - fechaCorte
+        properties:
+          fechaCorte: {}
+        additionalProperties: true
+      examples:
+        - cumpleTitulo: true
+          cumpleDesempeno: true
+          cumplePlanFormacion: true
+          diasEfectivosEquivalentes: 820
+          corte: null
+          fechaCorte: '2026-06-10'
+        - cumpleTitulo: true
+          cumpleDesempeno: true
+          cumplePlanFormacion: true
+          diasEfectivosEquivalentes: 820
+          corte:
+            idEvaluacionElegibilidad: 00000000-0000-4000-8000-000000000001
+            fechaCorte: '2026-06-10'
+            secuenciaCorte: 1
+            cumpleTiempoMinimo: true
+      x-invalid-examples:
+        - cumpleTitulo: true
+          cumpleDesempeno: true
+          cumplePlanFormacion: true
+          diasEfectivosEquivalentes: 820
+          corte: null
+        - cumpleTitulo: true
+          cumpleDesempeno: true
+          cumplePlanFormacion: true
+          diasEfectivosEquivalentes: 820
+          corte:
+            fechaCorte: '2026-06-10'
     ExpedienteEscalafon:
       type: object
       required:
@@ -5923,60 +6031,112 @@ components:
           decision: APROBADO
           fundamentacion: Decisión documentada
     DistribucionActaAscensoRequest:
-      type: object
-      required:
-        - actas
-        - fechaRecepcion
-      properties:
-        actas:
-          type: array
-          items:
-            type: object
-            required:
-              - destinatario
-              - esOriginal
-            properties:
-              destinatario:
-                type: string
-                enum:
-                  - VICERRECTORADO_ACADEMICO
-                  - ASPIRANTE
-                  - PRESIDENTE_JURADO
-              esOriginal:
-                type: boolean
-              fechaEntrega:
-                type: string
-                format: date-time
-              uriAcuseRecibo:
-                type: string
-                format: uri
-          minItems: 3
-          maxItems: 3
-          allOf:
-            - contains:
+      oneOf:
+        - type: object
+          required:
+            - actas
+            - fechaRecepcion
+          properties:
+            actas:
+              type: array
+              items:
+                type: object
+                required:
+                  - destinatario
+                  - esOriginal
                 properties:
                   destinatario:
-                    const: VICERRECTORADO_ACADEMICO
+                    type: string
+                    enum:
+                      - VICERRECTORADO_ACADEMICO
+                      - ASPIRANTE
+                      - PRESIDENTE_JURADO
                   esOriginal:
-                    const: true
-            - contains:
-                properties:
-                  destinatario:
-                    const: ASPIRANTE
-                  esOriginal:
-                    const: false
-            - contains:
-                properties:
-                  destinatario:
-                    const: PRESIDENTE_JURADO
-                  esOriginal:
-                    const: false
-        fechaRecepcion:
-          type: string
-          format: date
-        observacion:
-          type: string
-          minLength: 1
+                    type: boolean
+                  fechaEntrega:
+                    type: string
+                    format: date-time
+                  uriAcuseRecibo:
+                    type: string
+                    format: uri
+              minItems: 3
+              maxItems: 3
+              allOf:
+                - contains:
+                    properties:
+                      destinatario:
+                        const: VICERRECTORADO_ACADEMICO
+                      esOriginal:
+                        const: true
+                - contains:
+                    properties:
+                      destinatario:
+                        const: ASPIRANTE
+                      esOriginal:
+                        const: false
+                - contains:
+                    properties:
+                      destinatario:
+                        const: PRESIDENTE_JURADO
+                      esOriginal:
+                        const: false
+            fechaRecepcion:
+              type: string
+              format: date
+            observacion:
+              type: string
+              minLength: 1
+          additionalProperties: false
+        - type: object
+          properties:
+            idVeredicto:
+              type: string
+              format: uuid
+            destinatario:
+              type: string
+              const: CONSEJO_ACADEMICO
+            fechaConsignacion:
+              type: string
+              format: date-time
+            uriConstancia:
+              type: string
+              format: uri
+          additionalProperties: false
+          required:
+            - idVeredicto
+            - destinatario
+            - fechaConsignacion
+            - uriConstancia
+      examples:
+        - actas:
+            - destinatario: VICERRECTORADO_ACADEMICO
+              esOriginal: true
+            - destinatario: ASPIRANTE
+              esOriginal: false
+            - destinatario: PRESIDENTE_JURADO
+              esOriginal: false
+          fechaRecepcion: '2026-06-10'
+        - idVeredicto: 00000000-0000-4000-8000-000000000001
+          destinatario: CONSEJO_ACADEMICO
+          fechaConsignacion: '2026-06-10T10:15:00-04:00'
+          uriConstancia: urn:ejemplo:consignacion
+      x-invalid-examples:
+        - actas:
+            - destinatario: VICERRECTORADO_ACADEMICO
+              esOriginal: true
+            - destinatario: ASPIRANTE
+              esOriginal: false
+            - destinatario: PRESIDENTE_JURADO
+              esOriginal: false
+          fechaRecepcion: '2026-06-10'
+          idVeredicto: 00000000-0000-4000-8000-000000000001
+          destinatario: CONSEJO_ACADEMICO
+          fechaConsignacion: '2026-06-10T10:15:00-04:00'
+          uriConstancia: urn:ejemplo:consignacion
+        - idVeredicto: 00000000-0000-4000-8000-000000000001
+          destinatario: ASPIRANTE
+          fechaConsignacion: '2026-06-10T10:15:00-04:00'
+          uriConstancia: urn:ejemplo:consignacion
     DistribucionActaOposicionRequest:
       type: object
       required:
@@ -6138,6 +6298,7 @@ components:
           format: date
         secuenciaCorte:
           type: integer
+          minimum: 1
         cumpleTiempoMinimo:
           type: boolean
     DefensaProgramada:
@@ -12673,7 +12834,6 @@ components:
           type: string
           enum:
             - TRASLADO
-            - REINCORPORACION
             - PRESTACION_SIMULTANEA
         idInstitucionProcedencia:
           type: string
@@ -12685,7 +12845,7 @@ components:
           format: binary
           contentMediaType: application/pdf
           x-max-size-mb: 25
-          x-magic-bytes: "%PDF-"
+          x-magic-bytes: '%PDF-'
           x-sanitize-before-analysis: true
           description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         motivo:
@@ -12705,7 +12865,18 @@ components:
             format: uuid
           recaudosTrasladoCompletos:
             type: boolean
+        additionalProperties: true
       description: El control de completitud de los seis recaudos corresponde al traslado y exige verificación documental. No equiparar el envío del archivo a su aprobación ni extender ese requisito a la reincorporación.
+      examples:
+        - archivo: evidencia.pdf
+          modalidadIngreso: TRASLADO
+          idInstitucionProcedencia: 00000000-0000-4000-8000-000000000001
+          recaudosTrasladoCompletos: true
+      x-invalid-examples:
+        - archivo: evidencia.pdf
+          modalidadIngreso: REINCORPORACION
+          idInstitucionProcedencia: 00000000-0000-4000-8000-000000000001
+          recaudosTrasladoCompletos: true
     OposicionInscripcionMultipartRequest:
       type: object
       required:
@@ -19092,6 +19263,7 @@ paths:
         - ADR-0003
       x-normative-refs:
         - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-067
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 277
@@ -19152,6 +19324,7 @@ paths:
         - ADR-0003
       x-normative-refs:
         - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-067
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 278
@@ -24816,7 +24989,7 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
-      summary: Solicita excluir el período de funciones administrativas.
+      summary: Solicita excluir el intervalo administrativo del cálculo de permanencia máxima.
       x-normative-refs:
         - REG-RPA-ART-053
       x-phase: sprint0
@@ -24828,12 +25001,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ActoSinTramiteRequest"
+              $ref: '#/components/schemas/SolicitudExclusionPermanenciaRequest'
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getEscalafonFuncionesAdministrativasFuncionadministrativaid
       x-rate-limit-per-minute: 120
+      description: El profesor ordinario acredita el intervalo propio de funciones administrativas. Registrar la petición en solicito_exclusion_permanencia_maxima sin exigir acto del solicitante ni cambiar el de designación. La recepción no aprueba la exclusión. Verificar el pronunciamiento aplicable antes de afectar únicamente el exceso de permanencia previsto en el artículo 53.1. Distinguir la separación total del parágrafo segundo.
   /api/v1/escalafon/ingresos-mencion-honorifica:
     post:
       operationId: postEscalafonIngresosMencionHonorifica
@@ -25113,12 +25287,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ActoSinTramiteRequest"
+              $ref: '#/components/schemas/ResolucionReincorporacionRequest'
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getReincorporacion
       x-rate-limit-per-minute: 120
+      description: Anotar exclusivamente una resolución previa cuya competencia y alcance se hayan acreditado. La reutilización del permiso técnico de traslado no atribuye la competencia decisoria del artículo 34 al Consejo Académico ni al Universitario. Mientras falte la identificación de la autoridad aplicable conservar la petición, detener el efecto y responder 422 BLOCKED_PENDING_UNEG_RESOLUTION. No exigir los recaudos de un traslado ni producir una categoría nueva por omisión.
   /api/v1/escalafon/traslados:
     post:
       operationId: postEscalafonTraslados
@@ -27781,9 +27956,10 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
-      summary: Registra la distribución del original y dos copias del acta de ascenso.
+      summary: Registra el reparto ordinario o la consignación motivada del rechazo.
       x-normative-refs:
         - REG-RPA-ART-066
+        - REG-RPA-ART-067
       x-phase: sprint0
       x-required-permission: ascenso:remitir_actas
       x-source-line: 369
@@ -27799,6 +27975,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosAscensoJuradoid
       x-rate-limit-per-minute: 120
+      description: Para el artículo 66 registrar el original y las dos copias dentro de los tres días hábiles posteriores a la defensa. El escrito del voto salvado se consigna por separado ante el Consejo Académico. Para el artículo 67 comprobar que el veredicto del mismo jurado y defensa sea RECHAZADO y esté razonado. Consignarlo como parte del acta ante el Consejo Académico dentro de quince días continuos desde la defensa. Conservar fecha y evidencia del envío sin duplicar ni desviar el original del reparto ordinario. Registrar el acuse de recepción por separado.
+      x-acknowledgement-operation: postAscensosTramiteidActasCaAcuse
   /api/v1/jurados/ascenso/{juradoId}/veredicto/votos/mi-voto-salvado:
     parameters:
       - in: path
@@ -29502,12 +29680,16 @@ paths:
         - DEC-12
         - DEC-22
         - DEC-23
-      x-eligibility-condition: Separar apertura (RPA 20) e ingreso (RPA 29.a). Contrastar los títulos de medio tiempo y tiempo convencional por instrumento. Si para resolver se necesita equiparar títulos en disputa, responder 409 BLOCKED_PENDING_UNEG_RESOLUTION en lugar de consolidar un corte binario. La evaluación de desempeño del RCO 4 y la observación del RPA 85 son controles distintos.
+      x-eligibility-condition: Separar apertura (RPA 20) e ingreso (RPA 29.a). Contrastar los títulos de medio tiempo y tiempo convencional por instrumento. Si para resolver se necesita equiparar títulos en disputa, responder 422 BLOCKED_PENDING_UNEG_RESOLUTION en lugar de consolidar un corte binario. La evaluación de desempeño del RCO 4 y la observación del RPA 85 son controles distintos.
       x-rate-limit-per-minute: 120
       x-pending-effects: Separar el diagnóstico por fuente de la decisión. Reservar umbral de créditos, Especialización, equivalencia del tiempo y Agregado. La exoneración derogada permanece desactivada.
       x-applicability-subjects:
         - OPOSICION
         - DESEMPENO_PROFESORAL
+      x-blocked-response:
+        status: 422
+        errorCode: BLOCKED_PENDING_UNEG_RESOLUTION
+      description: Consultar el diagnóstico propio sin crear una evaluación. Antes del primer registro, o si el diagnóstico actual no corresponde a uno guardado, devolver corte nulo y la fecha de cálculo. Si se informa un corte, recuperar su identificador y su secuencia reales sin reevaluar ni duplicar el registro. Una regla pendiente que impida decidir no se traduce en un resultado negativo.
     parameters:
       - in: path
         name: concursoId
@@ -29526,37 +29708,37 @@ paths:
     post:
       operationId: postOposicionesConcursoidMiElegibilidadEvaluaciones
       responses:
-        "201":
+        '201':
           description: Operación exitosa
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ConcursoOperacionResponse"
+                $ref: '#/components/schemas/CorteElegibilidadOposicionResponse'
           headers:
             Location:
-              $ref: "#/components/headers/Location"
-        "400":
-          $ref: "#/components/responses/ProblemError"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "404":
-          $ref: "#/components/responses/ProblemError"
-        "409":
-          $ref: "#/components/responses/ProblemError"
-        "412":
-          $ref: "#/components/responses/PreconditionFailed"
-        "422":
-          $ref: "#/components/responses/ProblemError"
-        "428":
-          $ref: "#/components/responses/PreconditionRequired"
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "500":
-          $ref: "#/components/responses/InternalError"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
+              $ref: '#/components/headers/Location'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '404':
+          $ref: '#/components/responses/ProblemError'
+        '409':
+          $ref: '#/components/responses/ProblemError'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
       summary: Solicita una evaluación de elegibilidad para oposición.
       x-normative-refs:
         - REG-ICO-NOR-004
@@ -29589,12 +29771,16 @@ paths:
         - DEC-12
         - DEC-22
         - DEC-23
-      x-eligibility-condition: Separar apertura (RPA 20) e ingreso (RPA 29.a). Contrastar los títulos de medio tiempo y tiempo convencional por instrumento. Si para resolver se necesita equiparar títulos en disputa, responder 409 BLOCKED_PENDING_UNEG_RESOLUTION en lugar de consolidar un corte binario. La evaluación de desempeño del RCO 4 y la observación del RPA 85 son controles distintos.
+      x-eligibility-condition: Separar apertura (RPA 20) e ingreso (RPA 29.a). Contrastar los títulos de medio tiempo y tiempo convencional por instrumento. Si para resolver se necesita equiparar títulos en disputa, responder 422 BLOCKED_PENDING_UNEG_RESOLUTION en lugar de consolidar un corte binario. La evaluación de desempeño del RCO 4 y la observación del RPA 85 son controles distintos.
       x-rate-limit-per-minute: 120
       x-pending-effects: Separar el diagnóstico por fuente de la decisión. Reservar umbral de créditos, Especialización, equivalencia del tiempo y Agregado. La exoneración derogada permanece desactivada.
       x-applicability-subjects:
         - OPOSICION
         - DESEMPENO_PROFESORAL
+      x-blocked-response:
+        status: 422
+        errorCode: BLOCKED_PENDING_UNEG_RESOLUTION
+      description: If-Match protege la versión del concurso obtenida de getOposicionesConcursoId. Verificar esa versión y la identidad del interesado dentro de la transacción. Un cambio del concurso devuelve 412 sin crear un corte. Evaluar las fuentes vigentes y numerar los cortes del interesado y proceso por fecha bajo control de concurrencia. Repetir la misma clave de idempotencia recupera el mismo resultado. La respuesta incluye el corte recién guardado.
   /api/v1/oposiciones/{concursoId}/presentacion-cu:
     parameters:
       - in: path
