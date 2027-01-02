@@ -8291,8 +8291,8 @@ components:
               type: boolean
               x-code: P-01
               x-baseline-value: false
-              x-consumer: "`regla_ingreso_escalafon.permite_exoneracion_postgrado` · `/oposiciones/{concursoId}/inscripciones`"
-              x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+              x-consumer: '`regla_ingreso_escalafon.permite_exoneracion_postgrado` · `/oposiciones/{concursoId}/inscripciones`'
+              x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
               const: false
               description: Conservar desactivada la exoneración derogada. El umbral es una cuestión distinta.
               x-decision-refs:
@@ -8316,8 +8316,8 @@ components:
               type: integer
               x-code: P-02
               x-baseline-value: 20
-              x-consumer: "`regla_ingreso_escalafon.uc_postgrado_minimas` · `/mi-elegibilidad`"
-              x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+              x-consumer: '`regla_ingreso_escalafon.uc_postgrado_minimas` · `/mi-elegibilidad`'
+              x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
               enum:
                 - 10
                 - 20
@@ -8343,8 +8343,8 @@ components:
               type: string
               x-code: P-03
               x-baseline-value: RCO_ART_22
-              x-consumer: "`impugnacion_veredicto.criterio_normativo_aplicado` · `/impugnaciones`"
-              x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+              x-consumer: '`impugnacion_veredicto.criterio_normativo_aplicado` · `/impugnaciones`'
+              x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
               description: Guardar el criterio aplicado a la impugnación de oposición. El órgano competente requiere decisión independiente.
               enum:
                 - RCO_ART_22
@@ -8370,8 +8370,8 @@ components:
               type: string
               x-code: P-04
               x-baseline-value: ALERTA_SIN_SANCION
-              x-consumer: "`AUDITOR_NORMATIVO` (`falta_disciplinaria` `DETECTADA`; bloqueo absoluto de `sancion_disciplinaria`)"
-              x-screen: "`/app/bandeja-hitl`, `/app/disciplina`"
+              x-consumer: '`AUDITOR_NORMATIVO` (`falta_disciplinaria` `DETECTADA`; bloqueo absoluto de `sancion_disciplinaria`)'
+              x-screen: '`/app/bandeja-hitl`, `/app/disciplina`'
               description: La detección permite documentar el caso. No habilita la imposición de sanciones.
               minLength: 1
               x-decision-refs:
@@ -8395,8 +8395,8 @@ components:
               type: string
               x-code: P-05
               x-baseline-value: HITL_CU_SIN_AUTOMATIZACION
-              x-consumer: "`/desempeno/informes/{evaluacionId}/observacion/decision-cu`"
-              x-screen: "`/app/desempeno/observacion`"
+              x-consumer: '`/desempeno/informes/{evaluacionId}/observacion/decision-cu`'
+              x-screen: '`/app/desempeno/observacion`'
               description: Exigir las opiniones y la decisión del Consejo Universitario. No automatizar la remoción.
               minLength: 1
               x-decision-refs:
@@ -8420,8 +8420,8 @@ components:
               type: string
               x-code: P-06
               x-baseline-value: CUMPLIMIENTO_REQUISITOS
-              x-consumer: "`inscripcion_concurso.fecha_cumplimiento_requisitos` · `/sancion-nombramiento`"
-              x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+              x-consumer: '`inscripcion_concurso.fecha_cumplimiento_requisitos` · `/sancion-nombramiento`'
+              x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
               description: Conservar las fechas del expediente. No determinar la vigencia ni la nómina por el valor de configuración.
               minLength: 1
               x-decision-refs:
@@ -8445,8 +8445,8 @@ components:
               type: boolean
               x-code: P-07
               x-baseline-value: true
-              x-consumer: "`AUDITOR_NORMATIVO` (`Art. 69` frente a `Art. 170.9`)"
-              x-screen: "`/app/ascensos/:tramiteId`"
+              x-consumer: '`AUDITOR_NORMATIVO` (`Art. 69` frente a `Art. 170.9`)'
+              x-screen: '`/app/ascensos/:tramiteId`'
               description: Conservar los veredictos y someter la calificación a revisión. No inferir una falta de uno ni de dos rechazos.
               x-decision-refs:
                 - DEC-09
@@ -8468,16 +8468,16 @@ components:
             valorObjeto:
               type: object
               x-code: P-08
-              x-consumer: "`/ascensos/{tramiteId}/jurado`, `/imposibilidades`"
-              x-screen: "`/app/ascensos/:tramiteId`, `/app/jurados/ascenso/:juradoId`"
+              x-consumer: '`/ascensos/{tramiteId}/jurado`, `/imposibilidades`'
+              x-screen: '`/app/ascensos/:tramiteId`, `/app/jurados/ascenso/:juradoId`'
               properties:
                 trabajoGradoAsistente:
                   type: boolean
                   const: false
                 suplentesCad:
-                  type: "null"
+                  type: 'null'
                 diasContinuosArt62:
-                  type: "null"
+                  type: 'null'
               required:
                 - trabajoGradoAsistente
                 - suplentesCad
@@ -8511,8 +8511,8 @@ components:
               x-baseline-value:
                 amistadEnemistadN12_2: true
                 causalOtraN12_3: true
-              x-consumer: "`/tutorias`, `/tutorias/{tutoriaId}/sustitucion`"
-              x-screen: "`/app/tutorias`"
+              x-consumer: '`/tutorias`, `/tutorias/{tutoriaId}/sustitucion`'
+              x-screen: '`/app/tutorias`'
               properties:
                 amistadEnemistadN12_2:
                   type: boolean
@@ -8544,8 +8544,8 @@ components:
               type: boolean
               x-code: P-10
               x-baseline-value: true
-              x-consumer: "`/desistimiento`, `/cierre-excepcional`, `/declaratoria-desierto`, `/retiro`"
-              x-screen: "`/app/bandeja-hitl`, `/app/normativa/casos-no-previstos`"
+              x-consumer: '`/desistimiento`, `/cierre-excepcional`, `/declaratoria-desierto`, `/retiro`'
+              x-screen: '`/app/bandeja-hitl`, `/app/normativa/casos-no-previstos`'
               description: Conservar el expediente abierto ante un cierre excepcional sin respaldo suficiente.
               x-decision-refs:
                 - DEC-11
@@ -8568,8 +8568,8 @@ components:
               type: boolean
               x-code: P-11
               x-baseline-value: true
-              x-consumer: "`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20D.C3`)"
-              x-screen: "`/app/disciplina`"
+              x-consumer: '`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20D.C3`)'
+              x-screen: '`/app/disciplina`'
               description: Las alertas de contradicción disciplinaria remiten a revisión. La interfaz no subsana la remisión normativa.
               x-decision-refs:
                 - DEC-04
@@ -8594,13 +8594,13 @@ components:
               x-baseline-value:
                 maxProrrogasAnuales: null
                 notificarCaIcoN26: true
-              x-consumer: "`/contratos/{contratoAcademicoId}/informes-renovacion`, `/elevacion-cu`"
-              x-screen: "`/app/desempeno/renovaciones`, `/app/oposiciones`"
+              x-consumer: '`/contratos/{contratoAcademicoId}/informes-renovacion`, `/elevacion-cu`'
+              x-screen: '`/app/desempeno/renovaciones`, `/app/oposiciones`'
               properties:
                 maxProrrogasAnuales:
                   type:
                     - integer
-                    - "null"
+                    - 'null'
                 notificarCaIcoN26:
                   type: boolean
               required:
@@ -8634,8 +8634,8 @@ components:
                 pendienteVerificacionCU: true
                 prevaleceRsiIngNormas3a9: true
                 notificacionEscritaRsiSelN11: true
-              x-consumer: "`evaluacion_desempeno_administrativo.escala_maxima` (`default: 100` en `D08`), `/api/v1/admin-rsi/*`"
-              x-screen: "`/app/admin/parametros`"
+              x-consumer: '`evaluacion_desempeno_administrativo.escala_maxima` (`default: 100` en `D08`), `/api/v1/admin-rsi/*`'
+              x-screen: '`/app/admin/parametros`'
               properties:
                 moduloRsiMdcHabilitado:
                   type: boolean
@@ -8665,24 +8665,6 @@ components:
             - clave
             - valorObjeto
           additionalProperties: false
-        - type: object
-          properties:
-            idActoAdministrativo:
-              type: string
-              format: uuid
-            clave:
-              const: diasHabilesInscripcionOposicion
-            valorNumerico:
-              type: integer
-              x-source: Extensión previa de B
-            observacion:
-              type: string
-              maxLength: 500
-          required:
-            - idActoAdministrativo
-            - clave
-            - valorNumerico
-          additionalProperties: false
     ParametrosInstitucionalesResponse:
       type: object
       properties:
@@ -8690,8 +8672,8 @@ components:
           type: boolean
           x-code: P-01
           x-baseline-value: false
-          x-consumer: "`regla_ingreso_escalafon.permite_exoneracion_postgrado` · `/oposiciones/{concursoId}/inscripciones`"
-          x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+          x-consumer: '`regla_ingreso_escalafon.permite_exoneracion_postgrado` · `/oposiciones/{concursoId}/inscripciones`'
+          x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
           const: false
           description: Conservar desactivada la exoneración derogada. El umbral es una cuestión distinta.
           x-decision-refs:
@@ -8700,8 +8682,8 @@ components:
           type: integer
           x-code: P-02
           x-baseline-value: 20
-          x-consumer: "`regla_ingreso_escalafon.uc_postgrado_minimas` · `/mi-elegibilidad`"
-          x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+          x-consumer: '`regla_ingreso_escalafon.uc_postgrado_minimas` · `/mi-elegibilidad`'
+          x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
           enum:
             - 10
             - 20
@@ -8712,8 +8694,8 @@ components:
           type: string
           x-code: P-03
           x-baseline-value: RCO_ART_22
-          x-consumer: "`impugnacion_veredicto.criterio_normativo_aplicado` · `/impugnaciones`"
-          x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+          x-consumer: '`impugnacion_veredicto.criterio_normativo_aplicado` · `/impugnaciones`'
+          x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
           description: Guardar el criterio aplicado a la impugnación de oposición. El órgano competente requiere decisión independiente.
           enum:
             - RCO_ART_22
@@ -8724,8 +8706,8 @@ components:
           type: string
           x-code: P-04
           x-baseline-value: ALERTA_SIN_SANCION
-          x-consumer: "`AUDITOR_NORMATIVO` (`falta_disciplinaria` `DETECTADA`; bloqueo absoluto de `sancion_disciplinaria`)"
-          x-screen: "`/app/bandeja-hitl`, `/app/disciplina`"
+          x-consumer: '`AUDITOR_NORMATIVO` (`falta_disciplinaria` `DETECTADA`; bloqueo absoluto de `sancion_disciplinaria`)'
+          x-screen: '`/app/bandeja-hitl`, `/app/disciplina`'
           description: La detección permite documentar el caso. No habilita la imposición de sanciones.
           minLength: 1
           x-decision-refs:
@@ -8734,8 +8716,8 @@ components:
           type: string
           x-code: P-05
           x-baseline-value: HITL_CU_SIN_AUTOMATIZACION
-          x-consumer: "`/desempeno/informes/{evaluacionId}/observacion/decision-cu`"
-          x-screen: "`/app/desempeno/observacion`"
+          x-consumer: '`/desempeno/informes/{evaluacionId}/observacion/decision-cu`'
+          x-screen: '`/app/desempeno/observacion`'
           description: Exigir las opiniones y la decisión del Consejo Universitario. No automatizar la remoción.
           minLength: 1
           x-decision-refs:
@@ -8744,8 +8726,8 @@ components:
           type: string
           x-code: P-06
           x-baseline-value: CUMPLIMIENTO_REQUISITOS
-          x-consumer: "`inscripcion_concurso.fecha_cumplimiento_requisitos` · `/sancion-nombramiento`"
-          x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+          x-consumer: '`inscripcion_concurso.fecha_cumplimiento_requisitos` · `/sancion-nombramiento`'
+          x-screen: '`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`'
           description: Conservar las fechas del expediente. No determinar la vigencia ni la nómina por el valor de configuración.
           minLength: 1
           x-decision-refs:
@@ -8754,24 +8736,24 @@ components:
           type: boolean
           x-code: P-07
           x-baseline-value: true
-          x-consumer: "`AUDITOR_NORMATIVO` (`Art. 69` frente a `Art. 170.9`)"
-          x-screen: "`/app/ascensos/:tramiteId`"
+          x-consumer: '`AUDITOR_NORMATIVO` (`Art. 69` frente a `Art. 170.9`)'
+          x-screen: '`/app/ascensos/:tramiteId`'
           description: Conservar los veredictos y someter la calificación a revisión. No inferir una falta de uno ni de dos rechazos.
           x-decision-refs:
             - DEC-09
         parametrosAscensoArt55Art58Art62:
           type: object
           x-code: P-08
-          x-consumer: "`/ascensos/{tramiteId}/jurado`, `/imposibilidades`"
-          x-screen: "`/app/ascensos/:tramiteId`, `/app/jurados/ascenso/:juradoId`"
+          x-consumer: '`/ascensos/{tramiteId}/jurado`, `/imposibilidades`'
+          x-screen: '`/app/ascensos/:tramiteId`, `/app/jurados/ascenso/:juradoId`'
           properties:
             trabajoGradoAsistente:
               type: boolean
               const: false
             suplentesCad:
-              type: "null"
+              type: 'null'
             diasContinuosArt62:
-              type: "null"
+              type: 'null'
           required:
             - trabajoGradoAsistente
             - suplentesCad
@@ -8790,8 +8772,8 @@ components:
           x-baseline-value:
             amistadEnemistadN12_2: true
             causalOtraN12_3: true
-          x-consumer: "`/tutorias`, `/tutorias/{tutoriaId}/sustitucion`"
-          x-screen: "`/app/tutorias`"
+          x-consumer: '`/tutorias`, `/tutorias/{tutoriaId}/sustitucion`'
+          x-screen: '`/app/tutorias`'
           properties:
             amistadEnemistadN12_2:
               type: boolean
@@ -8808,8 +8790,8 @@ components:
           type: boolean
           x-code: P-10
           x-baseline-value: true
-          x-consumer: "`/desistimiento`, `/cierre-excepcional`, `/declaratoria-desierto`, `/retiro`"
-          x-screen: "`/app/bandeja-hitl`, `/app/normativa/casos-no-previstos`"
+          x-consumer: '`/desistimiento`, `/cierre-excepcional`, `/declaratoria-desierto`, `/retiro`'
+          x-screen: '`/app/bandeja-hitl`, `/app/normativa/casos-no-previstos`'
           description: Conservar el expediente abierto ante un cierre excepcional sin respaldo suficiente.
           x-decision-refs:
             - DEC-11
@@ -8817,8 +8799,8 @@ components:
           type: boolean
           x-code: P-11
           x-baseline-value: true
-          x-consumer: "`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20D.C3`)"
-          x-screen: "`/app/disciplina`"
+          x-consumer: '`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20D.C3`)'
+          x-screen: '`/app/disciplina`'
           description: Las alertas de contradicción disciplinaria remiten a revisión. La interfaz no subsana la remisión normativa.
           x-decision-refs:
             - DEC-04
@@ -8828,13 +8810,13 @@ components:
           x-baseline-value:
             maxProrrogasAnuales: null
             notificarCaIcoN26: true
-          x-consumer: "`/contratos/{contratoAcademicoId}/informes-renovacion`, `/elevacion-cu`"
-          x-screen: "`/app/desempeno/renovaciones`, `/app/oposiciones`"
+          x-consumer: '`/contratos/{contratoAcademicoId}/informes-renovacion`, `/elevacion-cu`'
+          x-screen: '`/app/desempeno/renovaciones`, `/app/oposiciones`'
           properties:
             maxProrrogasAnuales:
               type:
                 - integer
-                - "null"
+                - 'null'
             notificarCaIcoN26:
               type: boolean
           required:
@@ -8853,8 +8835,8 @@ components:
             pendienteVerificacionCU: true
             prevaleceRsiIngNormas3a9: true
             notificacionEscritaRsiSelN11: true
-          x-consumer: "`evaluacion_desempeno_administrativo.escala_maxima` (`default: 100` en `D08`), `/api/v1/admin-rsi/*`"
-          x-screen: "`/app/admin/parametros`"
+          x-consumer: '`evaluacion_desempeno_administrativo.escala_maxima` (`default: 100` en `D08`), `/api/v1/admin-rsi/*`'
+          x-screen: '`/app/admin/parametros`'
           properties:
             moduloRsiMdcHabilitado:
               type: boolean
@@ -8876,9 +8858,6 @@ components:
           additionalProperties: false
           description: Conservar la segunda fase desactivada. Sus parámetros son informativos y no conceden acceso.
           x-decision-refs: []
-        diasHabilesInscripcionOposicion:
-          type: integer
-          x-source: Extensión previa de B
         diasHabilesImpugnacion:
           type: integer
           const: 3
@@ -8914,7 +8893,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -8943,7 +8922,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -8960,7 +8939,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -8987,7 +8965,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9004,7 +8982,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -9031,7 +9008,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9048,7 +9025,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -9075,7 +9051,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9092,7 +9068,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -9119,7 +9094,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9136,7 +9111,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -9163,7 +9137,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9180,7 +9154,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -9208,7 +9181,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9253,7 +9226,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9297,7 +9270,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9314,7 +9287,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -9341,7 +9313,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9358,7 +9330,6 @@ components:
                         type: string
                         enum:
                           - RATIFICADO
-                          - AVAL_PROVISIONAL
                   then:
                     properties:
                       idActoAdministrativo:
@@ -9386,7 +9357,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -9426,7 +9397,7 @@ components:
                     idActoAdministrativo:
                       type:
                         - string
-                        - "null"
+                        - 'null'
                       format: uuid
                   additionalProperties: false
                   required:
@@ -13138,9 +13109,30 @@ components:
           minItems: 1
           items:
             type: string
+            pattern: \S
         observacion:
           type: string
           maxLength: 500
+      description: Publicar las fechas y medios de la convocatoria del departamento con la sanción anterior del Consejo Universitario. Comprobar fechaPublicacion no posterior a la apertura ni al día de publicación y cierre no anterior a la apertura. La duración se obtiene del aviso de cada concurso.
+      additionalProperties: false
+      examples:
+        - fechaPublicacion: '2026-06-01'
+          fechaAperturaInscripciones: '2026-06-02'
+          fechaCierreInscripciones: '2026-06-04'
+          mediosPublicacion:
+            - Cartelera del departamento
+      x-invalid-examples:
+        - fechaPublicacion: '2026-06-01'
+          fechaAperturaInscripciones: '2026-06-02'
+          fechaCierreInscripciones: '2026-06-04'
+          mediosPublicacion:
+            - '  '
+        - fechaPublicacion: '2026-06-01'
+          fechaAperturaInscripciones: '2026-06-02'
+          fechaCierreInscripciones: '2026-06-04'
+          mediosPublicacion:
+            - Cartelera del departamento
+          diasHabilesInscripcionOposicion: 15
     OposicionCronogramaRequest:
       type: object
       required:
@@ -13840,6 +13832,7 @@ info:
     persistence: Mantener la configuración aplicativa por clave y versión con el valor tipado, estado y referencia al acto. Contrastar P-01 y P-02 con regla_ingreso_escalafon y los plazos con regla_plazo. Conservar el criterio aplicado en impugnacion_veredicto y los hechos en sus expedientes. Evitar cualquier sobrescritura retroactiva.
     consistency: El ETag comprende la versión de la configuración y el resumen SHA-256 de decision_registry. Verificar If-Match, Idempotency-Key y el acto del Consejo Universitario antes de publicar la nueva versión con su historial en auditoria_cambio. Si falla una comprobación, conservar íntegra la versión anterior.
     authority: Derivar estado y decisión de la versión validada del registro. El acto del parámetro no cambia el registro. Contrastar la ratificación o el aval provisional con la evidencia exigida por su clase y el ámbito del acto. Bloquear el efecto discutido si falta evidencia. Un valor x-baseline-value es histórico y nunca suple un acto. Los campos fijos, la exoneración derogada y la activación de fase 2 no se pueden alterar mediante este catálogo.
+    registration_window: La publicación del concurso acredita las fechas de inscripción. La cantidad histórica de PLAZO_ICO_APERTURA identifica una regla de seguimiento, sin determinar por sí sola el vencimiento. No usar una cantidad uniforme de días como parámetro de configuración.
   x-applicability:
     rule_id: REG-RPA-ART-200
     source: docs/normativa/analisis-normalizado.yaml
@@ -29427,6 +29420,7 @@ paths:
         - CONV-T08
       x-prior-evidence:
         - oposicion:sancionar_apertura
+      description: En la misma transacción registrar las fechas y el plazo del concurso. Con su identificador y los medios aportados llamar a sigma_sec.fn_acreditar_publicacion. Verificar jefatura, departamento y última sanción de apertura. Conservar el evento de publicación y su evidencia. Un reintento idéntico recupera el mismo aviso. Una rectificación conserva los eventos precedentes y exige volver a comprobar la publicación.
   /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto:
     parameters:
       - in: path

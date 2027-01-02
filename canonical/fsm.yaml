@@ -2531,9 +2531,13 @@ service_predicates:
   fecha_fin_inscripcion_vencida:
     type: boolean
     inputs:
+      - concurso_oposicion.fecha_publicacion
+      - concurso_oposicion.fecha_inicio_inscripcion
       - concurso_oposicion.fecha_fin_inscripcion
       - plazo_tramite.fecha_vencimiento
-    evaluation: Contrastar la fecha final de inscripción con el plazo calculado y el reloj institucional.
+      - evento_tramite.detalle
+      - plazo_tramite.id_ejecucion_agente
+    evaluation: Exigir publicación departamental acreditada del mismo concurso con la sanción de apertura, el acto, los medios y las fechas que constan en el evento vigente. La fecha de cierre ha de coincidir con el plazo y ser anterior al corte comprobado en el reloj de América/Caracas. Conservar la primera constatación válida y detener el cierre si la publicación fue sustituida o no está acreditada.
   inscripciones_validas:
     type: integer
     inputs:
