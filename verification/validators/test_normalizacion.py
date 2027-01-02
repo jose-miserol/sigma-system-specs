@@ -113,7 +113,11 @@ def test_alternativas_y_ambitos(operations):
             assert aux["x-required-permission"] == "oposicion:postular_auxiliar"
             assert operation["x-allowed-roles"] == ["ROLE_PROFESOR_CONTRATADO"]
             assert aux["x-allowed-roles"] == ["ROLE_AUXILIAR_ACADEMICO"]
-            assert names == choices | {aux["x-required-permission"]}
+            assert names == choices
+            source = (BASE / "sigma-ux-api.md").read_text(encoding="utf8").splitlines()
+            row = source[operation["x-source-line"] - 1].split("|")[4]
+            inherited = set(re.findall(r"`(\w+:\w+)`", row))
+            assert inherited == choices | {aux["x-required-permission"]}
         elif len(names) > 1:
             assert names == choices
         for name in choices:

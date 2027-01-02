@@ -44,6 +44,878 @@ components:
     NotModified:
       description: Recurso sin modificaciones respecto al ETag enviado en If-None-Match (304 Not Modified)
   schemas:
+    CicloOrquestadorInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: ORQUESTADOR
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            disparador:
+              type: string
+              enum:
+                - EVENTO
+                - PROGRAMADO
+                - MANUAL
+                - DELEGACION
+            idEjecucionPadre:
+              type: string
+              format: uuid
+            idPlazoTramite:
+              type: string
+              format: uuid
+            transicionSolicitada:
+              type: string
+              enum:
+                - ASC-T14
+                - ASC-T15
+                - CONV-T10
+                - INSC-T11B
+          additionalProperties: false
+          required:
+            - disparador
+          dependentRequired:
+            transicionSolicitada:
+              - idPlazoTramite
+          if:
+            properties:
+              disparador:
+                const: DELEGACION
+            required:
+              - disparador
+          then:
+            required:
+              - idEjecucionPadre
+            properties:
+              idEjecucionPadre: {}
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+        - idTramite
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: ORQUESTADOR
+          workflowRunId: ensayo-CicloOrquestador
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            disparador: EVENTO
+        - agentType: ORQUESTADOR
+          workflowRunId: ensayo-CicloOrquestador
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            disparador: PROGRAMADO
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            transicionSolicitada: CONV-T10
+      x-invalid-examples:
+        - agentType: ORQUESTADOR
+          workflowRunId: ensayo-CicloOrquestador
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: ORQUESTADOR
+          workflowRunId: ensayo-CicloOrquestador
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            disparador: EVENTO
+            decision: APROBADO
+        - agentType: ORQUESTADOR
+          workflowRunId: ensayo-CicloOrquestador
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            disparador: MANUAL
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            transicionSolicitada: ASC-T21
+    VerificacionRecaudosInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: VERIFICADOR_DE_RECAUDOS
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            idRecaudoTramite:
+              type: string
+              format: uuid
+            numeroVersion:
+              type: integer
+              minimum: 1
+            idTrabajoMerito:
+              type: string
+              format: uuid
+          additionalProperties: false
+          required:
+            - idRecaudoTramite
+            - numeroVersion
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+        - idTramite
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: VERIFICADOR_DE_RECAUDOS
+          workflowRunId: ensayo-VerificacionRecaudos
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idRecaudoTramite: 00000000-0000-4000-8000-000000000002
+            numeroVersion: 1
+      x-invalid-examples:
+        - agentType: VERIFICADOR_DE_RECAUDOS
+          workflowRunId: ensayo-VerificacionRecaudos
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: VERIFICADOR_DE_RECAUDOS
+          workflowRunId: ensayo-VerificacionRecaudos
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idRecaudoTramite: 00000000-0000-4000-8000-000000000002
+            numeroVersion: 1
+            decision: APROBADO
+    CalculoAntiguedadInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: CALCULADOR_DE_ANTIGUEDAD
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            idPersona:
+              type: string
+              format: uuid
+            fechaCorte:
+              type: string
+              format: date
+          additionalProperties: false
+          required:
+            - idPersona
+            - fechaCorte
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: CALCULADOR_DE_ANTIGUEDAD
+          workflowRunId: ensayo-CalculoAntiguedad
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPersona: 00000000-0000-4000-8000-000000000002
+            fechaCorte: '2026-11-05'
+      x-invalid-examples:
+        - agentType: CALCULADOR_DE_ANTIGUEDAD
+          workflowRunId: ensayo-CalculoAntiguedad
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: CALCULADOR_DE_ANTIGUEDAD
+          workflowRunId: ensayo-CalculoAntiguedad
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPersona: 00000000-0000-4000-8000-000000000002
+            fechaCorte: '2026-11-05'
+            decision: APROBADO
+    EvaluacionElegibilidadInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: EVALUADOR_DE_ELEGIBILIDAD
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            idPersona:
+              type: string
+              format: uuid
+            fechaCorte:
+              type: string
+              format: date
+            tipoProceso:
+              type: string
+              enum:
+                - ASCENSO
+                - OPOSICION
+            idReglaAscenso:
+              type: string
+              format: uuid
+            idReglaIngresoEscalafon:
+              type: string
+              format: uuid
+          additionalProperties: false
+          required:
+            - idPersona
+            - fechaCorte
+            - tipoProceso
+          oneOf:
+            - properties:
+                tipoProceso:
+                  const: ASCENSO
+                idReglaAscenso: {}
+              required:
+                - idReglaAscenso
+              not:
+                required:
+                  - idReglaIngresoEscalafon
+                properties:
+                  idReglaIngresoEscalafon: {}
+            - properties:
+                tipoProceso:
+                  const: OPOSICION
+                idReglaIngresoEscalafon: {}
+              required:
+                - idReglaIngresoEscalafon
+              not:
+                required:
+                  - idReglaAscenso
+                properties:
+                  idReglaAscenso: {}
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: EVALUADOR_DE_ELEGIBILIDAD
+          workflowRunId: ensayo-EvaluacionElegibilidad
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPersona: 00000000-0000-4000-8000-000000000002
+            fechaCorte: '2026-11-05'
+            tipoProceso: ASCENSO
+            idReglaAscenso: 00000000-0000-4000-8000-000000000001
+      x-invalid-examples:
+        - agentType: EVALUADOR_DE_ELEGIBILIDAD
+          workflowRunId: ensayo-EvaluacionElegibilidad
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: EVALUADOR_DE_ELEGIBILIDAD
+          workflowRunId: ensayo-EvaluacionElegibilidad
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPersona: 00000000-0000-4000-8000-000000000002
+            fechaCorte: '2026-11-05'
+            tipoProceso: ASCENSO
+            idReglaAscenso: 00000000-0000-4000-8000-000000000001
+            decision: APROBADO
+    VerificacionJuradoInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: GESTOR_DE_JURADO
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            regimen:
+              type: string
+              enum:
+                - ASCENSO_RPA
+                - OPOSICION_RCO
+            idPersonaAspirante:
+              type: string
+              format: uuid
+            idPersonaCandidata:
+              type: string
+              format: uuid
+            idJurado:
+              type: string
+              format: uuid
+          additionalProperties: false
+          required:
+            - regimen
+            - idPersonaAspirante
+            - idPersonaCandidata
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+        - idTramite
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: GESTOR_DE_JURADO
+          workflowRunId: ensayo-VerificacionJurado
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            regimen: OPOSICION_RCO
+            idPersonaAspirante: 00000000-0000-4000-8000-000000000001
+            idPersonaCandidata: 00000000-0000-4000-8000-000000000002
+      x-invalid-examples:
+        - agentType: GESTOR_DE_JURADO
+          workflowRunId: ensayo-VerificacionJurado
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: GESTOR_DE_JURADO
+          workflowRunId: ensayo-VerificacionJurado
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            regimen: OPOSICION_RCO
+            idPersonaAspirante: 00000000-0000-4000-8000-000000000001
+            idPersonaCandidata: 00000000-0000-4000-8000-000000000002
+            decision: APROBADO
+    CalculoPlazoInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: GESTOR_DE_PLAZOS
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            idPlazoTramite:
+              type: string
+              format: uuid
+            fechaCorte:
+              type: string
+              format: date
+            idActoProrroga:
+              type: string
+              format: uuid
+          additionalProperties: false
+          required:
+            - idPlazoTramite
+            - fechaCorte
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+        - idTramite
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: GESTOR_DE_PLAZOS
+          workflowRunId: ensayo-CalculoPlazo
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            fechaCorte: '2026-11-05'
+      x-invalid-examples:
+        - agentType: GESTOR_DE_PLAZOS
+          workflowRunId: ensayo-CalculoPlazo
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: GESTOR_DE_PLAZOS
+          workflowRunId: ensayo-CalculoPlazo
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            fechaCorte: '2026-11-05'
+            decision: APROBADO
+    CalculoBaremoReservadoInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: CALCULADOR_DE_BAREMO
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            idCandidatura:
+              type: string
+              format: uuid
+            idFactorBaremo:
+              type: string
+              format: uuid
+          additionalProperties: false
+          required:
+            - idCandidatura
+            - idFactorBaremo
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+        - idTramite
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: CALCULADOR_DE_BAREMO
+          workflowRunId: ensayo-CalculoBaremoReservado
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idCandidatura: 00000000-0000-4000-8000-000000000002
+            idFactorBaremo: 00000000-0000-4000-8000-000000000001
+      x-invalid-examples:
+        - agentType: CALCULADOR_DE_BAREMO
+          workflowRunId: ensayo-CalculoBaremoReservado
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: CALCULADOR_DE_BAREMO
+          workflowRunId: ensayo-CalculoBaremoReservado
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idCandidatura: 00000000-0000-4000-8000-000000000002
+            idFactorBaremo: 00000000-0000-4000-8000-000000000001
+            decision: APROBADO
+    DespachoNotificacionInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: NOTIFICADOR
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            idPersonaDestinatario:
+              type: string
+              format: uuid
+            tipo:
+              type: string
+              enum:
+                - ELEGIBILIDAD_PARA_ASCENSO
+                - PLAZO_POR_VENCER
+                - PLAZO_VENCIDO
+                - CAMBIO_DE_ESTADO
+                - CONVOCATORIA_A_DEFENSA
+                - DESIGNACION_COMO_JURADO
+                - REQUIERE_ACCION_HUMANA
+            canal:
+              type: string
+              enum:
+                - SISTEMA
+                - CORREO_ELECTRONICO
+                - COMUNICACION_ESCRITA
+                - CARTELERA
+                - VERBAL_CON_CONSTANCIA
+            asunto:
+              type: string
+              minLength: 1
+              maxLength: 200
+            cuerpo:
+              type: string
+              minLength: 1
+          additionalProperties: false
+          required:
+            - idPersonaDestinatario
+            - tipo
+            - canal
+            - asunto
+            - cuerpo
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: NOTIFICADOR
+          workflowRunId: ensayo-DespachoNotificacion
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPersonaDestinatario: 00000000-0000-4000-8000-000000000002
+            tipo: PLAZO_POR_VENCER
+            canal: SISTEMA
+            asunto: Aviso de plazo
+            cuerpo: Consultar el expediente.
+      x-invalid-examples:
+        - agentType: NOTIFICADOR
+          workflowRunId: ensayo-DespachoNotificacion
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: NOTIFICADOR
+          workflowRunId: ensayo-DespachoNotificacion
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idPersonaDestinatario: 00000000-0000-4000-8000-000000000002
+            tipo: PLAZO_POR_VENCER
+            canal: SISTEMA
+            asunto: Aviso de plazo
+            cuerpo: Consultar el expediente.
+            decision: APROBADO
+    AuditoriaNormativaInternaRequest:
+      type: object
+      properties:
+        agentType:
+          type: string
+          const: AUDITOR_NORMATIVO
+        workflowRunId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        idTramite:
+          type: string
+          format: uuid
+        entrada:
+          type: object
+          properties:
+            idColeccionNormativa:
+              type: string
+              format: uuid
+            reglas:
+              type: array
+              uniqueItems: true
+              minItems: 1
+              items:
+                type: string
+                enum:
+                  - REG-ICO-NOR-001
+                  - REG-ICO-NOR-002
+                  - REG-ICO-NOR-003
+                  - REG-ICO-NOR-004
+                  - REG-ICO-NOR-005
+                  - REG-ICO-NOR-006
+                  - REG-ICO-NOR-007
+                  - REG-ICO-NOR-008
+                  - REG-ICO-NOR-009
+                  - REG-ICO-NOR-010
+                  - REG-ICO-NOR-011
+                  - REG-ICO-NOR-012
+                  - REG-ICO-NOR-013
+                  - REG-ICO-NOR-014
+                  - REG-ICO-NOR-015
+                  - REG-ICO-NOR-016
+                  - REG-ICO-NOR-017
+                  - REG-ICO-NOR-018
+                  - REG-ICO-NOR-019
+                  - REG-ICO-NOR-020
+                  - REG-ICO-NOR-021
+                  - REG-ICO-NOR-022
+                  - REG-ICO-NOR-023
+                  - REG-ICO-NOR-024
+                  - REG-ICO-NOR-025
+                  - REG-ICO-NOR-026
+                  - REG-ICO-PAS-001
+                  - REG-ICO-PAS-002
+                  - REG-ICO-PAS-003
+                  - REG-ICO-PAS-004
+                  - REG-ICO-PAS-005
+                  - REG-ICO-PAS-006
+                  - REG-ICO-PAS-007
+                  - REG-ICO-PAS-008
+                  - REG-ICO-PAS-009
+                  - REG-ICO-PAS-010
+                  - REG-ICO-PAS-011
+                  - REG-ICO-PAS-012
+                  - REG-ICO-PAS-013
+                  - REG-ICO-PAS-014
+                  - REG-ICO-PAS-015
+                  - REG-ICO-PAS-016
+                  - REG-ICO-PAS-017
+                  - REG-ICO-PAS-018
+                  - REG-ICO-SEC-001
+                  - REG-ICO-SEC-002
+                  - REG-ICO-SEC-003
+                  - REG-RCO-ART-001
+                  - REG-RCO-ART-002
+                  - REG-RCO-ART-003
+                  - REG-RCO-ART-004
+                  - REG-RCO-ART-005
+                  - REG-RCO-ART-006
+                  - REG-RCO-ART-007
+                  - REG-RCO-ART-008
+                  - REG-RCO-ART-009
+                  - REG-RCO-ART-010
+                  - REG-RCO-ART-011
+                  - REG-RCO-ART-012
+                  - REG-RCO-ART-013
+                  - REG-RCO-ART-014
+                  - REG-RCO-ART-015
+                  - REG-RCO-ART-016
+                  - REG-RCO-ART-017
+                  - REG-RCO-ART-018
+                  - REG-RCO-ART-019
+                  - REG-RCO-ART-020
+                  - REG-RCO-ART-021
+                  - REG-RCO-ART-022
+                  - REG-RCO-ART-023
+                  - REG-RCO-ART-024
+                  - REG-RCO-ART-025
+                  - REG-RCO-ART-026
+                  - REG-RCO-PRE-001
+                  - REG-RPA-ART-001
+                  - REG-RPA-ART-002
+                  - REG-RPA-ART-003
+                  - REG-RPA-ART-004
+                  - REG-RPA-ART-005
+                  - REG-RPA-ART-006
+                  - REG-RPA-ART-007
+                  - REG-RPA-ART-008
+                  - REG-RPA-ART-009
+                  - REG-RPA-ART-010
+                  - REG-RPA-ART-011
+                  - REG-RPA-ART-012
+                  - REG-RPA-ART-013
+                  - REG-RPA-ART-014
+                  - REG-RPA-ART-015
+                  - REG-RPA-ART-016
+                  - REG-RPA-ART-017
+                  - REG-RPA-ART-018
+                  - REG-RPA-ART-019
+                  - REG-RPA-ART-020
+                  - REG-RPA-ART-021
+                  - REG-RPA-ART-022
+                  - REG-RPA-ART-023
+                  - REG-RPA-ART-024
+                  - REG-RPA-ART-025
+                  - REG-RPA-ART-026
+                  - REG-RPA-ART-027
+                  - REG-RPA-ART-028
+                  - REG-RPA-ART-029
+                  - REG-RPA-ART-030
+                  - REG-RPA-ART-031
+                  - REG-RPA-ART-032
+                  - REG-RPA-ART-033
+                  - REG-RPA-ART-034
+                  - REG-RPA-ART-035
+                  - REG-RPA-ART-036
+                  - REG-RPA-ART-037
+                  - REG-RPA-ART-038
+                  - REG-RPA-ART-039
+                  - REG-RPA-ART-040
+                  - REG-RPA-ART-041
+                  - REG-RPA-ART-042
+                  - REG-RPA-ART-043
+                  - REG-RPA-ART-044
+                  - REG-RPA-ART-045
+                  - REG-RPA-ART-046
+                  - REG-RPA-ART-047
+                  - REG-RPA-ART-048
+                  - REG-RPA-ART-049
+                  - REG-RPA-ART-050
+                  - REG-RPA-ART-051
+                  - REG-RPA-ART-052
+                  - REG-RPA-ART-053
+                  - REG-RPA-ART-054
+                  - REG-RPA-ART-055
+                  - REG-RPA-ART-056
+                  - REG-RPA-ART-057
+                  - REG-RPA-ART-058
+                  - REG-RPA-ART-059
+                  - REG-RPA-ART-060
+                  - REG-RPA-ART-061
+                  - REG-RPA-ART-062
+                  - REG-RPA-ART-063
+                  - REG-RPA-ART-064
+                  - REG-RPA-ART-065
+                  - REG-RPA-ART-066
+                  - REG-RPA-ART-067
+                  - REG-RPA-ART-068
+                  - REG-RPA-ART-069
+                  - REG-RPA-ART-070
+                  - REG-RPA-ART-071
+                  - REG-RPA-ART-072
+                  - REG-RPA-ART-073
+                  - REG-RPA-ART-074
+                  - REG-RPA-ART-075
+                  - REG-RPA-ART-076
+                  - REG-RPA-ART-077
+                  - REG-RPA-ART-078
+                  - REG-RPA-ART-079
+                  - REG-RPA-ART-080
+                  - REG-RPA-ART-081
+                  - REG-RPA-ART-082
+                  - REG-RPA-ART-083
+                  - REG-RPA-ART-084
+                  - REG-RPA-ART-085
+                  - REG-RPA-ART-086
+                  - REG-RPA-ART-087
+                  - REG-RPA-ART-088
+                  - REG-RPA-ART-089
+                  - REG-RPA-ART-090
+                  - REG-RPA-ART-091
+                  - REG-RPA-ART-092
+                  - REG-RPA-ART-093
+                  - REG-RPA-ART-094
+                  - REG-RPA-ART-095
+                  - REG-RPA-ART-096
+                  - REG-RPA-ART-097
+                  - REG-RPA-ART-098
+                  - REG-RPA-ART-099
+                  - REG-RPA-ART-100
+                  - REG-RPA-ART-101
+                  - REG-RPA-ART-102
+                  - REG-RPA-ART-103
+                  - REG-RPA-ART-104
+                  - REG-RPA-ART-105
+                  - REG-RPA-ART-106
+                  - REG-RPA-ART-107
+                  - REG-RPA-ART-108
+                  - REG-RPA-ART-109
+                  - REG-RPA-ART-110
+                  - REG-RPA-ART-111
+                  - REG-RPA-ART-112
+                  - REG-RPA-ART-113
+                  - REG-RPA-ART-114
+                  - REG-RPA-ART-115
+                  - REG-RPA-ART-116
+                  - REG-RPA-ART-117
+                  - REG-RPA-ART-118
+                  - REG-RPA-ART-119
+                  - REG-RPA-ART-120
+                  - REG-RPA-ART-121
+                  - REG-RPA-ART-122
+                  - REG-RPA-ART-123
+                  - REG-RPA-ART-124
+                  - REG-RPA-ART-125
+                  - REG-RPA-ART-126
+                  - REG-RPA-ART-127
+                  - REG-RPA-ART-128
+                  - REG-RPA-ART-129
+                  - REG-RPA-ART-130
+                  - REG-RPA-ART-131
+                  - REG-RPA-ART-132
+                  - REG-RPA-ART-133
+                  - REG-RPA-ART-134
+                  - REG-RPA-ART-135
+                  - REG-RPA-ART-136
+                  - REG-RPA-ART-137
+                  - REG-RPA-ART-138
+                  - REG-RPA-ART-139
+                  - REG-RPA-ART-140
+                  - REG-RPA-ART-141
+                  - REG-RPA-ART-142
+                  - REG-RPA-ART-143
+                  - REG-RPA-ART-144
+                  - REG-RPA-ART-145
+                  - REG-RPA-ART-146
+                  - REG-RPA-ART-147
+                  - REG-RPA-ART-148
+                  - REG-RPA-ART-149
+                  - REG-RPA-ART-150
+                  - REG-RPA-ART-151
+                  - REG-RPA-ART-152
+                  - REG-RPA-ART-153
+                  - REG-RPA-ART-154
+                  - REG-RPA-ART-155
+                  - REG-RPA-ART-156
+                  - REG-RPA-ART-157
+                  - REG-RPA-ART-158
+                  - REG-RPA-ART-159
+                  - REG-RPA-ART-160
+                  - REG-RPA-ART-161
+                  - REG-RPA-ART-162
+                  - REG-RPA-ART-163
+                  - REG-RPA-ART-164
+                  - REG-RPA-ART-165
+                  - REG-RPA-ART-166
+                  - REG-RPA-ART-167
+                  - REG-RPA-ART-168
+                  - REG-RPA-ART-169
+                  - REG-RPA-ART-170
+                  - REG-RPA-ART-171
+                  - REG-RPA-ART-172
+                  - REG-RPA-ART-173
+                  - REG-RPA-ART-174
+                  - REG-RPA-ART-175
+                  - REG-RPA-ART-176
+                  - REG-RPA-ART-177
+                  - REG-RPA-ART-178
+                  - REG-RPA-ART-179
+                  - REG-RPA-ART-180
+                  - REG-RPA-ART-181
+                  - REG-RPA-ART-182
+                  - REG-RPA-ART-183
+                  - REG-RPA-ART-184
+                  - REG-RPA-ART-185
+                  - REG-RPA-ART-186
+                  - REG-RPA-ART-187
+                  - REG-RPA-ART-188
+                  - REG-RPA-ART-189
+                  - REG-RPA-ART-190
+                  - REG-RPA-ART-191
+                  - REG-RPA-ART-192
+                  - REG-RPA-ART-193
+                  - REG-RPA-ART-194
+                  - REG-RPA-ART-195
+                  - REG-RPA-ART-196
+                  - REG-RPA-ART-197
+                  - REG-RPA-ART-198
+                  - REG-RPA-ART-199
+                  - REG-RPA-ART-200
+                  - REG-RPA-ART-201
+                  - REG-RPA-PRE-001
+          additionalProperties: false
+          required:
+            - idColeccionNormativa
+            - reglas
+      additionalProperties: false
+      required:
+        - agentType
+        - workflowRunId
+        - entrada
+      description: Validar la identidad de servicio contra agentType y el identificador de ejecución. Los identificadores de entrada deben corresponder al expediente y al alcance comprobado por el servicio.
+      examples:
+        - agentType: AUDITOR_NORMATIVO
+          workflowRunId: ensayo-AuditoriaNormativa
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idColeccionNormativa: 00000000-0000-4000-8000-000000000001
+            reglas:
+              - REG-RPA-ART-060
+      x-invalid-examples:
+        - agentType: AUDITOR_NORMATIVO
+          workflowRunId: ensayo-AuditoriaNormativa
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada: {}
+        - agentType: AUDITOR_NORMATIVO
+          workflowRunId: ensayo-AuditoriaNormativa
+          idTramite: 00000000-0000-4000-8000-000000000001
+          entrada:
+            idColeccionNormativa: 00000000-0000-4000-8000-000000000001
+            reglas:
+              - REG-RPA-ART-060
+            decision: APROBADO
     AprobacionAdministrativaRequest:
       type: object
       properties:
@@ -8396,20 +9268,6 @@ components:
         - gobierno
       additionalProperties: false
       description: La versión del registro identifica la instantánea consultada. Mostrar el estado de cada código junto al valor. Un valor de referencia pendiente carece de efecto decisorio. Contrastar la evidencia de respaldo con el registro antes de actuar.
-    EjecucionInternaRequest:
-      type: object
-      properties:
-        workflowRunId:
-          type: string
-          minLength: 1
-        idTramite:
-          type: string
-          format: uuid
-        entrada:
-          type: object
-      required:
-        - workflowRunId
-        - entrada
     EjecucionInternaResponse:
       type: object
       properties:
@@ -12321,7 +13179,7 @@ components:
         type: string
         minLength: 1
 info:
-  description: Cada x-baseline-contract reproduce evidencia histórica sin valor operativo. Las operaciones vigentes se rigen por sus parámetros, esquemas, ámbitos y condiciones explícitas. Las decisiones pendientes bloquean el efecto en disputa. Las extensiones de diseño no constituyen mandatos normativos.
+  description: Cada x-baseline-contract documenta la procedencia histórica sin valor operativo. La fila literal permanece en x-source-line del archivo fuente y x-source-adjustment señala las referencias normalizadas. Las operaciones vigentes se rigen por sus parámetros, esquemas, ámbitos y condiciones explícitas. Las decisiones pendientes bloquean el efecto en disputa. Las extensiones de diseño no constituyen mandatos normativos.
   x-authorization:
     decisions: x-decision-refs identifica el punto de revisión. x-pending-effects limita la actuación mientras siga pendiente. Conservar los hechos y exigir las guardas de la transición antes de ejecutar sus efectos.
     any_of: El permiso principal o cualquiera de x-required-permission-alternatives en el rol activo.
@@ -19886,7 +20744,7 @@ paths:
       x-phase: sprint0
       x-required-permission: contrato:sancionar_cu
       x-source-line: 250
-      x-baseline-contract: "`escalafon:sancionar_traslado` | `ROLE_CONSEJO_UNIVERSITARIO` | `contrato_academico`, `acto_administrativo` (`RESOLUCION`), `auditoria_cambio` | `If-Match` + `Idempotency-Key`. Sanciona prórroga o contratación especial (`HU-TR-06 C3`, `Arts. 20, 74, 76`)."
+      x-baseline-contract: '`contrato:sancionar_cu` | `ROLE_CONSEJO_UNIVERSITARIO` | `contrato_academico`, `acto_administrativo` (`RESOLUCION`), `auditoria_cambio` | `If-Match` + `Idempotency-Key`. Sanciona prórroga o contratación especial (`HU-TR-06B.C2`, `Arts. 20, 74, 76`).'
       requestBody:
         required: true
         content:
@@ -19903,6 +20761,7 @@ paths:
       x-authorization-condition: Exigir la propuesta del Vicerrector Académico para el artículo 27 o la autorización previa del Consejo Académico para los artículos 20, 74 y 76. Solo el Consejo Universitario resuelve.
       x-etag-source: getContratosContratoAcademicoId
       x-rate-limit-per-minute: 120
+      x-source-adjustment: Referencia normalizada. La sanción contractual se separa de los traslados y corresponde al Consejo Universitario.
   /api/v1/desempeno/informes:
     post:
       operationId: postDesempenoInformes
@@ -23219,7 +24078,7 @@ paths:
       x-phase: sprint0
       x-required-permission: veredicto:recibir_rechazo_voto
       x-source-line: 327
-      x-baseline-contract: "`veredicto:recibir_rechazo_voto` | `ROLE_CONSEJO_ACADEMICO` | `distribucion_acta_veredicto`, `evento_tramite` | `If-Match` + `Idempotency-Key`. Acuse formal en Consejo Académico (`HU-OPO-13 C2/C4`)."
+      x-baseline-contract: '`veredicto:recibir_rechazo_voto` | `ROLE_CONSEJO_ACADEMICO` | `distribucion_acta_veredicto`, `evento_tramite` | `If-Match` + `Idempotency-Key`. Acuse formal en Consejo Académico (`HU-OPO-13A.C2 y HU-OPO-13B.C1`).'
       requestBody:
         required: true
         content:
@@ -23231,6 +24090,7 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-rate-limit-per-minute: 120
+      x-source-adjustment: Referencia normalizada al voto salvado y a la distribución del acta.
   /api/v1/inscripciones-oposicion/{inscripcionId}/candidatos-jurado:
     parameters:
       - in: path
@@ -26456,7 +27316,7 @@ paths:
       x-phase: sprint0
       x-required-permission: oposicion:inscribirse
       x-source-line: 315
-      x-baseline-contract: "`oposicion:inscribirse` (`ROLE_PROFESOR_CONTRATADO`), `oposicion:postular_auxiliar` (`ROLE_AUXILIAR_ACADEMICO`) | `ROLE_PROFESOR_CONTRATADO`, `ROLE_AUXILIAR_ACADEMICO` | `[*] -> INSCRITA` (`tramite`, `inscripcion_concurso`, `recaudo_tramite`) | `multipart/form-data` + `Location` + `Idempotency-Key`. `tipo_tramite = INSCRIPCION_CONCURSO`, XOR `ck_inscripcion_exoneracion_coherente` (`D-06`), `3` recaudos `RCO Art. 9`."
+      x-baseline-contract: '`oposicion:inscribirse` | `ROLE_PROFESOR_CONTRATADO` | `[*] -> INSCRITA` (`tramite`, `inscripcion_concurso`, `recaudo_tramite`) | `multipart/form-data` + `Location` + `Idempotency-Key`. `tipo_tramite = INSCRIPCION_CONCURSO`, XOR `ck_inscripcion_exoneracion_coherente` (`D-06`), `3` recaudos `RCO Art. 9`.'
       requestBody:
         required: true
         content:
@@ -26475,6 +27335,7 @@ paths:
       x-pending-effects: Conservar el antecedente de la solicitud. La diferencia sobre solicitud individual previa requiere revisión y no permite denegar ni conceder automáticamente la inscripción.
       x-allowed-roles:
         - ROLE_PROFESOR_CONTRATADO
+      x-source-adjustment: La postulación auxiliar se conserva en postOposicionInscripcionesPostulacionAuxiliar con sus propias condiciones.
     get:
       operationId: getOposicionesConcursoIdInscripciones
       summary: Lista las inscripciones del concurso.
@@ -29471,34 +30332,37 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/CicloOrquestadorInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "202":
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '202':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "409":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '409':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-expiry-transitions:
         - ASC-T14
         - ASC-T15
         - CONV-T10
         - INSC-T11B
       x-agent-policy: rbac.yaml#/agents/0/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/verificador/recaudos:
     post:
       operationId: postInternalVerificadorRecaudos
@@ -29534,21 +30398,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/VerificacionRecaudosInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-agent-policy: rbac.yaml#/agents/1/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/antiguedad/calculos:
     post:
       operationId: postInternalAntiguedadCalculos
@@ -29583,21 +30450,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/CalculoAntiguedadInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-agent-policy: rbac.yaml#/agents/2/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/elegibilidad/evaluaciones:
     post:
       operationId: postInternalElegibilidadEvaluaciones
@@ -29633,29 +30503,31 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/EvaluacionElegibilidadInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "201":
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '201':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
           headers:
             Location:
-              $ref: "#/components/headers/Location"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+              $ref: '#/components/headers/Location'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-decision-refs:
         - DEC-02
         - DEC-12
@@ -29663,6 +30535,7 @@ paths:
         - DEC-23
       x-pending-effects: Diagnóstico por instrumento y régimen. Ningún cálculo técnico resuelve puntos pendientes de pronunciamiento institucional.
       x-agent-policy: rbac.yaml#/agents/3/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/jurado/verificaciones:
     post:
       operationId: postInternalJuradoVerificaciones
@@ -29697,21 +30570,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/VerificacionJuradoInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-agent-policy: rbac.yaml#/agents/4/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/plazos/calculos:
     post:
       operationId: postInternalPlazosCalculos
@@ -29746,21 +30622,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/CalculoPlazoInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-agent-policy: rbac.yaml#/agents/5/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/baremo/calculos:
     post:
       operationId: postInternalBaremoCalculos
@@ -29769,10 +30648,7 @@ paths:
       x-agent: CALCULADOR_DE_BAREMO
       x-source-line: 565
       x-write-boundary: Sin escrituras habilitadas. El baremo de la segunda fase queda reservado a candidaturas administrativas.
-      description:
-        "**Aislamiento `BA-03`:** en Concurso de Oposición (`m07`) **nunca escribe** en `puntaje_baremo`;
-        entrega contraste solo vía `evidencia_normativa_ejecucion` / `ejecucion_agente.salida`. Requiere coincidencia
-        de identidad mTLS, agentType y workflowRunId con la ejecución. Denegar y auditar accesos BA-04."
+      description: Entrada documental de la segunda fase. Devolver 501 sin ejecutar ni escribir. Se prohíbe aplicar el baremo administrativo a un concurso de oposición. Al habilitar el módulo se comprobarán identidad mTLS, agentType y workflowRunId.
       security:
         - agentCertificate: []
           serviceJwt: []
@@ -29793,22 +30669,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/CalculoBaremoReservadoInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
-        "501":
-          $ref: "#/components/responses/ModuloDeshabilitado"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '501':
+          $ref: '#/components/responses/ModuloDeshabilitado'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-deferred-contract: Referencia sin habilitación. Prevalece 501.
       x-agent-policy: rbac.yaml#/agents/6/allowed_writes
       x-reserved-evidence:
@@ -29817,6 +30695,7 @@ paths:
         scope: Referencia al módulo reservado. La fuente de la operación no indica una disposición específica.
         documents:
           - RSI_2006_CU-O-04-196
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/notificaciones/despachos:
     post:
       operationId: postInternalNotificacionesDespachos
@@ -29848,27 +30727,30 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/DespachoNotificacionInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "202":
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '202':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-agent-policy: rbac.yaml#/agents/7/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /internal/v1/normativa/auditorias:
     post:
       operationId: postInternalNormativaAuditorias
@@ -29901,21 +30783,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EjecucionInternaRequest"
+              $ref: '#/components/schemas/AuditoriaNormativaInternaRequest'
       responses:
-        "200":
+        '200':
           description: Operación aceptada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EjecucionInternaResponse"
-        "401":
-          $ref: "#/components/responses/ProblemError"
-        "403":
-          $ref: "#/components/responses/ProblemError"
-        "422":
-          $ref: "#/components/responses/ProblemError"
+                $ref: '#/components/schemas/EjecucionInternaResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
       x-agent-policy: rbac.yaml#/agents/8/allowed_writes
+      x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
   /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-cad:
     post:
       operationId: postDesempenoInformesEvaluacionidObservacionOpinionCad
