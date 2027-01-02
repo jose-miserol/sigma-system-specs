@@ -69,7 +69,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: 69877ea286100f8b0bfa3abf27782286e0317147d268162df68d81783e26114d
     target_artifact: canonical/openapi.yaml
-    target_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
+    target_hash: 8986e72c77a8d62e90fd1c4a22385cb083798d71799bb71a7f67978496af7dc6
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
@@ -84,7 +84,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/openapi.yaml
-    source_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
+    source_hash: 8986e72c77a8d62e90fd1c4a22385cb083798d71799bb71a7f67978496af7dc6
     target_artifact: canonical/ux-routes.yaml
     target_hash: a2be154791139cf348f2981e458f5b739d73baeef6c8a955933f6ee7b55bda0b
     test_ids:
@@ -402,7 +402,7 @@ links:
     source_artifact: docs/normativa/analisis-normalizado.yaml
     source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
     target_artifact: canonical/openapi.yaml
-    target_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
+    target_hash: 8986e72c77a8d62e90fd1c4a22385cb083798d71799bb71a7f67978496af7dc6
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_normalizacion.py
@@ -505,7 +505,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-ux-api.md
     source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
     target_artifact: canonical/openapi.yaml
-    target_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
+    target_hash: 8986e72c77a8d62e90fd1c4a22385cb083798d71799bb71a7f67978496af7dc6
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
