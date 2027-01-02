@@ -1751,7 +1751,7 @@ Table excedencia {
     `tipo_situacion = 'EXCEDENCIA'` [name: 'ck_excedencia_tipo_situacion']
     `(tipo = 'ACTIVA' and causal in ('INVESTIGACION_EXCEPCIONAL', 'DOCENCIA_CONDICIONES_ESPECIALES', 'MISION_OFICIAL_EDUCACION')) or (tipo = 'PASIVA' and causal in ('CARGO_DE_ELECCION_POPULAR', 'ALTO_CARGO_ADMINISTRACION_PUBLICA'))` [name: 'ck_excedencia_tipo_causal']
   }
-  Note: 'SUBTIPO parcialmente excluido (RPA Arts. 161-167 [2004: 160-166]). El trigger fn_enforce_excedencia_pasiva_limit valida tanto el tope de 6 años por designación en ALTO_CARGO_ADMINISTRACION_PUBLICA (RPA Art. 165 b) pág. 51) como el máximo acumulado de 12 años en excedencia pasiva (RPA Art. 167 pág. 51). El cómputo técnico heredado por días no fija la interpretación de los años civiles ni ordena una exclusión. [REG-RPA-ART-161] [REG-RPA-ART-162] [REG-RPA-ART-163] [REG-RPA-ART-164] [REG-RPA-ART-165] [REG-RPA-ART-166] [REG-RPA-ART-167]'
+  Note: 'SUBTIPO parcialmente excluido (RPA Arts. 161-167 [2004: 160-166]). El trigger fn_enforce_excedencia_pasiva_limit valida tanto el tope de 6 años por designación en ALTO_CARGO_ADMINISTRACION_PUBLICA (RPA Art. 165 b) pág. 51) como el máximo acumulado de 12 años en excedencia pasiva (RPA Art. 167 pág. 51). Una solicitud pendiente no consume tiempo. Contrastar los aniversarios civiles y sustituir la previsión por el regreso real cuando conste. El umbral histórico de días sirve para derivar fracciones separadas a revisión, sin decidir la exclusión del profesor. [REG-RPA-ART-161] [REG-RPA-ART-162] [REG-RPA-ART-163] [REG-RPA-ART-164] [REG-RPA-ART-165] [REG-RPA-ART-166] [REG-RPA-ART-167]'
 }
 
 Table falta_disciplinaria {
