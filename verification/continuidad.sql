@@ -76,7 +76,7 @@ BEGIN
     END IF;
   END;
   UPDATE sigma_sec.usuario SET mfa_habilitado=true,mfa_secreto_cifrado=gen_random_uuid()::text
-    WHERE id_usuario=emisor;
+    WHERE id_usuario IN (emisor,titular);
   INSERT INTO sigma_sec.sesion_usuario(id_usuario,jti_hash,expira_en)
     VALUES(emisor,repeat('c',64),clock_timestamp()+interval '10 minutes');
   PERFORM set_config('app.sesion_jti_hash',repeat('c',64),true);
