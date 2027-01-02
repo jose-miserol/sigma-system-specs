@@ -13,6 +13,8 @@ from verification.validators.test_normalizacion import db_enum
 
 IDENTIFIER = re.compile(r"\b(?:[a-z]+:[a-z_]+|[A-Za-z]+_[a-zA-Z_0-9]+|(?:HU|EP)-[A-Z]+-\w+)\b")
 RETIRED = {
+    "HU-TR-01.C3": {"MODULO_FASE2_DESHABILITADO"},
+    "HU-TR-01.C6": {"COLECCION_APROBADA_INMUTABLE"},
     "HU-TR-06B.C2": {"escalafon:sancionar_traslado"},
     "HU-OPO-02.C2": {
         "TITULO_DOCTORADO",
@@ -34,7 +36,7 @@ def revised():
 
 def test_preservacion_identificadores(revised):
     original = (BASE / "sigma-epicas.md").read_text(encoding="utf8").splitlines()
-    assert len(revised) >= 49
+    assert len(revised) >= 51
     for key, row in revised.items():
         assert row["baseline_text"] == original[row["source_line"] - 1]
         assert row["text"] != row["baseline_text"]

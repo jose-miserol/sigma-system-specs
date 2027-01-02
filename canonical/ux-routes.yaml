@@ -13,13 +13,13 @@ screen_policy:
     - /app/normativa
   cross_regime:
     status: 403
-    code: REGIMEN_JURADO_INCOMPATIBLE
+    code: INCOMPATIBLE_JURY_REGIME
     audit: ACCESO_DENEGADO
   fase2:
     flag: SIGMA_MODULE_RSI_MDC_ENABLED
     default: false
     disabled_status: 501
-    disabled_code: MODULO_FASE2_DESHABILITADO
+    disabled_code: PHASE2_MODULE_NOT_IMPLEMENTED
     stories: Sin historias operativas hasta habilitación institucional. Las referencias a operaciones solo documentan la fase diferida.
   routing:
     source_lines:
@@ -175,6 +175,8 @@ screens:
       - escalafon:consultar_propio
       - expediente:consultar_historico
     normative_refs:
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
       - REG-RPA-ART-049
       - REG-RPA-ART-050
       - REG-RPA-ART-051
@@ -1849,7 +1851,7 @@ access_by_role:
     source_line: 132
     phase: S0
     home: "`/app/admin/usuarios`"
-    access: "`/app/admin/*` (`403 ACCESO_DENEGADO` en las 8 tablas decisorias), `/app/admin/catalogos`"
+    access: "`/app/admin/*` (`403 ACCESS_DENIED` en las 8 tablas decisorias), `/app/admin/catalogos`"
   ROLE_PERSONAL_ADMINISTRATIVO:
     source_line: 133
     phase: F2
