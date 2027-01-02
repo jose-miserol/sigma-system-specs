@@ -87,7 +87,13 @@ def _build_fixture(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, Any]]:
 
 def test_real_repository_citations_and_generated_docs_pass() -> None:
     res = run_checks(DEFAULT_TRACE_PATH, generated_dir=DEFAULT_GENERATED_DIR, check_coverage=False)
-    assert res["links"] == 37
+    links = YAML(typ="safe", pure=True).load(DEFAULT_TRACE_PATH)["links"]
+    assert res["links"] == len(links)
+    assert {f"TRC-{n:03}" for n in range(1, 38)} <= {x["link_id"] for x in links}
+    migrations = DEFAULT_TRACE_PATH.parent / "migrations"
+    targets = {x["target_artifact"] for x in links if x["criticality"] == "CRITICAL"}
+    for sql in migrations.glob("*.sql"):
+        assert f"canonical/migrations/{sql.name}" in targets
     assert res["suspects"] == []
 
 

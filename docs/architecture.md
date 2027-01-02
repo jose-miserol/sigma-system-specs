@@ -75,3 +75,10 @@ identificadas y los supuestos pendientes de confirmación no autorizan el cierre
 En `canonical/rule-matrix.yaml` el campo `evidence.scope` acota exactamente qué se impone o prueba.
 Las filas MODELADA solo prueban correspondencia entre artefactos. La certificación independiente
 de los enlaces se conserva separada de las pruebas automatizadas.
+
+## Catálogos de arranque
+La migración 0019 materializa las concesiones de la versión de `canonical/rbac.yaml` que la originó. La prueba reproduce la proyección y comprueba cada par. Una nueva versión del catálogo requiere su propia migración de actualización. Una concesión de segunda fase nace inactiva. La carga no crea personas, cuentas ni credenciales.
+
+La migración 0020 incorpora categorías y órganos centrales identificados por su tipo, sin nombrar titulares. Dedicación Exclusiva y Tiempo Completo son las referencias de tiempo íntegro. El despliegue debe incorporar las sedes y divisiones reales mediante el catálogo institucional. Medio Tiempo y Tiempo Convencional requieren el factor respaldado por la decisión DEC-22 y las horas efectivas correspondientes. Ninguna simulación resuelve esa decisión.
+
+El control de jurados aplica la amistad manifiesta solo en oposición. La regla de apertura permanece como extensión operativa pendiente. DEC-11 trata los cierres excepcionales. Los controles de ocupación de plaza y límites del baremo en 0021 protegen las tablas reservadas sin habilitar acceso al módulo.
