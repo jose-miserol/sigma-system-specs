@@ -6,7 +6,9 @@ import hashlib
 import io
 import re
 import unicodedata
+from bisect import bisect_right
 from contextlib import closing
+from itertools import accumulate
 from pathlib import Path
 
 from verification.validators.rule_matrix_index import load_yaml_strict as yaml
@@ -28,20 +30,41 @@ def clean(text):
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if c.isalnum())
 
 
+def literal(text):
+    """Comparar signos, tildes, mayúsculas y números, ignorando el espaciado editorial."""
+    return "".join(unicodedata.normalize("NFC", text).split())
+
+
+def cuerpo_rpa(body, number):
+    # El membrete precede a la resolución. El nombre de la institución se repite en el cuerpo.
+    start = body.index("RESOLUCIÓN Nº CU-O-11-249")
+    content = body[start:]
+    # PDFium devuelve dos marcadores distintos para el guion de fin de línea.
+    hyphens = {
+        45: "docente-investigador",
+        46: "académicos-administrativos",
+        47: "Académico-Administrativa",
+    }
+    if number in hyphens:
+        word = hyphens[number]
+        for glyph in ("\x02", "\ufffe"):
+            content = content.replace(word.replace("-", glyph), word)
+        if word not in content:
+            raise ValueError(f"Revisar el guion documentado en la página {number}")
+    if any(glyph in content for glyph in ("\x02", "\ufffe", "\ufffd")):
+        raise ValueError(f"Carácter de extracción no identificado en la página {number}")
+    return content
+
+
 def source_pages(doc):
     if doc.startswith("RPA_"):
         import pypdfium2 as pdf
 
         with pdf.PdfDocument(BASE / "pdfs" / (doc + ".pdf")) as document:
-            for page in document:
+            for number, page in enumerate(document, 1):
                 with closing(page), closing(page.get_textpage()) as text:
                     body = text.get_text_bounded()
-                    start = body.index("RESOLUCIÓN Nº CU-O-11-249")
-                    yield re.sub(
-                        r"(?m)^UNIVERSIDAD NACIONAL EXPERIMENTAL DE GUAYANA\s*$",
-                        "",
-                        body[start:],
-                    )
+                    yield cuerpo_rpa(body, number)
     else:
         for i, path in enumerate(sorted((BASE / "transcripts" / doc).glob("page-*.txt"))):
             if path.name != f"page-{i + 1:03d}.txt":
@@ -70,6 +93,82 @@ def indexar(rows, key):
     return entries
 
 
+def compact(text):
+    return " ".join(text.split())
+
+
+def lectura(rules, pages, analysis):
+    """Reconstruye cada instrumento en orden, sin buscar la siguiente coincidencia."""
+    editorial = analysis["editorial"]
+    headers = editorial["page_header"]
+    carried = editorial["titles_in_previous_unit"]
+    gaps = editorial["titles_between_units"]
+    endings = editorial["closing_sha256"]
+    if set(headers) - pages.keys() or (set(carried) | set(gaps)) - rules.keys():
+        raise ValueError("Título sin instrumento o unidad")
+    grouped = {doc: [r for r in rules.values() if r["doc_version_id"] == doc] for doc in pages}
+    if not all(grouped.values()) or set(grouped) != {r["doc_version_id"] for r in rules.values()}:
+        raise ValueError("Instrumento sin unidades o sin páginas")
+    for doc, items in grouped.items():
+        if [r["unit_sequence"] for r in items] != list(range(1, len(items) + 1)):
+            raise ValueError(f"Orden de unidades alterado en {doc}")
+    final_ids = {items[-1]["rule_id"] for items in grouped.values()}
+    if final_ids != set(endings) or final_ids != set(analysis["closing_units"]["rule_ids"]):
+        raise ValueError("Falta delimitar las últimas unidades")
+    result = {}
+    for doc, originals in pages.items():
+        header = headers.get(doc)
+        bodies = []
+        for number, page in enumerate(originals, 1):
+            if header:
+                lines = page.splitlines()
+                if not lines or compact(lines[0]) != header:
+                    raise ValueError(f"Membrete inesperado al inicio de {doc}, página {number}")
+                page = "\n".join(lines[1:])
+            bodies.append(literal(page))
+        boundaries = list(accumulate(map(len, bodies)))
+        source = "".join(bodies)
+        cursor = removed = 0
+        entries = grouped[doc]
+        for index, rule in enumerate(entries):
+            key = rule["rule_id"]
+            if not index and key in carried:
+                raise ValueError(f"Orden de unidades alterado en {key}")
+            lines = rule["transcription"]["text"].splitlines()
+            removed += sum(compact(s) == header for s in lines)
+            text = compact(" ".join(s for s in lines if compact(s) != header))
+            if index + 1 < len(entries):
+                next_id = entries[index + 1]["rule_id"]
+                title = carried.get(next_id)
+                if title:
+                    if not title.isupper() or not text.endswith(" " + title):
+                        raise ValueError(f"Título de {next_id} ausente en {key}")
+                    text = text.removesuffix(title).rstrip()
+            gap = gaps.get(key, "")
+            if gap and not gap.isupper():
+                raise ValueError(f"Intervalo ajeno a un título en {key}")
+            heading = " ".join(filter(None, [carried.get(key), gap]))
+            before, content = literal(heading), literal(text)
+            if not content or not source.startswith(before + content, cursor):
+                raise ValueError(f"Discontinuidad frente a la fuente en {key}")
+            start = bisect_right(boundaries, cursor + len(before)) + 1
+            cursor += len(before) + len(content)
+            end = bisect_right(boundaries, cursor - 1) + 1
+            span = rule["source_origin"]
+            if not span["page_start"] <= start <= end <= span["page_end"]:
+                raise ValueError(f"El cuerpo de {key} cae fuera del intervalo declarado")
+            result[key] = [start, end, heading, text]
+        if header and removed != len(originals):
+            raise ValueError(f"Número de membretes distinto del número de páginas en {doc}")
+        tail = source[cursor:]
+        if (
+            not tail.startswith("Comuníquese")
+            or digest(tail.encode("utf8")) != endings[entries[-1]["rule_id"]]
+        ):
+            raise ValueError(f"Cambió el cierre editorial de {doc}")
+    return result
+
+
 def procedencia(analysis, matrix):
     catalog = ROOT / analysis["catalog"]
     if digest(catalog.read_bytes()) != analysis["catalog_sha256"]:
@@ -90,6 +189,7 @@ def procedencia(analysis, matrix):
         pages[doc] = list(source_pages(doc))
         if len(pages[doc]) != active[doc]["physical_pages"]:
             raise ValueError(f"Páginas incompletas en {doc}")
+    readings = lectura(rules, pages, analysis)
     if any(c["rule_id"] not in rules for c in analysis["clauses"]):
         raise ValueError("Cláusula sin unidad de origen")
     rows = [
@@ -101,12 +201,17 @@ def procedencia(analysis, matrix):
             "fuente_texto",
             "sha256_pdf",
             "sha256_texto_normalizado",
+            "sha256_cuerpo_sin_espacios",
             "alcance",
             "resultado",
             "clausulas",
             "casos_analizados",
             "decisiones_matriz",
             "estado_cobertura",
+            "inicio_del_cuerpo",
+            "fin_del_cuerpo",
+            "titulo_previo",
+            "texto_para_analisis",
         ]
     ]
     for key, rule in rules.items():
@@ -135,12 +240,14 @@ def procedencia(analysis, matrix):
                 "PDF" if doc.startswith("RPA_") else "transcripción OCR",
                 pdf_hash[doc],
                 digest(phrase.encode("utf-8")),
+                digest(literal(readings[key][-1]).encode("utf8")),
                 "enunciado de cierre" if closing else "unidad",
                 "coincide",
                 " | ".join(x["clause"] for x in clauses),
                 " | ".join(cases),
                 " | ".join(matrix[key]["decision_refs"]),
                 matrix[key]["coverage_status"],
+                *readings[key],
             ]
         )
     return rows

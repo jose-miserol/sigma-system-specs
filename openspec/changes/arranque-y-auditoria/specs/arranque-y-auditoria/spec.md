@@ -82,3 +82,18 @@ SIGMA SHALL conservar el contenido funcional del historial, las precondiciones q
 #### Scenario: Errores de contrato
 - **WHEN** el servicio emite un error
 - **THEN** el código técnico en inglés corresponde al estado HTTP y a la pantalla, la operación de auditoría conserva el identificador del modelo y la ocultación de un recurso impide exponer detalles de su estado
+
+### Requirement: Lectura continua de las fuentes
+SIGMA SHALL mantener distinguibles la transcripción de origen, los títulos de sección, la identificación del instrumento y el texto destinado al análisis.
+
+#### Scenario: Identidad institucional dentro del texto
+- **WHEN** la misma denominación figura en el membrete y en el cuerpo de la resolución
+- **THEN** el cotejo conserva cada mención que forma parte del cuerpo y descarta del análisis únicamente el encabezado repetido e identificado
+
+#### Scenario: Intervalo entre unidades
+- **WHEN** hay contenido entre dos disposiciones o al final de un instrumento
+- **THEN** el cotejo localiza los títulos documentados y la clausura editorial, y denuncia todo hueco, solapamiento o cambio de orden sin explicación
+
+#### Scenario: Vista para el análisis
+- **WHEN** una sección comienza al final de la transcripción de la disposición anterior
+- **THEN** la vista presenta su título junto a la unidad siguiente y permite volver al texto, la versión y las páginas de procedencia sin cambiar la cobertura ni el estado de revisión
