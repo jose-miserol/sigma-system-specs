@@ -69,7 +69,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: 8c7a12676b1094ebfb27cb4696d20524a50c54cc094b466f2d6edd0093f589fa
     target_artifact: canonical/openapi.yaml
-    target_hash: 83190903f627082fd4d6746b694f5c3917372a1a0b33859334a34aba3f68dad6
+    target_hash: fd0e4373096ad6e71dab4d7c0f90a7f146b08f43e0c0437b4ea25b1390a1bfc6
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
@@ -84,7 +84,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/openapi.yaml
-    source_hash: 83190903f627082fd4d6746b694f5c3917372a1a0b33859334a34aba3f68dad6
+    source_hash: fd0e4373096ad6e71dab4d7c0f90a7f146b08f43e0c0437b4ea25b1390a1bfc6
     target_artifact: canonical/ux-routes.yaml
     target_hash: 872604dece43c0e740404b6358dc817c9303a404f0ef47d6ca4d2c0657baea58
     test_ids:
@@ -402,7 +402,7 @@ links:
     source_artifact: docs/normativa/analisis-normalizado.yaml
     source_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     target_artifact: canonical/openapi.yaml
-    target_hash: 83190903f627082fd4d6746b694f5c3917372a1a0b33859334a34aba3f68dad6
+    target_hash: fd0e4373096ad6e71dab4d7c0f90a7f146b08f43e0c0437b4ea25b1390a1bfc6
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_normalizacion.py
@@ -505,7 +505,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-ux-api.md
     source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
     target_artifact: canonical/openapi.yaml
-    target_hash: 83190903f627082fd4d6746b694f5c3917372a1a0b33859334a34aba3f68dad6
+    target_hash: fd0e4373096ad6e71dab4d7c0f90a7f146b08f43e0c0437b4ea25b1390a1bfc6
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
@@ -804,7 +804,7 @@ links:
     source_artifact: canonical/fsm.yaml
     source_hash: a2c4720a317ff318ccf2b035037d8da6e6da060ac2e48d47ed9ce747de2d485a
     target_artifact: canonical/openapi.yaml
-    target_hash: 83190903f627082fd4d6746b694f5c3917372a1a0b33859334a34aba3f68dad6
+    target_hash: fd0e4373096ad6e71dab4d7c0f90a7f146b08f43e0c0437b4ea25b1390a1bfc6
     test_ids:
       - verification/validators/test_operaciones.py
   - author: Codex

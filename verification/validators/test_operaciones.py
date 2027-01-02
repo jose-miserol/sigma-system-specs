@@ -283,3 +283,78 @@ def test_constancias_separadas(api, operaciones):
     voto.validate(decision | dict(firmaDigitalHash="a" * 64))
     assert not voto.is_valid(decision)
     assert not voto.is_valid(decision | dict(firmaDigitalHash="x" * 64))
+
+
+def test_lecturas_y_destinos_de_ruta(api, operaciones):
+    from verification.validators.check_referential_integrity import _parse_dbml
+
+    tablas = _parse_dbml((CANON / "schema.dbml").read_text(encoding="utf8"))[1]
+    nombres = {x["name"] for x in api["tags"]}
+    declarados = api["info"]["x-path-parameters"]["columns"]
+    ambitos = api["info"]["x-authorization"]["read_policy"]
+    usados = {}
+    lecturas = {}
+    for ruta, metodos in api["paths"].items():
+        for p in metodos.get("parameters", []):
+            if p.get("in") != "path":
+                continue
+            identificador = p["name"]
+            assert "{" + identificador + "}" in ruta and p["example"] is not None
+            t, col = p["x-column"].split(".")
+            assert col in tablas[t] and p["x-column"] == declarados[identificador]
+            usados[identificador] = p["x-column"]
+        if "get" in metodos:
+            v = metodos["get"]
+            politica = v["x-read-policy"]
+            assert politica["authenticated"] and politica["filter_each_record"]
+            assert politica["default"] == "deny" and politica["scope"] in ambitos
+            if politica["scope"] == "autorizacion_explicita":
+                assert v.get("x-required-permission") or v.get("x-allowed-roles")
+            else:
+                assert v["x-authorization-condition"]
+            if v["x-phase"] == "fase2":
+                assert politica["disabled_status"] == 501
+            lecturas[v["operationId"]] = politica["scope"]
+    assert declarados == usados and len(usados) == 42
+    for v in operaciones.values():
+        assert v["tags"] and set(v["tags"]) <= nombres
+        recursos = v["x-data-resources"]
+        assert recursos["tables"] and set(recursos["tables"]) <= tablas.keys()
+        if recursos["mode"] == "reservado":
+            assert "501" in v["responses"]
+        elif v["operationId"] in lecturas:
+            assert recursos["mode"] == "consulta"
+        if "x-requested-signal" in v:
+            assert recursos["mode"] == "solicitud"
+    assert lecturas["getAuthMe"] == lecturas["getAuthSesiones"] == "cuenta_propia"
+    assert lecturas["getNotificaciones"] == lecturas["getNotificacion"] == "destinatario"
+    assert lecturas["getHitlIntervenciones"] == "intervencion_asignada"
+    assert (
+        lecturas["getDisciplinaExpedientes"]
+        == lecturas["getDisciplinaExpedientesFaltaDisciplinariaId"]
+        == "participacion_acreditada"
+    )
+
+
+def test_los_soportes_no_deciden(api):
+    soporte = validate(api, "SoporteRespuestaHumana")
+    interna = validate(api, "EjecucionInternaResponse")
+    soporte.validate({"actuacion": "Prueba", "idTramite": UID})
+    interna.validate(dict(idEjecucionAgente=UID, resultado={"diasEfectivosEquivalentes": 7}))
+    for contenido in [
+        {"resultado": "APROBADO"},
+        {"autoriza": True},
+        {"estado": "NEGADA"},
+        {"bloqueo": False},
+    ]:
+        assert not soporte.is_valid(contenido)
+        assert not interna.is_valid(dict(idEjecucionAgente=UID, resultado=contenido))
+    tipos = api["components"]["schemas"]
+    for nombre in [
+        "ResolucionImpugnacionAscensoRequest",
+        "ResolucionImpugnacionOposicionRequest",
+        "InstitucionalActoDecisionRequest",
+    ]:
+        assert tipos[nombre]["properties"]["payloadRespuesta"]["$ref"].endswith(
+            "/SoporteRespuestaHumana"
+        )
