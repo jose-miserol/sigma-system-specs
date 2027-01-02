@@ -59,3 +59,11 @@ SIGMA SHALL hacer comprobable la relación entre las reglas, el detalle operativ
 #### Scenario: Ensayo de la línea base
 - **WHEN** se comparan las alternativas históricas con las condiciones efectivas
 - **THEN** el ensayo reproduce los parámetros históricos exclusivamente en desarrollo y pruebas, identifica los pasos pendientes y nunca modifica la configuración operativa
+
+#### Scenario: Respuesta humana al vencimiento
+- **WHEN** el gestor ha verificado el plazo de depósito de ascenso o el de defensa tras mejoras de oposición
+- **THEN** el servicio registra una intervención por expediente, plazo y vencimiento, conserva el estado y comprueba la autoridad, la versión y el acto antes de aceptar una respuesta
+
+#### Scenario: Reanudación sin sanción
+- **WHEN** la autoridad documenta su pronunciamiento sobre la demora
+- **THEN** se cierra únicamente la intervención, se conserva el seguimiento por la vía ordinaria y una prórroga del depósito exige acto, aprobación y nueva fecha expresa, sin aplicar esa extensión a oposición

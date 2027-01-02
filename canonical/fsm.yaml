@@ -2615,3 +2615,37 @@ service_predicates:
       - miembro_jurado.tipo
       - miembro_jurado.es_presidente
     evaluation: Antes de registrar la designación de oposición, comprobar si al menos un miembro propuesto preside el jurado o tiene tipo SUPLENTE. Evaluar la composición completa del acto. Si faltan datos, no suponer que la respuesta es negativa.
+deadline_review:
+  source: OPERATIONAL_EXTENSION
+  blocked_effects: DEC-11 mantiene reservado el cierre excepcional. La respuesta del incidente nunca equivale por sí sola a una transición del expediente.
+  role: ROLE_CONSEJO_UNIVERSITARIO
+  requires:
+    - hitl:responder_intervencion
+    - reglamento:resolver_no_previsto
+  signal_state: PENDIENTE
+  resolved_state: RESPONDIDA
+  event: demora.respondida
+  deduplicate_by:
+    - idTramite
+    - idPlazoTramite
+    - fechaVencimiento
+  signals:
+    demora_deposito_ascenso:
+      state: APROBADA_POR_JURADO
+      rule: PLAZO_RPA_ART_70
+      normative_refs:
+        - REG-RPA-ART-070
+        - REG-RPA-ART-201
+      actions:
+        - REGISTRAR_PRONUNCIAMIENTO
+        - PRORROGA_DOCUMENTADA
+      ordinary_continuation: ASC-T20
+    demora_mejoras_oposicion:
+      state: DEVUELTA_PARA_MEJORAS
+      rule: PLAZO_RCO_DEFENSA
+      normative_refs:
+        - REG-RPA-ART-041
+        - REG-RCO-ART-026
+      actions:
+        - REGISTRAR_PRONUNCIAMIENTO
+      ordinary_continuation: INSC-T07

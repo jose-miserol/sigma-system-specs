@@ -1832,22 +1832,31 @@ rules:
       - INSC-T22
     openapi_operations:
       - getReglamentoCasosNoPrevistos
+      - postHitlIntervencionesIntervencionidRespuesta
       - postInscripcionesOposicionInscripcionidRetiro
+      - postInternalOrquestadorCiclos
       - postReglamentoCasosNoPrevistos
-    rationale: La parte controvertida queda pendiente de DEC-11. Lo no previsto en este Reglamento será resuelto por el Consejo Universitario.
+    rationale: La parte controvertida queda pendiente de DEC-11. Lo no previsto en este Reglamento será resuelto por el Consejo Universitario. La intervención por demora conserva el expediente. Solo documenta la respuesta y, cuando procede, la prórroga del depósito.
     rbac_permissions:
+      - hitl:responder_intervencion
       - reglamento:resolver_no_previsto
     rule_id: REG-RCO-ART-026
     stories:
       - HU-OPO-05
       - HU-OPO-07
+      - HU-OPO-12
       - HU-OPO-17
+      - HU-TR-03
     tables:
       - acto_administrativo
       - decision_instancia
+      - evento_tramite
       - instancia
+      - plazo_tramite
+      - solicitud_intervencion_humana
       - tramite
     ux_routes:
+      - /app/bandeja-hitl/:intervencionId
       - /app/normativa/casos-no-previstos
       - /app/oposiciones/:concursoId/inscripciones/:inscripcionId
   - amendment_note: null
@@ -2807,14 +2816,17 @@ rules:
       - INSC-T07
     openapi_operations:
       - getJuradosOposicionJuradoid
+      - postHitlIntervencionesIntervencionidRespuesta
       - postInscripcionesOposicionInscripcionidJurado
       - postInscripcionesOposicionInscripcionidMejoras
+      - postInternalOrquestadorCiclos
       - postJuradosOposicionJuradoidDefensas
       - postJuradosOposicionJuradoidImpedimentos
       - postJuradosOposicionJuradoidSugerenciasMejoras
       - postJuradosOposicionJuradoidVeredicto
-    rationale: La parte controvertida queda pendiente de DEC-11. La evaluación del trabajo de mérito estará a cargo de un Jurado integrado por el Tutor y dos (2) Profesores Ordinarios, con categoría no inferior a la cual aspira el candidato ingresar al escalafón.
+    rationale: La parte controvertida queda pendiente de DEC-11. La evaluación del trabajo de mérito estará a cargo de un Jurado integrado por el Tutor y dos (2) Profesores Ordinarios, con categoría no inferior a la cual aspira el candidato ingresar al escalafón. La intervención por demora conserva el expediente. Solo documenta la respuesta y, cuando procede, la prórroga del depósito.
     rbac_permissions:
+      - hitl:responder_intervencion
       - jurado:declarar_impedimento
       - jurado:emitir_veredicto
       - oposicion:cargar_mejoras
@@ -2822,6 +2834,7 @@ rules:
       - oposicion:recusar_jurado
       - oposicion:sugerir_mejoras
       - oposicion:verificar_admisibilidad
+      - reglamento:resolver_no_previsto
       - veredicto:resolver_impugnacion
     rule_id: REG-RPA-ART-041
     stories:
@@ -2831,16 +2844,22 @@ rules:
       - HU-OPO-12
       - HU-OPO-13A
       - HU-OPO-14
+      - HU-TR-03
     tables:
+      - decision_instancia
       - defensa
       - devolucion_mejora
+      - evento_tramite
       - impedimento_persona
       - jurado
       - miembro_jurado
+      - plazo_tramite
+      - solicitud_intervencion_humana
       - trabajo_merito
       - veredicto
       - voto_jurado
     ux_routes:
+      - /app/bandeja-hitl/:intervencionId
       - /app/jurados/oposicion/:juradoId
       - /app/oposiciones/:concursoId/inscripciones/:inscripcionId
   - amendment_note: null
@@ -3706,23 +3725,33 @@ rules:
       - postAscensosTramiteidDepositos
       - postAscensosTramiteidDepositosDepositotrabajoidValidacionUpp
       - postAscensosTramiteidVerificacionDepositos
-    rationale: La parte controvertida queda pendiente de DEC-11. El aspirante deberá consignar a la Unidad de Publicaciones Periódicas y al Departamento correspondiente, un (1) ejemplar impreso encuadernado y una copia digitalizada del mismo, en un lapso no mayor de quince (15) días continuos después de su aprobación.
+      - postHitlIntervencionesIntervencionidRespuesta
+      - postInternalOrquestadorCiclos
+    rationale: La parte controvertida queda pendiente de DEC-11. El aspirante deberá consignar a la Unidad de Publicaciones Periódicas y al Departamento correspondiente, un (1) ejemplar impreso encuadernado y una copia digitalizada del mismo, en un lapso no mayor de quince (15) días continuos después de su aprobación. La intervención por demora conserva el expediente. Solo documenta la respuesta y, cuando procede, la prórroga del depósito.
     rbac_permissions:
       - ascenso:recibir_deposito_upp
       - ascenso:registrar_depositos
       - ascenso:verificar_depositos
+      - hitl:responder_intervencion
+      - reglamento:resolver_no_previsto
     rule_id: REG-RPA-ART-070
     stories:
       - HU-ASC-18
       - HU-ASC-19
+      - HU-TR-03
     tables:
+      - decision_instancia
       - deposito_trabajo_merito
+      - evento_tramite
       - instancia
+      - plazo_tramite
       - regla_plazo
       - solicitud_ascenso
+      - solicitud_intervencion_humana
       - trabajo_merito
     ux_routes:
       - /app/ascensos/:tramiteId
+      - /app/bandeja-hitl/:intervencionId
   - amendment_note: Modificación parcial de los artículos 57 al 81 dictada por Resolución CU-O-14-703 del 19-09-2007 e incorporada en el texto consolidado CU-O-11-249 del 20-06-2022.
     columns:
       - veredicto.fecha_acta
@@ -6060,21 +6089,30 @@ rules:
       - ASC-T33
     openapi_operations:
       - getReglamentoCasosNoPrevistos
+      - postHitlIntervencionesIntervencionidRespuesta
       - postInscripcionesOposicionInscripcionidRetiro
+      - postInternalOrquestadorCiclos
       - postReglamentoCasosNoPrevistos
-    rationale: La parte controvertida queda pendiente de DEC-11. El Consejo Universitario resuelve lo no previsto en el reglamento.
+    rationale: La parte controvertida queda pendiente de DEC-11. El Consejo Universitario resuelve lo no previsto en el reglamento. La intervención por demora conserva el expediente. Solo documenta la respuesta y, cuando procede, la prórroga del depósito.
     rbac_permissions:
+      - hitl:responder_intervencion
       - reglamento:resolver_no_previsto
     rule_id: REG-RPA-ART-201
     stories:
       - HU-ASC-05
+      - HU-ASC-18
       - HU-OPO-05
       - HU-OPO-07
       - HU-OPO-17
+      - HU-TR-03
     tables:
       - acto_administrativo
       - decision_instancia
+      - evento_tramite
+      - plazo_tramite
+      - solicitud_intervencion_humana
     ux_routes:
+      - /app/bandeja-hitl/:intervencionId
       - /app/normativa/casos-no-previstos
       - /app/oposiciones/:concursoId/inscripciones/:inscripcionId
   - amendment_note: null

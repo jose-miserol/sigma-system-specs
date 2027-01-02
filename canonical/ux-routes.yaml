@@ -78,6 +78,15 @@ screen_policy:
       - INSC-T11B
       - INSC-T12
       - INSC-T13
+  deadline_review:
+    path: /app/bandeja-hitl/:intervencionId
+    signals:
+      - demora_deposito_ascenso
+      - demora_mejoras_oposicion
+    operation_id: postHitlIntervencionesIntervencionidRespuesta
+    display: Mostrar expediente, responsable, vencimiento, constancia del gestor y actuación necesaria. Distinguir la respuesta a la demora de la resolución del fondo.
+    actions: Habilitar la respuesta solo al responsable con ambos permisos. Ofrecer prórroga exclusivamente en depósito de ascenso con acto, aprobación y fecha futura expresa. Actualizar la vista si la versión cambió.
+    follow_up: Mostrar el acto, la fecha y el seguimiento pendiente hasta la reanudación confirmada. Mantener la fase del trámite y la razón de cualquier reasignación.
 screens:
   - path: /login
     source_line: 75

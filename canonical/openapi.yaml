@@ -44,6 +44,37 @@ components:
     NotModified:
       description: Recurso sin modificaciones respecto al ETag enviado en If-None-Match (304 Not Modified)
   schemas:
+    ActuacionDemoraRequest:
+      oneOf:
+        - type: object
+          properties:
+            idPlazoTramite:
+              type: string
+              format: uuid
+            actuacion:
+              type: string
+              const: REGISTRAR_PRONUNCIAMIENTO
+          additionalProperties: false
+          required:
+            - idPlazoTramite
+            - actuacion
+        - type: object
+          properties:
+            idPlazoTramite:
+              type: string
+              format: uuid
+            actuacion:
+              type: string
+              const: PRORROGA_DOCUMENTADA
+            nuevaFechaVencimiento:
+              type: string
+              format: date
+          additionalProperties: false
+          required:
+            - idPlazoTramite
+            - actuacion
+            - nuevaFechaVencimiento
+      description: El pronunciamiento no cambia la fase. Solo para depósito de ascenso con prórroga aprobada por acto se recibe una fecha futura explícita. No extrapolar esa prórroga a oposición.
     CicloOrquestadorInternaRequest:
       type: object
       properties:
@@ -7384,15 +7415,47 @@ components:
             - excedencias
     FichaSolicitudIntervencionHumanaDetalle:
       allOf:
-        - $ref: "#/components/schemas/FichaSolicitudIntervencionHumana"
+        - $ref: '#/components/schemas/FichaSolicitudIntervencionHumana'
         - type: object
           properties:
             evidencias:
               type: array
               items:
-                $ref: "#/components/schemas/FichaEvidenciaNormativaEjecucion"
+                $ref: '#/components/schemas/FichaEvidenciaNormativaEjecucion'
           required:
             - evidencias
+        - if:
+            type: object
+            required:
+              - nombreSenal
+            properties:
+              nombreSenal:
+                type: string
+                enum:
+                  - demora_deposito_ascenso
+                  - demora_mejoras_oposicion
+          then:
+            type: object
+            required:
+              - demora
+            properties:
+              demora:
+                type: object
+                properties:
+                  idTramite:
+                    type: string
+                    format: uuid
+                  idPlazoTramite:
+                    type: string
+                    format: uuid
+                  fechaVencimiento:
+                    type: string
+                    format: date
+                additionalProperties: false
+                required:
+                  - idTramite
+                  - idPlazoTramite
+                  - fechaVencimiento
     FichaTramiteDetalle:
       allOf:
         - $ref: "#/components/schemas/FichaTramite"
@@ -12411,6 +12474,11 @@ components:
             nombreSenal:
               type: string
               minLength: 2
+              not:
+                type: string
+                enum:
+                  - demora_deposito_ascenso
+                  - demora_mejoras_oposicion
             observacion:
               type: string
               maxLength: 1000
@@ -12418,7 +12486,7 @@ components:
               type: object
               additionalProperties: true
             actoAdministrativo:
-              $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+              $ref: '#/components/schemas/ActoAdministrativoInlineRequest'
         - type: object
           required:
             - resultado
@@ -12456,6 +12524,11 @@ components:
             nombreSenal:
               type: string
               minLength: 2
+              not:
+                type: string
+                enum:
+                  - demora_deposito_ascenso
+                  - demora_mejoras_oposicion
             observacion:
               type: string
               maxLength: 1000
@@ -12465,6 +12538,113 @@ components:
             idActoAdministrativo:
               type: string
               format: uuid
+        - type: object
+          properties:
+            nombreSenal:
+              type: string
+              enum:
+                - demora_deposito_ascenso
+                - demora_mejoras_oposicion
+            tipoDecision:
+              type: string
+              const: RESOLUCION_CASO_NO_PREVISTO
+            resultado:
+              type: string
+              enum:
+                - APROBADO
+                - NEGADO
+                - DIFERIDO
+                - DEVUELTO
+            observacion:
+              type: string
+              minLength: 1
+              maxLength: 400
+              pattern: \S
+            idActoAdministrativo:
+              type: string
+              format: uuid
+            payloadRespuesta:
+              $ref: '#/components/schemas/ActuacionDemoraRequest'
+          additionalProperties: false
+          required:
+            - nombreSenal
+            - tipoDecision
+            - resultado
+            - observacion
+            - idActoAdministrativo
+            - payloadRespuesta
+          if:
+            type: object
+            required:
+              - payloadRespuesta
+            properties:
+              payloadRespuesta:
+                type: object
+                required:
+                  - actuacion
+                properties:
+                  actuacion:
+                    const: PRORROGA_DOCUMENTADA
+          then:
+            properties:
+              nombreSenal:
+                const: demora_deposito_ascenso
+              resultado:
+                const: APROBADO
+              observacion:
+                maxLength: 300
+      examples:
+        - nombreSenal: demora_mejoras_oposicion
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          resultado: DEVUELTO
+          observacion: Revisar las observaciones y la constancia de entrega.
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            actuacion: REGISTRAR_PRONUNCIAMIENTO
+        - nombreSenal: demora_deposito_ascenso
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          resultado: APROBADO
+          observacion: Prórroga del depósito documentada.
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            actuacion: PRORROGA_DOCUMENTADA
+            nuevaFechaVencimiento: '2032-04-16'
+      x-invalid-examples:
+        - nombreSenal: demora_mejoras_oposicion
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          resultado: APROBADO
+          observacion: Prórroga del depósito documentada.
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            actuacion: PRORROGA_DOCUMENTADA
+            nuevaFechaVencimiento: '2032-04-16'
+        - nombreSenal: demora_deposito_ascenso
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          resultado: NEGADO
+          observacion: Prórroga del depósito documentada.
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            actuacion: PRORROGA_DOCUMENTADA
+            nuevaFechaVencimiento: '2032-04-16'
+        - nombreSenal: demora_mejoras_oposicion
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          resultado: DEVUELTO
+          observacion: Revisar las observaciones y la constancia de entrega.
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            estado: TRABAJO_RECHAZADO
+        - nombreSenal: demora_mejoras_oposicion
+          tipoDecision: SANCION_CONSEJO_UNIVERSITARIO
+          resultado: DEVUELTO
+          observacion: Revisar las observaciones y la constancia de entrega.
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idPlazoTramite: 00000000-0000-4000-8000-000000000002
+            actuacion: REGISTRAR_PRONUNCIAMIENTO
     HitlRespuestaResponse:
       type: object
       required:
@@ -12496,6 +12676,7 @@ components:
             - DEVUELTO
         orquestadorReanudado:
           type: boolean
+          description: Confirma la reanudación del seguimiento, sin declarar un cambio en el fondo. Si está pendiente, reintentar desde el evento sin duplicar la decisión.
     OposicionPublicacionRequest:
       type: object
       required:
@@ -18200,7 +18381,7 @@ paths:
           type: string
           format: uuid
     post:
-      description: Mientras DEC-11 siga pendiente se permite documentar y escalar la solicitud. El cierre permanece bloqueado y no produce cambio de estado.
+      description: Documentar y escalar. ASC-T34 y ASC-T35 requieren ratificación y actuación humana. La demora de depósito en APROBADA_POR_JURADO se tramita por intervención, sin transición a NEGADA.
       operationId: postAscensosTramiteidCierreExcepcional
       responses:
         "200":
@@ -23803,11 +23984,15 @@ paths:
           $ref: "#/components/responses/PreconditionRequired"
         "429":
           $ref: "#/components/responses/RateLimited"
-      summary: Registra la respuesta y reanuda el trámite en una transacción.
+      summary: Registrar el pronunciamiento humano y reanudar el seguimiento autorizado.
       x-adr-refs:
         - ADR-0004
       x-normative-refs:
         - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-041
+        - REG-RPA-ART-070
+        - REG-RPA-ART-201
+        - REG-RCO-ART-026
       x-phase: sprint0
       x-required-permission: hitl:responder_intervencion
       x-source-line: 170
@@ -23824,6 +24009,18 @@ paths:
       x-authorization-condition: Exige hitl:responder_intervencion y el permiso de la etapa para el expediente asignado, en el mismo ámbito y régimen.
       x-etag-source: getHitlIntervencionesIntervencionId
       x-rate-limit-per-minute: 120
+      x-decision-refs:
+        - DEC-11
+      x-deadline-review:
+        signals:
+          - demora_deposito_ascenso
+          - demora_mejoras_oposicion
+        persistence: sigma_sec.fn_responder_demora
+        required_permission: reglamento:resolver_no_previsto
+        role: ROLE_CONSEJO_UNIVERSITARIO
+        etag: solicitud_intervencion_humana.updated_at
+      description: Contrastar la señal almacenada, el responsable y la versión de la solicitud mediante If-Match. Para las dos demoras, exigir además reglamento:resolver_no_previsto y una referencia a la actuación previa del Consejo Universitario. El servicio valida la firma y la correspondencia del acto con el expediente y la respuesta. La intervención se resuelve sin cambiar el estado del trámite. Reanudar ORQUESTADOR desde el evento confirmado según la política de reintento. No afirmar que se reanudó hasta recibir confirmación.
+      x-pending-effects: DEC-11 sigue pendiente para cierres excepcionales. El resultado se refiere al incidente. No es un veredicto ni habilita sanción, desistimiento, retiro o denegación de fondo.
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria:
     parameters:
       - in: path
@@ -30317,6 +30514,10 @@ paths:
           serviceJwt: []
       x-normative-refs:
         - OPERATIONAL_EXTENSION
+        - REG-RPA-ART-041
+        - REG-RPA-ART-070
+        - REG-RPA-ART-201
+        - REG-RCO-ART-026
       x-adr-refs:
         - ADR-0003
       parameters:
@@ -30363,6 +30564,14 @@ paths:
         - INSC-T11B
       x-agent-policy: rbac.yaml#/agents/0/allowed_writes
       x-input-source: Contrato técnico derivado de sigma-ux-api.md §5, las columnas del modelo y los límites de rbac.yaml.
+      x-decision-refs:
+        - DEC-11
+      x-deadline-review:
+        signals:
+          - demora_deposito_ascenso
+          - demora_mejoras_oposicion
+        persistence: sigma_sec.fn_abrir_demora
+        authorization: Servicio con referencia vigente de ORQUESTADOR. Derivar la señal de la regla, el estado y el vencimiento verificado de idPlazoTramite sin transicionSolicitada. Seleccionar al responsable competente del directorio autorizado, nunca del texto de la solicitud. No crear otra señal activa por el mismo vencimiento. Reasignar si el responsable anterior perdió la autorización.
   /internal/v1/verificador/recaudos:
     post:
       operationId: postInternalVerificadorRecaudos

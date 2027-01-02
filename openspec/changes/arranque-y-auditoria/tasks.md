@@ -3,5 +3,5 @@
 - [x] Probar escritura y comprobación concurrente del registro mensual.
 - [x] Ensayar el arranque, los permisos y las revocaciones con datos sintéticos.
 - [x] Comprobar las entradas internas y la autoridad de los procesos técnicos.
-- [ ] Revisar los criterios modificados, las demoras y las decisiones pendientes.
+- [x] Revisar los criterios modificados, las demoras y las decisiones pendientes.
 - [ ] Verificar fuentes, huellas, trazabilidad y contenido de los paquetes.
