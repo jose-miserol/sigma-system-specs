@@ -1,4 +1,5 @@
 """Contraste de las proyecciones con las fuentes congeladas, sin conceder ratificaciones."""
+
 import hashlib
 import re
 
@@ -42,10 +43,15 @@ def test_clausulas_y_causales(api):
         assert units and set(entry["conflicting_rules"]) <= units
     schemas = api["components"]["schemas"]
     rule = validate(api, "DisciplinaAperturaRequest")
-    valid = dict(idPersona=UID, gravedad="MUY_GRAVE", fechaConocimiento=DAY,
-                 descripcion="Hechos de prueba", causal="NOTORIA_MALA_CONDUCTA")
+    valid = dict(
+        idPersona=UID,
+        gravedad="MUY_GRAVE",
+        fechaConocimiento=DAY,
+        descripcion="Hechos de prueba",
+        causal="NOTORIA_MALA_CONDUCTA",
+    )
     source = "REG-RPA-ART-012"
-    special, = [cl for cl in analysis["clauses"] if cl["rule_id"] == source]
+    (special,) = [cl for cl in analysis["clauses"] if cl["rule_id"] == source]
     assert "Parágrafo Segundo: " + special["text"] in " ".join(rules[source].split())
     expected = set()
     for article, labels in [(27, "abcdefg"), (169, range(1, 13)), (170, range(1, 11)), (171, "12")]:
@@ -85,8 +91,12 @@ def test_clausulas_y_causales(api):
 
 @pytest.fixture(scope="module")
 def operations(api):
-    return {v["operationId"]: v for item in api["paths"].values()
-            for k, v in item.items() if k != "parameters"}
+    return {
+        v["operationId"]: v
+        for item in api["paths"].values()
+        for k, v in item.items()
+        if k != "parameters"
+    }
 
 
 def test_alternativas_y_ambitos(operations):
@@ -125,8 +135,11 @@ def test_alternativas_y_ambitos(operations):
         for role in operation.get("x-allowed-roles", []):
             assert (role, perm) in grants
     opinion = "postDesempenoInformesEvaluacionidObservacionOpinion"
-    for oid, actor in [("postContratosNecesidadImpostergable", "VICERRECTOR_ACADEMICO"),
-                       (opinion + "Cad", "CAD"), (opinion + "Ca", "CONSEJO_ACADEMICO")]:
+    for oid, actor in [
+        ("postContratosNecesidadImpostergable", "VICERRECTOR_ACADEMICO"),
+        (opinion + "Cad", "CAD"),
+        (opinion + "Ca", "CONSEJO_ACADEMICO"),
+    ]:
         assert operations[oid]["x-allowed-roles"] == ["ROLE_" + actor]
     aux = operations["getAuxiliaresActividades"]
     assert "auxiliar:validar_actividades" in aux["x-required-permission-alternatives"]
@@ -173,19 +186,30 @@ def test_formularios_y_decisiones(api):
                 rule.validate(example)
             for example in schema.get("x-invalid-examples", []):
                 assert not rule.is_valid(example), name
-    forms = ("InstitucionalActoDecision", "DefensaEvaluacion", "TutoriaDesignacion",
-             "RbacRolAsignacion", "PifaFormular", "AdmisibilidadOposicion", "DesempenoEvaluacion")
+    forms = (
+        "InstitucionalActoDecision",
+        "DefensaEvaluacion",
+        "TutoriaDesignacion",
+        "RbacRolAsignacion",
+        "PifaFormular",
+        "AdmisibilidadOposicion",
+        "DesempenoEvaluacion",
+    )
     cases = {k: schemas[k]["examples"][0] for k in (f + "Request" for f in forms)}
     for name, valid in cases.items():
         rule = validate(api, name)
         for key in valid:
             assert not rule.is_valid({k: v for k, v in valid.items() if k != key}), (name, key)
-    for name, patch in [("RbacRolAsignacionRequest", dict(idSede=UID, idUnidadOrganizativa=UID)),
-                        ("DefensaEvaluacionRequest", dict(duracionExposicionMin=46)),
-                        ("InstitucionalActoDecisionRequest", dict(decision="RESUELTO"))]:
+    for name, patch in [
+        ("RbacRolAsignacionRequest", dict(idSede=UID, idUnidadOrganizativa=UID)),
+        ("DefensaEvaluacionRequest", dict(duracionExposicionMin=46)),
+        ("InstitucionalActoDecisionRequest", dict(decision="RESUELTO")),
+    ]:
         assert not validate(api, name).is_valid(cases[name] | patch)
-    for regime, first in [("Ascenso", ["VICERRECTORADO_ACADEMICO"]),
-                          ("Oposicion", ["CONSEJO_ACADEMICO", "DEPARTAMENTO_ACADEMICO"])]:
+    for regime, first in [
+        ("Ascenso", ["VICERRECTORADO_ACADEMICO"]),
+        ("Oposicion", ["CONSEJO_ACADEMICO", "DEPARTAMENTO_ACADEMICO"]),
+    ]:
         rule = validate(api, f"DistribucionActa{regime}Request")
         targets = first + ["ASPIRANTE", "PRESIDENTE_JURADO"]
         actas = [dict(destinatario=t, esOriginal=i == 0) for i, t in enumerate(targets)]
@@ -219,8 +243,14 @@ def test_consultas_y_concurrencia(api, operations):
 
 def test_justificacion_y_notificacion(api):
     necesidad = validate(api, "ContratoNecesidadRequest")
-    contrato = dict(idPersona=UID, idAreaConocimiento=UID, idCategoriaEquivalente=UID,
-                    idDedicacion=UID, fechaInicio=DAY, fechaFin="2026-11-30")
+    contrato = dict(
+        idPersona=UID,
+        idAreaConocimiento=UID,
+        idCategoriaEquivalente=UID,
+        idDedicacion=UID,
+        fechaInicio=DAY,
+        fechaFin="2026-11-30",
+    )
     for code in db_enum("causal_contratacion_impostergable"):
         necesidad.validate(contrato | dict(causalNecesidadImpostergable=code))
     assert not necesidad.is_valid(contrato)

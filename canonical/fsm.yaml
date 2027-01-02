@@ -1128,6 +1128,7 @@ machines:
           - REG-RCO-ART-008
           - REG-RPA-ART-037
           - REG-RPA-ART-038
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:autorizar_apertura
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1140,6 +1141,8 @@ machines:
           - hitl:responder_intervencion
         allowed_roles:
           - ROLE_CAD
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=NEGADO
         db_preconditions:
@@ -1156,6 +1159,7 @@ machines:
           - REG-RCO-ART-002
           - REG-RPA-ART-037
           - REG-RPA-ART-038
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:autorizar_apertura
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1169,6 +1173,8 @@ machines:
           - hitl:responder_intervencion
         allowed_roles:
           - ROLE_CAD
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
@@ -1183,12 +1189,15 @@ machines:
           - REG-ICO-PAS-002
           - REG-RCO-ART-002
           - REG-RPA-ART-038
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:proponer_apertura
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: AVALADO_CONSEJO_DEPARTAMENTAL
         target_state: EN_CONSEJO_ACADEMICO
         transition_id: CONV-T03
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=PROPUESTO
         db_preconditions:
@@ -1203,12 +1212,15 @@ machines:
           - REG-ICO-PAS-002
           - REG-RCO-ART-002
           - REG-RPA-ART-038
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:proponer_apertura
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: AVALADO_CONSEJO_DEPARTAMENTAL
         target_state: PROPUESTO
         transition_id: CONV-T04
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=EN_CONSEJO_UNIVERSITARIO
         db_preconditions:
@@ -1378,6 +1390,7 @@ machines:
           - REG-RPA-ART-042
           - REG-ICO-NOR-025
           - REG-ICO-NOR-026
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:sancionar_nombrar
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1387,6 +1400,8 @@ machines:
         decision_refs:
           - DEC-07
           - DEC-08
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
@@ -1514,6 +1529,7 @@ machines:
           - REG-RPA-ART-033
           - REG-RPA-ART-040
           - REG-RPA-ART-081
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:recibir_inscripciones
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1524,6 +1540,8 @@ machines:
           - DEC-02
           - DEC-12
           - DEC-22
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=NO_ADMITIDA
         db_preconditions:
@@ -1543,6 +1561,7 @@ machines:
           - REG-RCO-ART-009
           - REG-RPA-ART-040
           - REG-RPA-ART-081
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:recibir_inscripciones
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1552,6 +1571,8 @@ machines:
         decision_refs:
           - DEC-02
           - DEC-12
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
@@ -1598,6 +1619,7 @@ machines:
           - REG-RPA-ART-040
           - REG-RCO-ART-013
           - REG-ICO-NOR-013
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:verificar_admisibilidad
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1609,6 +1631,8 @@ machines:
         required_permission_alternatives:
           - oposicion:integrar_jurado_nato
         rbac_equivalence: tutor_equivalence
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
@@ -1626,6 +1650,7 @@ machines:
           - REG-RPA-ART-040
           - REG-RCO-ART-013
           - REG-ICO-NOR-013
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:sugerir_mejoras
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1638,6 +1663,8 @@ machines:
         required_permission_alternatives:
           - oposicion:integrar_jurado_nato
         rbac_equivalence: tutor_equivalence
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1655,6 +1682,7 @@ machines:
           - REG-RPA-ART-040
           - REG-RCO-ART-013
           - REG-ICO-NOR-013
+          - REG-RPA-ART-200
         required_permissions:
           - oposicion:fijar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1666,6 +1694,8 @@ machines:
           - DEC-12
         allowed_roles:
           - ROLE_PRESIDENTE_JURADO
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
@@ -1678,6 +1708,7 @@ machines:
         machine: INSC
         normative_refs:
           - REG-RPA-ART-041
+          - REG-RPA-ART-200
         prior_evidence:
           - any_of:
               - oposicion:cargar_mejoras
@@ -1691,6 +1722,8 @@ machines:
           - DEC-11
         allowed_roles:
           - ROLE_PRESIDENTE_JURADO
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=TRABAJO_APROBADO
         db_preconditions:
@@ -1891,6 +1924,7 @@ machines:
           - REG-RCO-ART-005
           - REG-ICO-NOR-005
           - REG-RPA-ART-081
+          - REG-RPA-ART-200
         required_permissions:
           - clasificadora:ubicar_postveredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1904,6 +1938,8 @@ machines:
           - DEC-22
         additional_permissions:
           - hitl:responder_intervencion
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
@@ -1929,6 +1965,7 @@ machines:
           - REG-RCO-ART-005
           - REG-ICO-NOR-005
           - REG-RPA-ART-081
+          - REG-RPA-ART-200
         required_permissions:
           - clasificadora:ubicar_postveredicto
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1942,6 +1979,8 @@ machines:
           - DEC-22
         additional_permissions:
           - hitl:responder_intervencion
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=INGRESO_SANCIONADO
           - conservar_hitos(fecha_cumplimiento_requisitos,defensa.fecha_hora_realizacion)
@@ -1971,6 +2010,7 @@ machines:
           - REG-RPA-ART-042
           - REG-ICO-NOR-025
           - REG-ICO-NOR-026
+          - REG-RPA-ART-200
         prior_evidence:
           - any_of:
               - oposicion:elevar_cu
@@ -1986,6 +2026,8 @@ machines:
           - DEC-17
         additional_permissions:
           - hitl:responder_intervencion
+        applicability_subjects:
+          - OPOSICION
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -2135,7 +2177,7 @@ source:
   sha256: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
 decision_registry:
   source: docs/normativa/institutional-decisions.yaml
-  sha256: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
+  sha256: d962f0c5a67ef6ffff3ee543d577a08a2be84a9c899ad68a8f295ca0450ac406
   schema: audit/schemas/institutional-decisions.v1.schema.json
   key: decision_id
   version: SHA-256 del registro completo validado para esta versión. Rechazar registros ausentes, repetidos o que no correspondan a la versión aprobada.
@@ -2649,3 +2691,24 @@ deadline_review:
       actions:
         - REGISTRAR_PRONUNCIAMIENTO
       ordinary_continuation: INSC-T07
+applicability:
+  rule_id: REG-RPA-ART-200
+  source: docs/normativa/analisis-normalizado.yaml
+  scope: Antes de atribuir un efecto a una disposición del Reglamento del Personal Académico sobre oposición o desempeño profesoral, comprobar la versión, el régimen transitorio y la evidencia institucional correspondiente a esa materia y expediente.
+  requirements:
+    - manual_sancionado
+    - instrumentos_validados
+  evidence_fields:
+    - referencia
+    - fecha
+    - autoridad
+    - alcance
+  subjects:
+    OPOSICION:
+      manual_sancionado: null
+      instrumentos_validados: null
+    DESEMPENO_PROFESORAL:
+      manual_sancionado: null
+      instrumentos_validados: null
+  evaluation: Ambas constancias deben estar verificadas para la materia, el periodo y la actuación. La evidencia ausente, incompleta o de otra materia deja la aplicación pendiente. Comprobar el acto y la validación en la configuración institucional versionada, fuera del cuerpo de la solicitud. Un parámetro, el instructivo por sí solo o un ensayo no acreditan el cumplimiento.
+  pending_effect: Conservar hechos y solicitudes. Suspender solo el efecto que dependa del articulado condicionado y devolver 422 BLOCKED_PENDING_UNEG_RESOLUTION al intentar aplicarlo. Evaluar separadamente cualquier fundamento autónomo acreditado. No presumir derogación, incumplimiento ni denegación.

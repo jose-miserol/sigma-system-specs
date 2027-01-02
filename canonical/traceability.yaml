@@ -24,7 +24,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/institutional-decisions.yaml
-    source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
+    source_hash: d962f0c5a67ef6ffff3ee543d577a08a2be84a9c899ad68a8f295ca0450ac406
     target_artifact: canonical/rbac.yaml
     target_hash: 93b71e2dd8c3831b7a54fc49da31139a17af88f4c768903951009f1368ae286f
     test_ids:
@@ -54,7 +54,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: 93b71e2dd8c3831b7a54fc49da31139a17af88f4c768903951009f1368ae286f
     target_artifact: canonical/fsm.yaml
-    target_hash: 4cda9fde78b4a4bf18019100a1991847767dd964b87dc10d670a3bae5ac04756
+    target_hash: 63308772555b76a4a000af340f650a85d652a5425bc9165ad647fe14570b9864
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_rbac.py
@@ -69,7 +69,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: 93b71e2dd8c3831b7a54fc49da31139a17af88f4c768903951009f1368ae286f
     target_artifact: canonical/openapi.yaml
-    target_hash: ba98b0d6e271a18f8493798d00bfe5ca32cc0819e6082b81efef74d2c5d0a2c3
+    target_hash: cfdee8a6b5c698d95d08a235392a3ccff562a9d12d09f1d6f0d418094d5aab30
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
@@ -84,7 +84,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/openapi.yaml
-    source_hash: ba98b0d6e271a18f8493798d00bfe5ca32cc0819e6082b81efef74d2c5d0a2c3
+    source_hash: cfdee8a6b5c698d95d08a235392a3ccff562a9d12d09f1d6f0d418094d5aab30
     target_artifact: canonical/ux-routes.yaml
     target_hash: bdc125f3708a0e20d1073bb45dcec2e749e402f3140bb047e0e480cd60ce9644
     test_ids:
@@ -101,7 +101,7 @@ links:
     source_artifact: canonical/ux-routes.yaml
     source_hash: bdc125f3708a0e20d1073bb45dcec2e749e402f3140bb047e0e480cd60ce9644
     target_artifact: canonical/stories.yaml
-    target_hash: 2afe389e35714b3e9ded29f007efa5f8afd93aa96047a22dc624cb70d7ded29e
+    target_hash: d914e6a4a3864817a6b38ffb6adad84dc4c867bc8cefda812400b81641f09c51
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_citations.py
@@ -328,7 +328,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/fsm.yaml
-    source_hash: 4cda9fde78b4a4bf18019100a1991847767dd964b87dc10d670a3bae5ac04756
+    source_hash: 63308772555b76a4a000af340f650a85d652a5425bc9165ad647fe14570b9864
     target_artifact: canonical/migrations/0017_catalogo_transiciones.sql
     target_hash: ed833e432fcb8a6f89dc3c646fb4d60fcde0765f55d6aed790e88964e3b92167
     test_ids:
@@ -360,7 +360,7 @@ links:
     source_artifact: docs/normativa/rule-catalog.yaml
     source_hash: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
     target_artifact: docs/normativa/analisis-normalizado.yaml
-    target_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    target_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     test_ids:
       - verification/validators/test_normalizacion.py
       - verification/validators/test_normative_corpus_integration.py
@@ -372,9 +372,9 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/institutional-decisions.yaml
-    source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
+    source_hash: d962f0c5a67ef6ffff3ee543d577a08a2be84a9c899ad68a8f295ca0450ac406
     target_artifact: docs/normativa/analisis-normalizado.yaml
-    target_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    target_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_institutional_decisions.py
@@ -387,7 +387,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    source_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     target_artifact: canonical/schema.dbml
     target_hash: b5e5f41da38bcfe7c51846d6571a80f3e71870ddc09f9ad54f7a7a6369f60703
     test_ids:
@@ -400,9 +400,9 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    source_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     target_artifact: canonical/openapi.yaml
-    target_hash: ba98b0d6e271a18f8493798d00bfe5ca32cc0819e6082b81efef74d2c5d0a2c3
+    target_hash: cfdee8a6b5c698d95d08a235392a3ccff562a9d12d09f1d6f0d418094d5aab30
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_normalizacion.py
@@ -415,9 +415,9 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    source_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     target_artifact: canonical/fsm.yaml
-    target_hash: 4cda9fde78b4a4bf18019100a1991847767dd964b87dc10d670a3bae5ac04756
+    target_hash: 63308772555b76a4a000af340f650a85d652a5425bc9165ad647fe14570b9864
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_normalizacion.py
@@ -430,9 +430,9 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    source_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     target_artifact: canonical/rule-matrix.yaml
-    target_hash: 7fa50be2bd038654c073ce275709f895fceb3ae9cc51e27b53a41627a633c197
+    target_hash: c699156a63515cbebb2ab48cbc9d03f262c42ab0ac0bf9d16d46ebc9f20e2718
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_normalizacion.py
@@ -448,7 +448,7 @@ links:
     source_artifact: docs/normativa/rule-catalog.yaml
     source_hash: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
     target_artifact: canonical/rule-matrix.yaml
-    target_hash: 7fa50be2bd038654c073ce275709f895fceb3ae9cc51e27b53a41627a633c197
+    target_hash: c699156a63515cbebb2ab48cbc9d03f262c42ab0ac0bf9d16d46ebc9f20e2718
     test_ids:
       - verification/validators/test_rule_matrix.py
       - verification/validators/test_normative_corpus_integration.py
@@ -490,7 +490,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-epicas.md
     source_hash: 944b8c73b39eef2f79f4194a6fc401bb6475f2c0a7744392321d3d43bdafec82
     target_artifact: canonical/stories.yaml
-    target_hash: 2afe389e35714b3e9ded29f007efa5f8afd93aa96047a22dc624cb70d7ded29e
+    target_hash: d914e6a4a3864817a6b38ffb6adad84dc4c867bc8cefda812400b81641f09c51
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_continuidad.py
@@ -505,7 +505,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-ux-api.md
     source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
     target_artifact: canonical/openapi.yaml
-    target_hash: ba98b0d6e271a18f8493798d00bfe5ca32cc0819e6082b81efef74d2c5d0a2c3
+    target_hash: cfdee8a6b5c698d95d08a235392a3ccff562a9d12d09f1d6f0d418094d5aab30
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
@@ -561,7 +561,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    source_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     target_artifact: canonical/migrations/0020_catalogos_y_jurados.sql
     target_hash: 7ff475a8a455ea522de5bf5782e67e9a72f0602c1f4c19ff9ce07d3a8b83e931
     test_ids:
@@ -634,7 +634,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/fsm.yaml
-    source_hash: 4cda9fde78b4a4bf18019100a1991847767dd964b87dc10d670a3bae5ac04756
+    source_hash: 63308772555b76a4a000af340f650a85d652a5425bc9165ad647fe14570b9864
     target_artifact: canonical/migrations/0025_vencimientos_verificados.sql
     target_hash: 7df099a4d02e873e9395a6a4f3a7df57bab6923bf3ba35cfd3d58b7b155e8e87
     test_ids:
@@ -650,7 +650,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-roles-y-permisos.md
     source_hash: 91c34be817018c4e30a04068604cc4fe2d95cfec021e932e12a0e65711c894d7
     target_artifact: canonical/stories.yaml
-    target_hash: 2afe389e35714b3e9ded29f007efa5f8afd93aa96047a22dc624cb70d7ded29e
+    target_hash: d914e6a4a3864817a6b38ffb6adad84dc4c867bc8cefda812400b81641f09c51
     test_ids:
       - verification/validators/test_criterios.py
       - verification/validators/test_continuidad.py
@@ -662,7 +662,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/fsm.yaml
-    source_hash: 4cda9fde78b4a4bf18019100a1991847767dd964b87dc10d670a3bae5ac04756
+    source_hash: 63308772555b76a4a000af340f650a85d652a5425bc9165ad647fe14570b9864
     target_artifact: docs/generated/impacto-decisiones.md
     target_hash: a824de52abde711a7f38ea8225ea1c38b7e1e1c6596d025ec1099c2254e58f76
     test_ids:
@@ -676,7 +676,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/fsm.yaml
-    source_hash: 4cda9fde78b4a4bf18019100a1991847767dd964b87dc10d670a3bae5ac04756
+    source_hash: 63308772555b76a4a000af340f650a85d652a5425bc9165ad647fe14570b9864
     target_artifact: canonical/migrations/0026_intervenciones_por_demora.sql
     target_hash: 67d921ca9203ed2eefc71573b2942baab4dd55362e25e774d15125fa570e2403
     test_ids:
@@ -705,9 +705,9 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    source_hash: 0a920a1497e341e4517bdfaa1e5b0a7ca80955e1828076acbffeaf3d03dc58b2
     target_artifact: docs/generated/cotejo-normativo.csv
-    target_hash: c12963aa7f74a9dcfde1533dcd6257e2340e3195135aa496c28e5333df32a56c
+    target_hash: 9ed6628a33357857ffe46dc5c618aa043b1a6a45f719e7b8a8f7100ddac31a86
     test_ids:
       - verification/validators/test_lectura.py
       - verification/validators/test_cotejo.py
@@ -719,9 +719,9 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/institutional-decisions.yaml
-    source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
+    source_hash: d962f0c5a67ef6ffff3ee543d577a08a2be84a9c899ad68a8f295ca0450ac406
     target_artifact: docs/generated/casos-por-decision.csv
-    target_hash: 4e5a96b892125890b4cb3633331edd05cbd03cd723f879860f3f11fc1e4b7ec1
+    target_hash: 5cf85c00b81757b0610818dfe206d5979298bf2df7fbf6cac3b282881d54ea26
     test_ids:
       - verification/validators/test_cotejo.py
       - verification/validators/test_escenarios.py

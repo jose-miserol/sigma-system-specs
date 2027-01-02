@@ -6071,15 +6071,68 @@ rules:
     ux_routes: []
   - amendment_note: null
     columns: []
-    coverage_status: DECLARATIVE_NO_SOFTWARE_FLOW
+    coverage_status: MODELADA
     decision_refs: []
     external_refs: []
-    fsm_transitions: []
-    openapi_operations: []
-    rationale: Disposición sin flujo transaccional. El articulado referido a los concursos de oposición y desempeño profesoral será aplicado una vez sea sancionado el respectivo manual de procedimientos y se validen los instrumentos correspondientes.
+    fsm_transitions:
+      - CONV-T01
+      - CONV-T02
+      - CONV-T03
+      - CONV-T04
+      - CONV-T12
+      - INSC-T01
+      - INSC-T02
+      - INSC-T04
+      - INSC-T05
+      - INSC-T06
+      - INSC-T07
+      - INSC-T15
+      - INSC-T16
+      - INSC-T17
+    openapi_operations:
+      - getDesempenoPonderacionesAnio
+      - getJuradosOposicionJuradoid
+      - getOposicionesConcursoidMiElegibilidad
+      - patchDesempenoInformesEvaluacionidObservacionCierre
+      - postDesempenoInformes
+      - postDesempenoInformesEvaluacionidCofirma
+      - postDesempenoInformesEvaluacionidConocimientoCad
+      - postDesempenoInformesEvaluacionidObservacion
+      - postDesempenoInformesEvaluacionidObservacionDecisionCu
+      - postDesempenoInformesEvaluacionidObservacionExpedicionRemocion
+      - postDesempenoInformesEvaluacionidObservacionOpinionCa
+      - postDesempenoInformesEvaluacionidObservacionOpinionCad
+      - postDisciplinaExpedientesFaltadisciplinariaidSancion
+      - postInscripcionesOposicionInscripcionidJurado
+      - postInscripcionesOposicionInscripcionidMejoras
+      - postInscripcionesOposicionInscripcionidSancionNombramiento
+      - postInscripcionesOposicionInscripcionidTrabajos
+      - postJuradosOposicionJuradoidAdmisibilidad
+      - postJuradosOposicionJuradoidDefensas
+      - postJuradosOposicionJuradoidImpedimentos
+      - postJuradosOposicionJuradoidSugerenciasMejoras
+      - postJuradosOposicionJuradoidVeredicto
+      - postOposicionInscripcionesPostulacionAuxiliar
+      - postOposiciones
+      - postOposicionesConcursoidAprobacionCa
+      - postOposicionesConcursoidAvalCad
+      - postOposicionesConcursoidElevacionCa
+      - postOposicionesConcursoidInscripciones
+      - postOposicionesConcursoidMiElegibilidadEvaluaciones
+      - postOposicionesConcursoidPresentacionCu
+      - postOposicionesConcursoidRequerimientoPresupuesto
+      - postOposicionesConcursoidSancionApertura
+      - postPeticionesAperturaOposicion
+      - putDesempenoPonderacionesAnio
+    rationale: Verificación previa por materia para los efectos que dependan del Reglamento del Personal Académico. Faltan constancias del manual sancionado y los instrumentos validados. Mantener los hechos y las fuentes autónomas. La proyección no acredita la vigencia efectiva.
     rbac_permissions: []
     rule_id: REG-RPA-ART-200
-    stories: []
+    stories:
+      - HU-OPO-01
+      - HU-OPO-04
+      - HU-OPO-17
+      - HU-TR-06A
+      - HU-TR-07
     tables: []
     ux_routes: []
   - amendment_note: null
