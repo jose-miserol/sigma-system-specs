@@ -56,8 +56,8 @@ BEGIN
       RETURNING id_defensa INTO defensa_id;
     INSERT INTO veredicto(id_defensa,resultado,numero_acta,fecha_acta,razonamiento)
       VALUES(defensa_id,'RECHAZADO','PR'||intento,current_date-11,'Prueba') RETURNING id_veredicto INTO fallo;
-    INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido)
-      SELECT fallo,id_miembro_jurado,'RECHAZAR' FROM miembro_jurado WHERE id_jurado=j AND tipo='PRINCIPAL';
+    INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido,firma_digital_hash)
+      SELECT fallo,id_miembro_jurado,'RECHAZAR',repeat('a',64) FROM miembro_jurado WHERE id_jurado=j AND tipo='PRINCIPAL';
     IF intento=2 THEN
       INSERT INTO trabajo_merito(id_tramite,numero_intento,titulo,resumen,modalidad,fecha_consignacion,uri_documento,hash_sha256)
         VALUES(t,1,'Anterior','Prueba','TRABAJO_ORIGINAL',current_date-100,'urn:previo',repeat('3',64))
@@ -74,8 +74,8 @@ BEGIN
         RETURNING id_defensa INTO defensa_id;
       INSERT INTO veredicto(id_defensa,resultado,numero_acta,fecha_acta,razonamiento)
         VALUES(defensa_id,'RECHAZADO','ANT',current_date-75,'Prueba') RETURNING id_veredicto INTO act;
-      INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido)
-        SELECT act,id_miembro_jurado,'RECHAZAR' FROM miembro_jurado WHERE id_jurado=org AND tipo='PRINCIPAL';
+      INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido,firma_digital_hash)
+        SELECT act,id_miembro_jurado,'RECHAZAR',repeat('a',64) FROM miembro_jurado WHERE id_jurado=org AND tipo='PRINCIPAL';
       SELECT id_instancia INTO STRICT org FROM instancia WHERE tipo='CONSEJO_ACADEMICO';
     END IF;
     SET CONSTRAINTS ALL IMMEDIATE;

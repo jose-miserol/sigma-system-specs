@@ -182,3 +182,9 @@ La reincorporación y el traslado disponen de entradas separadas. El solicitante
 ## Registro inicial y auto de apertura
 
 El canal de recepción conserva la noticia, aun si carece de tipificación. El Rector registra la detección grave o muy grave tras examinar los hechos. La referencia de la fuente, la posible derivación de la vía leve y la fecha de recepción de una solicitud motivada se conservan junto al registro. La misma clave de idempotencia con el mismo contenido recupera el identificador generado. El auto exige consultar primero ese identificador y comprobar la versión. La designación del instructor se acredita aparte. Los plazos de inicio y de averiguación conservan su propio origen y un vencimiento se remite a revisión humana.
+
+## Evidencias documentales y separación temporal
+
+Cada voto nuevo conserva la huella individual de su firma. La verificación de la firma corresponde al servicio antes de admitir el voto. Un dato histórico ausente sigue ausente. El tipo de recaudo, el número de ítem y el trámite identifican la serie documental. La versión anterior debe pertenecer a esa serie. Las cuentas consultan el correo de la persona en el alta. Actualizarlo requiere intervenir en la ficha personal con su propia autorización.
+
+El oficio del Rector y el acuerdo del Consejo Universitario conservan sus claves y emisores. La medida necesita fechas, motivo y funciones reasignadas para activarse. Al desactivarla se mantiene la constancia. Antes de actualizar una instalación con medidas activas sin soporte o carteles repetidos, cotejar los actos y corregir los registros con la autoridad competente. La transacción se detiene si esos antecedentes impiden validar las restricciones. Cada número de cartel se registra una vez por expediente. Archivar el vínculo conserva el aviso.

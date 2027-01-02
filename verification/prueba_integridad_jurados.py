@@ -149,8 +149,10 @@ def emitir(db, acta="J1", votantes=("J11", "J12", "J13"), aprobado=True):
     for i, votante in enumerate(votantes):
         cambiar(
             db,
-            """INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido,voto_salvado)
-               SELECT %s,id_miembro_jurado,%s,%s FROM miembro_jurado JOIN persona USING(id_persona)
+            """INSERT INTO voto_jurado
+               (id_veredicto,id_miembro_jurado,sentido,voto_salvado,firma_digital_hash)
+               SELECT %s,id_miembro_jurado,%s,%s,repeat('b',64)
+               FROM miembro_jurado JOIN persona USING(id_persona)
                WHERE numero_documento=%s""",
             (fallo, "RECHAZAR" if i == 0 else "APROBAR", i == 0, votante),
         )
@@ -230,6 +232,7 @@ def verificar():
         intercalar(a, b, emitir, lambda c: cambiar(c, ESTADO, ("EXCUSADO",)), {"23514"})
         rechazar(a, ESTADO, ("EXCUSADO",))
         rechazar(a, "UPDATE voto_jurado SET sentido='APROBAR' WHERE voto_salvado")
+        rechazar(a, "UPDATE voto_jurado SET firma_digital_hash=repeat('c',64) WHERE voto_salvado")
         rechazar(a, "DELETE FROM voto_jurado WHERE voto_salvado")
         rechazar(a, "UPDATE veredicto SET razonamiento='Otro'")
         rechazar(a, "UPDATE jurado SET es_ratificacion=true WHERE regimen='ASCENSO_RPA'")

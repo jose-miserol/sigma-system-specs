@@ -251,3 +251,35 @@ def test_noticia_antes_del_auto(api, operaciones):
     assert not apertura.is_valid(acuerdo | dict(iniciativa="DENUNCIA"))
     assert not apertura.is_valid(hechos)
     assert not validate(api, "DenunciaLeveRequest").is_valid(acuerdo)
+
+
+def test_constancias_separadas(api, operaciones):
+    schemas = api["components"]["schemas"]
+    alta = validate(api, "DisciplinaSeparacionCautelarRequest")
+    medida = validate(api, "DisciplinaAcuerdoSeparacionRequest")
+    solicitud = schemas["DisciplinaSeparacionCautelarRequest"]["examples"][0]
+    acuerdo = schemas["DisciplinaAcuerdoSeparacionRequest"]["examples"][0]
+    alta.validate(solicitud)
+    medida.validate(acuerdo)
+    assert not alta.is_valid(acuerdo)
+    assert not medida.is_valid(solicitud)
+    assert not validate(api, "UsuarioAdminPatchRequest").is_valid(
+        dict(correoInstitucional="prueba@example.invalid")
+    )
+    assert (
+        operaciones["patchAdminUsuariosUsuarioid"]["x-contact-change"]["permission"]
+        == operaciones["patchPersona"]["x-required-permission"]
+    )
+    recaudo = validate(api, "RecaudoMultipartRequest")
+    archivo = dict(idTipoRecaudo=UID, archivo="prueba")
+    recaudo.validate(archivo)
+    recaudo.validate(archivo | dict(numeroItem=2))
+    for imposible in [0, -1, 32768]:
+        assert not recaudo.is_valid(archivo | dict(numeroItem=imposible))
+    for respuesta in schemas["RecaudoVersionResponse"]["oneOf"]:
+        assert "numeroItem" in respuesta["required"]
+    voto = validate(api, "VotoJuradoEmisionItem")
+    decision = dict(idMiembroJurado=UID, sentido="APROBAR")
+    voto.validate(decision | dict(firmaDigitalHash="a" * 64))
+    assert not voto.is_valid(decision)
+    assert not voto.is_valid(decision | dict(firmaDigitalHash="x" * 64))
