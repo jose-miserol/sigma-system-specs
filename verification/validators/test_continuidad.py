@@ -196,7 +196,7 @@ def test_baseline_api_and_separation(api):
         if isinstance(op, dict) and "operationId" in op
     }
     assert len(expected) == 313 and expected <= ops.keys()
-    assert len(ops) == len({op["operationId"] for op in ops.values()}) == 375
+    assert len(ops) == len({op["operationId"] for op in ops.values()}) == 376
     agents = {x["id"]: x["phase"] for x in load_yaml_strict(CANON / "rbac.yaml")["agents"]}
     internal = [op for (_, path), op in ops.items() if path.startswith("/internal/")]
     assert {op["x-agent"]: op["x-phase"] for op in internal} == agents

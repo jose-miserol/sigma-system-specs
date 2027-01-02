@@ -2746,6 +2746,8 @@ permissions:
       - REG-RPA-ART-169
       - REG-RPA-ART-170
       - REG-RPA-ART-171
+      - REG-RPA-ART-178
+      - REG-RPA-ART-180
     operational_extension: false
     phase: sprint0
     source_refs:
@@ -2758,7 +2760,7 @@ permissions:
       - DEC-19
     baseline_citation: "`Art. 179 (RPA)`"
     name: Ordenar apertura de averiguación (`<= 15 d.h.`)
-    operational_detail: Apertura de oficio, por denuncia o solicitud motivada dentro de los 15 días hábiles siguientes al conocimiento del hecho.
+    operational_detail: El Rector registra el origen y la fecha pertinente. Para acordar el inicio cuenta con los quince días hábiles siguientes al conocimiento del hecho o a la recepción de la solicitud. En faltas graves o muy graves el procedimiento se inicia de oficio. Conservar el auto aparte de la noticia.
   - id: disciplina:proponer_responsabilidad
     normative_refs:
       - REG-RPA-ART-185
