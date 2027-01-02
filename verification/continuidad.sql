@@ -23,7 +23,7 @@ BEGIN
     JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
     WHERE c.relkind IN ('r','p') AND NOT c.relispartition
       AND n.nspname IN ('sigma_core','sigma_sec','sigma_fase2','sigma_audit');
-  IF descritas<>104 OR columnas<>1116 THEN
+  IF descritas<>104 OR columnas<>1126 THEN
     RAISE EXCEPTION 'Notas incompletas en % tablas y % columnas',descritas,columnas;
   END IF;
 END;
@@ -48,7 +48,7 @@ BEGIN
         VALUES(emisor,admin,current_date,act);
     END IF;
   END LOOP;
-  DECLARE expediente uuid; nuevo uuid := gen_random_uuid(); aviso uuid;
+  DECLARE expediente uuid; nuevo uuid := gen_random_uuid(); aviso uuid; origen uuid; solicitud uuid; acuerdo uuid; rectorado uuid;
   BEGIN
     INSERT INTO sigma_core.personal_academico(id_persona,codigo_ficha,clasificacion_vigente,fecha_ingreso_uneg)
       VALUES(persona,'PRUEBA_CARTEL','ORDINARIO',current_date);
@@ -58,6 +58,100 @@ BEGIN
     INSERT INTO sigma_core.notificacion(id_persona_destinatario,tipo,canal,asunto,cuerpo,id_falta_disciplinaria,numero_cartel)
       VALUES(persona,'REQUIERE_ACCION_HUMANA','CARTELERA','Prueba','Prueba',expediente,1)
       RETURNING id_notificacion INTO aviso;
+    BEGIN
+      INSERT INTO sigma_core.notificacion(id_persona_destinatario,tipo,canal,asunto,cuerpo,id_falta_disciplinaria,numero_cartel)
+        VALUES(persona,'REQUIERE_ACCION_HUMANA','CARTELERA','Prueba','Prueba',expediente,1);
+      RAISE EXCEPTION 'Se duplicó el número del cartel';
+    EXCEPTION WHEN unique_violation THEN
+      IF SQLERRM NOT LIKE '%uq_cartel_expediente%' THEN RAISE; END IF;
+    END;
+    BEGIN
+      UPDATE sigma_core.notificacion SET canal='SISTEMA' WHERE id_notificacion=aviso;
+      RAISE EXCEPTION 'Se aceptó un número de cartel sin cartelera';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%ck_cartel_canal%' THEN RAISE; END IF;
+    END;
+    BEGIN
+      UPDATE sigma_core.notificacion SET id_falta_disciplinaria=NULL WHERE id_notificacion=aviso;
+      RAISE EXCEPTION 'Se desvinculó un cartel de un expediente existente';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%requiere expediente%' THEN RAISE; END IF;
+    END;
+    BEGIN
+      UPDATE sigma_core.falta_disciplinaria SET separacion_cautelar_activa=true
+        WHERE id_falta_disciplinaria=expediente;
+      RAISE EXCEPTION 'Separación activa sin respaldo';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%ck_separacion_soporte%' THEN RAISE; END IF;
+    END;
+    INSERT INTO sigma_core.instancia(codigo,nombre,tipo) VALUES ('TEST_REC','Prueba','RECTORADO')
+      RETURNING id_instancia INTO rectorado;
+    INSERT INTO sigma_core.acto_administrativo(id_instancia,tipo_acto,numero,fecha_emision,asunto)
+      VALUES(rectorado,'OFICIO','PRUEBA-SOL',current_date,'Prueba') RETURNING id_acto_administrativo INTO solicitud;
+    INSERT INTO sigma_core.acto_administrativo(id_instancia,tipo_acto,numero,fecha_emision,asunto)
+      VALUES(org,'ACUERDO','PRUEBA-ACU',current_date,'Prueba') RETURNING id_acto_administrativo INTO acuerdo;
+    BEGIN
+      UPDATE sigma_core.falta_disciplinaria SET id_solicitud_separacion=act WHERE id_falta_disciplinaria=expediente;
+      RAISE EXCEPTION 'Se usó un acta del Consejo para solicitar la separación';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%oficio del Rector%' THEN RAISE; END IF;
+    END;
+    UPDATE sigma_core.falta_disciplinaria SET separacion_cautelar_activa=true,
+      id_solicitud_separacion=solicitud, id_acuerdo_separacion=acuerdo,
+      separacion_cautelar_desde=current_date,separacion_cautelar_hasta=current_date+3,
+      funciones_reasignadas='Otras funciones',motivo_separacion='Actuación documentada'
+      WHERE id_falta_disciplinaria=expediente;
+    BEGIN
+      UPDATE sigma_core.instancia SET tipo='CONSEJO_ACADEMICO' WHERE id_instancia=rectorado;
+      RAISE EXCEPTION 'Se cambió el órgano de la solicitud';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%órgano que sustenta%' THEN RAISE; END IF;
+    END;
+    BEGIN
+      UPDATE sigma_core.falta_disciplinaria SET separacion_cautelar_hasta=current_date-1
+        WHERE id_falta_disciplinaria=expediente;
+      RAISE EXCEPTION 'Se admitieron fechas invertidas';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%ck_separacion_fechas%' THEN RAISE; END IF;
+    END;
+    UPDATE sigma_core.falta_disciplinaria SET separacion_cautelar_activa=false
+      WHERE id_falta_disciplinaria=expediente AND separacion_cautelar_hasta IS NOT NULL;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Se perdió el plazo registrado'; END IF;
+    INSERT INTO sigma_core.falta_disciplinaria(id_persona,gravedad,causal,descripcion,fecha_conocimiento)
+      VALUES(persona,'LEVE','INASISTENCIA_INJUSTIFICADA_ACTOS','Prueba',current_date)
+      RETURNING id_falta_disciplinaria INTO origen;
+    BEGIN
+      UPDATE sigma_core.falta_disciplinaria SET origen_noticia='SOLICITUD_MOTIVADA',
+        referencia_noticia='Solicitud' WHERE id_falta_disciplinaria=expediente;
+      RAISE EXCEPTION 'Se omitió la fecha de recepción';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%ck_falta_origen%' THEN RAISE; END IF;
+    END;
+    UPDATE sigma_core.falta_disciplinaria SET origen_noticia='DERIVACION_LEVE',
+      referencia_noticia='Comunicación',id_falta_leve_origen=origen WHERE id_falta_disciplinaria=expediente;
+    BEGIN
+      UPDATE sigma_core.falta_disciplinaria SET id_falta_leve_origen=expediente
+        WHERE id_falta_disciplinaria=expediente;
+      RAISE EXCEPTION 'Se admitió un antecedente grave';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%antecedente leve%' THEN RAISE; END IF;
+    END;
+    BEGIN
+      UPDATE sigma_core.falta_disciplinaria SET fecha_acuerdo_apertura=current_date
+        WHERE id_falta_disciplinaria=expediente;
+      RAISE EXCEPTION 'Se registró el auto sin referencia';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%ck_falta_auto%' THEN RAISE; END IF;
+    END;
+    UPDATE sigma_core.falta_disciplinaria SET referencia_auto='Auto',fecha_acuerdo_apertura=current_date
+      WHERE id_falta_disciplinaria=expediente;
+    BEGIN
+      INSERT INTO sigma_core.tramite(id_persona_solicitante,tipo_tramite,codigo_expediente,fecha_apertura,recaudos_traslado_completos)
+        VALUES(persona,'EXPEDIENTE_DISCIPLINARIO','RECAUDOS-PRUEBA',current_date,true);
+      RAISE EXCEPTION 'Se aceptaron recaudos de traslado en otro trámite';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%ck_recaudos_solo_traslado%' THEN RAISE; END IF;
+    END;
     UPDATE sigma_core.falta_disciplinaria SET id_falta_disciplinaria=nuevo WHERE id_falta_disciplinaria=expediente;
     IF NOT EXISTS (SELECT FROM sigma_core.notificacion WHERE id_notificacion=aviso AND id_falta_disciplinaria=nuevo)
        OR to_regclass('sigma_core.ix_notificacion_falta_disciplinaria') IS NULL THEN

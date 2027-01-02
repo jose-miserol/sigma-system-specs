@@ -80,8 +80,8 @@ BEGIN
       VALUES(nueva,'RECHAZADO','HIS'||ronda,current_date-19+ronda,'Ensayo') RETURNING id_veredicto INTO fallo;
     IF ronda=3 THEN
       BEGIN
-        INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido)
-          SELECT fallo,id_miembro_jurado,'RECHAZAR' FROM miembro_jurado
+        INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido,firma_digital_hash)
+          SELECT fallo,id_miembro_jurado,'RECHAZAR',repeat('a',64) FROM miembro_jurado
           WHERE id_jurado=primer_panel AND tipo='PRINCIPAL';
         SET CONSTRAINTS ALL IMMEDIATE;
         RAISE EXCEPTION 'Votos emitidos por el panel anterior';
@@ -89,8 +89,15 @@ BEGIN
         IF SQLERRM NOT LIKE '%principales efectivos%' THEN RAISE; END IF;
       END;
     END IF;
-    INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido)
-      SELECT fallo,id_miembro_jurado,'RECHAZAR' FROM miembro_jurado WHERE id_jurado=panel AND tipo='PRINCIPAL';
+    BEGIN
+      INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido)
+        SELECT fallo,id_miembro_jurado,'RECHAZAR' FROM miembro_jurado WHERE id_jurado=panel AND tipo='PRINCIPAL';
+      RAISE EXCEPTION 'Se aceptó un voto sin firma';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%huella de la firma%' THEN RAISE; END IF;
+    END;
+    INSERT INTO voto_jurado(id_veredicto,id_miembro_jurado,sentido,firma_digital_hash)
+      SELECT fallo,id_miembro_jurado,'RECHAZAR',repeat('a',64) FROM miembro_jurado WHERE id_jurado=panel AND tipo='PRINCIPAL';
     SET CONSTRAINTS ALL IMMEDIATE;
     SET CONSTRAINTS ALL DEFERRED;
     UPDATE solicitud_ascenso SET estado='RECHAZADA_POR_JURADO' WHERE id_tramite=t;

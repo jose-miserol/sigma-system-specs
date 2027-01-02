@@ -2,7 +2,7 @@
 // SIGMA - UNEG | Esquema Lógico-Físico Relacional (DBML para dbdiagram.io)
 // Motor SGBD destino: PostgreSQL 15+
 // Versión canónica de los contratos y las migraciones para PostgreSQL 15+.
-// Totales del modelo canónico. 104 tablas en 10 módulos, 101 enumeraciones con 512 valores, 1.116 columnas, 165 reglas CHECK, 226 relaciones Ref (218 simples y 8 compuestas) y 173 índices.
+// Totales del modelo canónico. 104 tablas en 10 módulos, 101 enumeraciones con 512 valores, 1.126 columnas, 172 reglas CHECK, 229 relaciones Ref (221 simples y 8 compuestas) y 177 índices.
 // Fuentes: RPA 2022 (Res. CU-O-11-249), RCO 2006 (Res. CU-E-03-168), ICO 2006 (Res. CU-O-04-182), RSI 2006 (Res. CU-O-04-196), MDC 2026 [BORRADOR v0.0.1]
 // Formato: DBML v2 puro UTF-8 sin BOM (LF), compatible con dbdiagram.io y @dbml/core (utiliza bloques `checks {}` con backticks).
 // Alcance Sprint 0 (MVP Académico): módulos m01–m07 y m10. Los módulos m08–m09 (RSI/MDC) se preservan saneados para Fase 2 tras sanción oficial del MDC por el CU.
@@ -1771,10 +1771,30 @@ Table falta_disciplinaria {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
+  origen_noticia varchar(30) [null, note: 'Procedencia documental de los hechos, distinta del auto de oficio del Rector.']
+  referencia_noticia text [null, note: 'Referencia a la noticia o a la fuente de recepción original.']
+  fecha_recepcion_solicitud date [null, note: 'Recepción de la solicitud motivada para el cómputo del artículo 179.']
+  id_falta_leve_origen uuid [null, note: 'Antecedente de la derivación tras oír al profesor según el artículo 178.']
+  referencia_auto text [null, note: 'Soporte del auto del Rector separado de la noticia inicial.']
+  id_solicitud_separacion uuid [null, note: 'Referencia de la solicitud del Rector que sustenta la medida.']
+  id_acuerdo_separacion uuid [null, note: 'Referencia del acuerdo del Consejo Universitario sobre la separación.']
+  separacion_cautelar_desde date [null, note: 'Fecha de inicio acreditada de la separación durante la investigación.']
+  motivo_separacion text [null, note: 'Justificación del tiempo estrictamente necesario. Incluye el supuesto de auto de detención cuando proceda.']
+
   indexes {
+    id_acuerdo_separacion [name: 'ix_acuerdo_separacion']
+    id_solicitud_separacion [name: 'ix_solicitud_separacion']
+    id_falta_leve_origen [name: 'ix_falta_leve_origen']
     (id_persona, fecha_conocimiento) [name: 'ix_falta_persona_fecha']
     id_tramite [name: 'ix_falta_tramite']
   }
+  checks {
+    `(origen_noticia is null and referencia_noticia is null and fecha_recepcion_solicitud is null and id_falta_leve_origen is null) or (origen_noticia is not null and origen_noticia in ('DE_OFICIO','DENUNCIA','SOLICITUD_MOTIVADA','DERIVACION_LEVE') and gravedad in ('GRAVE','MUY_GRAVE') and nullif(btrim(referencia_noticia),'') is not null and (origen_noticia = 'SOLICITUD_MOTIVADA') = (fecha_recepcion_solicitud is not null) and (origen_noticia = 'DERIVACION_LEVE') = (id_falta_leve_origen is not null) and id_falta_leve_origen is distinct from id_falta_disciplinaria)` [name: 'ck_falta_origen']
+    `(referencia_auto is null and (origen_noticia is null or fecha_acuerdo_apertura is null)) or (nullif(btrim(referencia_auto),'') is not null and fecha_acuerdo_apertura is not null and fecha_acuerdo_apertura >= coalesce(fecha_recepcion_solicitud,fecha_conocimiento))` [name: 'ck_falta_auto']
+    `not separacion_cautelar_activa or (id_solicitud_separacion is not null and id_acuerdo_separacion is not null and nullif(btrim(motivo_separacion),'') is not null and nullif(btrim(funciones_reasignadas),'') is not null and separacion_cautelar_desde is not null and separacion_cautelar_hasta is not null)` [name: 'ck_separacion_soporte']
+    `separacion_cautelar_hasta is null or separacion_cautelar_desde is null or separacion_cautelar_hasta >= separacion_cautelar_desde` [name: 'ck_separacion_fechas']
+  }
+
   Note: 'Entidad débil de personal_academico. Registra faltas detectables por agentes y su desenlace sin modelar la sustanciación procesal externa. [REG-RPA-ART-012] [REG-ICO-NOR-024] [REG-RCO-ART-024] [REG-RPA-ART-043] [REG-RPA-ART-044] [REG-RPA-ART-053] [REG-RPA-ART-069] [REG-RPA-ART-080] [REG-RPA-ART-086] [REG-RPA-ART-093] [REG-RPA-ART-144] [REG-RPA-ART-152] [REG-RPA-ART-168] [REG-RPA-ART-169] [REG-RPA-ART-170] [REG-RPA-ART-171] [REG-RPA-ART-172] [REG-RPA-ART-173] [REG-RPA-ART-174] [REG-RPA-ART-175] [REG-RPA-ART-177] [REG-RPA-ART-178] [REG-RPA-ART-179] [REG-RPA-ART-180] [REG-RPA-ART-181] [REG-RPA-ART-182] [REG-RPA-ART-183] [REG-RPA-ART-184] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-187] [REG-RPA-ART-188] [REG-RPA-ART-189] [REG-RPA-ART-190] [REG-RPA-ART-191] [REG-RPA-ART-196]'
 }
 
@@ -1861,6 +1881,7 @@ Table tramite {
     id_persona_solicitante [name: 'ix_tramite_solicitante']
   }
   checks {
+    `tipo_tramite = 'TRASLADO' or not recaudos_traslado_completos` [name: 'ck_recaudos_solo_traslado']
     `fecha_cierre is null or fecha_cierre >= fecha_apertura` [name: 'ck_tramite_fechas']
   }
   Note: 'SUPERTIPO MERE. Los cuatro subtipos de la línea base comparten clave (PK=FK 1:1). Los dominios adicionales no tienen subtipo propio. Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes. [REG-ICO-NOR-001] [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-ICO-PAS-002] [REG-RCO-ART-002] [REG-RCO-ART-007] [REG-RCO-ART-008] [REG-RCO-ART-009] [REG-RCO-ART-010] [REG-RCO-ART-011] [REG-RCO-ART-013] [REG-RCO-ART-014] [REG-RCO-ART-015] [REG-RCO-ART-016] [REG-RCO-ART-017] [REG-RCO-ART-018] [REG-RCO-ART-022] [REG-RCO-ART-024] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-035] [REG-RPA-ART-037] [REG-RPA-ART-038] [REG-RPA-ART-046]'
@@ -2316,11 +2337,14 @@ Table voto_jurado {
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
+  firma_digital_hash varchar(64) [null, note: 'Huella de la firma individual enviada con el voto. Los votos históricos permanecen sin firma si no consta el dato.']
+
   indexes {
     (id_veredicto, id_miembro_jurado) [pk]
     id_miembro_jurado [name: 'ix_voto_jurado_miembro']
   }
   checks {
+    `firma_digital_hash is null or firma_digital_hash ~ '^[a-f0-9]{64}$'` [name: 'ck_voto_firma_formato']
     `(voto_salvado = false and razonamiento_voto_salvado is null and fecha_consignacion_voto_salvado is null) or (voto_salvado = true and (razonamiento_voto_salvado is null) = (fecha_consignacion_voto_salvado is null))` [name: 'ck_voto_salvado_motivado']
   }
   Note: 'Tabla asociativa N:M en 2FN entre veredicto y miembro_jurado. Trigger PG15+ fn_validate_veredicto_mayoria_votos garantiza exactamente 3 votos de miembros PRINCIPAL efectivos del jurado de la defensa, sin excusados, inhabilitados ni sustituidos, y coincidencia con veredicto.resultado (RPA Art. 66; RCO Art. 23). Permite registrar voto_salvado = true en el acto de defensa y consignar razonamiento_voto_salvado + fecha_consignacion_voto_salvado en conjunto dentro de los 3 días hábiles posteriores (RPA Art. 66 PU; RCO Art. 23 PU; ICO Norma 23 Nota). [REG-ICO-NOR-023] [REG-RCO-ART-022] [REG-RCO-ART-023] [REG-RPA-ART-041] [REG-RPA-ART-066]'
@@ -3131,6 +3155,7 @@ Table notificacion {
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
   indexes {
+    (id_falta_disciplinaria, numero_cartel) [unique, name: 'uq_cartel_expediente']
     (id_notificacion, fecha_envio) [pk]
     (id_persona_destinatario, fecha_envio) [name: 'ix_notificacion_destinatario_fecha']
     id_tramite [name: 'ix_notificacion_tramite']
@@ -3139,6 +3164,7 @@ Table notificacion {
     id_falta_disciplinaria [name: 'ix_notificacion_falta_disciplinaria']
   }
   checks {
+    `numero_cartel is null or canal = 'CARTELERA'` [name: 'ck_cartel_canal']
     `num_nonnulls(id_tramite, id_plazo_tramite) <= 1` [name: 'ck_notificacion_sin_redundancia_tramite']
     `numero_cartel is null or numero_cartel between 1 and 3` [name: 'ck_notificacion_numero_cartel']
   }
@@ -3287,6 +3313,9 @@ Ref fk_permiso_situacion_disjunta: situacion_administrativa.(id_situacion_admini
 Ref fk_comision_situacion_disjunta: situacion_administrativa.(id_situacion_administrativa, tipo) - comision_servicio.(id_situacion_administrativa, tipo_situacion) [delete: restrict, update: cascade]
 Ref fk_excedencia_situacion_disjunta: situacion_administrativa.(id_situacion_administrativa, tipo) - excedencia.(id_situacion_administrativa, tipo_situacion) [delete: restrict, update: cascade]
 Ref fk_falta_academico: falta_disciplinaria.id_persona > personal_academico.id_persona [delete: restrict, update: cascade]
+Ref fk_acuerdo_separacion: falta_disciplinaria.id_acuerdo_separacion > acto_administrativo.id_acto_administrativo [delete: restrict, update: restrict]
+Ref fk_solicitud_separacion: falta_disciplinaria.id_solicitud_separacion > acto_administrativo.id_acto_administrativo [delete: restrict, update: restrict]
+Ref fk_falta_leve_origen: falta_disciplinaria.id_falta_leve_origen > falta_disciplinaria.id_falta_disciplinaria [delete: restrict, update: cascade]
 Ref fk_falta_tramite: falta_disciplinaria.id_tramite > tramite.id_tramite [delete: set null, update: cascade]
 Ref fk_sancion_falta: falta_disciplinaria.id_falta_disciplinaria - sancion_disciplinaria.id_falta_disciplinaria [delete: restrict, update: cascade]
 Ref fk_sancion_acto: sancion_disciplinaria.id_acto_administrativo > acto_administrativo.id_acto_administrativo [delete: set null, update: cascade]

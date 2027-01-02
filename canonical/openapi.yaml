@@ -62,6 +62,49 @@ components:
             $ref: '#/components/schemas/ProblemDetails'
       description: Error interno sin datos sensibles, detalles de implementación ni trazas. Conservar requestId para correlación.
   schemas:
+    DisciplinaAcuerdoSeparacionRequest:
+      type: object
+      required:
+        - separacionCautelarHasta
+        - funcionesReasignadas
+        - fundamentacion
+        - idSolicitudSeparacion
+        - idAcuerdoSeparacion
+        - separacionCautelarDesde
+      properties:
+        separacionCautelarHasta:
+          type: string
+          format: date
+        funcionesReasignadas:
+          type: string
+          minLength: 5
+          maxLength: 300
+        fundamentacion:
+          type: string
+          minLength: 10
+        idSolicitudSeparacion:
+          type: string
+          format: uuid
+        idAcuerdoSeparacion:
+          type: string
+          format: uuid
+        separacionCautelarDesde:
+          type: string
+          format: date
+      additionalProperties: false
+      description: Acuerdo del Consejo Universitario asociado al oficio previo del Rector. Contrastar autoridad, fecha y referencia de ambos actos con el expediente. El acuerdo acredita el inicio y justifica el tiempo estrictamente necesario. Conservar las fechas al desactivar la medida.
+      examples:
+        - idSolicitudSeparacion: 00000000-0000-4000-8000-000000000001
+          funcionesReasignadas: Otras funciones
+          fundamentacion: Necesidad de la investigación
+          separacionCautelarHasta: '2026-05-24'
+          idAcuerdoSeparacion: 00000000-0000-4000-8000-000000000002
+          separacionCautelarDesde: '2026-05-19'
+      x-invalid-examples:
+        - idSolicitudSeparacion: 00000000-0000-4000-8000-000000000001
+          funcionesReasignadas: Otras funciones
+          fundamentacion: Necesidad de la investigación
+          separacionCautelarHasta: '2026-05-24'
     DisciplinaDeteccionRequest:
       $ref: '#/components/schemas/DisciplinaAperturaRequest'
       type: object
@@ -10483,6 +10526,7 @@ components:
           type: integer
           minimum: 1
           maximum: 3
+          description: Una sola constancia de cada número por expediente en el canal CARTELERA. Preservar la evidencia si el vínculo se archiva.
         fechaEmision:
           type: string
           format: date
@@ -10600,6 +10644,7 @@ components:
         - separacionCautelarHasta
         - funcionesReasignadas
         - fundamentacion
+        - idSolicitudSeparacion
       properties:
         separacionCautelarHasta:
           type: string
@@ -10611,6 +10656,23 @@ components:
         fundamentacion:
           type: string
           minLength: 10
+        idSolicitudSeparacion:
+          type: string
+          format: uuid
+      additionalProperties: false
+      description: Oficio del Rector con motivación de la necesidad, la duración y las funciones a reasignar. Incluir el auto de detención en el soporte cuando proceda. La solicitud no activa la separación.
+      examples:
+        - idSolicitudSeparacion: 00000000-0000-4000-8000-000000000001
+          funcionesReasignadas: Otras funciones
+          fundamentacion: Necesidad de la investigación
+          separacionCautelarHasta: '2026-05-24'
+      x-invalid-examples:
+        - idSolicitudSeparacion: 00000000-0000-4000-8000-000000000001
+          funcionesReasignadas: Otras funciones
+          fundamentacion: Necesidad de la investigación
+          separacionCautelarHasta: '2026-05-24'
+          idAcuerdoSeparacion: 00000000-0000-4000-8000-000000000002
+          separacionCautelarDesde: '2026-05-19'
     DisciplinaSumarioActuacionRequest:
       type: object
       required:
@@ -12845,17 +12907,23 @@ components:
           format: binary
           contentMediaType: application/pdf
           x-max-size-mb: 25
-          x-magic-bytes: "%PDF-"
+          x-magic-bytes: '%PDF-'
           x-sanitize-before-analysis: true
           description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         idRecaudoAnterior:
           type:
             - string
-            - "null"
+            - 'null'
           format: uuid
         observacion:
           type: string
           maxLength: 500
+        numeroItem:
+          type: integer
+          minimum: 1
+          maximum: 32767
+          description: Distingue documentos del mismo tipo dentro del trámite. Cada ítem conserva sus propias versiones.
+          default: 1
     RecaudoVersionResponse:
       oneOf:
         - type: object
@@ -12869,6 +12937,7 @@ components:
             - esVigente
             - verificado
             - fechaVerificacion
+            - numeroItem
           additionalProperties: false
           properties:
             idRecaudoTramite:
@@ -12892,14 +12961,19 @@ components:
             idRecaudoAnterior:
               type:
                 - string
-                - "null"
+                - 'null'
               format: uuid
             esVigente:
               type: boolean
             verificado:
-              type: "null"
+              type: 'null'
             fechaVerificacion:
-              type: "null"
+              type: 'null'
+            numeroItem:
+              type: integer
+              minimum: 1
+              maximum: 32767
+              description: Distingue documentos del mismo tipo dentro del trámite. Cada ítem conserva sus propias versiones.
         - type: object
           required:
             - idRecaudoTramite
@@ -12911,6 +12985,7 @@ components:
             - esVigente
             - verificado
             - fechaVerificacion
+            - numeroItem
           additionalProperties: false
           properties:
             idRecaudoTramite:
@@ -12934,7 +13009,7 @@ components:
             idRecaudoAnterior:
               type:
                 - string
-                - "null"
+                - 'null'
               format: uuid
             esVigente:
               type: boolean
@@ -12943,6 +13018,11 @@ components:
             fechaVerificacion:
               type: string
               format: date-time
+            numeroItem:
+              type: integer
+              minimum: 1
+              maximum: 32767
+              description: Distingue documentos del mismo tipo dentro del trámite. Cada ítem conserva sus propias versiones.
     TrabajoMeritoMultipartRequest:
       type: object
       required:
@@ -13175,6 +13255,7 @@ components:
         firmaDigitalHash:
           type: string
           pattern: ^[a-f0-9]{64}$
+          description: Huella de la firma de este voto en voto_jurado.firma_digital_hash. No sustituye la validación de la firma ni el hash del trabajo.
     VeredictoOposicionEmisionRequest:
       type: object
       required:
@@ -13811,9 +13892,6 @@ components:
       minProperties: 1
       additionalProperties: false
       properties:
-        correoInstitucional:
-          type: string
-          format: email
         mfaHabilitado:
           type: boolean
         estadoCuenta:
@@ -13826,12 +13904,14 @@ components:
         observacion:
           type:
             - string
-            - "null"
+            - 'null'
           maxLength: 500
       examples:
         - estadoCuenta: ACTIVA
       x-invalid-examples:
         - estadoCuenta: ACTIVO
+        - correoInstitucional: prueba@example.invalid
+      description: Cambiar la cuenta sin modificar los datos de contacto. En el alta se contrasta el correo preexistente. Los cambios de correo corresponden a la persona y exigen la autorización y la versión de esa ficha.
     DesempenoPatchRequest:
       type: object
       properties:
@@ -15070,7 +15150,7 @@ paths:
       summary: Consulta el registro individual de elegibilidad y su versión.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2735
+      x-source-line: 2759
       x-required-permission: rsi:administrar_elegibles
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -18290,7 +18370,7 @@ paths:
       operationId: getColeccionNormativa
       summary: Consulta la colección normativa y su estado de aprobación.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2975
+      x-source-line: 2999
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -18551,7 +18631,7 @@ paths:
       operationId: getDiaNoHabil
       summary: Consulta el día no hábil y su ámbito.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3070
+      x-source-line: 3094
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -18791,7 +18871,7 @@ paths:
       operationId: getReglaPlazo
       summary: Consulta la regla de plazo vigente.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3051
+      x-source-line: 3075
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -19054,6 +19134,10 @@ paths:
         action: estadoCuenta
         context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
       description: El servicio aporta el motivo de la actuación administrativa sin credenciales ni datos personales. Si falta una observación, se registra la operación concreta y su alcance. Comprobar la identidad, la asignación activa y la continuidad de los titulares antes de efectuar el cambio.
+      x-contact-change:
+        operationId: patchPersona
+        permission: persona:mantener_expediente
+        table: persona_correo
   /api/v1/admin/usuarios/{usuarioId}/roles:
     get:
       operationId: getAdminUsuariosUsuarioidRoles
@@ -20707,6 +20791,10 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 20
+      x-version-scope:
+        - idTramite
+        - idTipoRecaudo
+        - numeroItem
   /api/v1/ascensos/{tramiteId}/recepcion-area:
     parameters:
       - in: path
@@ -24418,12 +24506,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DisciplinaSeparacionCautelarRequest"
+              $ref: '#/components/schemas/DisciplinaAcuerdoSeparacionRequest'
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getDisciplinaExpedientesFaltaDisciplinariaId
       x-rate-limit-per-minute: 120
+      x-prior-evidence:
+        - disciplina:solicitar_separacion
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/separacion-cautelar/solicitud:
     parameters:
       - in: path
@@ -28910,7 +29000,7 @@ paths:
       operationId: getJuradoOposicionParaSuplencia
       summary: Consulta la versión del jurado de oposición para tramitar una suplencia.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2174
+      x-source-line: 2195
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -33904,7 +33994,7 @@ paths:
       operationId: getNotificacion
       summary: Consulta una notificación propia y su estado de lectura.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3116
+      x-source-line: 3140
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -33958,7 +34048,7 @@ paths:
       operationId: getReincorporacion
       summary: Consulta la solicitud de reincorporación.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1846
+      x-source-line: 1866
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -35675,7 +35765,7 @@ paths:
       operationId: getListaTipoRecaudo
       summary: Lista registros de tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1892
+      x-source-line: 1913
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -35721,7 +35811,7 @@ paths:
       operationId: postTipoRecaudo
       summary: Registra tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1892
+      x-source-line: 1913
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -35782,7 +35872,7 @@ paths:
       operationId: getTipoRecaudo
       summary: Consulta el registro de tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1892
+      x-source-line: 1913
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -35831,7 +35921,7 @@ paths:
       operationId: patchTipoRecaudo
       summary: Actualiza el registro de tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1892
+      x-source-line: 1913
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -35887,7 +35977,7 @@ paths:
       operationId: deleteTipoRecaudo
       summary: Da de baja el registro de tipo de recaudo si la integridad referencial lo permite.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1892
+      x-source-line: 1913
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -36148,7 +36238,7 @@ paths:
       summary: Consulta la estructura ocupacional y la versión del tabulador.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2402
+      x-source-line: 2426
       x-required-permission: mdc:sancionar_estructura
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -36207,7 +36297,7 @@ paths:
       summary: Consulta la candidatura asignada y su versión.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2658
+      x-source-line: 2682
       x-required-permission: rsi:cotejar_ofertas_externas
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -36284,7 +36374,7 @@ paths:
       operationId: getAdminRsiVersionAsignacion
       summary: Consulta la versión de la asignación de cargo para archivo o inducción.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2587
+      x-source-line: 2611
       x-phase: fase2
       x-required-permission: rsi:archivar_inducir_nomina
       x-required-permission-alternatives:
