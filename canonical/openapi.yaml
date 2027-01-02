@@ -12897,6 +12897,29 @@ components:
               additionalProperties: true
             actoAdministrativo:
               $ref: '#/components/schemas/ActoAdministrativoInlineRequest'
+          if:
+            type: object
+            required:
+              - nombreSenal
+            properties:
+              nombreSenal:
+                type: string
+                enum:
+                  - desistimiento_ascenso
+                  - retiro_inscripcion_oposicion
+          then:
+            properties:
+              tipoDecision:
+                const: RESOLUCION_CASO_NO_PREVISTO
+              payloadRespuesta:
+                type: object
+                properties:
+                  idTramite:
+                    type: string
+                    format: uuid
+                additionalProperties: false
+                required:
+                  - idTramite
         - type: object
           required:
             - resultado
@@ -12948,6 +12971,29 @@ components:
             idActoAdministrativo:
               type: string
               format: uuid
+          if:
+            type: object
+            required:
+              - nombreSenal
+            properties:
+              nombreSenal:
+                type: string
+                enum:
+                  - desistimiento_ascenso
+                  - retiro_inscripcion_oposicion
+          then:
+            properties:
+              tipoDecision:
+                const: RESOLUCION_CASO_NO_PREVISTO
+              payloadRespuesta:
+                type: object
+                properties:
+                  idTramite:
+                    type: string
+                    format: uuid
+                additionalProperties: false
+                required:
+                  - idTramite
         - type: object
           properties:
             nombreSenal:
@@ -13021,6 +13067,30 @@ components:
             idPlazoTramite: 00000000-0000-4000-8000-000000000002
             actuacion: PRORROGA_DOCUMENTADA
             nuevaFechaVencimiento: '2032-04-16'
+        - nombreSenal: desistimiento_ascenso
+          resultado: APROBADO
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idTramite: 00000000-0000-4000-8000-000000000002
+        - nombreSenal: desistimiento_ascenso
+          resultado: DIFERIDO
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idTramite: 00000000-0000-4000-8000-000000000002
+        - nombreSenal: retiro_inscripcion_oposicion
+          resultado: APROBADO
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idTramite: 00000000-0000-4000-8000-000000000002
+        - nombreSenal: retiro_inscripcion_oposicion
+          resultado: DIFERIDO
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idTramite: 00000000-0000-4000-8000-000000000002
       x-invalid-examples:
         - nombreSenal: demora_mejoras_oposicion
           tipoDecision: RESOLUCION_CASO_NO_PREVISTO
@@ -13055,6 +13125,28 @@ components:
           payloadRespuesta:
             idPlazoTramite: 00000000-0000-4000-8000-000000000002
             actuacion: REGISTRAR_PRONUNCIAMIENTO
+        - nombreSenal: desistimiento_ascenso
+          resultado: APROBADO
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta: {}
+        - nombreSenal: desistimiento_ascenso
+          resultado: APROBADO
+          tipoDecision: DESIGNACION_JURADO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idTramite: 00000000-0000-4000-8000-000000000002
+        - nombreSenal: retiro_inscripcion_oposicion
+          resultado: APROBADO
+          tipoDecision: RESOLUCION_CASO_NO_PREVISTO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta: {}
+        - nombreSenal: retiro_inscripcion_oposicion
+          resultado: APROBADO
+          tipoDecision: DESIGNACION_JURADO
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          payloadRespuesta:
+            idTramite: 00000000-0000-4000-8000-000000000002
     HitlRespuestaResponse:
       type: object
       required:
@@ -13854,6 +13946,12 @@ info:
         instrumentos_validados: null
     evaluation: Ambas constancias deben estar verificadas para la materia, el periodo y la actuación. La evidencia ausente, incompleta o de otra materia deja la aplicación pendiente. Comprobar el acto y la validación en la configuración institucional versionada, fuera del cuerpo de la solicitud. Un parámetro, el instructivo por sí solo o un ensayo no acreditan el cumplimiento.
     pending_effect: Conservar hechos y solicitudes. Suspender solo el efecto que dependa del articulado condicionado y devolver 422 BLOCKED_PENDING_UNEG_RESOLUTION al intentar aplicarlo. Evaluar separadamente cualquier fundamento autónomo acreditado. No presumir derogación, incumplimiento ni denegación.
+  x-transition-links:
+    direct: x-transitions relaciona la actuación principal con la transición. x-transition-id conserva el identificador singular de la ratificación de jurado.
+    conditional: x-conditional-transitions exige la competencia adicional para la señal confirmada. x-prior-evidence-for nunca otorga autoridad para resolver.
+    aggregate: x-aggregate-transitions exige la sanción anterior y las guardas del concurso completo.
+    expiry: x-expiry-transitions solo admite la ejecución autenticada y verificada del orquestador. Comprobar el plazo, el intento y la acción de la máquina correspondiente.
+    prior: x-prior-operations enumera en el orden de prior_evidence las actuaciones que aportan evidencia previa para cada transición. Comprobar la identidad, el expediente, el intento, el ámbito y la versión antes de usarlas.
 openapi: 3.1.0
 paths:
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/cotejo:
@@ -19135,6 +19233,10 @@ paths:
       x-decision-refs:
         - DEC-22
       x-pending-effects: Para medio tiempo o tiempo convencional conservar los tramos y la fuente del cálculo. Un factor de referencia no acredita la equivalencia oficial.
+      x-transitions:
+        - ASC-T03
+        - ASC-T04
+        - ASC-T05
   /api/v1/ascensos/{tramiteId}/candidatos-jurado:
     parameters:
       - in: path
@@ -19262,6 +19364,10 @@ paths:
       x-rate-limit-per-minute: 120
       x-pending-effects: Registrar la petición y avisar a la autoridad. No cambiar el estado por esta solicitud sin ratificación y actuación humana.
       x-source-adjustment: La referencia histórica conserva la finalidad de consulta y el permiso del Consejo. El vencimiento del depósito solo da lugar al incidente de seguimiento. No existe arista de denegación por depósito.
+      x-transitions:
+        - ASC-T34
+        - ASC-T35
+      x-transition-decision: APROBADO
   /api/v1/ascensos/{tramiteId}/consignacion:
     parameters:
       - in: path
@@ -19638,6 +19744,17 @@ paths:
       description: Mientras DEC-11 siga pendiente se permite documentar y escalar la solicitud. El cierre permanece bloqueado y no produce cambio de estado.
       x-rate-limit-per-minute: 120
       x-pending-effects: Registrar la petición y avisar a la autoridad. No cambiar el estado por esta solicitud sin ratificación y actuación humana.
+      x-prior-evidence-for:
+        - ASC-T25
+        - ASC-T26
+        - ASC-T27
+        - ASC-T28
+        - ASC-T29
+        - ASC-T30
+        - ASC-T31
+        - ASC-T32
+        - ASC-T33
+      x-requested-signal: desistimiento_ascenso
   /api/v1/ascensos/{tramiteId}/elevacion-cu:
     parameters:
       - in: path
@@ -19762,6 +19879,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T13
   /api/v1/ascensos/{tramiteId}/impugnaciones/{veredictoId}/resolucion:
     parameters:
       - in: path
@@ -19911,6 +20030,8 @@ paths:
       x-etag-source: getAscensosTramiteId
       x-authorization-condition: La suplencia de selección directa es obligatoria. DEC-15 impide fijar automáticamente su número exacto.
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T06
   /api/v1/ascensos/{tramiteId}/jurado/ratificacion-o-reemplazo:
     parameters:
       - in: path
@@ -19974,6 +20095,8 @@ paths:
         - hitl:responder_intervencion
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T06B
   /api/v1/ascensos/{tramiteId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -20107,6 +20230,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 20
+      x-prior-evidence-for:
+        - ASC-T10
   /api/v1/ascensos/{tramiteId}/recaudos:
     parameters:
       - in: path
@@ -20226,6 +20351,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T02
   /api/v1/ascensos/{tramiteId}/refrendo:
     parameters:
       - in: path
@@ -20355,6 +20482,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 20
+      x-prior-evidence-for:
+        - ASC-T19
   /api/v1/ascensos/{tramiteId}/sancion-cu:
     parameters:
       - in: path
@@ -20418,6 +20547,10 @@ paths:
       x-decision-refs:
         - DEC-10
       x-pending-effects: Conservar las actuaciones y el plazo del artículo 71. La intervención de la Comisión Clasificadora sigue pendiente. No ejecutar la elevación o el cierre mediante un par inactivo.
+      x-transitions:
+        - ASC-T22
+        - ASC-T23
+        - ASC-T24
   /api/v1/ascensos/{tramiteId}/terna:
     parameters:
       - in: path
@@ -20619,6 +20752,11 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T19
+      x-prior-operations:
+        ASC-T19:
+          - postAscensosTramiteidReintentoTrabajo
   /api/v1/ascensos/{tramiteId}/veredicto:
     get:
       operationId: getAscensosTramiteidVeredicto
@@ -20726,6 +20864,10 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T20
+      x-transition-verified: true
+      description: Solo verificado verdadero y las constancias de depósito del mismo trabajo autorizan el paso. Un resultado negativo deja constancia de lo pendiente sin avanzar.
   /api/v1/auth/mfa/verificacion:
     post:
       operationId: postAuthMfaVerificacion
@@ -21257,6 +21399,10 @@ paths:
       description: Como máximo Instructor para auxiliares. Excluir Asociado y Titular por concurso. Mantener bloqueado Agregado por DEC-23 y preservar el expediente para su remisión a la autoridad competente.
       x-rate-limit-per-minute: 120
       x-pending-effects: Distinguir elegibilidad y ubicación. No resolver umbrales, equivalencias o Agregado por inferencia. Registrar la propuesta y reservar el cambio de estado hasta resolver la ruta de la Comisión.
+      x-transitions:
+        - INSC-T15
+        - INSC-T16
+      x-transition-decision: APROBADO
   /api/v1/clasificadora/libres/{personaId}/clasificacion:
     parameters:
       - in: path
@@ -25306,6 +25452,107 @@ paths:
         etag: solicitud_intervencion_humana.updated_at
       description: Contrastar la señal almacenada, el responsable y la versión de la solicitud mediante If-Match. Para las dos demoras, exigir además reglamento:resolver_no_previsto y una referencia a la actuación previa del Consejo Universitario. El servicio valida la firma y la correspondencia del acto con el expediente y la respuesta. La intervención se resuelve sin cambiar el estado del trámite. Reanudar ORQUESTADOR desde el evento confirmado según la política de reintento. No afirmar que se reanudó hasta recibir confirmación.
       x-pending-effects: DEC-11 sigue pendiente para cierres excepcionales. El resultado se refiere al incidente. No es un veredicto ni habilita sanción, desistimiento, retiro o denegación de fondo.
+      x-conditional-transitions:
+        ASC-T25:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T26:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T27:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T28:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T29:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T30:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T31:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T32:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        ASC-T33:
+          signal: desistimiento_ascenso
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postAscensosTramiteidDesistimiento
+        INSC-T18:
+          signal: retiro_inscripcion_oposicion
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postInscripcionesOposicionInscripcionidRetiro
+        INSC-T19:
+          signal: retiro_inscripcion_oposicion
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postInscripcionesOposicionInscripcionidRetiro
+        INSC-T20:
+          signal: retiro_inscripcion_oposicion
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postInscripcionesOposicionInscripcionidRetiro
+        INSC-T21:
+          signal: retiro_inscripcion_oposicion
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postInscripcionesOposicionInscripcionidRetiro
+        INSC-T22:
+          signal: retiro_inscripcion_oposicion
+          result: APROBADO
+          stage_permission: reglamento:resolver_no_previsto
+          prior_operation_id: postInscripcionesOposicionInscripcionidRetiro
+      x-withdrawal-policy: Relacionar la señal almacenada con la petición propia, su versión y el expediente. Resolver exige al Consejo Universitario hitl:responder_intervencion y reglamento:resolver_no_previsto. Solo APROBADO para la petición específica con acto y DEC-11 ratificada sin bloqueo permite la transición. Un diferimiento o rechazo del incidente preserva el estado. Las señales de demora solo registran actuaciones y no cierran por esta vía.
+      x-prior-operations:
+        ASC-T25:
+          - postAscensosTramiteidDesistimiento
+        ASC-T26:
+          - postAscensosTramiteidDesistimiento
+        ASC-T27:
+          - postAscensosTramiteidDesistimiento
+        ASC-T28:
+          - postAscensosTramiteidDesistimiento
+        ASC-T29:
+          - postAscensosTramiteidDesistimiento
+        ASC-T30:
+          - postAscensosTramiteidDesistimiento
+        ASC-T31:
+          - postAscensosTramiteidDesistimiento
+        ASC-T32:
+          - postAscensosTramiteidDesistimiento
+        ASC-T33:
+          - postAscensosTramiteidDesistimiento
+        INSC-T18:
+          - postInscripcionesOposicionInscripcionidRetiro
+        INSC-T19:
+          - postInscripcionesOposicionInscripcionidRetiro
+        INSC-T20:
+          - postInscripcionesOposicionInscripcionidRetiro
+        INSC-T21:
+          - postInscripcionesOposicionInscripcionidRetiro
+        INSC-T22:
+          - postInscripcionesOposicionInscripcionidRetiro
   /api/v1/ingresos/actos/{actoAdministrativoId}/revocatoria:
     parameters:
       - in: path
@@ -25784,6 +26031,8 @@ paths:
       x-rate-limit-per-minute: 120
       x-decision-refs:
         - DEC-17
+      x-prior-evidence-for:
+        - INSC-T14
   /api/v1/inscripciones-oposicion/{inscripcionId}/elevacion-cu:
     parameters:
       - in: path
@@ -25847,6 +26096,8 @@ paths:
         - DEC-07
       x-pending-effects: Conservar la documentación de la actuación sin completar automáticamente el recorrido entre Comisión y consejos. La ubicación definitiva queda sujeta a la ruta de elevación pendiente.
       description: Elevar el acta y el antecedente de ubicación al Consejo Universitario, condicionados por la ruta de DEC-07. El nombramiento requiere otra actuación.
+      x-prior-evidence-for:
+        - INSC-T17
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones:
     parameters:
       - in: path
@@ -25911,6 +26162,8 @@ paths:
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-rate-limit-per-minute: 120
       x-pending-effects: Conservar la presentación, la fecha y el motivo sin atribuir por código al receptor la competencia para resolver. La vía disputada no modifica el veredicto.
+      x-transitions:
+        - INSC-T11
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones/{veredictoId}/acuse-departamento:
     parameters:
       - in: path
@@ -26129,6 +26382,8 @@ paths:
       x-pending-effects: INSC-T03 exige resolver DEC-06 para la designación definitiva. Si el acto incluye presidencia inicial o suplencia, exigir además DEC-18 antes de aplicar la composición. Conservar la propuesta y la recepción documental sin activar efectos pendientes.
       x-applicability-subjects:
         - OPOSICION
+      x-transitions:
+        - INSC-T03
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -26266,6 +26521,8 @@ paths:
       x-rate-limit-per-minute: 20
       x-applicability-subjects:
         - OPOSICION
+      x-prior-evidence-for:
+        - INSC-T07
   /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora:
     parameters:
       - in: path
@@ -26457,6 +26714,13 @@ paths:
       description: Mientras DEC-11 siga pendiente se permite documentar y escalar la solicitud. El cierre permanece bloqueado y no produce cambio de estado.
       x-rate-limit-per-minute: 120
       x-pending-effects: Registrar la petición y avisar a la autoridad. No cambiar el estado por esta solicitud sin ratificación y actuación humana.
+      x-prior-evidence-for:
+        - INSC-T18
+        - INSC-T19
+        - INSC-T20
+        - INSC-T21
+        - INSC-T22
+      x-requested-signal: retiro_inscripcion_oposicion
   /api/v1/inscripciones-oposicion/{inscripcionId}/sancion-nombramiento:
     parameters:
       - in: path
@@ -26529,6 +26793,15 @@ paths:
       x-pending-effects: Bloquear los efectos de INSC-T17 si falta resolución válida de cualquiera de las tres cuestiones. No deducir del plazo de depósito la fecha de ingreso ni del refrendo una fecha de nómina.
       x-applicability-subjects:
         - OPOSICION
+      x-aggregate-transitions:
+        - CONV-T12
+      x-aggregate-condition: Tras una sanción favorable, comprobar las inscripciones del mismo concurso bajo bloqueo. Exigir al menos una plaza sancionada sin exceder las ofrecidas y ninguna inscripción activa no terminal. Si la última termina después, volver a evaluar la conclusión con la sanción previa y el permiso de nombramiento. No duplicar el ingreso ni convertir al autor del último evento en autoridad de cierre.
+      x-transitions:
+        - INSC-T17
+      x-transition-decision: APROBADO
+      x-prior-operations:
+        INSC-T17:
+          - postInscripcionesOposicionInscripcionidElevacionCu
   /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos:
     parameters:
       - in: path
@@ -26730,6 +27003,9 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - INSC-T01
+        - INSC-T02
   /api/v1/inscripciones-oposicion/{inscripcionId}/verificacion-deposito:
     parameters:
       - in: path
@@ -26791,6 +27067,13 @@ paths:
       x-rate-limit-per-minute: 120
       x-decision-refs:
         - DEC-17
+      x-transitions:
+        - INSC-T14
+      x-transition-verified: true
+      description: Solo verificado verdadero y las constancias de depósito del mismo trabajo autorizan el paso. Un resultado negativo deja constancia de lo pendiente sin avanzar.
+      x-prior-operations:
+        INSC-T14:
+          - postInscripcionesOposicionInscripcionidDepositos
   /api/v1/jurados/ascenso/{juradoId}:
     get:
       operationId: getJuradosAscensoJuradoid
@@ -26906,6 +27189,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosAscensoJuradoid
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T09
   /api/v1/jurados/ascenso/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -27029,6 +27314,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosAscensoJuradoid
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T08
   /api/v1/jurados/ascenso/{juradoId}/impedimentos:
     parameters:
       - in: path
@@ -27209,6 +27496,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosAscensoJuradoid
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T07
   /api/v1/jurados/ascenso/{juradoId}/reasignacion-presidencia:
     parameters:
       - in: path
@@ -27329,6 +27618,11 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosAscensoJuradoid
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T10
+      x-prior-operations:
+        ASC-T10:
+          - postAscensosTramiteidMejoras
   /api/v1/jurados/ascenso/{juradoId}/trabajo:
     get:
       operationId: getJuradosAscensoJuradoidTrabajo
@@ -27442,6 +27736,9 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosAscensoJuradoid
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - ASC-T11
+        - ASC-T12
   /api/v1/jurados/ascenso/{juradoId}/veredicto/actas:
     parameters:
       - in: path
@@ -27835,6 +28132,9 @@ paths:
         - INSC-T07
       x-applicability-subjects:
         - OPOSICION
+      x-prior-operations:
+        INSC-T07:
+          - postInscripcionesOposicionInscripcionidMejoras
   /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -28699,6 +28999,8 @@ paths:
       description: Registrar la decisión del Consejo Académico. APROBADO deja constancia para la presentación del Vicerrector con disponibilidad acreditada sin ejecutar esa acción. Solo NEGADO puede producir la transición de denegación si DEC-11 lo autoriza. Un diferimiento o devolución no equivale a denegación.
       x-applicability-subjects:
         - OPOSICION
+      x-prior-evidence-for:
+        - CONV-T06
   /api/v1/oposiciones/{concursoId}/aval-cad:
     parameters:
       - in: path
@@ -28836,6 +29138,8 @@ paths:
         - hitl:responder_intervencion
       x-etag-source: getOposicionesConcursoId
       x-rate-limit-per-minute: 120
+      x-prior-evidence-for:
+        - CONV-T06
   /api/v1/oposiciones/{concursoId}/cronograma:
     parameters:
       - in: path
@@ -28893,6 +29197,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getOposicionesConcursoId
       x-rate-limit-per-minute: 120
+      x-transitions:
+        - CONV-T11
   /api/v1/oposiciones/{concursoId}/declaratoria-desierto:
     parameters:
       - in: path
@@ -28958,6 +29264,11 @@ paths:
       description: Mientras DEC-11 siga pendiente se permite documentar y escalar la solicitud. El cierre permanece bloqueado y no produce cambio de estado.
       x-rate-limit-per-minute: 120
       x-pending-effects: Registrar la petición y avisar a la autoridad. No cambiar el estado por esta solicitud sin ratificación y actuación humana.
+      x-transitions:
+        - CONV-T13
+        - CONV-T14
+        - CONV-T15
+      x-transition-decision: APROBADO
   /api/v1/oposiciones/{concursoId}/elevacion-ca:
     parameters:
       - in: path
@@ -29357,6 +29668,10 @@ paths:
         - CONV-T06
       x-applicability-subjects:
         - OPOSICION
+      x-prior-operations:
+        CONV-T06:
+          - postOposicionesConcursoidAprobacionCa
+          - postOposicionesConcursoidCertificacionPresupuestaria
   /api/v1/oposiciones/{concursoId}/publicacion:
     parameters:
       - in: path
@@ -29421,6 +29736,9 @@ paths:
       x-prior-evidence:
         - oposicion:sancionar_apertura
       description: En la misma transacción registrar las fechas y el plazo del concurso. Con su identificador y los medios aportados llamar a sigma_sec.fn_acreditar_publicacion. Verificar jefatura, departamento y última sanción de apertura. Conservar el evento de publicación y su evidencia. Un reintento idéntico recupera el mismo aviso. Una rectificación conserva los eventos precedentes y exige volver a comprobar la publicación.
+      x-prior-operations:
+        CONV-T08:
+          - postOposicionesConcursoidSancionApertura
   /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto:
     parameters:
       - in: path
@@ -29560,6 +29878,8 @@ paths:
       description: Registrar la decisión del Consejo Universitario. APROBADO deja constancia para la publicación por la jefatura sin ejecutar esa acción. Solo NEGADO puede producir la transición de denegación si DEC-11 lo autoriza. Un diferimiento o devolución no equivale a denegación.
       x-applicability-subjects:
         - OPOSICION
+      x-prior-evidence-for:
+        - CONV-T08
   /api/v1/peticiones-apertura-oposicion:
     post:
       operationId: postPeticionesAperturaOposicion

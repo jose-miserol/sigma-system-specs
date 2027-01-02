@@ -9,6 +9,7 @@ permission_semantics:
   db_preconditions: Conjunción de condiciones bajo el bloqueo de la misma versión del expediente. Los nombres de service_predicates son resultados calculados por el servicio con las entradas declaradas. Los de DEC-* son campos de decision_registry. Las demás referencias calificadas son columnas de schema.dbml. Bloquear si falta evidencia, no evaluar el texto como SQL.
   guard_expression: Evaluar la guarda con hechos del expediente y la operación autorizada una vez satisfechas las condiciones previas. Los valores de initial_values acotan el análisis del grafo y no suplen hechos o pronunciamientos.
   additional_permissions: Sumar estos permisos al ejecutor incluso si existe una alternativa. Para aprobar una intervención el actor humano necesita hitl:responder_intervencion. La prueba de la aprobación previa por otra persona se comprueba con prior_evidence.
+  transition_id: Identifica el efecto y sus condiciones. La interfaz publica la correspondencia en el sentido de la dependencia. El índice inverso de operaciones por transición permite recuperar tanto la actuación como la evidencia anterior sin acoplar la máquina al transporte.
 machines:
   ASC:
     domains:
@@ -812,6 +813,7 @@ machines:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -832,12 +834,14 @@ machines:
         transition_id: ASC-T25
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -858,12 +862,14 @@ machines:
         transition_id: ASC-T26
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -884,12 +890,14 @@ machines:
         transition_id: ASC-T27
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -910,12 +918,14 @@ machines:
         transition_id: ASC-T28
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -936,12 +946,14 @@ machines:
         transition_id: ASC-T29
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -962,12 +974,14 @@ machines:
         transition_id: ASC-T30
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -988,12 +1002,14 @@ machines:
         transition_id: ASC-T31
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -1014,12 +1030,14 @@ machines:
         transition_id: ASC-T32
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - peticion_autorizada = true
         emitted_events:
           - ascenso.desistido
         event: DESISTIR
@@ -1040,6 +1058,7 @@ machines:
         transition_id: ASC-T33
         decision_refs:
           - DEC-11
+        requested_signal: desistimiento_ascenso
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
@@ -1047,6 +1066,7 @@ machines:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - ascenso.cierre_excepcional
         event: CIERRE_EXCEPCIONAL
@@ -1072,6 +1092,7 @@ machines:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - ascenso.cierre_excepcional
         event: CIERRE_EXCEPCIONAL
@@ -1403,12 +1424,14 @@ machines:
           - DEC-08
         applicability_subjects:
           - OPOSICION
+        evaluation: Reevaluar al cambiar el conjunto de inscripciones terminales con la sanción previa del mismo concurso. Conservar la autoridad de esa sanción. El cambio de una inscripción no concede por sí mismo facultad de cierre.
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
@@ -1433,6 +1456,7 @@ machines:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
@@ -1457,6 +1481,7 @@ machines:
           - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
@@ -1911,6 +1936,7 @@ machines:
           - ubicacion_no_depende_de_requisitos_en_disputa = true
           - DEC-07.ratification_status = UNEG_RATIFIED
           - DEC-07.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - inscripcion.ubicada
           - inscripcion.ubicacion_remitida_vra
@@ -1952,6 +1978,7 @@ machines:
           - ubicacion_no_depende_de_requisitos_en_disputa = true
           - DEC-07.ratification_status = UNEG_RATIFIED
           - DEC-07.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - inscripcion.ubicada_tras_deposito
           - inscripcion.ubicacion_remitida_vra
@@ -2001,6 +2028,7 @@ machines:
           - DEC-08.ratification_status = UNEG_RATIFIED
           - DEC-17.ratification_status = UNEG_RATIFIED
           - DEC-17.blocking_gate_active = false
+          - decision_habilita_efecto = true
         emitted_events:
           - inscripcion.ingreso_sancionado
         event: SANCIONAR_NOMBRAMIENTO
@@ -2037,6 +2065,7 @@ machines:
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
           - veredicto_emitido = false
+          - peticion_autorizada = true
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -2058,6 +2087,7 @@ machines:
         transition_id: INSC-T18
         decision_refs:
           - DEC-11
+        requested_signal: retiro_inscripcion_oposicion
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -2065,6 +2095,7 @@ machines:
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
           - veredicto_emitido = false
+          - peticion_autorizada = true
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -2086,6 +2117,7 @@ machines:
         transition_id: INSC-T19
         decision_refs:
           - DEC-11
+        requested_signal: retiro_inscripcion_oposicion
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -2093,6 +2125,7 @@ machines:
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
           - veredicto_emitido = false
+          - peticion_autorizada = true
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -2114,6 +2147,7 @@ machines:
         transition_id: INSC-T20
         decision_refs:
           - DEC-11
+        requested_signal: retiro_inscripcion_oposicion
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -2121,6 +2155,7 @@ machines:
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
           - veredicto_emitido = false
+          - peticion_autorizada = true
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -2142,6 +2177,7 @@ machines:
         transition_id: INSC-T21
         decision_refs:
           - DEC-11
+        requested_signal: retiro_inscripcion_oposicion
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
@@ -2149,6 +2185,7 @@ machines:
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
           - veredicto_emitido = false
+          - peticion_autorizada = true
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
@@ -2170,6 +2207,7 @@ machines:
         transition_id: INSC-T22
         decision_refs:
           - DEC-11
+        requested_signal: retiro_inscripcion_oposicion
     decision_inputs:
       con_lugar: Derivar de decision = CON_LUGAR en la resolución de la impugnación. La rama SIN_LUGAR no concede otro intento.
 repository: sigma-system-specs
@@ -2669,6 +2707,29 @@ service_predicates:
       - miembro_jurado.tipo
       - miembro_jurado.es_presidente
     evaluation: Antes de registrar la designación de oposición, comprobar si al menos un miembro propuesto preside el jurado o tiene tipo SUPLENTE. Evaluar la composición completa del acto. Si faltan datos, no suponer que la respuesta es negativa.
+  peticion_autorizada:
+    type: boolean
+    inputs:
+      - solicitud_intervencion_humana.nombre_senal
+      - solicitud_intervencion_humana.payload_requerido
+      - solicitud_intervencion_humana.payload_respuesta
+      - solicitud_intervencion_humana.id_usuario_responsable
+      - decision_instancia.tipo_decision
+      - decision_instancia.resultado
+      - decision_instancia.id_tramite
+      - decision_instancia.id_acto_administrativo
+    evaluation: Contrastar la petición previa del interesado con la señal almacenada para el mismo trámite, estado y versión. El Consejo Universitario debe aprobar expresamente el efecto solicitado con RESOLUCION_CASO_NO_PREVISTO, resultado APROBADO y acto competente. Exigir además la ratificación y el desbloqueo de DEC-11. Una respuesta a una demora, una petición sin resolver o un resultado NEGADO, DEVUELTO o DIFERIDO nunca cierra por esta vía.
+  decision_habilita_efecto:
+    type: boolean
+    inputs:
+      - decision_instancia.id_tramite
+      - decision_instancia.id_intervencion_humana
+      - decision_instancia.id_acto_administrativo
+      - decision_instancia.tipo_decision
+      - decision_instancia.resultado
+      - solicitud_intervencion_humana.estado
+      - solicitud_intervencion_humana.payload_respuesta
+    evaluation: Exigir que la actuación competente del mismo expediente y estado apruebe específicamente el efecto solicitado con resultado APROBADO. Para una ubicación verificar categoría y acto de la Comisión, para el ingreso la sanción del Consejo Universitario y para los cierres excepcionales el pronunciamiento expreso sobre ese cierre. Una decisión negativa, devuelta o diferida conserva la evidencia sin producir este efecto.
 deadline_review:
   source: OPERATIONAL_EXTENSION
   blocked_effects: DEC-11 mantiene reservado el cierre excepcional. La respuesta del incidente nunca equivale por sí sola a una transición del expediente.
