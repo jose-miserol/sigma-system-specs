@@ -1109,7 +1109,7 @@ components:
           type: string
           minLength: 5
         actoAdministrativo:
-          $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+          $ref: '#/components/schemas/ActoAdministrativoInlineRequest'
         payloadRespuesta:
           type: object
         idIntervencionHumana:
@@ -1129,12 +1129,18 @@ components:
             - EN_REVISION_JURADO
             - DEVUELTA_PARA_MEJORAS
             - DEFENSA_CONVOCADA
+        alcanceReposicion:
+          type: string
+          enum:
+            - DEFENSA
+            - JURADO
+          description: Alcance acreditado en el acto. DEFENSA conserva la designación. JURADO comprende la designación y sus defensas.
       oneOf:
         - required:
             - idActoAdministrativo
         - required:
             - actoAdministrativo
-      description: Resolver solo una impugnación abierta por vicios de procedimiento o forma. Validar el acto y la intervención del mismo expediente antes de cerrar. Registrar decisión y fecha (del acto si se omite), id_acto_resolutorio y la respuesta humana en una transacción. El sentido de la resolución se refiere al recurso, no al mérito. Para CON_LUGAR comprobar que el punto de reposición corresponde al acto invalidado y a una fase efectivamente recorrida en el intento. Para SIN_LUGAR tomar el número de intento del expediente.
+      description: Resolver solo una impugnación abierta por vicios de procedimiento o forma. Validar el acto y la intervención del mismo expediente antes de cerrar. Registrar decisión y fecha (del acto si se omite), id_acto_resolutorio y la respuesta humana en una transacción. El sentido de la resolución se refiere al recurso, no al mérito. Para CON_LUGAR comprobar que el punto de reposición corresponde al acto invalidado y a una fase efectivamente recorrida en el intento. Para SIN_LUGAR tomar el número de intento del expediente. Comprobar alcanceReposicion en el acto. La respuesta persistida de la intervención incluye idVeredicto, decision, idActoAdministrativo, estadoReposicion y alcanceReposicion para CON_LUGAR. Obtener el identificador del acto tras registrarlo si se aporta en línea. Rechazar datos aportados que discrepen del acto, el intento o la ruta. Conservar las versiones anteriores y confirmar la resolución y el retorno juntos.
       examples:
         - decision: SIN_LUGAR
           fundamentacion: El examen del expediente descarta el vicio alegado.
@@ -1147,6 +1153,7 @@ components:
           idActoAdministrativo: 00000000-0000-4000-8000-000000000002
           payloadRespuesta: {}
           estadoReposicion: EN_REVISION_JURADO
+          alcanceReposicion: DEFENSA
       additionalProperties: false
       x-invalid-examples:
         - decision: APROBADO
@@ -1166,6 +1173,19 @@ components:
           idActoAdministrativo: 00000000-0000-4000-8000-000000000002
           payloadRespuesta: {}
           estadoReposicion: ASCENSO_SANCIONADO
+          alcanceReposicion: JURADO
+        - decision: CON_LUGAR
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+          estadoReposicion: EN_REVISION_JURADO
+        - decision: SIN_LUGAR
+          fundamentacion: El examen del expediente descarta el vicio alegado.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+          alcanceReposicion: DEFENSA
       if:
         type: object
         required:
@@ -1176,16 +1196,21 @@ components:
       then:
         required:
           - estadoReposicion
+          - alcanceReposicion
         properties:
           estadoReposicion: {}
-        additionalProperties: true
+          alcanceReposicion: {}
       else:
         not:
-          required:
-            - estadoReposicion
-          properties:
-            estadoReposicion: {}
-          additionalProperties: true
+          anyOf:
+            - required:
+                - estadoReposicion
+              properties:
+                estadoReposicion: {}
+            - required:
+                - alcanceReposicion
+              properties:
+                alcanceReposicion: {}
     ResolucionImpugnacionOposicionRequest:
       type: object
       required:
@@ -14543,7 +14568,7 @@ paths:
       summary: Consulta el registro individual de elegibilidad y su versión.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2715
+      x-source-line: 2735
       x-required-permission: rsi:administrar_elegibles
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -14590,6 +14615,7 @@ paths:
             citation: "`RSI-Recl. Norma 5 y Paso 11.4; RSI-Sel. Normas 6–7, Pasos 24–25`"
         documents:
           - RSI_2006_CU-O-04-196
+      x-source-table: registro_elegible
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina:
     parameters:
       - in: path
@@ -17762,7 +17788,7 @@ paths:
       operationId: getColeccionNormativa
       summary: Consulta la colección normativa y su estado de aprobación.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2955
+      x-source-line: 2975
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -17806,6 +17832,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 20
+      x-source-table: coleccion_normativa
   /api/v1/admin/colecciones-normativas/{coleccionId}/aprobacion:
     parameters:
       - in: path
@@ -18022,7 +18049,7 @@ paths:
       operationId: getDiaNoHabil
       summary: Consulta el día no hábil y su ámbito.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3050
+      x-source-line: 3070
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -18064,6 +18091,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 120
+      x-source-table: dia_no_habil
   /api/v1/admin/parametros-institucionales:
     get:
       operationId: getAdminParametrosInstitucionales
@@ -18261,7 +18289,7 @@ paths:
       operationId: getReglaPlazo
       summary: Consulta la regla de plazo vigente.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3031
+      x-source-line: 3051
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -18303,6 +18331,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 120
+      x-source-table: regla_plazo
   /api/v1/admin/usuarios:
     get:
       operationId: getAdminUsuarios
@@ -20879,6 +20908,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
       x-rate-limit-per-minute: 120
+      x-source-table: dedicacion
   /api/v1/auxiliares/mi-supervisor:
     get:
       operationId: getAuxiliaresMiSupervisor
@@ -22201,6 +22231,7 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-etag-source: getDesempenoInformesEvaluacionId
       x-rate-limit-per-minute: 120
+      x-source-table: evaluacion_desempeno_detalle
   /api/v1/desempeno/informes/{evaluacionId}/cofirma:
     parameters:
       - in: path
@@ -28209,6 +28240,7 @@ paths:
         - DEC-14
         - DEC-18
       x-rate-limit-per-minute: 120
+      x-source-table: jurado
   /api/v1/jurados/oposicion/{juradoId}/trabajo:
     get:
       operationId: getJuradosOposicionJuradoidTrabajo
@@ -33046,6 +33078,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 120
+      x-source-table: actividad_auxiliar_academico
   /api/v1/notificaciones/{notificacionId}:
     parameters:
       - name: notificacionId
@@ -33058,7 +33091,7 @@ paths:
       operationId: getNotificacion
       summary: Consulta una notificación propia y su estado de lectura.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3096
+      x-source-line: 3116
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -33099,6 +33132,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 120
+      x-source-table: notificacion
   /api/v1/escalafon/reincorporaciones/{tramiteId}:
     parameters:
       - name: tramiteId
@@ -33155,6 +33189,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 120
+      x-source-table: tramite
   /api/v1/ingresos/actos/{actoAdministrativoId}:
     parameters:
       - name: actoAdministrativoId
@@ -33212,6 +33247,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 120
+      x-source-table: acto_administrativo
   /api/v1/clasificadora/libres/{personaId}:
     parameters:
       - name: personaId
@@ -33266,6 +33302,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
       x-rate-limit-per-minute: 120
+      x-source-table: academico_especial
   /api/v1/admin/catalogos/divisiones-territoriales:
     get:
       operationId: getListaDivisionTerritorial
@@ -33312,6 +33349,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: division_territorial
     post:
       operationId: postDivisionTerritorial
       summary: Registra división territorial.
@@ -33364,6 +33402,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: division_territorial
   /api/v1/admin/catalogos/divisiones-territoriales/{divisionTerritorialId}:
     parameters:
       - name: divisionTerritorialId
@@ -33420,6 +33459,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: division_territorial
     patch:
       operationId: patchDivisionTerritorial
       summary: Actualiza el registro de división territorial.
@@ -33475,6 +33515,7 @@ paths:
         - ROLE_ADMIN_SISTEMA
       x-etag-source: getDivisionTerritorial
       x-rate-limit-per-minute: 120
+      x-source-table: division_territorial
     delete:
       operationId: deleteDivisionTerritorial
       summary: Da de baja el registro de división territorial si la integridad referencial lo permite.
@@ -33520,6 +33561,7 @@ paths:
       description: Operación técnica de catálogo. No borrar en cascada ni invalidar expedientes. Contestar 409 si hay referencias incompatibles. Conservar la auditoría.
       x-etag-source: getDivisionTerritorial
       x-rate-limit-per-minute: 120
+      x-source-table: division_territorial
   /api/v1/admin/catalogos/sedes:
     get:
       operationId: getListaSede
@@ -33566,6 +33608,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: sede
     post:
       operationId: postSede
       summary: Registra sede.
@@ -33618,6 +33661,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: sede
   /api/v1/admin/catalogos/sedes/{sedeId}:
     parameters:
       - name: sedeId
@@ -33674,6 +33718,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: sede
     patch:
       operationId: patchSede
       summary: Actualiza el registro de sede.
@@ -33729,6 +33774,7 @@ paths:
         - ROLE_ADMIN_SISTEMA
       x-etag-source: getSede
       x-rate-limit-per-minute: 120
+      x-source-table: sede
     delete:
       operationId: deleteSede
       summary: Desactiva el registro de sede.
@@ -33774,6 +33820,7 @@ paths:
       description: Operación técnica de catálogo. No borrar en cascada ni invalidar expedientes. Contestar 409 si hay referencias incompatibles. Conservar la auditoría.
       x-etag-source: getSede
       x-rate-limit-per-minute: 120
+      x-source-table: sede
   /api/v1/admin/catalogos/unidades-organizativas:
     get:
       operationId: getListaUnidadOrganizativa
@@ -33820,6 +33867,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: unidad_organizativa
     post:
       operationId: postUnidadOrganizativa
       summary: Registra unidad organizativa.
@@ -33872,6 +33920,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: unidad_organizativa
   /api/v1/admin/catalogos/unidades-organizativas/{unidadOrganizativaId}:
     parameters:
       - name: unidadOrganizativaId
@@ -33928,6 +33977,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: unidad_organizativa
     patch:
       operationId: patchUnidadOrganizativa
       summary: Actualiza el registro de unidad organizativa.
@@ -33983,6 +34033,7 @@ paths:
         - ROLE_ADMIN_SISTEMA
       x-etag-source: getUnidadOrganizativa
       x-rate-limit-per-minute: 120
+      x-source-table: unidad_organizativa
     delete:
       operationId: deleteUnidadOrganizativa
       summary: Desactiva el registro de unidad organizativa.
@@ -34028,6 +34079,7 @@ paths:
       description: Operación técnica de catálogo. No borrar en cascada ni invalidar expedientes. Contestar 409 si hay referencias incompatibles. Conservar la auditoría.
       x-etag-source: getUnidadOrganizativa
       x-rate-limit-per-minute: 120
+      x-source-table: unidad_organizativa
   /api/v1/admin/catalogos/departamentos-academicos:
     get:
       operationId: getListaDepartamentoAcademico
@@ -34074,6 +34126,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: departamento_academico
     post:
       operationId: postDepartamentoAcademico
       summary: Registra departamento académico.
@@ -34126,6 +34179,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: departamento_academico
   /api/v1/admin/catalogos/departamentos-academicos/{departamentoAcademicoId}:
     parameters:
       - name: departamentoAcademicoId
@@ -34182,6 +34236,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: departamento_academico
     patch:
       operationId: patchDepartamentoAcademico
       summary: Actualiza el registro de departamento académico.
@@ -34237,6 +34292,7 @@ paths:
         - ROLE_ADMIN_SISTEMA
       x-etag-source: getDepartamentoAcademico
       x-rate-limit-per-minute: 120
+      x-source-table: departamento_academico
     delete:
       operationId: deleteDepartamentoAcademico
       summary: Desactiva el registro de departamento académico.
@@ -34282,6 +34338,7 @@ paths:
       description: Operación técnica de catálogo. No borrar en cascada ni invalidar expedientes. Contestar 409 si hay referencias incompatibles. Conservar la auditoría.
       x-etag-source: getDepartamentoAcademico
       x-rate-limit-per-minute: 120
+      x-source-table: departamento_academico
   /api/v1/admin/catalogos/areas-conocimiento:
     get:
       operationId: getListaAreaConocimiento
@@ -34328,6 +34385,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: area_conocimiento
     post:
       operationId: postAreaConocimiento
       summary: Registra área de conocimiento.
@@ -34380,6 +34438,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: area_conocimiento
   /api/v1/admin/catalogos/areas-conocimiento/{areaConocimientoId}:
     parameters:
       - name: areaConocimientoId
@@ -34436,6 +34495,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: area_conocimiento
     patch:
       operationId: patchAreaConocimiento
       summary: Actualiza el registro de área de conocimiento.
@@ -34491,6 +34551,7 @@ paths:
         - ROLE_ADMIN_SISTEMA
       x-etag-source: getAreaConocimiento
       x-rate-limit-per-minute: 120
+      x-source-table: area_conocimiento
     delete:
       operationId: deleteAreaConocimiento
       summary: Desactiva el registro de área de conocimiento.
@@ -34536,6 +34597,7 @@ paths:
       description: Operación técnica de catálogo. No borrar en cascada ni invalidar expedientes. Contestar 409 si hay referencias incompatibles. Conservar la auditoría.
       x-etag-source: getAreaConocimiento
       x-rate-limit-per-minute: 120
+      x-source-table: area_conocimiento
   /api/v1/admin/catalogos/categorias-escalafon:
     get:
       operationId: getListaCategoriaEscalafon
@@ -34582,6 +34644,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: categoria_escalafon
     post:
       operationId: postCategoriaEscalafon
       summary: Registra categoría del escalafón.
@@ -34634,6 +34697,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: categoria_escalafon
   /api/v1/admin/catalogos/categorias-escalafon/{categoriaEscalafonId}:
     parameters:
       - name: categoriaEscalafonId
@@ -34690,6 +34754,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: categoria_escalafon
     patch:
       operationId: patchCategoriaEscalafon
       summary: Actualiza el registro de categoría del escalafón.
@@ -34745,6 +34810,7 @@ paths:
         - ROLE_ADMIN_SISTEMA
       x-etag-source: getCategoriaEscalafon
       x-rate-limit-per-minute: 120
+      x-source-table: categoria_escalafon
     delete:
       operationId: deleteCategoriaEscalafon
       summary: Da de baja el registro de categoría del escalafón si la integridad referencial lo permite.
@@ -34790,6 +34856,7 @@ paths:
       description: Operación técnica de catálogo. No borrar en cascada ni invalidar expedientes. Contestar 409 si hay referencias incompatibles. Conservar la auditoría.
       x-etag-source: getCategoriaEscalafon
       x-rate-limit-per-minute: 120
+      x-source-table: categoria_escalafon
   /api/v1/admin/catalogos/tipos-recaudo:
     get:
       operationId: getListaTipoRecaudo
@@ -34836,6 +34903,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: tipo_recaudo
     post:
       operationId: postTipoRecaudo
       summary: Registra tipo de recaudo.
@@ -34888,6 +34956,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: tipo_recaudo
   /api/v1/admin/catalogos/tipos-recaudo/{tipoRecaudoId}:
     parameters:
       - name: tipoRecaudoId
@@ -34944,6 +35013,7 @@ paths:
       x-allowed-roles:
         - ROLE_ADMIN_SISTEMA
       x-rate-limit-per-minute: 120
+      x-source-table: tipo_recaudo
     patch:
       operationId: patchTipoRecaudo
       summary: Actualiza el registro de tipo de recaudo.
@@ -34999,6 +35069,7 @@ paths:
         - ROLE_ADMIN_SISTEMA
       x-etag-source: getTipoRecaudo
       x-rate-limit-per-minute: 120
+      x-source-table: tipo_recaudo
     delete:
       operationId: deleteTipoRecaudo
       summary: Da de baja el registro de tipo de recaudo si la integridad referencial lo permite.
@@ -35044,6 +35115,7 @@ paths:
       description: Operación técnica de catálogo. No borrar en cascada ni invalidar expedientes. Contestar 409 si hay referencias incompatibles. Conservar la auditoría.
       x-etag-source: getTipoRecaudo
       x-rate-limit-per-minute: 120
+      x-source-table: tipo_recaudo
   /api/v1/personas:
     get:
       operationId: getListaPersona
@@ -35090,6 +35162,7 @@ paths:
       x-allowed-roles:
         - ROLE_DIRECCION_PERSONAL
       x-rate-limit-per-minute: 120
+      x-source-table: persona
     post:
       operationId: postPersona
       summary: Registra persona.
@@ -35142,6 +35215,7 @@ paths:
       x-allowed-roles:
         - ROLE_DIRECCION_PERSONAL
       x-rate-limit-per-minute: 120
+      x-source-table: persona
   /api/v1/personas/{personaId}:
     parameters:
       - name: personaId
@@ -35198,6 +35272,7 @@ paths:
       x-allowed-roles:
         - ROLE_DIRECCION_PERSONAL
       x-rate-limit-per-minute: 120
+      x-source-table: persona
     patch:
       operationId: patchPersona
       summary: Actualiza el registro de persona.
@@ -35253,13 +35328,14 @@ paths:
         - ROLE_DIRECCION_PERSONAL
       x-etag-source: getPersona
       x-rate-limit-per-minute: 120
+      x-source-table: persona
   /api/v1/admin-rsi/mdc/estructura:
     get:
       operationId: getAdminRsiEstructura
       summary: Consulta la estructura ocupacional y la versión del tabulador.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2382
+      x-source-line: 2402
       x-required-permission: mdc:sancionar_estructura
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -35304,6 +35380,7 @@ paths:
             citation: "`MDC Introducción y §2.3` `[Borrador v0.0.1]`"
         documents:
           - MDC_2026_DRAFT-v0.0.1
+      x-source-table: nivel_tabulador_salarial
   /api/v1/admin-rsi/candidaturas/{candidaturaId}:
     parameters:
       - name: candidaturaId
@@ -35317,7 +35394,7 @@ paths:
       summary: Consulta la candidatura asignada y su versión.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2638
+      x-source-line: 2658
       x-required-permission: rsi:cotejar_ofertas_externas
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -35381,6 +35458,7 @@ paths:
             citation: "`RSI-Recl. Normas 10–11; RSI-Ing. Pasos 3 y 5`"
         documents:
           - RSI_2006_CU-O-04-196
+      x-source-table: candidatura
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}:
     parameters:
       - name: asignacionCargoId
@@ -35393,7 +35471,7 @@ paths:
       operationId: getAdminRsiVersionAsignacion
       summary: Consulta la versión de la asignación de cargo para archivo o inducción.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2567
+      x-source-line: 2587
       x-phase: fase2
       x-required-permission: rsi:archivar_inducir_nomina
       x-required-permission-alternatives:
@@ -35446,6 +35524,7 @@ paths:
             citation: "`RSI-Ing. Norma 12`"
         documents:
           - RSI_2006_CU-O-04-196
+      x-source-table: asignacion_cargo
 security:
   - bearerAuth: []
 servers:

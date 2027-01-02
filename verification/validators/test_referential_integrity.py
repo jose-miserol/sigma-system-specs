@@ -66,8 +66,8 @@ def test_real_repository_passes_referential_integrity() -> None:
     run_checks(REPO_ROOT)
     _, _, _, d_fks = _parse_dbml(_read_text(REPO_ROOT / "canonical/schema.dbml"))
     _, _, _, s_fks = _parse_sql(sorted((REPO_ROOT / "canonical/migrations").glob("*.sql")))
-    assert len(d_fks) == 220
-    assert len(s_fks) == 220
+    assert len(d_fks) == 226
+    assert len(s_fks) == 226
 
 
 def test_rejects_composite_fk_drift(tmp_path: Path) -> None:

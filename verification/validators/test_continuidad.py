@@ -309,7 +309,8 @@ def test_operation_provenance_and_results(api):
             elif origin.endswith("rule-catalog.yaml"):
                 assert any(f"rule_id: {ref}" in line for ref in op["x-normative-refs"])
             else:
-                assert origin.endswith("schema.dbml") and line.startswith("Table ")
+                assert origin.endswith("schema.dbml")
+                assert line == "Table " + op["x-source-table"] + " {"
             for status, response in op["responses"].items():
                 if not str(status).startswith("2"):
                     continue
