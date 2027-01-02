@@ -611,5 +611,34 @@ links:
       - verification/administracion.sql
       - verification/continuidad.sql
       - verification/pgtap/02_rls_and_exploits.sql
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-043
+    rationale: Las identidades técnicas consultan el expediente de una tarea vigente y el auditor conserva lectura.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/rbac.yaml
+    source_hash: 69877ea286100f8b0bfa3abf27782286e0317147d268162df68d81783e26114d
+    target_artifact: canonical/migrations/0024_contexto_ejecuciones.sql
+    target_hash: 6b488c1f38e91804fcdc0a65876f9a4da61dc5f600acdd8f3eeea51971d9b09b
+    test_ids:
+      - verification/ejecuciones.sql
+      - verification/administracion.sql
+      - verification/pgtap/02_rls_and_exploits.sql
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-044
+    rationale: La ejecución del servicio requiere plazo comprobado, expediente coincidente y una transición automática habilitada.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/fsm.yaml
+    source_hash: 3640a0103b7972cc59d9e1a38e772d246f6a8493d4bc59536c05c7212d7bec02
+    target_artifact: canonical/migrations/0025_vencimientos_verificados.sql
+    target_hash: 7df099a4d02e873e9395a6a4f3a7df57bab6923bf3ba35cfd3d58b7b155e8e87
+    test_ids:
+      - verification/vencimientos.sql
+      - verification/ascenso_vencimientos.sql
 repository: sigma-system-specs
 schema_version: "1.0"
