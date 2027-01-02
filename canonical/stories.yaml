@@ -17,7 +17,7 @@ stories:
     title: Administración RBAC, aislamiento de Fase 2, calendarios de plazos y colecciones normativas RAG
     adr_refs:
       - ADR-0002
-    narrative: "Como **Administrador del sistema**, quiero gestionar usuarios, asignaciones multi-rol auditables con aislamiento completo de Fase 2, reglas de plazos por sede y colecciones normativas vectorizadas con doble aprobación diferenciada, para que SIGMA aplique mínimo privilegio, compute lapsos con exactitud y recupere artículos vigentes sin exponer funciones decisorias ni endpoints administrativos deshabilitados."
+    narrative: Como **Administrador del sistema**, quiero gestionar usuarios, asignaciones multi-rol auditables con aislamiento completo de Fase 2, reglas de plazos por sede y colecciones normativas vectorizadas con doble aprobación diferenciada, para que SIGMA aplique mínimo privilegio, compute lapsos con exactitud y recupere artículos vigentes sin exponer funciones decisorias ni endpoints administrativos deshabilitados.
     actors:
       - ROLE_ADMIN_SISTEMA
     permissions:
@@ -49,22 +49,26 @@ stories:
     acceptance_criteria:
       - id: HU-TR-01.C1
         source_line: 119
-        text: "1. **Dado** un usuario autenticado con `ROLE_ADMIN_SISTEMA`, **cuando** gestiona cuentas en `usuario` (`estado_cuenta`, autenticación multifactor `MFA` / inicio de sesión único `SSO`, expiración de credenciales y bloqueo) o revoca sesiones activas en `sesion_usuario` (`jti_hash`, `revocada_en`), **entonces** el sistema aplica los cambios autorizados y asienta traza inmutable en `auditoria_cambio` con `tipo_actor = HUMANO`, `operacion` (`INSERT`, `UPDATE` o `DELETE`) y encadenamiento criptográfico `prev_hash`/`row_hash` por partición."
+        text: 1. **Dado** un usuario autenticado con `ROLE_ADMIN_SISTEMA`, **cuando** gestiona cuentas en `usuario` (`estado_cuenta`, autenticación multifactor `MFA` / inicio de sesión único `SSO`, expiración de credenciales y bloqueo) o revoca sesiones activas en `sesion_usuario` (`jti_hash`, `revocada_en`), **entonces** el sistema aplica los cambios autorizados y asienta traza inmutable en `auditoria_cambio` con `tipo_actor = HUMANO`, `operacion` (`INSERT`, `UPDATE` o `DELETE`) y encadenamiento criptográfico `prev_hash`/`row_hash` por partición.
       - id: HU-TR-01.C2
         source_line: 120
-        text: "2. **Dado** una operación de asignación o revocación lógica en `usuario_rol` (con arranque inicial obligatorio en migración que siembra `>= 2` cuentas técnicas `ROLE_ADMIN_SISTEMA`, la instancia emisora y un acto semilla, exigiendo protocolo auditado *break-glass* respaldado por acto CU ante contingencia de un solo administrador activo), **cuando** `ROLE_ADMIN_SISTEMA` asigna o revoca un código `ROLE_*`, **entonces** el sistema hace cumplir: alcance exclusivo (`ck_usuario_rol_ambito_unico`: como máximo uno de `id_sede`, `id_departamento_academico`, `id_area_conocimiento` o `id_unidad_organizativa`), control de suplencia (`ck_usuario_rol_suplencia_xor`, `ck_usuario_rol_no_autosuplencia`), prohibición de autoasignación en tiempo de ejecución (`ck_usuario_rol_no_autoasignacion`: `id_usuario_asignador NOT NULL` y `<> id_usuario`, reservando `NULL` solo a siembra inicial), incompatibilidad de segregación de funciones (`SoD`) exhaustiva entre `ROLE_ADMIN_SISTEMA` y los `32` roles restantes incluidos disciplinarios y Fase 2 (`fn_enforce_rbac_sod_usuario_rol`), doble aprobación 4-eyes (`requiere_doble_aprobacion = true`, `id_usuario_aprobador <> id_usuario_asignador` y `<> id_usuario`, sobre asignación pendiente no revocada con `id_acto_autorizacion` correspondiente al rol crítico), exclusión de edición en tiempo de ejecución del catálogo `rol_permiso`/`permiso_sistema` y coherencia de revocación (`ck_usuario_rol_activo_revocado`)."
+        text:
+          "2. **Dado** una operación de asignación o revocación lógica en `usuario_rol` (con arranque inicial obligatorio en migración que siembra `>= 2` cuentas técnicas `ROLE_ADMIN_SISTEMA`, la instancia emisora y un acto semilla, exigiendo protocolo auditado *break-glass* respaldado por acto CU ante contingencia de un solo administrador activo), **cuando** `ROLE_ADMIN_SISTEMA` asigna o revoca un código `ROLE_*`, **entonces** el sistema hace cumplir: alcance exclusivo (`ck_usuario_rol_ambito_unico`: como máximo uno de `id_sede`, `id_departamento_academico`, `id_area_conocimiento` o `id_unidad_organizativa`), control de suplencia (`ck_usuario_rol_suplencia_xor`, `ck_usuario_rol_no_autosuplencia`), prohibición de autoasignación en tiempo de ejecución (`ck_usuario_rol_no_autoasignacion`: `id_usuario_asignador NOT NULL` y `<> id_usuario`, reservando `NULL` solo a siembra inicial), incompatibilidad de segregación de funciones (`SoD`) exhaustiva entre `ROLE_ADMIN_SISTEMA` y los `32` roles
+          restantes incluidos disciplinarios y Fase 2 (`fn_enforce_rbac_sod_usuario_rol`), doble aprobación 4-eyes (`requiere_doble_aprobacion = true`, `id_usuario_aprobador <> id_usuario_asignador` y `<> id_usuario`, sobre asignación pendiente no revocada con `id_acto_autorizacion` correspondiente al rol crítico), exclusión de edición en tiempo de ejecución del catálogo `rol_permiso`/`permiso_sistema` y coherencia de revocación (`ck_usuario_rol_activo_revocado`)."
       - id: HU-TR-01.C3
         source_line: 121
-        text: "3. **Dado** el despliegue de Sprint 0 con `SIGMA_MODULE_RSI_MDC_ENABLED=false`, **cuando** se intenta asignar cualquiera de los `9` roles exclusivos de Fase 2 en `usuario_rol` **o** cuando cualquiera de los `5` roles compartidos activos en Sprint 0 (`ROLE_CONSEJO_UNIVERSITARIO`, `ROLE_VICERRECTOR_ACADEMICO`, `ROLE_FORMULACION_PRESUPUESTO`, `ROLE_RECTOR`, `ROLE_DIRECCION_PERSONAL`) invoca en tiempo de ejecución cualquiera de sus `16` permisos heredados de Fase 2 (`rsi:*`, `mdc:*`, `presupuesto:certificar_rac`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:asentar_imputacion` —todos encapsulados bajo `/api/v1/admin-rsi/*` junto con los `37` permisos de roles exclusivos—), **entonces** el middleware deniega determinísticamente la solicitud con `501 Not Implemented` (`MODULO_FASE2_DESHABILITADO`) sin ejecutar ninguna mutación sobre `m08`–`m09`."
+        text: 3. **Dado** el despliegue de Sprint 0 con `SIGMA_MODULE_RSI_MDC_ENABLED=false`, **cuando** se intenta asignar cualquiera de los `9` roles exclusivos de Fase 2 en `usuario_rol` **o** cuando cualquiera de los `5` roles compartidos activos en Sprint 0 (`ROLE_CONSEJO_UNIVERSITARIO`, `ROLE_VICERRECTOR_ACADEMICO`, `ROLE_FORMULACION_PRESUPUESTO`, `ROLE_RECTOR`, `ROLE_DIRECCION_PERSONAL`) invoca en tiempo de ejecución cualquiera de sus `16` permisos heredados de Fase 2 (`rsi:*`, `mdc:*`, `presupuesto:certificar_rac`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:asentar_imputacion` —todos encapsulados bajo `/api/v1/admin-rsi/*` junto con los `37` permisos de roles exclusivos—), **entonces** el middleware deniega determinísticamente la solicitud con `501 Not Implemented` (`MODULO_FASE2_DESHABILITADO`) sin ejecutar ninguna mutación sobre `m08`–`m09`.
       - id: HU-TR-01.C4
         source_line: 122
-        text: "4. **Dado** el catálogo `regla_plazo` y la tabla `dia_no_habil` (clave subrogada `id_dia_no_habil` con unicidad `UNIQUE NULLS NOT DISTINCT (fecha, id_sede)` en PostgreSQL 15+ para admitir asuetos locales simultáneos en distintas sedes e impedir feriados nacionales duplicados), **cuando** el administrador registra un feriado nacional, asueto universitario, receso académico o suspensión de actividades para una sede específica, **entonces** `GESTOR_DE_PLAZOS` recalcula únicamente vencimientos expresados en `DIAS_HABILES` de esa sede sin alterar los lapsos en `DIAS_CONTINUOS`."
+        text: 4. **Dado** el catálogo `regla_plazo` y la tabla `dia_no_habil` (clave subrogada `id_dia_no_habil` con unicidad `UNIQUE NULLS NOT DISTINCT (fecha, id_sede)` en PostgreSQL 15+ para admitir asuetos locales simultáneos en distintas sedes e impedir feriados nacionales duplicados), **cuando** el administrador registra un feriado nacional, asueto universitario, receso académico o suspensión de actividades para una sede específica, **entonces** `GESTOR_DE_PLAZOS` recalcula únicamente vencimientos expresados en `DIAS_HABILES` de esa sede sin alterar los lapsos en `DIAS_CONTINUOS`.
       - id: HU-TR-01.C5
         source_line: 123
-        text: "5. **Dado** una nueva versión de un reglamento en `coleccion_normativa`, **cuando** un administrador la indexa mediante `rag:gestionar_colecciones` (`hash_sha256` e `id_coleccion_anterior` opcional) con trazabilidad cruzada `RPA 2022 ↔ RPA 2004`, `RCO (2006)`, `ICO (2006)`, `RSI (2006)` y `MDC (Borrador v0.0.1)` marcado en validación institucional, **entonces** la colección nace inactiva (`activa = false`, registrando `id_usuario_indexador`), solo queda habilitada para consultas de Generación Aumentada por Recuperación (`RAG`) de `AUDITOR_NORMATIVO` (`activa = true`) tras aprobación 4-eyes ejecutada mediante el permiso diferenciado `rag:aprobar_coleccion` por un segundo usuario distinto (`id_usuario_aprobador <> id_usuario_indexador`) respaldada por `id_acto_aprobacion` del `CONSEJO_UNIVERSITARIO` (`ck_coleccion_activa_aprobada`, `ck_coleccion_sod_indexador_aprobador`), y una vez aprobada queda **inmutable** (`fn_enforce_coleccion_normativa_inmutable`: solo desactivable; toda modificación o nueva versión normativa exige crear un nuevo registro enlazado por `id_coleccion_anterior` en estado `activa = false` y aprobarlo nuevamente preservando historial), recuperando fragmentos con su identificador exacto de instrumento, artículo y parágrafo."
+        text:
+          "5. **Dado** una nueva versión de un reglamento en `coleccion_normativa`, **cuando** un administrador la indexa mediante `rag:gestionar_colecciones` (`hash_sha256` e `id_coleccion_anterior` opcional) con trazabilidad cruzada `RPA 2022 ↔ RPA 2004`, `RCO (2006)`, `ICO (2006)`, `RSI (2006)` y `MDC (Borrador v0.0.1)` marcado en validación institucional, **entonces** la colección nace inactiva (`activa = false`, registrando `id_usuario_indexador`), solo queda habilitada para consultas de Generación Aumentada por Recuperación (`RAG`) de `AUDITOR_NORMATIVO` (`activa = true`) tras aprobación 4-eyes ejecutada mediante el permiso diferenciado `rag:aprobar_coleccion` por un segundo usuario distinto (`id_usuario_aprobador <> id_usuario_indexador`) respaldada por `id_acto_aprobacion` del `CONSEJO_UNIVERSITARIO` (`ck_coleccion_activa_aprobada`, `ck_coleccion_sod_indexador_aprobador`), y una vez aprobada queda **inmutable** (`fn_enforce_coleccion_normativa_inmutable`: solo desactivable; toda
+          modificación o nueva versión normativa exige crear un nuevo registro enlazado por `id_coleccion_anterior` en estado `activa = false` y aprobarlo nuevamente preservando historial), recuperando fragmentos con su identificador exacto de instrumento, artículo y parágrafo."
       - id: HU-TR-01.C6
         source_line: 124
-        text: "6. **Dado** un usuario con `ROLE_ADMIN_SISTEMA` (cuenta técnica dedicada incompatible por `SoD` con los `32` roles restantes), **cuando** intenta autoasignarse roles, acumular otro rol, modificar una colección RAG ya aprobada o invocar endpoints de creación o edición sobre `decision_instancia`, `veredicto`, `voto_jurado`, `impugnacion_veredicto`, `acto_administrativo`, `sancion_disciplinaria`, `punto_cuenta` o `asignacion_cargo`, **entonces** el middleware y los triggers rechazan la operación (`403` o `409 COLECCION_APROBADA_INMUTABLE`) y registran explícitamente el intento en `auditoria_cambio` con `operacion = ACCESO_DENEGADO` (`operacion_auditoria.ACCESO_DENEGADO`) y `tipo_actor` (`HUMANO` o `SISTEMA`), sin depender de triggers de mutación `OLD`/`NEW`."
+        text: 6. **Dado** un usuario con `ROLE_ADMIN_SISTEMA` (cuenta técnica dedicada incompatible por `SoD` con los `32` roles restantes), **cuando** intenta autoasignarse roles, acumular otro rol, modificar una colección RAG ya aprobada o invocar endpoints de creación o edición sobre `decision_instancia`, `veredicto`, `voto_jurado`, `impugnacion_veredicto`, `acto_administrativo`, `sancion_disciplinaria`, `punto_cuenta` o `asignacion_cargo`, **entonces** el middleware y los triggers rechazan la operación (`403` o `409 COLECCION_APROBADA_INMUTABLE`) y registran explícitamente el intento en `auditoria_cambio` con `operacion = ACCESO_DENEGADO` (`operacion_auditoria.ACCESO_DENEGADO`) y `tipo_actor` (`HUMANO` o `SISTEMA`), sin depender de triggers de mutación `OLD`/`NEW`.
   - adr_refs:
       - ADR-0001
     epic_id: EP-TR-01
@@ -75,12 +79,16 @@ stories:
       - 126
     story_id: HU-TR-02
     title: Bloqueo de procesos excluidos y mantenimiento histórico de situaciones administrativas
-    narrative: "Como **Dirección de Personal**, quiero registrar y actualizar los intervalos históricos y estados de situaciones administrativas tramitadas fuera de SIGMA —manteniendo bloqueados los flujos y alertas sobre procesos excluidos y parcialmente excluidos—, para que el cómputo de antigüedad efectiva sea exacto sin automatizar aprobaciones fuera de alcance."
+    narrative: Como **Dirección de Personal**, quiero registrar y actualizar los intervalos históricos y estados de situaciones administrativas tramitadas fuera de SIGMA —manteniendo bloqueados los flujos y alertas sobre procesos excluidos y parcialmente excluidos—, para que el cómputo de antigüedad efectiva sea exacto sin automatizar aprobaciones fuera de alcance.
     actors:
       - ROLE_DIRECCION_PERSONAL
     permissions:
       - antiguedad:mantener_situaciones
-    agents: []
+    agents:
+      - ORQUESTADOR
+      - CALCULADOR_DE_ANTIGUEDAD
+      - GESTOR_DE_PLAZOS
+      - NOTIFICADOR
     tables:
       - situacion_administrativa
       - permiso_licencia
@@ -92,16 +100,18 @@ stories:
     acceptance_criteria:
       - id: HU-TR-02.C1
         source_line: 137
-        text: "1. **Dado** una situación administrativa aprobada fuera de SIGMA (`PERMISO_LICENCIA`, `COMISION_SERVICIO`, `EXCEDENCIA`) o un registro histórico (`BECA_POSTGRADO`, `ANIO_SABATICO`, `EVENTO_ESTANCIA_ACADEMICA`), **cuando** `ROLE_DIRECCION_PERSONAL` actualiza sus fechas y su estado (`SOLICITADO`, `APROBADO`, `EN_CURSO`, `CULMINADO`) en `situacion_administrativa` mediante `antiguedad:mantener_situaciones` (permiso restringido a mantenimiento histórico que nunca autoriza aprobar permisos, conceder licencias, aprobar comisiones ni conceder excedencias en SIGMA), **entonces** el sistema exige soporte documental (`id_acto_administrativo` u `observacion`) ante toda modificación retroactiva, asienta traza inmutable `OLD`/`NEW` en `auditoria_cambio` y persiste el registro para lectura exclusiva de `CALCULADOR_DE_ANTIGUEDAD`."
+        text: 1. **Dado** una situación administrativa aprobada fuera de SIGMA (`PERMISO_LICENCIA`, `COMISION_SERVICIO`, `EXCEDENCIA`) o un registro histórico (`BECA_POSTGRADO`, `ANIO_SABATICO`, `EVENTO_ESTANCIA_ACADEMICA`), **cuando** `ROLE_DIRECCION_PERSONAL` actualiza sus fechas y su estado (`SOLICITADO`, `APROBADO`, `EN_CURSO`, `CULMINADO`) en `situacion_administrativa` mediante `antiguedad:mantener_situaciones` (permiso restringido a mantenimiento histórico que nunca autoriza aprobar permisos, conceder licencias, aprobar comisiones ni conceder excedencias en SIGMA), **entonces** el sistema exige soporte documental (`id_acto_administrativo` u `observacion`) ante toda modificación retroactiva, asienta traza inmutable `OLD`/`NEW` en `auditoria_cambio` y persiste el registro para lectura exclusiva de `CALCULADOR_DE_ANTIGUEDAD`.
       - id: HU-TR-02.C2
         source_line: 138
-        text: "2. **Dado** un docente con registros acumulados de `EXCEDENCIA` de tipo `PASIVA` (`RPA Arts. 165–167`, distinta de la `excedencia activa` remunerada de los `Arts. 161–164`), **cuando** un nuevo intervalo excede el tope de `6` años por designación (`RPA Art. 165 b)`) o el límite acumulado de `12` años —o se detecta no retorno al cumplirse dicho lapso (causal de exclusión de la Universidad y pérdida de todos los derechos conforme a `RPA 2022 Art. 167`)—, **entonces** el trigger `fn_enforce_excedencia_pasiva_limit` (especificado en `D09` para PostgreSQL 15+) bloquea el exceso o señala la causal `EXCLUSION_POR_EXCEDENCIA` sin iniciar workflow automatizado, y `fn_validate_computo_antiguedad_situacion` impide marcar `computa_antiguedad_escalafon = true` en excedencias pasivas o permisos `ACTIVIDAD_NO_ACADEMICA`."
+        text: 2. **Dado** un docente con registros acumulados de `EXCEDENCIA` de tipo `PASIVA` (`RPA Arts. 165–167`, distinta de la `excedencia activa` remunerada de los `Arts. 161–164`), **cuando** un nuevo intervalo excede el tope de `6` años por designación (`RPA Art. 165 b)`) o el límite acumulado de `12` años —o se detecta no retorno al cumplirse dicho lapso (causal de exclusión de la Universidad y pérdida de todos los derechos conforme a `RPA 2022 Art. 167`)—, **entonces** el trigger `fn_enforce_excedencia_pasiva_limit` (especificado en `D09` para PostgreSQL 15+) bloquea el exceso o señala la causal `EXCLUSION_POR_EXCEDENCIA` sin iniciar workflow automatizado, y `fn_validate_computo_antiguedad_situacion` impide marcar `computa_antiguedad_escalafon = true` en excedencias pasivas o permisos `ACTIVIDAD_NO_ACADEMICA`.
       - id: HU-TR-02.C3
         source_line: 139
-        text: "3. **Dado** el conjunto de procesos excluidos o parcialmente excluidos (Concursos de Credenciales, Becas, Año Sabático, Congresos, Obvenciones, Permisos, Comisiones y Excedencias), **cuando** `ORQUESTADOR`, `GESTOR_DE_PLAZOS` o `NOTIFICADOR` intenta crear trámites, plazos en `plazo_tramite` o avisos en `notificacion` para cualquiera de ellos, **entonces** el sistema rechaza la operación por especialización disjunta en `tramite` (FKs compuestas `(id_tramite, tipo_tramite)` en los cuatro subtipos) y restricción indirecta de `tipo_tramite` a través de `tramite` o `plazo_tramite` (cuando ambas FKs en `notificacion` sean nulas, la regla de aplicación bloquea la creación para procesos excluidos)."
+        text: Distinguir los seis valores de tipo_tramite (SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO, TRASLADO, EXPEDIENTE_DISCIPLINARIO). Los cuatro primeros tienen subtipo con clave compuesta. TRASLADO y EXPEDIENTE_DISCIPLINARIO no añaden una tabla de subtipo. Rechazar la creación de trámites, plazos o avisos para concursos de credenciales, becas, año sabático, congresos, obvenciones, permisos, comisiones o excedencias, incluso sin vínculo de trámite ni plazo en la notificación. Conservar solo los antecedentes administrativos permitidos.
+        baseline_text: 3. **Dado** el conjunto de procesos excluidos o parcialmente excluidos (Concursos de Credenciales, Becas, Año Sabático, Congresos, Obvenciones, Permisos, Comisiones y Excedencias), **cuando** `ORQUESTADOR`, `GESTOR_DE_PLAZOS` o `NOTIFICADOR` intenta crear trámites, plazos en `plazo_tramite` o avisos en `notificacion` para cualquiera de ellos, **entonces** el sistema rechaza la operación por especialización disjunta en `tramite` (FKs compuestas `(id_tramite, tipo_tramite)` en los cuatro subtipos) y restricción indirecta de `tipo_tramite` a través de `tramite` o `plazo_tramite` (cuando ambas FKs en `notificacion` sean nulas, la regla de aplicación bloquea la creación para procesos excluidos).
       - id: HU-TR-02.C4
         source_line: 140
-        text: "4. **Dado** pagos por obvenciones de Dedicación Exclusiva (`RPA Art. 11 PU; Art. 93.12`), **cuando** se consulta el modelo de datos, **entonces** el sistema no solicita ni persiste registros de obvenciones por carecer de impacto en escalafón y antigüedad."
+        text: 4. **Dado** pagos por obvenciones de Dedicación Exclusiva (`RPA Art. 11 PU; Art. 93.12`), **cuando** se consulta el modelo de datos, **entonces** el sistema no solicita ni persiste registros de obvenciones por carecer de impacto en escalafón y antigüedad.
+    agent_source_line: 128
   - adr_refs:
       - ADR-0004
     epic_id: EP-TR-01
@@ -112,7 +122,7 @@ stories:
       - 142
     story_id: HU-TR-03
     title: Orquestación durable multiagente, compuertas HITL y respaldo normativo auditable
-    narrative: "Como **integrante de un órgano colegiado o autoridad académica**, quiero recibir en mi bandeja HITL los dictámenes preliminares de los agentes acompañados de citas literales del reglamento y alertas de antinomias, para emitir decisiones jurídicas vinculantes con pleno control humano mientras la orquestación permanece pausada."
+    narrative: Como **integrante de un órgano colegiado o autoridad académica**, quiero recibir en mi bandeja HITL los dictámenes preliminares de los agentes acompañados de citas literales del reglamento y alertas de antinomias, para emitir decisiones jurídicas vinculantes con pleno control humano mientras la orquestación permanece pausada.
     actors:
       - ROLE_JEFE_AREA
       - ROLE_JEFE_DEPARTAMENTO
@@ -125,7 +135,9 @@ stories:
       - ROLE_FORMULACION_PRESUPUESTO
     permissions:
       - hitl:responder_intervencion
-    agents: []
+    agents:
+      - ORQUESTADOR
+      - AUDITOR_NORMATIVO
     tables:
       - ejecucion_agente
       - mensaje_agente
@@ -144,19 +156,21 @@ stories:
     acceptance_criteria:
       - id: HU-TR-03.C1
         source_line: 153
-        text: "1. **Dado** un trámite activo en `SOLICITUD_ASCENSO`, `APERTURA_CONCURSO_OPOSICION` o `INSCRIPCION_CONCURSO` (el cuarto valor del supertipo `tipo_tramite`, `SOLICITUD_PERSONAL_ADMINISTRATIVO`, corresponde al subsistema hermano RSI) que llega a un punto de decisión colegiada o unipersonal, **cuando** los agentes completan su pre-auditoría, **entonces** `ORQUESTADOR` cambia `ejecucion_agente.estado` a `ESCALADA_A_HUMANO`, crea un registro `PENDIENTE` en `solicitud_intervencion_humana` dirigido al rol humano competente y suspende el flujo."
+        text: De los seis tipos de trámite (SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO, TRASLADO, EXPEDIENTE_DISCIPLINARIO), la máquina de estados regula la solicitud de ascenso, la apertura y la inscripción. La solicitud de personal administrativo pertenece a la fase diferida. El traslado y el expediente disciplinario conservan sus actuaciones propias. Al llegar a una decisión humana en un flujo activo, registrar la ejecución del ORQUESTADOR como ESCALADA_A_HUMANO, crear una intervención PENDIENTE para el responsable competente y suspender el paso hasta recibir respuesta válida.
+        baseline_text: 1. **Dado** un trámite activo en `SOLICITUD_ASCENSO`, `APERTURA_CONCURSO_OPOSICION` o `INSCRIPCION_CONCURSO` (el cuarto valor del supertipo `tipo_tramite`, `SOLICITUD_PERSONAL_ADMINISTRATIVO`, corresponde al subsistema hermano RSI) que llega a un punto de decisión colegiada o unipersonal, **cuando** los agentes completan su pre-auditoría, **entonces** `ORQUESTADOR` cambia `ejecucion_agente.estado` a `ESCALADA_A_HUMANO`, crea un registro `PENDIENTE` en `solicitud_intervencion_humana` dirigido al rol humano competente y suspende el flujo.
       - id: HU-TR-03.C2
         source_line: 154
-        text: "2. **Dado** un dictamen o alerta emitido por `VERIFICADOR_DE_RECAUDOS`, `EVALUADOR_DE_ELEGIBILIDAD` o `AUDITOR_NORMATIVO` (quedando `CALCULADOR_DE_BAREMO` diferido a Fase 2 sobre `m09`), **cuando** se presenta en la bandeja HITL, **entonces** incluye cada artículo citado en `evidencia_normativa_ejecucion` con texto literal recuperado de `coleccion_normativa` y, si existe contradicción reglamentaria vigente, destaca la alerta sin ejecutar acciones sancionatorias ni resolutivas."
+        text: 2. **Dado** un dictamen o alerta emitido por `VERIFICADOR_DE_RECAUDOS`, `EVALUADOR_DE_ELEGIBILIDAD` o `AUDITOR_NORMATIVO` (quedando `CALCULADOR_DE_BAREMO` diferido a Fase 2 sobre `m09`), **cuando** se presenta en la bandeja HITL, **entonces** incluye cada artículo citado en `evidencia_normativa_ejecucion` con texto literal recuperado de `coleccion_normativa` y, si existe contradicción reglamentaria vigente, destaca la alerta sin ejecutar acciones sancionatorias ni resolutivas.
       - id: HU-TR-03.C3
         source_line: 155
-        text: "3. **Dado** una solicitud HITL en estado `PENDIENTE`, **cuando** el usuario humano autorizado ejecuta `hitl:responder_intervencion` junto con el permiso de la etapa registrando su decisión (`APROBADO`, `NEGADO`, `DIFERIDO` o `DEVUELTO`) con justificación auditable, **entonces** el sistema marca la compuerta como `RESPONDIDA` exigiendo `payload_respuesta` firmado (`ck_intervencion_respondida_completa`), persiste el enum `resultado_decision` en `decision_instancia` enlazado mediante `decision_instancia.id_intervencion_humana` (o el acto humano en la tabla decisoria correspondiente), asienta el rastro en `evento_tramite` (`tipo_actor`, `prev_hash`/`row_hash`) y reanuda el `ORQUESTADOR`."
+        text: 3. **Dado** una solicitud HITL en estado `PENDIENTE`, **cuando** el usuario humano autorizado ejecuta `hitl:responder_intervencion` junto con el permiso de la etapa registrando su decisión (`APROBADO`, `NEGADO`, `DIFERIDO` o `DEVUELTO`) con justificación auditable, **entonces** el sistema marca la compuerta como `RESPONDIDA` exigiendo `payload_respuesta` firmado (`ck_intervencion_respondida_completa`), persiste el enum `resultado_decision` en `decision_instancia` enlazado mediante `decision_instancia.id_intervencion_humana` (o el acto humano en la tabla decisoria correspondiente), asienta el rastro en `evento_tramite` (`tipo_actor`, `prev_hash`/`row_hash`) y reanuda el `ORQUESTADOR`.
       - id: HU-TR-03.C4
         source_line: 156
-        text: "4. **Dado** una solicitud HITL en estado `PENDIENTE` cuyo plazo límite vence sin respuesta humana o cuyo trámite asociado se cierra anticipadamente por desistimiento, retiro o anulación, **cuando** el sistema procesa el vencimiento o el cierre del trámite, **entonces** transiciona `solicitud_intervencion_humana.estado` a `EXPIRADA` (emitiendo alerta de escalamiento al órgano superior sin aprobar tácitamente) o a `CANCELADA` (anulando la compuerta pendiente y registrando el evento en `evento_tramite`)."
+        text: 4. **Dado** una solicitud HITL en estado `PENDIENTE` cuyo plazo límite vence sin respuesta humana o cuyo trámite asociado se cierra anticipadamente por desistimiento, retiro o anulación, **cuando** el sistema procesa el vencimiento o el cierre del trámite, **entonces** transiciona `solicitud_intervencion_humana.estado` a `EXPIRADA` (emitiendo alerta de escalamiento al órgano superior sin aprobar tácitamente) o a `CANCELADA` (anulando la compuerta pendiente y registrando el evento en `evento_tramite`).
       - id: HU-TR-03.C5
         source_line: 157
-        text: "5. **Dado** cualquier agente del enumerado `tipo_agente`, **cuando** intenta escribir directamente en `decision_instancia`, `veredicto`, `voto_jurado`, `impugnacion_veredicto`, `acto_administrativo`, `sancion_disciplinaria`, `punto_cuenta` o `asignacion_cargo`, **entonces** la capa de autorización de base de datos deniega la transacción de forma incondicional."
+        text: 5. **Dado** cualquier agente del enumerado `tipo_agente`, **cuando** intenta escribir directamente en `decision_instancia`, `veredicto`, `voto_jurado`, `impugnacion_veredicto`, `acto_administrativo`, `sancion_disciplinaria`, `punto_cuenta` o `asignacion_cargo`, **entonces** la capa de autorización de base de datos deniega la transacción de forma incondicional.
+    agent_source_line: 144
   - epic_id: EP-TR-01
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -167,7 +181,7 @@ stories:
     title: Carga inicial y mantenimiento de catálogos académicos, estructura organizativa y expediente de persona
     adr_refs:
       - ADR-0001
-    narrative: "Como **Administrador del sistema** y **Dirección de Personal**, quiero inicializar y mantener los catálogos institucionales (territorio, sedes, estructura académica, categorías escalafonarias y tipos de recaudo) junto con los datos de contacto, domicilio de notificación, adscripción y trayectoria de cada persona, para que el MVP Académico opere de extremo a extremo sin cargas manuales directas en base de datos."
+    narrative: Como **Administrador del sistema** y **Dirección de Personal**, quiero inicializar y mantener los catálogos institucionales (territorio, sedes, estructura académica, categorías escalafonarias y tipos de recaudo) junto con los datos de contacto, domicilio de notificación, adscripción y trayectoria de cada persona, para que el MVP Académico opere de extremo a extremo sin cargas manuales directas en base de datos.
     actors:
       - ROLE_ADMIN_SISTEMA
       - ROLE_DIRECCION_PERSONAL
@@ -197,10 +211,10 @@ stories:
     acceptance_criteria:
       - id: HU-TR-09.C1
         source_line: 171
-        text: "1. **Dado** la inicialización o actualización estructural de la UNEG, **cuando** `ROLE_ADMIN_SISTEMA` mantiene los catálogos de `division_territorial` (`UNIQUE NULLS NOT DISTINCT (id_division_padre, nombre)`), `sede`, `unidad_organizativa`, `departamento_academico`, `area_conocimiento`, `categoria_escalafon` (`Instructor` a `Titular`) y `tipo_recaudo` (consumido por `requisito_recaudo`), **entonces** el sistema preserva la integridad referencial en 3FN y habilita el scoping organizacional de `usuario_rol` y la parametrización de recaudos por trámite."
+        text: 1. **Dado** la inicialización o actualización estructural de la UNEG, **cuando** `ROLE_ADMIN_SISTEMA` mantiene los catálogos de `division_territorial` (`UNIQUE NULLS NOT DISTINCT (id_division_padre, nombre)`), `sede`, `unidad_organizativa`, `departamento_academico`, `area_conocimiento`, `categoria_escalafon` (`Instructor` a `Titular`) y `tipo_recaudo` (consumido por `requisito_recaudo`), **entonces** el sistema preserva la integridad referencial en 3FN y habilita el scoping organizacional de `usuario_rol` y la parametrización de recaudos por trámite.
       - id: HU-TR-09.C2
         source_line: 172
-        text: "2. **Dado** el alta o actualización de un miembro del personal académico en `persona`, **cuando** `ROLE_DIRECCION_PERSONAL` registra o actualiza sus datos en `persona_telefono`, `persona_correo`, `persona_direccion` (exigiendo un único domicilio principal `es_domicilio_notificacion = true` para notificaciones del `RPA Art. 192.2`), `experiencia_laboral`, `capacitacion_persona` y `adscripcion_departamento` (una sola vigencia abierta sin solapamiento), **entonces** el sistema valida unicidades parciales y rangos sin solapamiento, asienta traza en `auditoria_cambio` y expone el expediente actualizado para elegibilidad, tutoría y disciplina."
+        text: 2. **Dado** el alta o actualización de un miembro del personal académico en `persona`, **cuando** `ROLE_DIRECCION_PERSONAL` registra o actualiza sus datos en `persona_telefono`, `persona_correo`, `persona_direccion` (exigiendo un único domicilio principal `es_domicilio_notificacion = true` para notificaciones del `RPA Art. 192.2`), `experiencia_laboral`, `capacitacion_persona` y `adscripcion_departamento` (una sola vigencia abierta sin solapamiento), **entonces** el sistema valida unicidades parciales y rangos sin solapamiento, asienta traza en `auditoria_cambio` y expone el expediente actualizado para elegibilidad, tutoría y disciplina.
   - epic_id: EP-TR-02
     normative_refs:
       - REG-ICO-NOR-012
@@ -267,7 +281,7 @@ stories:
       - 197
     story_id: HU-TR-05
     title: Formulación, aprobación, seguimiento y correctivos del PIFA
-    narrative: "Como **Profesor-Tutor**, quiero formular junto con el CAD el Plan Individual de Formación Académica (PIFA), registrar el avance de créditos y cursos y aplicar correctivos formativos antes de la evaluación anual, para que el docente contratado o Instructor cumpla el requisito formativo exigido en oposición y en el ascenso a Asistente."
+    narrative: Como **Profesor-Tutor**, quiero formular junto con el CAD el Plan Individual de Formación Académica (PIFA), registrar el avance de créditos y cursos y aplicar correctivos formativos antes de la evaluación anual, para que el docente contratado o Instructor cumpla el requisito formativo exigido en oposición y en el ascenso a Asistente.
     actors:
       - ROLE_PROFESOR_TUTOR
       - ROLE_CAD
@@ -284,13 +298,13 @@ stories:
     acceptance_criteria:
       - id: HU-TR-05.C1
         source_line: 209
-        text: "1. **Dado** un tutelado con tutoría vigente, **cuando** `ROLE_PROFESOR_TUTOR` registra metas y actividades (`CURSO_POSTGRADO`, `CURSO_FORMACION_DOCENTE`, `ACTIVIDAD_INVESTIGACION`, `ACTIVIDAD_EXTENSION`) en `plan_formacion`, **entonces** el sistema persiste el registro inicial con `plan_formacion.estado = BORRADOR` (`estado_plan_formacion.BORRADOR` en `D09`) y lo remite al CAD (`ROLE_CAD`) para su co-formulación y aprobación formal (`pifa:aprobar`), transicionando a `VIGENTE` (si sustituye un plan previo vigente, marca el anterior como `SUSTITUIDO` preservando su historial)."
+        text: 1. **Dado** un tutelado con tutoría vigente, **cuando** `ROLE_PROFESOR_TUTOR` registra metas y actividades (`CURSO_POSTGRADO`, `CURSO_FORMACION_DOCENTE`, `ACTIVIDAD_INVESTIGACION`, `ACTIVIDAD_EXTENSION`) en `plan_formacion`, **entonces** el sistema persiste el registro inicial con `plan_formacion.estado = BORRADOR` (`estado_plan_formacion.BORRADOR` en `D09`) y lo remite al CAD (`ROLE_CAD`) para su co-formulación y aprobación formal (`pifa:aprobar`), transicionando a `VIGENTE` (si sustituye un plan previo vigente, marca el anterior como `SUSTITUIDO` preservando su historial).
       - id: HU-TR-05.C2
         source_line: 210
-        text: "2. **Dado** un PIFA en estado `VIGENTE`, **cuando** el tutor registra avances periódicos y aprobación de asignaturas de postgrado (`pifa:registrar_seguimiento`), **entonces** el sistema recalcula determinísticamente el porcentaje de cumplimiento mediante la vista `v_plan_formacion_cumplimiento` (`porcentaje_cumplimiento = (actividades_obligatorias_completadas / total_actividades_obligatorias) × 100`, con peso uniforme por actividad mientras el CAD no asigne pesos explícitos que sumen `100 %`), habilita el estado `CUMPLIDO` al alcanzar `100 %` de metas obligatorias y marca `INCUMPLIDO` si vence el período formativo aprobado con porcentaje `< 100 %`."
+        text: 2. **Dado** un PIFA en estado `VIGENTE`, **cuando** el tutor registra avances periódicos y aprobación de asignaturas de postgrado (`pifa:registrar_seguimiento`), **entonces** el sistema recalcula determinísticamente el porcentaje de cumplimiento mediante la vista `v_plan_formacion_cumplimiento` (`porcentaje_cumplimiento = (actividades_obligatorias_completadas / total_actividades_obligatorias) × 100`, con peso uniforme por actividad mientras el CAD no asigne pesos explícitos que sumen `100 %`), habilita el estado `CUMPLIDO` al alcanzar `100 %` de metas obligatorias y marca `INCUMPLIDO` si vence el período formativo aprobado con porcentaje `< 100 %`.
       - id: HU-TR-05.C3
         source_line: 211
-        text: "3. **Dado** un tutelado con rezagos detectados antes del cierre anual, **cuando** `ROLE_PROFESOR_TUTOR` registra estrategias y correctivos formativos (`pifa:aplicar_correctivos`, `RPA Art. 83`), **entonces** el sistema asienta la evidencia formativa en el expediente antes de emitir el informe anual sumativo, sin permitir que el CAD suplante la función formativa del tutor."
+        text: 3. **Dado** un tutelado con rezagos detectados antes del cierre anual, **cuando** `ROLE_PROFESOR_TUTOR` registra estrategias y correctivos formativos (`pifa:aplicar_correctivos`, `RPA Art. 83`), **entonces** el sistema asienta la evidencia formativa en el expediente antes de emitir el informe anual sumativo, sin permitir que el CAD suplante la función formativa del tutor.
   - epic_id: EP-TR-02
     normative_refs:
       - REG-RPA-ART-039
@@ -346,7 +360,7 @@ stories:
     permissions:
       - contrato:informar_renovacion
       - contrato:considerar_renovacion_alta
-      - escalafon:sancionar_traslado
+      - contrato:sancionar_cu
     agents:
       - ORQUESTADOR
       - NOTIFICADOR
@@ -428,7 +442,7 @@ stories:
       - 260
     story_id: HU-TR-08
     title: Consultas históricas del expediente, escalafón general y actividades de auxiliares académicos
-    narrative: "Como **miembro del personal académico (ordinario, auxiliar, honorario o jubilado)**, quiero consultar mi trayectoria institucional, la nómina escalafonaria general y —en el caso de auxiliares académicos— registrar mis actividades de colaboración bajo mi profesor supervisor, para ejercer el derecho de información y respaldar futuras postulaciones sin vulnerar la privacidad de terceros."
+    narrative: Como **miembro del personal académico (ordinario, auxiliar, honorario o jubilado)**, quiero consultar mi trayectoria institucional, la nómina escalafonaria general y —en el caso de auxiliares académicos— registrar mis actividades de colaboración bajo mi profesor supervisor, para ejercer el derecho de información y respaldar futuras postulaciones sin vulnerar la privacidad de terceros.
     actors:
       - ROLE_PROFESOR_ORDINARIO
       - ROLE_HONORARIO
@@ -451,13 +465,13 @@ stories:
     acceptance_criteria:
       - id: HU-TR-08.C1
         source_line: 271
-        text: "1. **Dado** un usuario con `ROLE_HONORARIO` o `ROLE_JUBILADO`, **cuando** accede al portal, **entonces** puede leer únicamente su propio historial de categorías, contratos y resoluciones (`expediente:consultar_historico`) y el listado público del escalafón general (`escalafon:consultar_general`), sin botones ni permisos para iniciar ascensos, oposiciones o evaluaciones."
+        text: 1. **Dado** un usuario con `ROLE_HONORARIO` o `ROLE_JUBILADO`, **cuando** accede al portal, **entonces** puede leer únicamente su propio historial de categorías, contratos y resoluciones (`expediente:consultar_historico`) y el listado público del escalafón general (`escalafon:consultar_general`), sin botones ni permisos para iniciar ascensos, oposiciones o evaluaciones.
       - id: HU-TR-08.C2
         source_line: 272
         text: "2. **Dado** un usuario con `ROLE_AUXILIAR_ACADEMICO` registrado en `academico_especial` (`tipo_especial = AUXILIAR_ACADEMICO`), **cuando** consulta su perfil, **entonces** visualiza al profesor de la Universidad a `DE` o `TC` asignado como supervisor (`auxiliar:consultar_supervisor`, `RPA Art. 76`) y registra sus horas y actividades de apoyo en `actividad_auxiliar_academico` (`auxiliar:registrar_actividades`, `RPA Art. 77`, `tipo_actividad_auxiliar`: `CLASE_TEORICA`, `LABORATORIO`, `TALLER`, `MATERIAL_INSTRUCCIONAL`, `SUPERVISION_ESTUDIANTES`, `INVESTIGACION_CAMPO_LAB` o `AUTOFORMACION`, con `horas_dedicadas > 0` y validación del supervisor `validado_por_supervisor`/`fecha_validacion`)."
       - id: HU-TR-08.C3
         source_line: 273
-        text: "3. **Dado** un `ROLE_AUXILIAR_ACADEMICO` (`academico_especial` con `tipo_especial = AUXILIAR_ACADEMICO`), **cuando** intenta iniciar un trámite de `SOLICITUD_ASCENSO` directo hacia categorías ordinarias, **entonces** el sistema bloquea la acción y le indica que su única vía hacia el escalafón ordinario es el Concurso de Oposición bajo `RPA Art. 81 PU`."
+        text: 3. **Dado** un `ROLE_AUXILIAR_ACADEMICO` (`academico_especial` con `tipo_especial = AUXILIAR_ACADEMICO`), **cuando** intenta iniciar un trámite de `SOLICITUD_ASCENSO` directo hacia categorías ordinarias, **entonces** el sistema bloquea la acción y le indica que su única vía hacia el escalafón ordinario es el Concurso de Oposición bajo `RPA Art. 81 PU`.
   - epic_id: EP-ASC-01
     normative_refs:
       - REG-RPA-ART-045
@@ -468,7 +482,7 @@ stories:
       - 329
     story_id: HU-ASC-01
     title: Cálculo determinista de antigüedad, equivalencias de dedicación y regla de no arrastre
-    narrative: "Como **Profesor ordinario**, quiero consultar el cálculo exacto de mi antigüedad bruta, equivalente y efectiva en la categoría vigente junto con mi fecha proyectada de elegibilidad, para confirmar cuándo cumplo los años reglamentarios de ascenso sin errores manuales."
+    narrative: Como **Profesor ordinario**, quiero consultar el cálculo exacto de mi antigüedad bruta, equivalente y efectiva en la categoría vigente junto con mi fecha proyectada de elegibilidad, para confirmar cuándo cumplo los años reglamentarios de ascenso sin errores manuales.
     actors:
       - ROLE_PROFESOR_ORDINARIO
     permissions:
@@ -488,16 +502,17 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-01.C1
         source_line: 341
-        text: "1. **Dado** un profesor ordinario en categoría `Instructor`, `Asistente`, `Agregado` o `Asociado`, **cuando** consulta su estado escalafonario (`escalafon:consultar_propio`), **entonces** `CALCULADOR_DE_ANTIGUEDAD` evalúa el tiempo mínimo exigido a `DE` o `TC` (o su tiempo equivalente exacto en `MT` o `TCV`) según `regla_ascenso`: `2` años a Asistente (`Art. 49`), `4` años a Agregado (`Art. 50`), `4` años a Asociado (`Art. 51`) y `5` años a Titular (`Art. 52`)."
+        text: Al consultar el escalafón, comprobar dos años para Asistente, cuatro para Agregado, cuatro para Asociado y cinco para Titular en dedicación exclusiva o tiempo completo (artículos 49 a 52). Registrar por separado los intervalos de medio tiempo y tiempo convencional. Si la elegibilidad depende de su equivalencia, exigir la fórmula respaldada por DEC-22 antes de concluir.
+        baseline_text: "1. **Dado** un profesor ordinario en categoría `Instructor`, `Asistente`, `Agregado` o `Asociado`, **cuando** consulta su estado escalafonario (`escalafon:consultar_propio`), **entonces** `CALCULADOR_DE_ANTIGUEDAD` evalúa el tiempo mínimo exigido a `DE` o `TC` (o su tiempo equivalente exacto en `MT` o `TCV`) según `regla_ascenso`: `2` años a Asistente (`Art. 49`), `4` años a Agregado (`Art. 50`), `4` años a Asociado (`Art. 51`) y `5` años a Titular (`Art. 52`)."
       - id: HU-ASC-01.C2
         source_line: 342
-        text: "2. **Dado** un docente con años previos servidos como profesor contratado, **cuando** el agente calcula la antigüedad para ascenso, **entonces** excluye el `100 %` del tiempo servido en `contrato_academico` (`RPA Art. 20 P1`)."
+        text: 2. **Dado** un docente con años previos servidos como profesor contratado, **cuando** el agente calcula la antigüedad para ascenso, **entonces** excluye el `100 %` del tiempo servido en `contrato_academico` (`RPA Art. 20 P1`).
       - id: HU-ASC-01.C3
         source_line: 343
-        text: "3. **Dado** un docente que permaneció más tiempo del mínimo en una categoría anterior, **cuando** asciende a la categoría siguiente, **entonces** el sistema reinicia el contador en cero y bloquea cualquier transferencia de excedente (`RPA Art. 56`)."
+        text: 3. **Dado** un docente que permaneció más tiempo del mínimo en una categoría anterior, **cuando** asciende a la categoría siguiente, **entonces** el sistema reinicia el contador en cero y bloquea cualquier transferencia de excedente (`RPA Art. 56`).
       - id: HU-ASC-01.C4
         source_line: 344
-        text: "4. **Dado** registros en `situacion_administrativa` y `permiso_licencia` durante la categoría vigente, **cuando** se computa la antigüedad efectiva (permitiendo múltiples cortes inmutables en un mismo día mediante `evaluacion_elegibilidad.secuencia_corte`), **entonces** el sistema suma los permisos con `permiso_licencia.finalidad` en (`ESTUDIOS_POSTGRADO`, `MISION_INTERCAMBIO_ACADEMICO`) y las situaciones con `situacion_administrativa.tipo = COMISION_SERVICIO` (`comision_servicio`, hasta `1` año prorrogable por `1` año según `Art. 160 PU`) que cuenten con aprobación del `CONSEJO_UNIVERSITARIO` (`RPA Arts. 56 PU y 158`), y descuenta de forma automática toda separación con `permiso_licencia.finalidad = ACTIVIDAD_NO_ACADEMICA` (`RPA Art. 53 P2`)."
+        text: 4. **Dado** registros en `situacion_administrativa` y `permiso_licencia` durante la categoría vigente, **cuando** se computa la antigüedad efectiva (permitiendo múltiples cortes inmutables en un mismo día mediante `evaluacion_elegibilidad.secuencia_corte`), **entonces** el sistema suma los permisos con `permiso_licencia.finalidad` en (`ESTUDIOS_POSTGRADO`, `MISION_INTERCAMBIO_ACADEMICO`) y las situaciones con `situacion_administrativa.tipo = COMISION_SERVICIO` (`comision_servicio`, hasta `1` año prorrogable por `1` año según `Art. 160 PU`) que cuenten con aprobación del `CONSEJO_UNIVERSITARIO` (`RPA Arts. 56 PU y 158`), y descuenta de forma automática toda separación con `permiso_licencia.finalidad = ACTIVIDAD_NO_ACADEMICA` (`RPA Art. 53 P2`).
   - epic_id: EP-ASC-01
     normative_refs:
       - REG-RPA-ART-045
@@ -551,7 +566,7 @@ stories:
       - 363
     story_id: HU-ASC-03
     title: Exclusión de funciones administrativas y alerta de permanencia mayor al doble (`> 2×`)
-    narrative: "Como **Profesor ordinario**, quiero solicitar la exclusión del tiempo ejercido en funciones administrativas del cómputo de límite de permanencia y recibir alertas tempranas antes de superar el doble del tiempo reglamentario, para prevenir la configuración de falta grave sin exposición a sanciones automatizadas."
+    narrative: Como **Profesor ordinario**, quiero solicitar la exclusión del tiempo ejercido en funciones administrativas del cómputo de límite de permanencia y recibir alertas tempranas antes de superar el doble del tiempo reglamentario, para prevenir la configuración de falta grave sin exposición a sanciones automatizadas.
     actors:
       - ROLE_PROFESOR_ORDINARIO
       - ROLE_CAD
@@ -571,16 +586,16 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-03.C1
         source_line: 375
-        text: "1. **Dado** un profesor ordinario que ejerció cargos registrados en `funcion_administrativa_academico`, **cuando** solicita excluir ese intervalo del límite de permanencia mediante `antiguedad:solicitar_exclusion_adm` (`RPA Art. 53 P1`), **entonces** el sistema canaliza la solicitud al `ROLE_CAD` (`dedicacion:evaluar_cad` `[extensión operativa]`) y, tras validación humana, descuenta ese lapso del cálculo de exceso `> 2×`."
+        text: 1. **Dado** un profesor ordinario que ejerció cargos registrados en `funcion_administrativa_academico`, **cuando** solicita excluir ese intervalo del límite de permanencia mediante `antiguedad:solicitar_exclusion_adm` (`RPA Art. 53 P1`), **entonces** el sistema canaliza la solicitud al `ROLE_CAD` (`dedicacion:evaluar_cad` `[extensión operativa]`) y, tras validación humana, descuenta ese lapso del cálculo de exceso `> 2×`.
       - id: HU-ASC-03.C2
         source_line: 376
-        text: "2. **Dado** un profesor ordinario distinto de `Titular` cuya permanencia neta en la categoría supera el doble del tiempo reglamentario (`> 4` años Instructor, `> 8` años Asistente, `> 8` años Agregado o `> 10` años Asociado), **cuando** `CALCULADOR_DE_ANTIGUEDAD` entrega el cómputo determinista de solo lectura (escribiendo únicamente en `ejecucion_agente`, sin generar alertas conforme a `§7.2`) y **`EVALUADOR_DE_ELEGIBILIDAD`** ejecuta la evaluación, **entonces** únicamente `EVALUADOR_DE_ELEGIBILIDAD` registra la alerta en `falta_disciplinaria` con causal `PERMANENCIA_MAYOR_AL_DOBLE` y estado `DETECTADA` (`RPA Arts. 53 y 170.1`), dejando registrada la instantánea histórica booleana `evaluacion_elegibilidad.excede_doble_del_tiempo = true` (registro de auditoría inmutable con soporte de múltiples cortes diarios vía `secuencia_corte` en `sigma-datamodel.dbml`)."
+        text: 2. **Dado** un profesor ordinario distinto de `Titular` cuya permanencia neta en la categoría supera el doble del tiempo reglamentario (`> 4` años Instructor, `> 8` años Asistente, `> 8` años Agregado o `> 10` años Asociado), **cuando** `CALCULADOR_DE_ANTIGUEDAD` entrega el cómputo determinista de solo lectura (escribiendo únicamente en `ejecucion_agente`, sin generar alertas conforme a `§7.2`) y **`EVALUADOR_DE_ELEGIBILIDAD`** ejecuta la evaluación, **entonces** únicamente `EVALUADOR_DE_ELEGIBILIDAD` registra la alerta en `falta_disciplinaria` con causal `PERMANENCIA_MAYOR_AL_DOBLE` y estado `DETECTADA` (`RPA Arts. 53 y 170.1`), dejando registrada la instantánea histórica booleana `evaluacion_elegibilidad.excede_doble_del_tiempo = true` (registro de auditoría inmutable con soporte de múltiples cortes diarios vía `secuencia_corte` en `sigma-datamodel.dbml`).
       - id: HU-ASC-03.C3
         source_line: 377
-        text: "3. **Dado** una alerta `PERMANENCIA_MAYOR_AL_DOBLE` en estado `DETECTADA`, **cuando** se notifica a las instancias humanas competentes, **entonces** SIGMA nunca crea una `sancion_disciplinaria` automática ni bloquea la intervención del Rector (`Art. 177`)."
+        text: 3. **Dado** una alerta `PERMANENCIA_MAYOR_AL_DOBLE` en estado `DETECTADA`, **cuando** se notifica a las instancias humanas competentes, **entonces** SIGMA nunca crea una `sancion_disciplinaria` automática ni bloquea la intervención del Rector (`Art. 177`).
       - id: HU-ASC-03.C4
         source_line: 378
-        text: "4. **Dado** un Profesor `Titular`, **cuando** se evalúa su permanencia en categoría, **entonces** el sistema lo exime permanentemente de la regla de doble tiempo (`RPA Art. 170.1`, concordado con `Art. 53`)."
+        text: 4. **Dado** un Profesor `Titular`, **cuando** se evalúa su permanencia en categoría, **entonces** el sistema lo exime permanentemente de la regla de doble tiempo (`RPA Art. 170.1`, concordado con `Art. 53`).
   - epic_id: EP-ASC-01
     normative_refs:
       - REG-RPA-ART-011
@@ -591,7 +606,7 @@ stories:
       - 380
     story_id: HU-ASC-04
     title: Solicitud y aprobación de cambio de dedicación del profesor ordinario
-    narrative: "Como **Profesor ordinario**, quiero tramitar mi solicitud de cambio de dedicación (`DE`, `TC`, `MT` o `TCV`) a través de CAD, CA y CU, para actualizar mi régimen de carga horaria y reflejar con exactitud las futuras equivalencias de antigüedad para ascenso."
+    narrative: Como **Profesor ordinario**, quiero tramitar mi solicitud de cambio de dedicación (`DE`, `TC`, `MT` o `TCV`) a través de CAD, CA y CU, para actualizar mi régimen de carga horaria y reflejar con exactitud las futuras equivalencias de antigüedad para ascenso.
     actors:
       - ROLE_PROFESOR_ORDINARIO
       - ROLE_CAD
@@ -613,10 +628,10 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-04.C1
         source_line: 392
-        text: "1. **Dado** un profesor ordinario activo, **cuando** registra una solicitud mediante `dedicacion:solicitar_cambio` seleccionando una dedicación destino válida (`TCV <= 7` horas semanales según `RPA Art. 14`), **entonces** `ORQUESTADOR` genera escalamientos secuenciales HITL para `ROLE_CAD` (`dedicacion:evaluar_cad`), `ROLE_CONSEJO_ACADEMICO` (`dedicacion:evaluar_ca`) y `ROLE_CONSEJO_UNIVERSITARIO` (`dedicacion:sancionar_cambio`)."
+        text: 1. **Dado** un profesor ordinario activo, **cuando** registra una solicitud mediante `dedicacion:solicitar_cambio` seleccionando una dedicación destino válida (`TCV <= 7` horas semanales según `RPA Art. 14`), **entonces** `ORQUESTADOR` genera escalamientos secuenciales HITL para `ROLE_CAD` (`dedicacion:evaluar_cad`), `ROLE_CONSEJO_ACADEMICO` (`dedicacion:evaluar_ca`) y `ROLE_CONSEJO_UNIVERSITARIO` (`dedicacion:sancionar_cambio`).
       - id: HU-ASC-04.C2
         source_line: 393
-        text: "2. **Dado** la sanción aprobatoria del CU en `decision_instancia`, **cuando** se asienta la resolución definitiva, **entonces** el sistema cierra la vigencia anterior en `historial_dedicacion`, abre el nuevo tramo con su fecha efectiva y recalcula la proyección de equivalencia de antigüedad en `CALCULADOR_DE_ANTIGUEDAD`."
+        text: 2. **Dado** la sanción aprobatoria del CU en `decision_instancia`, **cuando** se asienta la resolución definitiva, **entonces** el sistema cierra la vigencia anterior en `historial_dedicacion`, abre el nuevo tramo con su fecha efectiva y recalcula la proyección de equivalencia de antigüedad en `CALCULADOR_DE_ANTIGUEDAD`.
   - epic_id: EP-ASC-02
     normative_refs:
       - REG-RPA-ART-045
@@ -679,7 +694,7 @@ stories:
       - 419
     story_id: HU-ASC-06
     title: Consignación del trabajo de ascenso ante Jefatura de Departamento e inicio del lapso de 30 días hábiles
-    narrative: "Como **Profesor ordinario**, quiero consignar mi trabajo de ascenso en formato PDF ante mi **Jefe de Departamento**, para asegurar la cadena de custodia documental e iniciar formalmente el cómputo de los `30` días hábiles que tiene el Consejo Académico para designar al jurado."
+    narrative: Como **Profesor ordinario**, quiero consignar mi trabajo de ascenso en formato PDF ante mi **Jefe de Departamento**, para asegurar la cadena de custodia documental e iniciar formalmente el cómputo de los `30` días hábiles que tiene el Consejo Académico para designar al jurado.
     actors:
       - ROLE_PROFESOR_ORDINARIO
       - ROLE_JEFE_DEPARTAMENTO
@@ -699,13 +714,13 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-06.C1
         source_line: 431
-        text: "1. **Dado** una solicitud de ascenso activa, **cuando** `ROLE_PROFESOR_ORDINARIO` sube el archivo del trabajo mediante `ascenso:consignar_trabajo` indicando `trabajo_merito.modalidad` (`modalidad_trabajo_merito`), **entonces** el sistema verifica cabecera `magic bytes` `%PDF-` y tamaño `<= 25 MB`, calcula su hash criptográfico `SHA-256`, sanitiza la extracción de texto contra inyección de instrucciones aplicando reglas verificables (eliminación de caracteres de control no imprimibles, aislamiento del texto extraído como bloque de datos no confiables delimitado sin privilegios de sistema y validación en pruebas automatizadas contra vectores de inyección directa e indirecta antes de alimentar a los agentes) y crea el registro en `trabajo_merito` en estado `CONSIGNADO`."
+        text: 1. **Dado** una solicitud de ascenso activa, **cuando** `ROLE_PROFESOR_ORDINARIO` sube el archivo del trabajo mediante `ascenso:consignar_trabajo` indicando `trabajo_merito.modalidad` (`modalidad_trabajo_merito`), **entonces** el sistema verifica cabecera `magic bytes` `%PDF-` y tamaño `<= 25 MB`, calcula su hash criptográfico `SHA-256`, sanitiza la extracción de texto contra inyección de instrucciones aplicando reglas verificables (eliminación de caracteres de control no imprimibles, aislamiento del texto extraído como bloque de datos no confiables delimitado sin privilegios de sistema y validación en pruebas automatizadas contra vectores de inyección directa e indirecta antes de alimentar a los agentes) y crea el registro en `trabajo_merito` en estado `CONSIGNADO`.
       - id: HU-ASC-06.C2
         source_line: 432
-        text: "2. **Dado** un trabajo de ascenso en estado `CONSIGNADO`, **cuando** `ROLE_JEFE_DEPARTAMENTO` registra la recepción formal (`ascenso:recibir_trabajo`), **entonces** `GESTOR_DE_PLAZOS` crea una instancia `EN_CURSO` en `plazo_tramite` por `30 DIAS_HABILES` (`RPA Art. 58`) tomando el calendario `dia_no_habil` de la sede correspondiente."
+        text: 2. **Dado** un trabajo de ascenso en estado `CONSIGNADO`, **cuando** `ROLE_JEFE_DEPARTAMENTO` registra la recepción formal (`ascenso:recibir_trabajo`), **entonces** `GESTOR_DE_PLAZOS` crea una instancia `EN_CURSO` en `plazo_tramite` por `30 DIAS_HABILES` (`RPA Art. 58`) tomando el calendario `dia_no_habil` de la sede correspondiente.
       - id: HU-ASC-06.C3
         source_line: 433
-        text: "3. **Dado** un archivo que supera los límites permitidos, carece de formato PDF válido o corresponde a una tesis con más de `2` años desde su aprobación (`RPA Art. 48 PU`), **cuando** `VERIFICADOR_DE_RECAUDOS` lo analiza, **entonces** registra la observación técnica en `recaudo_tramite` y la eleva para verificación humana del departamento sin destruir el archivo cargado."
+        text: 3. **Dado** un archivo que supera los límites permitidos, carece de formato PDF válido o corresponde a una tesis con más de `2` años desde su aprobación (`RPA Art. 48 PU`), **cuando** `VERIFICADOR_DE_RECAUDOS` lo analiza, **entonces** registra la observación técnica en `recaudo_tramite` y la eleva para verificación humana del departamento sin destruir el archivo cargado.
   - epic_id: EP-ASC-02
     normative_refs:
       - REG-RPA-ART-046
@@ -716,7 +731,7 @@ stories:
       - 435
     story_id: HU-ASC-07
     title: Emisión del Acuerdo de ascenso del CAD y propuesta de jurados con síntesis curricular
-    narrative: "Como **Consejo Asesor Departamental**, quiero validar los recaudos de la solicitud recibida, aprobar el Acuerdo de ascenso y proponer candidatos ordinarios a jurado acompañados de su síntesis curricular, para elevar el expediente completo al Consejo Académico dentro del plazo reglamentario."
+    narrative: Como **Consejo Asesor Departamental**, quiero validar los recaudos de la solicitud recibida, aprobar el Acuerdo de ascenso y proponer candidatos ordinarios a jurado acompañados de su síntesis curricular, para elevar el expediente completo al Consejo Académico dentro del plazo reglamentario.
     actors:
       - ROLE_CAD
     permissions:
@@ -734,16 +749,16 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-07.C1
         source_line: 447
-        text: "1. **Dado** una solicitud en estado `EN_CONSEJO_DEPARTAMENTAL` y su compuerta HITL `PENDIENTE`, **cuando** `ROLE_CAD` aprueba el expediente mediante `ascenso:emitir_acuerdo`, **entonces** el sistema registra un `acto_administrativo` de tipo `ACUERDO` y una `decision_instancia` de tipo `AVAL_CONSEJO_DEPARTAMENTAL` con resultado `APROBADO`."
+        text: 1. **Dado** una solicitud en estado `EN_CONSEJO_DEPARTAMENTAL` y su compuerta HITL `PENDIENTE`, **cuando** `ROLE_CAD` aprueba el expediente mediante `ascenso:emitir_acuerdo`, **entonces** el sistema registra un `acto_administrativo` de tipo `ACUERDO` y una `decision_instancia` de tipo `AVAL_CONSEJO_DEPARTAMENTAL` con resultado `APROBADO`.
       - id: HU-ASC-07.C2
         source_line: 448
-        text: "2. **Dado** la propuesta de candidatos a jurado del CAD (`jurado:proponer_candidatos`), **cuando** se cargan los postulados bajo `postulacion_jurado.origen = PROPUESTA_CONSEJO_DEPARTAMENTAL`, **entonces** el sistema exige adjuntar la síntesis curricular obligatoria que acredite experticia temática (`RPA Art. 58 PU`) y valida que sean profesores ordinarios de la UNEG u otra universidad oficial de categoría igual o superior a la aspirada (`RPA Art. 57`)."
+        text: 2. **Dado** la propuesta de candidatos a jurado del CAD (`jurado:proponer_candidatos`), **cuando** se cargan los postulados bajo `postulacion_jurado.origen = PROPUESTA_CONSEJO_DEPARTAMENTAL`, **entonces** el sistema exige adjuntar la síntesis curricular obligatoria que acredite experticia temática (`RPA Art. 58 PU`) y valida que sean profesores ordinarios de la UNEG u otra universidad oficial de categoría igual o superior a la aspirada (`RPA Art. 57`).
       - id: HU-ASC-07.C3
         source_line: 449
-        text: "3. **Dado** el Acuerdo aprobado y los candidatos cargados con sus síntesis curriculares, **cuando** `ROLE_CAD` eleva el expediente, **entonces** la solicitud pasa a `EN_CONSEJO_ACADEMICO` y `NOTIFICADOR` avisa al aspirante (si aún no cargó su terna) y al Consejo Académico."
+        text: 3. **Dado** el Acuerdo aprobado y los candidatos cargados con sus síntesis curriculares, **cuando** `ROLE_CAD` eleva el expediente, **entonces** la solicitud pasa a `EN_CONSEJO_ACADEMICO` y `NOTIFICADOR` avisa al aspirante (si aún no cargó su terna) y al Consejo Académico.
       - id: HU-ASC-07.C4
         source_line: 450
-        text: "4. **Dado** que `ROLE_CAD` decide devolver o negar la solicitud con motivación escrita, **cuando** registra resultado `DEVUELTO` (transicionando la solicitud a `BORRADOR` para subsanación) o `NEGADO` (transicionando a `NEGADA`), **entonces** el sistema notifica los motivos exactos al docente y detiene la elevación al CA."
+        text: 4. **Dado** que `ROLE_CAD` decide devolver o negar la solicitud con motivación escrita, **cuando** registra resultado `DEVUELTO` (transicionando la solicitud a `BORRADOR` para subsanación) o `NEGADO` (transicionando a `NEGADA`), **entonces** el sistema notifica los motivos exactos al docente y detiene la elevación al CA.
   - epic_id: EP-ASC-03
     normative_refs:
       - REG-RPA-ART-048
@@ -753,7 +768,7 @@ stories:
       - 458
     story_id: HU-ASC-08
     title: Postulación de la terna del aspirante para un jurado principal y un suplente
-    narrative: "Como **Profesor ordinario**, quiero postular una terna de tres candidatos ordinarios de categoría igual o superior a la que aspiro, para que el Consejo Académico elija de ella un jurado principal y un suplente conforme a mi derecho reglamentario en el proceso de ascenso."
+    narrative: Como **Profesor ordinario**, quiero postular una terna de tres candidatos ordinarios de categoría igual o superior a la que aspiro, para que el Consejo Académico elija de ella un jurado principal y un suplente conforme a mi derecho reglamentario en el proceso de ascenso.
     actors:
       - ROLE_PROFESOR_ORDINARIO
     permissions:
@@ -766,13 +781,13 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-08.C1
         source_line: 470
-        text: "1. **Dado** una solicitud de ascenso en Fase 2 o Fase 3 previa a la designación del jurado, **cuando** `ROLE_PROFESOR_ORDINARIO` registra `3` candidatos mediante `ascenso:proponer_terna`, **entonces** el sistema guarda los registros en `postulacion_jurado` con `postulacion_jurado.origen = TERNA_ASPIRANTE`, exige su `postulacion_jurado.sintesis_curricular` obligatoria que evidencie experticia en el área (`RPA Art. 58 PU`) y verifica que todos sean ordinarios (UNEG u otra universidad oficial) de categoría `>=` a la aspirada."
+        text: 1. **Dado** una solicitud de ascenso en Fase 2 o Fase 3 previa a la designación del jurado, **cuando** `ROLE_PROFESOR_ORDINARIO` registra `3` candidatos mediante `ascenso:proponer_terna`, **entonces** el sistema guarda los registros en `postulacion_jurado` con `postulacion_jurado.origen = TERNA_ASPIRANTE`, exige su `postulacion_jurado.sintesis_curricular` obligatoria que evidencie experticia en el área (`RPA Art. 58 PU`) y verifica que todos sean ordinarios (UNEG u otra universidad oficial) de categoría `>=` a la aspirada.
       - id: HU-ASC-08.C2
         source_line: 471
-        text: "2. **Dado** que alguno de los `3` candidatos de la terna presenta un impedimento activo en `impedimento_persona` (`CONYUGE_O_CONCUBINO`, `CONSANGUINIDAD` hasta 4.º grado, `AFINIDAD` hasta 2.º grado o `ENEMISTAD_MANIFIESTA`), **cuando** `GESTOR_DE_JURADO` ejecuta la prevalidación, **entonces** bloquea la inclusión del candidato inhabilitado y solicita su reemplazo inmediato antes de enviar la terna al CA."
+        text: 2. **Dado** que alguno de los `3` candidatos de la terna presenta un impedimento activo en `impedimento_persona` (`CONYUGE_O_CONCUBINO`, `CONSANGUINIDAD` hasta 4.º grado, `AFINIDAD` hasta 2.º grado o `ENEMISTAD_MANIFIESTA`), **cuando** `GESTOR_DE_JURADO` ejecuta la prevalidación, **entonces** bloquea la inclusión del candidato inhabilitado y solicita su reemplazo inmediato antes de enviar la terna al CA.
       - id: HU-ASC-08.C3
         source_line: 472
-        text: "3. **Dado** una terna incompleta (menos o más de `3` candidatos distintos) o que incluye al propio aspirante, **cuando** el docente intenta enviarla, **entonces** el sistema rechaza el envío con validación determinista."
+        text: 3. **Dado** una terna incompleta (menos o más de `3` candidatos distintos) o que incluye al propio aspirante, **cuando** el docente intenta enviarla, **entonces** el sistema rechaza el envío con validación determinista.
   - epic_id: EP-ASC-03
     normative_refs:
       - REG-RPA-ART-048
@@ -872,7 +887,7 @@ stories:
       - 514
     story_id: HU-ASC-11
     title: Entrega digital del trabajo, fijación de cronograma y anuncio público de defensa
-    narrative: "Como **Presidente del jurado**, quiero entregar el trabajo digitalizado a los miembros del tribunal, fijar el cronograma de evaluación y publicar la convocatoria de defensa con al menos una semana de anticipación dentro de los dos meses siguientes, para cumplir estrictamente los tiempos del `Art. 61 del RPA`."
+    narrative: Como **Presidente del jurado**, quiero entregar el trabajo digitalizado a los miembros del tribunal, fijar el cronograma de evaluación y publicar la convocatoria de defensa con al menos una semana de anticipación dentro de los dos meses siguientes, para cumplir estrictamente los tiempos del `Art. 61 del RPA`.
     actors:
       - ROLE_PRESIDENTE_JURADO
       - ROLE_JURADO
@@ -892,13 +907,13 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-11.C1
         source_line: 526
-        text: "1. **Dado** un jurado `ASCENSO_RPA` aceptado y constituido, **cuando** `ROLE_PRESIDENTE_JURADO` y `ROLE_JURADO` descargan el PDF mediante `jurado:acceder_trabajo`, **entonces** el sistema valida que el usuario esté asignado exclusivamente a ese expediente, muestra la huella `SHA-256` del documento, actualiza `trabajo_merito.estado` a `EN_REVISION` (`estado_trabajo_merito.EN_REVISION`) y cambia el estado del trámite a `EN_REVISION_JURADO`."
+        text: 1. **Dado** un jurado `ASCENSO_RPA` aceptado y constituido, **cuando** `ROLE_PRESIDENTE_JURADO` y `ROLE_JURADO` descargan el PDF mediante `jurado:acceder_trabajo`, **entonces** el sistema valida que el usuario esté asignado exclusivamente a ese expediente, muestra la huella `SHA-256` del documento, actualiza `trabajo_merito.estado` a `EN_REVISION` (`estado_trabajo_merito.EN_REVISION`) y cambia el estado del trámite a `EN_REVISION_JURADO`.
       - id: HU-ASC-11.C2
         source_line: 527
-        text: "2. **Dado** la entrega formal del trabajo al jurado, **cuando** `ROLE_PRESIDENTE_JURADO` fija el cronograma (`jurado.fecha_fijacion_cronograma`) y la fecha del acto mediante `ascenso:fijar_defensa`, **entonces** `GESTOR_DE_PLAZOS` verifica que la defensa quede programada dentro de los `2` `MESES` posteriores a la entrega y exige que la publicación del anuncio a la comunidad universitaria ocurra al menos `1` semana (`unidad_plazo = SEMANAS`, validado determinísticamente en `defensa` por `ck_defensa_post_anuncio_7d` en zona horaria `America/Caracas`, `RPA Art. 61`)."
+        text: 2. **Dado** la entrega formal del trabajo al jurado, **cuando** `ROLE_PRESIDENTE_JURADO` fija el cronograma (`jurado.fecha_fijacion_cronograma`) y la fecha del acto mediante `ascenso:fijar_defensa`, **entonces** `GESTOR_DE_PLAZOS` verifica que la defensa quede programada dentro de los `2` `MESES` posteriores a la entrega y exige que la publicación del anuncio a la comunidad universitaria ocurra al menos `1` semana (`unidad_plazo = SEMANAS`, validado determinísticamente en `defensa` por `ck_defensa_post_anuncio_7d` en zona horaria `America/Caracas`, `RPA Art. 61`).
       - id: HU-ASC-11.C3
         source_line: 528
-        text: "3. **Dado** la fecha confirmada y el anuncio emitido, **cuando** el sistema crea el registro en `defensa` con estado `CONVOCADA`, **entonces** transiciona `solicitud_ascenso.estado` a `DEFENSA_CONVOCADA` y despacha notificaciones `CONVOCATORIA_A_DEFENSA` a los tres jurados, al aspirante y al departamento."
+        text: 3. **Dado** la fecha confirmada y el anuncio emitido, **cuando** el sistema crea el registro en `defensa` con estado `CONVOCADA`, **entonces** transiciona `solicitud_ascenso.estado` a `DEFENSA_CONVOCADA` y despacha notificaciones `CONVOCATORIA_A_DEFENSA` a los tres jurados, al aspirante y al departamento.
   - epic_id: EP-ASC-04
     normative_refs:
       - REG-RPA-ART-063
@@ -950,7 +965,7 @@ stories:
       - 547
     story_id: HU-ASC-13
     title: Vigilancia y reporte de demoras en plazos del jurado al Vicerrectorado Académico
-    narrative: "Como **Vicerrector Académico**, quiero monitorear en tiempo real los plazos de designación, entrega, devolución de mejoras y defensa —y recibir reportes formales del aspirante ante cualquier vencimiento—, para exigir el cumplimiento oportuno de los términos reglamentarios de ascenso."
+    narrative: Como **Vicerrector Académico**, quiero monitorear en tiempo real los plazos de designación, entrega, devolución de mejoras y defensa —y recibir reportes formales del aspirante ante cualquier vencimiento—, para exigir el cumplimiento oportuno de los términos reglamentarios de ascenso.
     actors:
       - ROLE_PROFESOR_ORDINARIO
       - ROLE_VICERRECTOR_ACADEMICO
@@ -967,10 +982,10 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-13.C1
         source_line: 559
-        text: "1. **Dado** un plazo bajo garantía expresa del `RPA Art. 64` (`2` meses de defensa `Art. 61`, `15 d.c.` de aviso de imposibilidad `Art. 62`, `30 d.c.` de mejoras o `1` mes de reconvocatoria `Art. 63`) —o el plazo de `30 d.h.` de designación del jurado (`Art. 58`) bajo monitoreo preventivo `[extensión operativa]`— próximo a vencer o en estado `VENCIDO`, **cuando** `GESTOR_DE_PLAZOS` detecta el umbral configurado, **entonces** dispara automáticamente avisos `PLAZO_POR_VENCER` o `PLAZO_VENCIDO` hacia el tablero de `ROLE_VICERRECTOR_ACADEMICO` (`ascenso:vigilar_plazos`), respetando toda suspensión formal (`plazo_tramite.estado = SUSPENDIDO` con `fecha_suspension`, `dias_suspendidos_acumulados`, `motivo_suspension_prorroga`, `id_acto_prorroga` e `id_ejecucion_agente`)."
+        text: 1. **Dado** un plazo bajo garantía expresa del `RPA Art. 64` (`2` meses de defensa `Art. 61`, `15 d.c.` de aviso de imposibilidad `Art. 62`, `30 d.c.` de mejoras o `1` mes de reconvocatoria `Art. 63`) —o el plazo de `30 d.h.` de designación del jurado (`Art. 58`) bajo monitoreo preventivo `[extensión operativa]`— próximo a vencer o en estado `VENCIDO`, **cuando** `GESTOR_DE_PLAZOS` detecta el umbral configurado, **entonces** dispara automáticamente avisos `PLAZO_POR_VENCER` o `PLAZO_VENCIDO` hacia el tablero de `ROLE_VICERRECTOR_ACADEMICO` (`ascenso:vigilar_plazos`), respetando toda suspensión formal (`plazo_tramite.estado = SUSPENDIDO` con `fecha_suspension`, `dias_suspendidos_acumulados`, `motivo_suspension_prorroga`, `id_acto_prorroga` e `id_ejecucion_agente`).
       - id: HU-ASC-13.C2
         source_line: 560
-        text: "2. **Dado** un vencimiento comprobado de los plazos de los `Arts. 61–63`, **cuando** `ROLE_PROFESOR_ORDINARIO` emite una alerta formal mediante `ascenso:reportar_demora_vra`, **entonces** el sistema registra el incidente en `evento_tramite` y abre un aviso prioritario en la bandeja del VRA para gestión institucional."
+        text: 2. **Dado** un vencimiento comprobado de los plazos de los `Arts. 61–63`, **cuando** `ROLE_PROFESOR_ORDINARIO` emite una alerta formal mediante `ascenso:reportar_demora_vra`, **entonces** el sistema registra el incidente en `evento_tramite` y abre un aviso prioritario en la bandeja del VRA para gestión institucional.
   - epic_id: EP-ASC-04
     normative_refs:
       - REG-RPA-ART-065
@@ -979,7 +994,7 @@ stories:
       - 562
     story_id: HU-ASC-14
     title: Sustanciación de la defensa pública del trabajo de ascenso (`<= 45 min`)
-    narrative: "Como **Presidente, miembro del jurado y Profesor ordinario**, quiero instalar y sustanciar el acto público de defensa con exposición oral resumida de hasta `45` minutos, ronda de preguntas y manejo de diferimientos o suspensiones justificadas, para dejar constancia válida antes de la deliberación."
+    narrative: Como **Presidente, miembro del jurado y Profesor ordinario**, quiero instalar y sustanciar el acto público de defensa con exposición oral resumida de hasta `45` minutos, ronda de preguntas y manejo de diferimientos o suspensiones justificadas, para dejar constancia válida antes de la deliberación.
     actors:
       - ROLE_PRESIDENTE_JURADO
       - ROLE_JURADO
@@ -994,13 +1009,13 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-14.C1
         source_line: 573
-        text: "1. **Dado** un registro en `defensa` en estado `CONVOCADA`, **cuando** se instala el acto público, **entonces** el sistema verifica la presencia de los `3` miembros principales (o suplentes habilitados) y no permite cerrar la defensa sin quórum completo (`RPA Art. 66`); ante ausencia justificada o fuerza mayor antes de iniciar o durante el acto, el Presidente puede marcar `defensa.estado` como `DIFERIDA` (reprogramando fecha) o `SUSPENDIDA` (dejando constancia motivada en el expediente)."
+        text: 1. **Dado** un registro en `defensa` en estado `CONVOCADA`, **cuando** se instala el acto público, **entonces** el sistema verifica la presencia de los `3` miembros principales (o suplentes habilitados) y no permite cerrar la defensa sin quórum completo (`RPA Art. 66`); ante ausencia justificada o fuerza mayor antes de iniciar o durante el acto, el Presidente puede marcar `defensa.estado` como `DIFERIDA` (reprogramando fecha) o `SUSPENDIDA` (dejando constancia motivada en el expediente).
       - id: HU-ASC-14.C2
         source_line: 574
-        text: "2. **Dado** el desarrollo del acto público, **cuando** `ROLE_PROFESOR_ORDINARIO` ejecuta su presentación escrita y exposición oral resumida (`ascenso:defender_trabajo`, `<= 45` minutos) y `ROLE_PRESIDENTE_JURADO` junto con `ROLE_JURADO` ejecutan `jurado:evaluar_defensa`, **entonces** registran la duración de la exposición oral verificando el límite máximo de `45` minutos y documentan la ejecución de preguntas del jurado y del público presente (`RPA Art. 65`)."
+        text: 2. **Dado** el desarrollo del acto público, **cuando** `ROLE_PROFESOR_ORDINARIO` ejecuta su presentación escrita y exposición oral resumida (`ascenso:defender_trabajo`, `<= 45` minutos) y `ROLE_PRESIDENTE_JURADO` junto con `ROLE_JURADO` ejecutan `jurado:evaluar_defensa`, **entonces** registran la duración de la exposición oral verificando el límite máximo de `45` minutos y documentan la ejecución de preguntas del jurado y del público presente (`RPA Art. 65`).
       - id: HU-ASC-14.C3
         source_line: 575
-        text: "3. **Dado** el cierre del acto de defensa, **cuando** el Presidente confirma la finalización, **entonces** `defensa.estado` cambia a `REALIZADA`, `trabajo_merito.estado` pasa a `DEFENDIDO` y se habilita inmediatamente la pantalla de deliberación en un solo acto de Fase 5."
+        text: 3. **Dado** el cierre del acto de defensa, **cuando** el Presidente confirma la finalización, **entonces** `defensa.estado` cambia a `REALIZADA`, `trabajo_merito.estado` pasa a `DEFENDIDO` y se habilita inmediatamente la pantalla de deliberación en un solo acto de Fase 5.
   - epic_id: EP-ASC-05
     normative_refs:
       - REG-RPA-ART-066
@@ -1009,7 +1024,7 @@ stories:
       - 583
     story_id: HU-ASC-15
     title: Deliberación en pleno, acta aprobatoria por triplicado (`<= 3 d.h.`) y voto salvado (`<= 3 d.h.`)
-    narrative: "Como **jurado evaluador en pleno**, quiero deliberar y votar por mayoría en un solo acto tras la defensa, emitir el acta por triplicado en máximo `3` días hábiles con original al VRA y permitir consignar un voto salvado razonado ante el CA en `3` días hábiles, para formalizar jurídicamente el resultado del ascenso."
+    narrative: Como **jurado evaluador en pleno**, quiero deliberar y votar por mayoría en un solo acto tras la defensa, emitir el acta por triplicado en máximo `3` días hábiles con original al VRA y permitir consignar un voto salvado razonado ante el CA en `3` días hábiles, para formalizar jurídicamente el resultado del ascenso.
     actors:
       - ROLE_JURADO
       - ROLE_PRESIDENTE_JURADO
@@ -1035,13 +1050,13 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-15.C1
         source_line: 595
-        text: "1. **Dado** una defensa en estado `REALIZADA`, **cuando** los `3` miembros principales registran su voto individual (`APROBAR` o `RECHAZAR`) en `voto_jurado` mediante `jurado:emitir_veredicto`, **entonces** el sistema determina el `veredicto.resultado` por mayoría (`APROBADO` o `RECHAZADO`) en un solo acto con asistencia plena (`RPA Art. 66`)."
+        text: 1. **Dado** una defensa en estado `REALIZADA`, **cuando** los `3` miembros principales registran su voto individual (`APROBAR` o `RECHAZAR`) en `voto_jurado` mediante `jurado:emitir_veredicto`, **entonces** el sistema determina el `veredicto.resultado` por mayoría (`APROBADO` o `RECHAZADO`) en un solo acto con asistencia plena (`RPA Art. 66`).
       - id: HU-ASC-15.C2
         source_line: 596
         text: "2. **Dado** un veredicto `APROBADO`, **cuando** `ROLE_PRESIDENTE_JURADO` emite y distribuye el acta (`ascenso:remitir_actas`) dentro de los `3 DIAS_HABILES` posteriores a la defensa, **entonces** el sistema genera exactamente `3` asientos en `distribucion_acta_veredicto` (garantizando un único `es_original = true` por veredicto mediante índice único parcial en PostgreSQL 15+): **original** para `VICERRECTORADO_ACADEMICO`, copia para `ASPIRANTE` (`ascenso:consultar_veredicto`) y copia para `PRESIDENTE_JURADO`, y cambia `solicitud_ascenso.estado` a `APROBADA_POR_JURADO` activando el plazo de `15` días continuos para depósitos (`Art. 70`)."
       - id: HU-ASC-15.C3
         source_line: 597
-        text: "3. **Dado** una votación `2–1` en la que un miembro disiente de la mayoría, **cuando** el jurado disidente registra inicialmente `voto_salvado = true` en el acta y consigna su disenso razonado por escrito (`jurado:salvar_voto`) dentro de los `3 DIAS_HABILES` posteriores a la defensa (`RPA Art. 66 PU`; `voto_jurado`, `ck_voto_salvado_motivado`), **entonces** el sistema dirige el voto salvado razonado exclusivamente a `ROLE_CONSEJO_ACADEMICO` (`veredicto:recibir_rechazo_voto`) sin paralizar la ruta aprobatoria si el fallo fue favorable."
+        text: 3. **Dado** una votación `2–1` en la que un miembro disiente de la mayoría, **cuando** el jurado disidente registra inicialmente `voto_salvado = true` en el acta y consigna su disenso razonado por escrito (`jurado:salvar_voto`) dentro de los `3 DIAS_HABILES` posteriores a la defensa (`RPA Art. 66 PU`; `voto_jurado`, `ck_voto_salvado_motivado`), **entonces** el sistema dirige el voto salvado razonado exclusivamente a `ROLE_CONSEJO_ACADEMICO` (`veredicto:recibir_rechazo_voto`) sin paralizar la ruta aprobatoria si el fallo fue favorable.
   - epic_id: EP-ASC-05
     normative_refs:
       - REG-RPA-ART-067
@@ -1050,7 +1065,7 @@ stories:
       - 599
     story_id: HU-ASC-16
     title: Acta razonada de rechazo (`<= 15 d.c.`) e impugnación por vicios de procedimiento/forma (`<= 3 d.h.`)
-    narrative: "Como **Profesor ordinario** cuyo trabajo fue rechazado en ascenso, quiero recibir el veredicto razonado consignado ante el CA en máximo `15` días continuos y poder impugnar exclusivamente vicios de procedimiento o forma dentro de `3` días hábiles, para resguardar el debido proceso sin vulnerar la inapelabilidad del juicio académico."
+    narrative: Como **Profesor ordinario** cuyo trabajo fue rechazado en ascenso, quiero recibir el veredicto razonado consignado ante el CA en máximo `15` días continuos y poder impugnar exclusivamente vicios de procedimiento o forma dentro de `3` días hábiles, para resguardar el debido proceso sin vulnerar la inapelabilidad del juicio académico.
     actors:
       - ROLE_PRESIDENTE_JURADO
       - ROLE_PROFESOR_ORDINARIO
@@ -1072,13 +1087,14 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-16.C1
         source_line: 611
-        text: "1. **Dado** un veredicto `RECHAZADO` en ascenso (`ASCENSO_RPA`), **cuando** se cierra la votación, **entonces** la interfaz muestra el resultado como «Rechazado», pasa el trámite a `RECHAZADA_POR_JURADO` y `GESTOR_DE_PLAZOS` abre un plazo de `15 DIAS_CONTINUOS` para que `ROLE_PRESIDENTE_JURADO` consigne el acta razonada ante `ROLE_CONSEJO_ACADEMICO` (`RPA Art. 67`)."
+        text: 1. **Dado** un veredicto `RECHAZADO` en ascenso (`ASCENSO_RPA`), **cuando** se cierra la votación, **entonces** la interfaz muestra el resultado como «Rechazado», pasa el trámite a `RECHAZADA_POR_JURADO` y `GESTOR_DE_PLAZOS` abre un plazo de `15 DIAS_CONTINUOS` para que `ROLE_PRESIDENTE_JURADO` consigne el acta razonada ante `ROLE_CONSEJO_ACADEMICO` (`RPA Art. 67`).
       - id: HU-ASC-16.C2
         source_line: 612
-        text: "2. **Dado** la notificación del veredicto de rechazo, **cuando** `ROLE_PROFESOR_ORDINARIO` interpone recurso escrito mediante `ascenso:apelar_forma` dentro de los `3 DIAS_HABILES` siguientes, **entonces** el sistema exige especificar vicios de procedimiento o forma (`RPA Art. 67 PU`), advierte que el juicio académico de fondo es inapelable, crea `impugnacion_veredicto` con `criterio_normativo_aplicado = RPA_ART_67` y cambia el estado a `EN_IMPUGNACION_VEREDICTO`."
+        text: 2. **Dado** la notificación del veredicto de rechazo, **cuando** `ROLE_PROFESOR_ORDINARIO` interpone recurso escrito mediante `ascenso:apelar_forma` dentro de los `3 DIAS_HABILES` siguientes, **entonces** el sistema exige especificar vicios de procedimiento o forma (`RPA Art. 67 PU`), advierte que el juicio académico de fondo es inapelable, crea `impugnacion_veredicto` con `criterio_normativo_aplicado = RPA_ART_67` y cambia el estado a `EN_IMPUGNACION_VEREDICTO`.
       - id: HU-ASC-16.C3
         source_line: 613
-        text: "3. **Dado** una impugnación en `EN_IMPUGNACION_VEREDICTO`, **cuando** `ROLE_CONSEJO_ACADEMICO` resuelve (`veredicto:resolver_impugnacion`) como `CON_LUGAR`, **entonces** declara la nulidad del acto viciado y repone el trámite al punto procedimental válido; si resuelve `SIN_LUGAR` (o vencen los `3 d.h.` sin recurso), el rechazo adquiere firmeza."
+        text: El Consejo Académico resuelve por acto una impugnación por vicios de forma o procedimiento. Si declara CON_LUGAR, identificar el vicio y reponer a la fase válida indicada en el acto y recorrida en ese intento. Conservar el historial. Si declara SIN_LUGAR, aplicar el efecto del rechazo según el intento. El vencimiento sin recurso se verifica como un evento separado.
+        baseline_text: 3. **Dado** una impugnación en `EN_IMPUGNACION_VEREDICTO`, **cuando** `ROLE_CONSEJO_ACADEMICO` resuelve (`veredicto:resolver_impugnacion`) como `CON_LUGAR`, **entonces** declara la nulidad del acto viciado y repone el trámite al punto procedimental válido; si resuelve `SIN_LUGAR` (o vencen los `3 d.h.` sin recurso), el rechazo adquiere firmeza.
   - epic_id: EP-ASC-05
     normative_refs:
       - REG-RPA-ART-068
@@ -1393,7 +1409,7 @@ stories:
       - 795
     story_id: HU-OPO-04
     title: Solicitud del aspirante, aval del CAD y propuesta razonada del Jefe de Departamento
-    narrative: "Como **Jefe de Departamento**, quiero recibir peticiones de apertura o detectar necesidades de cargo permanente, someterlas a la autorización del **CAD** y presentar una propuesta razonada al **Consejo Académico**, para habilitar formalmente la apertura periódica del Concurso de Oposición."
+    narrative: Como **Jefe de Departamento**, quiero recibir peticiones de apertura o detectar necesidades de cargo permanente, someterlas a la autorización del **CAD** y presentar una propuesta razonada al **Consejo Académico**, para habilitar formalmente la apertura periódica del Concurso de Oposición.
     actors:
       - ROLE_PROFESOR_CONTRATADO
       - ROLE_CAD
@@ -1413,16 +1429,16 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-04.C1
         source_line: 807
-        text: "1. **Dado** un profesor contratado que cumple requisitos de permanencia, **cuando** registra una petición escrita mediante `oposicion:solicitar_apertura` (`RPA Art. 37 c)` `[extensión operativa]`), **entonces** el sistema la canaliza a la bandeja de su `ROLE_JEFE_DEPARTAMENTO` sin abrir directamente el concurso."
+        text: 1. **Dado** un profesor contratado que cumple requisitos de permanencia, **cuando** registra una petición escrita mediante `oposicion:solicitar_apertura` (`RPA Art. 37 c)` `[extensión operativa]`), **entonces** el sistema la canaliza a la bandeja de su `ROLE_JEFE_DEPARTAMENTO` sin abrir directamente el concurso.
       - id: HU-OPO-04.C2
         source_line: 808
-        text: "2. **Dado** la detección de necesidad de crear o suplir uno o más cargos permanentes (`concurso_oposicion.numero_cargos > 0`) dentro de las `2` convocatorias anuales (`RCO Art. 1 PU`) y en atención a las políticas de desarrollo institucional definidas por el Consejo Universitario y el Consejo Académico (`RCO Art. 7.1`; `ICO Norma 7 a)`), **cuando** `ROLE_JEFE_DEPARTAMENTO` abre un expediente `APERTURA_CONCURSO_OPOSICION` en estado `PROPUESTO`, **entonces** `ORQUESTADOR` crea una compuerta HITL para `ROLE_CAD`."
+        text: 2. **Dado** la detección de necesidad de crear o suplir uno o más cargos permanentes (`concurso_oposicion.numero_cargos > 0`) dentro de las `2` convocatorias anuales (`RCO Art. 1 PU`) y en atención a las políticas de desarrollo institucional definidas por el Consejo Universitario y el Consejo Académico (`RCO Art. 7.1`; `ICO Norma 7 a)`), **cuando** `ROLE_JEFE_DEPARTAMENTO` abre un expediente `APERTURA_CONCURSO_OPOSICION` en estado `PROPUESTO`, **entonces** `ORQUESTADOR` crea una compuerta HITL para `ROLE_CAD`.
       - id: HU-OPO-04.C3
         source_line: 809
-        text: "3. **Dado** la propuesta en bandeja del departamento, **cuando** `ROLE_CAD` emite su opinión favorable o autorización (`oposicion:autorizar_apertura`, `RCO Art. 2`; `ICO Paso 1`), **entonces** el sistema registra `AVAL_CONSEJO_DEPARTAMENTAL` y pasa el concurso a `AVALADO_CONSEJO_DEPARTAMENTAL`; si el CAD niega motivadamente la necesidad (`NEGADO`), el concurso cierra en `NEGADO`, o si solicita ajustes antes de elevar, retorna a `PROPUESTO`."
+        text: 3. **Dado** la propuesta en bandeja del departamento, **cuando** `ROLE_CAD` emite su opinión favorable o autorización (`oposicion:autorizar_apertura`, `RCO Art. 2`; `ICO Paso 1`), **entonces** el sistema registra `AVAL_CONSEJO_DEPARTAMENTAL` y pasa el concurso a `AVALADO_CONSEJO_DEPARTAMENTAL`; si el CAD niega motivadamente la necesidad (`NEGADO`), el concurso cierra en `NEGADO`, o si solicita ajustes antes de elevar, retorna a `PROPUESTO`.
       - id: HU-OPO-04.C4
         source_line: 810
-        text: "4. **Dado** el aval del CAD registrado, **cuando** `ROLE_JEFE_DEPARTAMENTO` eleva la presentación escrita y razonada (`oposicion:proponer_apertura`, `ICO Paso 2`; `RPA Art. 38`), **entonces** `concurso_oposicion.estado` cambia a `EN_CONSEJO_ACADEMICO`."
+        text: 4. **Dado** el aval del CAD registrado, **cuando** `ROLE_JEFE_DEPARTAMENTO` eleva la presentación escrita y razonada (`oposicion:proponer_apertura`, `ICO Paso 2`; `RPA Art. 38`), **entonces** `concurso_oposicion.estado` cambia a `EN_CONSEJO_ACADEMICO`.
   - epic_id: EP-OPO-02
     normative_refs:
       - REG-ICO-NOR-001
@@ -1491,7 +1507,7 @@ stories:
       - 830
     story_id: HU-OPO-06
     title: Publicación oficial de fecha de apertura y requisitos por el Departamento Académico
-    narrative: "Como **Jefe de Departamento**, quiero publicar oficialmente la fecha de apertura, los requisitos y el cronograma de inscripción del Concurso de Oposición sancionado por el CU, para abrir formalmente el período de postulaciones en mi departamento."
+    narrative: Como **Jefe de Departamento**, quiero publicar oficialmente la fecha de apertura, los requisitos y el cronograma de inscripción del Concurso de Oposición sancionado por el CU, para abrir formalmente el período de postulaciones en mi departamento.
     actors:
       - ROLE_JEFE_DEPARTAMENTO
     permissions:
@@ -1507,13 +1523,13 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-06.C1
         source_line: 842
-        text: "1. **Dado** un concurso con sanción del CU en `decision_instancia`, **cuando** `ROLE_JEFE_DEPARTAMENTO` registra fechas de apertura y cierre de inscripciones mediante `oposicion:publicar_convocatoria` (`ICO Paso 6`), **entonces** `concurso_oposicion.estado` cambia a `PUBLICADO`, el concurso aparece visible para contratados y auxiliares del departamento y `NOTIFICADOR` difunde el aviso institucional."
+        text: 1. **Dado** un concurso con sanción del CU en `decision_instancia`, **cuando** `ROLE_JEFE_DEPARTAMENTO` registra fechas de apertura y cierre de inscripciones mediante `oposicion:publicar_convocatoria` (`ICO Paso 6`), **entonces** `concurso_oposicion.estado` cambia a `PUBLICADO`, el concurso aparece visible para contratados y auxiliares del departamento y `NOTIFICADOR` difunde el aviso institucional.
       - id: HU-OPO-06.C2
         source_line: 843
-        text: "2. **Dado** un usuario con `ROLE_VICERRECTOR_ACADEMICO`, **cuando** consulta un concurso pendiente de publicación, **entonces** no dispone del permiso `oposicion:publicar_convocatoria`, preservando la competencia expresa del Departamento Académico."
+        text: 2. **Dado** un usuario con `ROLE_VICERRECTOR_ACADEMICO`, **cuando** consulta un concurso pendiente de publicación, **entonces** no dispone del permiso `oposicion:publicar_convocatoria`, preservando la competencia expresa del Departamento Académico.
       - id: HU-OPO-06.C3
         source_line: 844
-        text: "3. **Dado** el vencimiento de la fecha de cierre de inscripciones configurada, **cuando** `GESTOR_DE_PLAZOS` marca `plazo_tramite.estado = VENCIDO` (dentro de su lista blanca `§7.2`) y notifica el vencimiento, **entonces** el motor de transiciones coordinado por `ORQUESTADOR` actualiza `concurso_oposicion.estado` a `INSCRIPCIONES_CERRADAS` y bloquea nuevas postulaciones."
+        text: 3. **Dado** el vencimiento de la fecha de cierre de inscripciones configurada, **cuando** `GESTOR_DE_PLAZOS` marca `plazo_tramite.estado = VENCIDO` (dentro de su lista blanca `§7.2`) y notifica el vencimiento, **entonces** el motor de transiciones coordinado por `ORQUESTADOR` actualiza `concurso_oposicion.estado` a `INSCRIPCIONES_CERRADAS` y bloquea nuevas postulaciones.
   - epic_id: EP-OPO-02
     normative_refs:
       - REG-ICO-NOR-009
@@ -1590,7 +1606,7 @@ stories:
       - 870
     story_id: HU-OPO-08
     title: Elaboración del cronograma departamental y propuesta de 2 jurados ordinarios más Profesor-Tutor nato
-    narrative: "Como **Consejo Asesor Departamental**, quiero fijar el cronograma oficial de sustanciación de los concursos abiertos y proponer ante el Consejo Académico a dos profesores ordinarios (con síntesis curricular) junto al Profesor-Tutor obligatorio del concursante, para habilitar una conformación de jurado ajustada al `Art. 19 del RCO`."
+    narrative: Como **Consejo Asesor Departamental**, quiero fijar el cronograma oficial de sustanciación de los concursos abiertos y proponer ante el Consejo Académico a dos profesores ordinarios (con síntesis curricular) junto al Profesor-Tutor obligatorio del concursante, para habilitar una conformación de jurado ajustada al `Art. 19 del RCO`.
     actors:
       - ROLE_CAD
     permissions:
@@ -1607,13 +1623,13 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-08.C1
         source_line: 882
-        text: "1. **Dado** inscripciones en estado `RECAUDOS_VERIFICADOS` dentro de un concurso en `EN_EVALUACION`, **cuando** `ROLE_CAD` registra las fechas de sustanciación (`oposicion:elaborar_cronograma`, `ICO Paso 9`), **entonces** el sistema publica el cronograma oficial para los actores involucrados."
+        text: 1. **Dado** inscripciones en estado `RECAUDOS_VERIFICADOS` dentro de un concurso en `EN_EVALUACION`, **cuando** `ROLE_CAD` registra las fechas de sustanciación (`oposicion:elaborar_cronograma`, `ICO Paso 9`), **entonces** el sistema publica el cronograma oficial para los actores involucrados.
       - id: HU-OPO-08.C2
         source_line: 883
-        text: "2. **Dado** la propuesta de jurados de una inscripción de oposición (`jurado:proponer_candidatos`), **cuando** `ROLE_CAD` genera la nómina, **entonces** `GESTOR_DE_JURADO` precarga automáticamente al tutor vigente en `tutoria_academica` con `postulacion_jurado.origen = TUTOR_MIEMBRO_NATO`, exige exactamente `2` candidatos ordinarios de categoría igual o superior a la aspirada bajo `postulacion_jurado.origen = PROPUESTA_CONSEJO_DEPARTAMENTAL` con síntesis curricular y **prohíbe** habilitar o registrar cualquier registro de tipo `TERNA_ASPIRANTE`."
+        text: 2. **Dado** la propuesta de jurados de una inscripción de oposición (`jurado:proponer_candidatos`), **cuando** `ROLE_CAD` genera la nómina, **entonces** `GESTOR_DE_JURADO` precarga automáticamente al tutor vigente en `tutoria_academica` con `postulacion_jurado.origen = TUTOR_MIEMBRO_NATO`, exige exactamente `2` candidatos ordinarios de categoría igual o superior a la aspirada bajo `postulacion_jurado.origen = PROPUESTA_CONSEJO_DEPARTAMENTAL` con síntesis curricular y **prohíbe** habilitar o registrar cualquier registro de tipo `TERNA_ASPIRANTE`.
       - id: HU-OPO-08.C3
         source_line: 884
-        text: "3. **Dado** que alguno de los candidatos propuestos presenta impedimento en `impedimento_persona` (incluyendo `AMISTAD_MANIFIESTA` o `ENEMISTAD_MANIFIESTA`), **cuando** `GESTOR_DE_JURADO` valida la propuesta, **entonces** bloquea la inclusión del postulado y exige reemplazarlo antes de elevar al Consejo Académico."
+        text: 3. **Dado** que alguno de los candidatos propuestos presenta impedimento en `impedimento_persona` (incluyendo `AMISTAD_MANIFIESTA` o `ENEMISTAD_MANIFIESTA`), **cuando** `GESTOR_DE_JURADO` valida la propuesta, **entonces** bloquea la inclusión del postulado y exige reemplazarlo antes de elevar al Consejo Académico.
   - epic_id: EP-OPO-03
     normative_refs:
       - REG-ICO-NOR-019
@@ -1735,7 +1751,7 @@ stories:
       - 924
     story_id: HU-OPO-11
     title: Verificación de enfoque metodológico, normas APA y causales previas de exclusión (`Art. 17`)
-    narrative: "Como **miembro del jurado de oposición (incluido el Profesor-Tutor)**, quiero verificar el enfoque metodológico, el ajuste a normas APA y la ausencia de causales de exclusión del `Art. 17 del RCO`, para admitir a defensa únicamente trabajos originales y conformes antes del acto público."
+    narrative: Como **miembro del jurado de oposición (incluido el Profesor-Tutor)**, quiero verificar el enfoque metodológico, el ajuste a normas APA y la ausencia de causales de exclusión del `Art. 17 del RCO`, para admitir a defensa únicamente trabajos originales y conformes antes del acto público.
     actors:
       - ROLE_JURADO
       - ROLE_PRESIDENTE_JURADO
@@ -1754,13 +1770,13 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-11.C1
         source_line: 936
-        text: "1. **Dado** un jurado `OPOSICION_RCO` constituido, **cuando** los tres integrantes acceden al trabajo (`jurado:acceder_trabajo` u `oposicion:integrar_jurado_nato` para el Tutor) —actualizando `trabajo_merito.estado` a `EN_REVISION` (`estado_trabajo_merito.EN_REVISION`)— y ejecutan `oposicion:verificar_admisibilidad`, **entonces** revisan el informe preliminar de `VERIFICADOR_DE_RECAUDOS` y registran su validación humana sobre originalidad, aporte académico y pertinencia al área o interés universitario (`RCO Arts. 10 y 13.1–13.2`; `ICO Norma 13 b)`), `trabajo_merito.enfoque` (`DOCUMENTAL`, `CAMPO`, `EXPERIMENTAL`, `PROYECTO_FACTIBLE` o `MIXTO_OTRO`, parametrización SIGMA sobre `RCO Art. 14` / `ICO Norma 14`) y `cumple_normas_apa` (`RCO Art. 15`)."
+        text: 1. **Dado** un jurado `OPOSICION_RCO` constituido, **cuando** los tres integrantes acceden al trabajo (`jurado:acceder_trabajo` u `oposicion:integrar_jurado_nato` para el Tutor) —actualizando `trabajo_merito.estado` a `EN_REVISION` (`estado_trabajo_merito.EN_REVISION`)— y ejecutan `oposicion:verificar_admisibilidad`, **entonces** revisan el informe preliminar de `VERIFICADOR_DE_RECAUDOS` y registran su validación humana sobre originalidad, aporte académico y pertinencia al área o interés universitario (`RCO Arts. 10 y 13.1–13.2`; `ICO Norma 13 b)`), `trabajo_merito.enfoque` (`DOCUMENTAL`, `CAMPO`, `EXPERIMENTAL`, `PROYECTO_FACTIBLE` o `MIXTO_OTRO`, parametrización SIGMA sobre `RCO Art. 14` / `ICO Norma 14`) y `cumple_normas_apa` (`RCO Art. 15`).
       - id: HU-OPO-11.C2
         source_line: 937
-        text: "2. **Dado** la constatación humana por el jurado de cualquiera de las tres exclusiones del `RCO Art. 17` (producto de proyecto exigido por la Institución sin carácter derivado, trabajo en coautoría sin deslinde preciso de participación o reproducción total o parcial de trabajos dados a la publicidad, aunque esta sea limitada), **cuando** el jurado asienta la inadmisión previa, **entonces** el sistema cambia `trabajo_merito.estado` a `INADMITIDO_ADMISIBILIDAD` y transiciona `inscripcion_concurso.estado` a `INADMITIDA_ADMISIBILIDAD` (`estado_inscripcion_concurso.INADMITIDA_ADMISIBILIDAD` en `D09`), cerrando la inscripción sin generar veredicto de defensa ni disparar el flujo de reprobación del `Art. 24`."
+        text: 2. **Dado** la constatación humana por el jurado de cualquiera de las tres exclusiones del `RCO Art. 17` (producto de proyecto exigido por la Institución sin carácter derivado, trabajo en coautoría sin deslinde preciso de participación o reproducción total o parcial de trabajos dados a la publicidad, aunque esta sea limitada), **cuando** el jurado asienta la inadmisión previa, **entonces** el sistema cambia `trabajo_merito.estado` a `INADMITIDO_ADMISIBILIDAD` y transiciona `inscripcion_concurso.estado` a `INADMITIDA_ADMISIBILIDAD` (`estado_inscripcion_concurso.INADMITIDA_ADMISIBILIDAD` en `D09`), cerrando la inscripción sin generar veredicto de defensa ni disparar el flujo de reprobación del `Art. 24`.
       - id: HU-OPO-11.C3
         source_line: 938
-        text: "3. **Dado** un trabajo que supera la verificación previa sin exclusiones, **cuando** el jurado confirma la admisibilidad, **entonces** habilita la programación de la defensa pública o la formulación de mejoras previas."
+        text: 3. **Dado** un trabajo que supera la verificación previa sin exclusiones, **cuando** el jurado confirma la admisibilidad, **entonces** habilita la programación de la defensa pública o la formulación de mejoras previas.
   - epic_id: EP-OPO-04
     normative_refs:
       - REG-ICO-NOR-003
@@ -1999,7 +2015,7 @@ stories:
       - 1031
     story_id: HU-OPO-16A
     title: Gobierno interno de la Comisión Clasificadora (presidencia y gestión del Secretario)
-    narrative: "Como **Vicerrector Académico**, quiero convocar y presidir las sesiones de la Comisión Clasificadora y designar o remover libremente a su Secretario técnico, para mantener vigente la gobernanza orgánica del órgano clasificador de ingreso."
+    narrative: Como **Vicerrector Académico**, quiero convocar y presidir las sesiones de la Comisión Clasificadora y designar o remover libremente a su Secretario técnico, para mantener vigente la gobernanza orgánica del órgano clasificador de ingreso.
     actors:
       - ROLE_VICERRECTOR_ACADEMICO
     permissions:
@@ -2014,10 +2030,10 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-16A.C1
         source_line: 1043
-        text: "1. **Dado** una convocatoria de sesión ordinaria o extraordinaria de la Comisión Clasificadora, **cuando** `ROLE_VICERRECTOR_ACADEMICO` ejecuta `clasificadora:presidir` (`RPA Art. 17`), **entonces** el sistema registra la sesión de `instancia` (`tipo = COMISION_CLASIFICADORA`), valida quórum de sus integrantes vigentes en `integrante_instancia` y notifica la agenda a sus miembros."
+        text: 1. **Dado** una convocatoria de sesión ordinaria o extraordinaria de la Comisión Clasificadora, **cuando** `ROLE_VICERRECTOR_ACADEMICO` ejecuta `clasificadora:presidir` (`RPA Art. 17`), **entonces** el sistema registra la sesión de `instancia` (`tipo = COMISION_CLASIFICADORA`), valida quórum de sus integrantes vigentes en `integrante_instancia` y notifica la agenda a sus miembros.
       - id: HU-OPO-16A.C2
         source_line: 1044
-        text: "2. **Dado** la necesidad de nombrar o sustituir al Secretario técnico de la Comisión Clasificadora, **cuando** `ROLE_VICERRECTOR_ACADEMICO` ejecuta `clasificadora:gestionar_secretario` (`RPA Art. 17 P2`), **entonces** el sistema registra el `acto_administrativo` correspondiente y actualiza `integrante_instancia` preservando el historial de designaciones."
+        text: 2. **Dado** la necesidad de nombrar o sustituir al Secretario técnico de la Comisión Clasificadora, **cuando** `ROLE_VICERRECTOR_ACADEMICO` ejecuta `clasificadora:gestionar_secretario` (`RPA Art. 17 P2`), **entonces** el sistema registra el `acto_administrativo` correspondiente y actualiza `integrante_instancia` preservando el historial de designaciones.
   - epic_id: EP-OPO-06
     normative_refs:
       - REG-ICO-NOR-005
@@ -2158,7 +2174,7 @@ stories:
       - 1079
     story_id: HU-OPO-18
     title: Recurso contra la Comisión Clasificadora ante el CU y revocatoria de nombramiento irregular (`<= 20 d.c.`)
-    narrative: "Como **ganador clasificado o profesor ordinario**, quiero recurrir ante el Consejo Universitario la ubicación asignada por la Comisión Clasificadora o solicitar en `20` días continuos la revocatoria de un nombramiento de ingreso irregular para sustanciación por el CA y decisión definitiva del CU, para proteger la legalidad del escalafón universitario."
+    narrative: Como **ganador clasificado o profesor ordinario**, quiero recurrir ante el Consejo Universitario la ubicación asignada por la Comisión Clasificadora o solicitar en `20` días continuos la revocatoria de un nombramiento de ingreso irregular para sustanciación por el CA y decisión definitiva del CU, para proteger la legalidad del escalafón universitario.
     actors:
       - ROLE_PROFESOR_CONTRATADO
       - ROLE_AUXILIAR_ACADEMICO
@@ -2183,10 +2199,10 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-18.C1
         source_line: 1091
-        text: "1. **Dado** un dictamen de ubicación emitido por la Comisión Clasificadora, **cuando** el aspirante o docente ordinario interpone recurso mediante `clasificadora:recurrir_cu` (`RPA Art. 18 PU`), **entonces** el sistema eleva el expediente al CU y `ROLE_CONSEJO_UNIVERSITARIO` decide en última instancia institucional (`clasificadora:resolver_recurso`), actualizando `historial_categoria` si modifica la ubicación."
+        text: 1. **Dado** un dictamen de ubicación emitido por la Comisión Clasificadora, **cuando** el aspirante o docente ordinario interpone recurso mediante `clasificadora:recurrir_cu` (`RPA Art. 18 PU`), **entonces** el sistema eleva el expediente al CU y `ROLE_CONSEJO_UNIVERSITARIO` decide en última instancia institucional (`clasificadora:resolver_recurso`), actualizando `historial_categoria` si modifica la ubicación.
       - id: HU-OPO-18.C2
         source_line: 1092
-        text: "2. **Dado** la publicación oficial de un nombramiento de ingreso al escalafón, **cuando** un `ROLE_PROFESOR_ORDINARIO` solicita su revocatoria mediante `ingreso:solicitar_revocatoria` dentro de los `20 DIAS_CONTINUOS` siguientes (`RPA Art. 93.4`), **entonces** `GESTOR_DE_PLAZOS` verifica vigencia del término, bloquea peticiones extemporáneas y enruta la sustanciación técnica a `ROLE_CONSEJO_ACADEMICO` (`ingreso:procesar_revocatoria` `[extensión operativa]`), quien eleva el expediente sustanciado al **`ROLE_CONSEJO_UNIVERSITARIO`** para que dicte la resolución definitiva de revocatoria o confirmación del nombramiento que emitió (`ingreso:revocar_nombramiento` `[extensión operativa]`, `RPA Arts. 42 y 93.4`)."
+        text: 2. **Dado** la publicación oficial de un nombramiento de ingreso al escalafón, **cuando** un `ROLE_PROFESOR_ORDINARIO` solicita su revocatoria mediante `ingreso:solicitar_revocatoria` dentro de los `20 DIAS_CONTINUOS` siguientes (`RPA Art. 93.4`), **entonces** `GESTOR_DE_PLAZOS` verifica vigencia del término, bloquea peticiones extemporáneas y enruta la sustanciación técnica a `ROLE_CONSEJO_ACADEMICO` (`ingreso:procesar_revocatoria` `[extensión operativa]`), quien eleva el expediente sustanciado al **`ROLE_CONSEJO_UNIVERSITARIO`** para que dicte la resolución definitiva de revocatoria o confirmación del nombramiento que emitió (`ingreso:revocar_nombramiento` `[extensión operativa]`, `RPA Arts. 42 y 93.4`).
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-ICO-NOR-005
@@ -2201,7 +2217,7 @@ stories:
       - 1100
     story_id: HU-OPO-19
     title: Traslado o prestación simultánea desde otra Universidad Nacional, reincorporación, mención honorífica y clasificación de libres
-    narrative: "Como **Profesor ordinario, Comisión Clasificadora, Consejo Académico y Consejo Universitario**, quiero tramitar solicitudes de traslado o prestación simultánea de servicios desde otra Universidad Nacional con sus `6` recaudos taxativos, reincorporaciones, ingresos por mención honorífica y clasificación de investigadores o docentes libres, para cubrir todas las modalidades de acceso previstas en el RPA sin mezclarlas con el Concurso de Oposición."
+    narrative: Como **Profesor ordinario, Comisión Clasificadora, Consejo Académico y Consejo Universitario**, quiero tramitar solicitudes de traslado o prestación simultánea de servicios desde otra Universidad Nacional con sus `6` recaudos taxativos, reincorporaciones, ingresos por mención honorífica y clasificación de investigadores o docentes libres, para cubrir todas las modalidades de acceso previstas en el RPA sin mezclarlas con el Concurso de Oposición.
     actors:
       - ROLE_PROFESOR_ORDINARIO
       - ROLE_COMISION_CLASIFICADORA
@@ -2226,16 +2242,18 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-19.C1
         source_line: 1112
-        text: "1. **Dado** un profesor ordinario proveniente de otra **Universidad Nacional** (`institucion_educativa.tipo = NACIONAL_PUBLICA`) que ingresa **a requerimiento de la Universidad** por traslado (`academico_ordinario.modalidad_ingreso = TRASLADO`, `RPA Art. 35`) o **prestación simultánea de servicios** (`academico_ordinario.modalidad_ingreso = PRESTACION_SIMULTANEA`, `RPA Art. 30`), **cuando** consigna ante el Consejo Académico (`escalafon:solicitar_traslado`) los `6` recaudos taxativos del `RPA Art. 35` —(1) título universitario original o copia certificada, (2) copias de títulos, diplomados o certificados de postgrado, (3) currículum vitae y credenciales justificativas, (4) certificación de la Secretaría de la universidad de origen indicando funciones, cargos, categoría, títulos de trabajos de ascenso, veredictos y antigüedad, (5) copia de los trabajos de ascenso y veredictos de jurados, y (6) constancia de conducta, responsabilidad y rendimiento expedida por las unidades académicas donde prestó servicios—, **entonces** `VERIFICADOR_DE_RECAUDOS` verifica los `6` soportes, `ROLE_COMISION_CLASIFICADORA` puede emitir dictamen técnico (`clasificadora:opinar_traslados`), `ROLE_CONSEJO_ACADEMICO` aprueba (`escalafon:aprobar_traslado`) y `ROLE_CONSEJO_UNIVERSITARIO` sanciona (`escalafon:sancionar_traslado`), conservando íntegramente su categoría previa (incluso si corresponde a `Asociado` o `Titular`, `RPA Art. 31 PU`), **tiempo de dedicación y años de servicios** (`RPA Art. 30`)."
+        text:
+          1. **Dado** un profesor ordinario proveniente de otra **Universidad Nacional** (`institucion_educativa.tipo = NACIONAL_PUBLICA`) que ingresa **a requerimiento de la Universidad** por traslado (`academico_ordinario.modalidad_ingreso = TRASLADO`, `RPA Art. 35`) o **prestación simultánea de servicios** (`academico_ordinario.modalidad_ingreso = PRESTACION_SIMULTANEA`, `RPA Art. 30`), **cuando** consigna ante el Consejo Académico (`escalafon:solicitar_traslado`) los `6` recaudos taxativos del `RPA Art. 35` —(1) título universitario original o copia certificada, (2) copias de títulos, diplomados o certificados de postgrado, (3) currículum vitae y credenciales justificativas, (4) certificación de la Secretaría de la universidad de origen indicando funciones, cargos, categoría, títulos de trabajos de ascenso, veredictos y antigüedad, (5) copia de los trabajos de ascenso y veredictos de jurados, y (6) constancia de conducta, responsabilidad y rendimiento expedida por las unidades
+          académicas donde prestó servicios—, **entonces** `VERIFICADOR_DE_RECAUDOS` verifica los `6` soportes, `ROLE_COMISION_CLASIFICADORA` puede emitir dictamen técnico (`clasificadora:opinar_traslados`), `ROLE_CONSEJO_ACADEMICO` aprueba (`escalafon:aprobar_traslado`) y `ROLE_CONSEJO_UNIVERSITARIO` sanciona (`escalafon:sancionar_traslado`), conservando íntegramente su categoría previa (incluso si corresponde a `Asociado` o `Titular`, `RPA Art. 31 PU`), **tiempo de dedicación y años de servicios** (`RPA Art. 30`).
       - id: HU-OPO-19.C2
         source_line: 1113
-        text: "2. **Dado** una solicitud de reincorporación (`academico_ordinario.modalidad_ingreso = REINCORPORACION`, `RPA Art. 34`) tramitada **a requerimiento de la Universidad**, **cuando** el sistema valida la trayectoria previa del ex-ordinario, **entonces** exige haber egresado con categoría `>= Asistente` (`RPA Art. 32 b)`) y acreditar el cumplimiento de los **requisitos vigentes establecidos en el reglamento para esa categoría** (`RPA Art. 34`)."
+        text: 2. **Dado** una solicitud de reincorporación (`academico_ordinario.modalidad_ingreso = REINCORPORACION`, `RPA Art. 34`) tramitada **a requerimiento de la Universidad**, **cuando** el sistema valida la trayectoria previa del ex-ordinario, **entonces** exige haber egresado con categoría `>= Asistente` (`RPA Art. 32 b)`) y acreditar el cumplimiento de los **requisitos vigentes establecidos en el reglamento para esa categoría** (`RPA Art. 34`).
       - id: HU-OPO-19.C3
         source_line: 1114
-        text: "3. **Dado** un ingreso directo a requerimiento institucional por `MAGNA_CUM_LAUDE` o `SUMMA_CUM_LAUDE` egresado del Sistema Nacional de Universidades (`academico_ordinario.modalidad_ingreso = MENCION_HONORIFICA`, `RPA Art. 29 c)`), **cuando** el CU lo sanciona (`escalafon:sancionar_traslado`), **entonces** el sistema asigna categoría `Instructor` con dedicación mínima `TC` (`TC` o `DE`)."
+        text: 3. **Dado** un ingreso directo a requerimiento institucional por `MAGNA_CUM_LAUDE` o `SUMMA_CUM_LAUDE` egresado del Sistema Nacional de Universidades (`academico_ordinario.modalidad_ingreso = MENCION_HONORIFICA`, `RPA Art. 29 c)`), **cuando** el CU lo sanciona (`escalafon:sancionar_traslado`), **entonces** el sistema asigna categoría `Instructor` con dedicación mínima `TC` (`TC` o `DE`).
       - id: HU-OPO-19.C4
         source_line: 1115
-        text: "4. **Dado** la incorporación de un `INVESTIGADOR_LIBRE` o `DOCENTE_LIBRE` (`RPA Art. 73 PU`), **cuando** `ROLE_COMISION_CLASIFICADORA` ejecuta `clasificadora:clasificar_libres`, **entonces** registra la categoría equivalente en su expediente sin integrarlo a `academico_ordinario`."
+        text: 4. **Dado** la incorporación de un `INVESTIGADOR_LIBRE` o `DOCENTE_LIBRE` (`RPA Art. 73 PU`), **cuando** `ROLE_COMISION_CLASIFICADORA` ejecuta `clasificadora:clasificar_libres`, **entonces** registra la categoría equivalente en su expediente sin integrarlo a `academico_ordinario`.
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-RPA-ART-080
@@ -2247,7 +2265,7 @@ stories:
       - 1117
     story_id: HU-OPO-20A
     title: Denuncia de faltas leves, aviso previo a todo el personal académico y sanción o escalamiento rectoral
-    narrative: "Como **autoridad de área, departamento o proyecto de carrera** y **Rector**, quiero denunciar faltas leves garantizando el aviso previo a todo miembro del personal académico (ordinario, contratado o auxiliar académico), y aplicar amonestación o escalar a expediente formal si amerita sanción mayor, para asegurar el debido proceso desde la primera instancia."
+    narrative: Como **autoridad de área, departamento o proyecto de carrera** y **Rector**, quiero denunciar faltas leves garantizando el aviso previo a todo miembro del personal académico (ordinario, contratado o auxiliar académico), y aplicar amonestación o escalar a expediente formal si amerita sanción mayor, para asegurar el debido proceso desde la primera instancia.
     actors:
       - ROLE_JEFE_AREA
       - ROLE_JEFE_DEPARTAMENTO
@@ -2270,10 +2288,10 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-20A.C1
         source_line: 1129
-        text: "1. **Dado** una falta leve ocurrida en área, departamento o proyecto de carrera, **cuando** `ROLE_JEFE_AREA`, `ROLE_JEFE_DEPARTAMENTO` o `ROLE_COORD_PROYECTO_CARRERA` remite denuncia documentada al Rector (`disciplina:reportar_falta_leve`, `RPA Art. 178`), **entonces** el sistema garantiza el derecho de aviso previo (`disciplina:recibir_aviso_previo`, `RPA Arts. 80 y 93.7`) al investigado —ya sea `ROLE_PROFESOR_ORDINARIO`, `ROLE_PROFESOR_CONTRATADO` o `ROLE_AUXILIAR_ACADEMICO`— antes de sustanciar el expediente."
+        text: 1. **Dado** una falta leve ocurrida en área, departamento o proyecto de carrera, **cuando** `ROLE_JEFE_AREA`, `ROLE_JEFE_DEPARTAMENTO` o `ROLE_COORD_PROYECTO_CARRERA` remite denuncia documentada al Rector (`disciplina:reportar_falta_leve`, `RPA Art. 178`), **entonces** el sistema garantiza el derecho de aviso previo (`disciplina:recibir_aviso_previo`, `RPA Arts. 80 y 93.7`) al investigado —ya sea `ROLE_PROFESOR_ORDINARIO`, `ROLE_PROFESOR_CONTRATADO` o `ROLE_AUXILIAR_ACADEMICO`— antes de sustanciar el expediente.
       - id: HU-OPO-20A.C2
         source_line: 1130
-        text: "2. **Dado** la denuncia recibida y el plazo de `3` días para descargos del investigado, **cuando** `ROLE_RECTOR` decide dentro de `3 d.h.` mediante `disciplina:sancionar_leve`, **entonces** registra amonestación verbal o escrita (`tipo_sancion`, con trazabilidad de recursos de reconsideración y apelación ante el Consejo de Apelaciones según `Art. 178`) o escala el caso a apertura formal (`HU-OPO-20B`) si amerita una sanción superior (`Art. 178 PU`)."
+        text: 2. **Dado** la denuncia recibida y el plazo de `3` días para descargos del investigado, **cuando** `ROLE_RECTOR` decide dentro de `3 d.h.` mediante `disciplina:sancionar_leve`, **entonces** registra amonestación verbal o escrita (`tipo_sancion`, con trazabilidad de recursos de reconsideración y apelación ante el Consejo de Apelaciones según `Art. 178`) o escala el caso a apertura formal (`HU-OPO-20B`) si amerita una sanción superior (`Art. 178 PU`).
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-RPA-ART-175
@@ -2346,7 +2364,7 @@ stories:
       - 1147
     story_id: HU-OPO-20C
     title: Sanción de faltas graves o muy graves, reconsideración rectoral y apelación ante el Consejo de Apelaciones
-    narrative: "Como **Rector** y **Consejo de Apelaciones**, quiero registrar la resolución sancionatoria por falta grave o muy grave, decidir la reconsideración sin efectos suspensivos y resolver el recurso de apelación ante el órgano autónomo competente, para agotar la vía administrativa con pleno control humano."
+    narrative: Como **Rector** y **Consejo de Apelaciones**, quiero registrar la resolución sancionatoria por falta grave o muy grave, decidir la reconsideración sin efectos suspensivos y resolver el recurso de apelación ante el órgano autónomo competente, para agotar la vía administrativa con pleno control humano.
     actors:
       - ROLE_RECTOR
       - ROLE_CONSEJO_APELACIONES
@@ -2364,10 +2382,10 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-20C.C1
         source_line: 1159
-        text: "1. **Dado** el informe jurídico recibido de Consultoría Jurídica, **cuando** `ROLE_RECTOR` asienta la sanción (`<= 15 d.h.`, `disciplina:sancionar_grave`, `Art. 186`) y, de interponerse reconsideración (`15` días para interponer y `15 d.h.` para decidir, `disciplina:decidir_reconsideracion`, sin suspender la ejecución inmediata conforme a `Art. 187`/`LOPA`, `Arts. 186–187, 190`), **entonces** el sistema registra la resolución firme o en trámite de recurso en `sancion_disciplinaria`."
+        text: 1. **Dado** el informe jurídico recibido de Consultoría Jurídica, **cuando** `ROLE_RECTOR` asienta la sanción (`<= 15 d.h.`, `disciplina:sancionar_grave`, `Art. 186`) y, de interponerse reconsideración (`15` días para interponer y `15 d.h.` para decidir, `disciplina:decidir_reconsideracion`, sin suspender la ejecución inmediata conforme a `Art. 187`/`LOPA`, `Arts. 186–187, 190`), **entonces** el sistema registra la resolución firme o en trámite de recurso en `sancion_disciplinaria`.
       - id: HU-OPO-20C.C2
         source_line: 1160
-        text: "2. **Dado** la notificación de improcedencia de la reconsideración (o sanción leve apelada del `Art. 178`), **cuando** el interesado apela dentro de los `5` días hábiles siguientes (`RPA Art. 191`) ante `ROLE_CONSEJO_APELACIONES` (`disciplina:recibir_apelacion`, órgano autónomo distinto del CU), **entonces** `ROLE_CONSEJO_APELACIONES` registra la confirmación, modificación o revocación definitiva (`disciplina:resolver_apelacion`, `Arts. 178 y 188`) conforme a su reglamento respectivo."
+        text: 2. **Dado** la notificación de improcedencia de la reconsideración (o sanción leve apelada del `Art. 178`), **cuando** el interesado apela dentro de los `5` días hábiles siguientes (`RPA Art. 191`) ante `ROLE_CONSEJO_APELACIONES` (`disciplina:recibir_apelacion`, órgano autónomo distinto del CU), **entonces** `ROLE_CONSEJO_APELACIONES` registra la confirmación, modificación o revocación definitiva (`disciplina:resolver_apelacion`, `Arts. 178 y 188`) conforme a su reglamento respectivo.
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-RPA-ART-080
@@ -2458,6 +2476,7 @@ stories:
     permissions:
       - contrato:proponer_necesidad_impostergable
       - contrato:considerar_renovacion_alta
+      - contrato:sancionar_cu
     agents: []
     tables:
       - contrato_academico
@@ -2465,9 +2484,9 @@ stories:
       - acto_administrativo
     acceptance_criteria:
       - id: HU-TR-11.C1
-        text: "Dada una necesidad impostergable del artículo 27, comprobar la propuesta del Vicerrector Académico y la decisión del Consejo Universitario. Rechazar vigencia más allá del ejercicio fiscal. Si continúa la necesidad, exigir concurso de credenciales."
+        text: Dada una necesidad impostergable del artículo 27, comprobar la propuesta del Vicerrector Académico y la decisión del Consejo Universitario. Rechazar vigencia más allá del ejercicio fiscal. Si continúa la necesidad, exigir concurso de credenciales.
       - id: HU-TR-11.C2
-        text: "Dado un asesor del artículo 74, exigir objetivos concretos, duración determinada y autorizaciones previas del Consejo Académico y del Consejo Universitario. No exigir concurso de credenciales para este supuesto."
+        text: Dado un asesor del artículo 74, exigir objetivos concretos, duración determinada y autorizaciones previas del Consejo Académico y del Consejo Universitario. No exigir concurso de credenciales para este supuesto.
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-RPA-ART-192
@@ -2488,6 +2507,257 @@ stories:
       - persona_direccion
     acceptance_criteria:
       - id: HU-OPO-20E.C1
-        text: "Dada una notificación, registrar la entrega escrita conforme al artículo 192. Si recibe un familiar en el domicilio indicado, exigir identificación y firma de la copia."
+        text: Dada una notificación, registrar la entrega escrita conforme al artículo 192. Si recibe un familiar en el domicilio indicado, exigir identificación y firma de la copia.
       - id: HU-OPO-20E.C2
-        text: "Si no se logra notificar personalmente, permitir la vía de tres carteles en una cartelera universitaria dentro de quince días hábiles. No marcar completa esa vía con dos carteles. Aplicar el mismo procedimiento según artículo 193 sin imponer sanción."
+        text: Si no se logra notificar personalmente, permitir la vía de tres carteles en una cartelera universitaria dentro de quince días hábiles. No marcar completa esa vía con dos carteles. Aplicar el mismo procedimiento según artículo 193 sin imponer sanción.
+epics:
+  - epic_id: EP-TR-01
+    title: Control de acceso RBAC, fronteras de exclusión y orquestación HITL
+    source_line: 104
+    description: Administrar el acceso, los parámetros y las intervenciones humanas, con separación de funciones y límites de alcance.
+    baseline_description: Esta épica define las capacidades técnicas de seguridad, parametrización normativa y control humano que impiden accesos indebidos, alucinaciones decisorias o la activación de trámites excluidos.
+    story_ids:
+      - HU-TR-01
+      - HU-TR-02
+      - HU-TR-03
+      - HU-TR-09
+  - epic_id: EP-TR-02
+    title: Tutoría académica, PIFA, desempeño anual y consultas históricas
+    source_line: 176
+    description: Documentar tutorías, formación, desempeño, dedicación y relaciones contractuales con sus antecedentes y las opiniones de las instancias competentes.
+    baseline_description: Esta épica agrupa los procesos académicos previos y recurrentes que alimentan tanto la elegibilidad de ascenso ordinario (evaluación anual y PIFA de Instructores) como la elegibilidad y conformación de jurado del concurso de oposición (Profesor-Tutor asignado desde la contratación).
+    story_ids:
+      - HU-TR-04
+      - HU-TR-05
+      - HU-TR-06A
+      - HU-TR-06B
+      - HU-TR-07
+      - HU-TR-08
+      - HU-TR-10
+      - HU-TR-11
+  - epic_id: EP-ASC-01
+    title: "Fase 1: elegibilidad, antigüedad, límites de permanencia y trabajo de mérito"
+    source_line: 325
+    description: Comprobar permanencia, titulación, elegibilidad y trabajo de mérito sin inferir una fórmula de equivalencia.
+    baseline_description: Esta épica automatiza el diagnóstico previo de elegibilidad del profesor ordinario antes de abrir una solicitud formal, asegurando cálculo determinista del tiempo de servicio, validación estricta de títulos y vigilancia no sancionatoria del límite de permanencia.
+    story_ids:
+      - HU-ASC-01
+      - HU-ASC-02
+      - HU-ASC-03
+      - HU-ASC-04
+  - epic_id: EP-ASC-02
+    title: "Fase 2: solicitud ante Jefatura de Área, consignación y Acuerdo del CAD"
+    source_line: 397
+    description: Separar la solicitud ante la Jefatura de Área de la consignación del trabajo y el acuerdo departamental.
+    baseline_description: Esta épica cubre el arranque formal del expediente de ascenso desde la ventanilla obligatoria de la Jefatura de Área hasta la elevación del Acuerdo departamental y las propuestas de jurado hacia el Consejo Académico.
+    story_ids:
+      - HU-ASC-05
+      - HU-ASC-06
+      - HU-ASC-07
+  - epic_id: EP-ASC-03
+    title: "Fase 3: designación del jurado de ascenso (sin Tutor) e impedimentos"
+    source_line: 454
+    description: Constituir el jurado de ascenso sin tutor. Distinguir la propuesta departamental, la terna del aspirante y los impedimentos.
+    baseline_description: Esta épica materializa la composición privativa del jurado de ascenso (`2 CA + 1 terna del aspirante`, sin Profesor-Tutor), el plazo perentorio de `30` días hábiles y las reglas de incompatibilidad y sustitución con aviso de `15` días continuos.
+    story_ids:
+      - HU-ASC-08
+      - HU-ASC-09
+      - HU-ASC-10
+  - epic_id: EP-ASC-04
+    title: "Fase 4: revisión previa, devolución para mejoras, plazos y defensa pública"
+    source_line: 510
+    description: Registrar la revisión, las mejoras escritas y las convocatorias de defensa con sus respectivos puntos de inicio.
+    baseline_description: Esta épica controla el intervalo comprendido entre la entrega del trabajo al jurado y la conclusión del acto oral de defensa, incluyendo la válvula de devolución para mejoras (`30` días continuos) y la vigilancia del Vicerrectorado Académico.
+    story_ids:
+      - HU-ASC-11
+      - HU-ASC-12
+      - HU-ASC-13
+      - HU-ASC-14
+  - epic_id: EP-ASC-05
+    title: "Fase 5: veredicto, voto salvado, impugnación y ruta de rechazo"
+    source_line: 579
+    description: Conservar el acta y el voto salvado. Separar la impugnación por forma del nuevo intento y de cualquier calificación disciplinaria.
+    baseline_description: Esta épica define la deliberación en pleno, la emisión del acta por triplicado cuyo original recibe el Vicerrectorado Académico, el voto salvado ante el Consejo Académico y la ruta completa de rechazo, impugnación formal, nuevo trabajo en `6` meses y detección de falta grave ante un segundo rechazo.
+    story_ids:
+      - HU-ASC-15
+      - HU-ASC-16
+      - HU-ASC-17
+  - epic_id: EP-ASC-06
+    title: "Fase 6: depósitos paralelos, elevación del VRA y sanción retroactiva del CU"
+    source_line: 634
+    description: Comprobar ambos depósitos, la elevación y los efectos del acta. Mantener pendiente la ruta de DEC-10 cuando corresponda.
+    baseline_description: "Esta épica cierra el flujo de ascenso respetando dos reglas taxativas del `RPA 2022`: la verificación de los depósitos paralelos obligatorios (`Art. 70`) y la elevación directa del Vicerrector Académico al Consejo Universitario **sin voto intermedio del Consejo Académico** (`Art. 71`), con vigencia retroactiva a la fecha del acta del jurado."
+    story_ids:
+      - HU-ASC-18
+      - HU-ASC-19
+  - epic_id: EP-OPO-01
+    title: "Fase 1: elegibilidad, requisito de postgrado y trabajo de mérito"
+    source_line: 734
+    description: Contrastar los requisitos de ingreso por oposición de profesores contratados y auxiliares con la evidencia de cada aspirante.
+    baseline_description: Esta épica verifica las condiciones previas que habilitan a profesores contratados y auxiliares académicos para postularse al Concurso de Oposición, validando el requisito de postgrado con parámetro institucional desactivado por defecto para la exoneración derogada en 2013 y la prevalidación formal del trabajo de mérito.
+    story_ids:
+      - HU-OPO-01
+      - HU-OPO-02
+      - HU-OPO-03
+  - epic_id: EP-OPO-02
+    title: "Fase 2: apertura periódica (2 convocatorias anuales), presupuesto vinculante, convocatoria e inscripción"
+    source_line: 791
+    description: Separar apertura, presupuesto, autorizaciones y publicación. Aplicar la vía de inscripción propia del tipo de aspirante.
+    baseline_description: Esta épica coordina la cadena institucional que autoriza la apertura periódica de un Concurso de Oposición (`2` veces al año) —integrando el aval presupuestario vinculante y la publicación por el Departamento Académico— y cierra con la inscripción individual de aspirantes ante la Jefatura de Área.
+    story_ids:
+      - HU-OPO-04
+      - HU-OPO-05
+      - HU-OPO-06
+      - HU-OPO-07
+  - epic_id: EP-OPO-03
+    title: "Fase 3: cronograma y designación del jurado de oposición (con Tutor nato)"
+    source_line: 866
+    description: Registrar cronograma, tutor nato y otros dos jurados. Respetar la competencia pendiente de designación y suplencia.
+    baseline_description: "Esta épica asegura la regla estructural distintiva del Concurso de Oposición: el **Profesor-Tutor es miembro nato obligatorio** del tribunal junto con `2` profesores ordinarios propuestos por el CAD, sin terna del aspirante y con ampliación de incompatibilidades a la amistad manifiesta."
+    story_ids:
+      - HU-OPO-08
+      - HU-OPO-09
+      - HU-OPO-10
+  - epic_id: EP-OPO-04
+    title: "Fase 4: admisibilidad formal, mejoras previas y defensa pública"
+    source_line: 920
+    description: Distinguir la admisibilidad, las sugerencias del jurado y la programación de la defensa por la presidencia.
+    baseline_description: Esta épica separa de forma nítida la compuerta previa de admisibilidad del trabajo (`Art. 17 del RCO`, cuya inadmisión difiere jurídicamente de la reprobación en defensa), las sugerencias previas de mejora (`Art. 41 del RPA`) y la presentación escrita y defensa oral en acto público (`Art. 18 del RCO`; `ICO Pasos 11–12`).
+    story_ids:
+      - HU-OPO-11
+      - HU-OPO-12
+  - epic_id: EP-OPO-05
+    title: "Fase 5: veredicto razonado, 4 actas, impugnación y contingencia disciplinaria"
+    source_line: 959
+    description: Registrar el veredicto motivado y distribuir las cuatro actas. Preservar el plazo de impugnación sin imponer sanciones automáticas.
+    baseline_description: Esta épica formaliza la emisión inmediata del fallo razonado con cita expresa de artículos, la distribución de cuatro actas cuyo original recibe el Consejo Académico, la impugnación de forma en `3` días hábiles (con trazabilidad de la divergencia `RCO` frente a `ICO`) y el tratamiento no automatizado de la antinomia disciplinaria ante reprobación.
+    story_ids:
+      - HU-OPO-13A
+      - HU-OPO-13B
+      - HU-OPO-14
+  - epic_id: EP-OPO-06
+    title: "Fase 6: depósito paralelo, Comisión Clasificadora, sanción del CU y recursos"
+    source_line: 1012
+    description: Conservar depósito, clasificación y nombramiento por separado. Aplicar los límites institucionales de la ruta y de la vigencia.
+    baseline_description: Esta épica completa el ingreso al escalafón ordinario articulando la remisión inmediata del expediente al VRA y la ubicación inicial por la Comisión Clasificadora (`RCO Art. 25`, `ICO Pasos 14–16`), el depósito paralelo de ejemplares en el Departamento (`RCO Art. 16` sin bloquear a la Comisión Clasificadora), la sanción definitiva del Consejo Universitario y los recursos administrativos posteriores.
+    story_ids:
+      - HU-OPO-15
+      - HU-OPO-16A
+      - HU-OPO-16B
+      - HU-OPO-17
+      - HU-OPO-18
+  - epic_id: EP-OPO-07
+    title: Vías complementarias de ingreso ordinario y frontera disciplinaria externa
+    source_line: 1096
+    description: Distinguir las demás vías de ingreso, el traslado y la reincorporación. Conservar las actuaciones y garantías del procedimiento disciplinario.
+    baseline_description: Esta épica completa la cobertura de los roles académicos de [sigma-roles-y-permisos.md](./sigma-roles-y-permisos.md) cubriendo las vías de ingreso ordinario alternativas al Concurso de Oposición (traslado, prestación simultánea de servicios, reincorporación, mención honorífica y clasificación de personal libre) y la integración de frontera externa del régimen disciplinario (`RPA Cap. XIII`).
+    story_ids:
+      - HU-OPO-19
+      - HU-OPO-20A
+      - HU-OPO-20B
+      - HU-OPO-20C
+      - HU-OPO-20D
+      - HU-OPO-20E
+regime_invariants:
+  - source_line: 1186
+    dimension: Destinatario
+    ASCENSO_RPA: Personal académico ordinario.
+    OPOSICION_RCO: Profesores contratados y auxiliares académicos por vías distintas.
+    story_ids:
+      - HU-ASC-01
+      - HU-OPO-01
+    baseline_text: "| **Destinatario** | Personal académico ordinario (`ROLE_PROFESOR_ORDINARIO`) | Contratados (`ROLE_PROFESOR_CONTRATADO`) y Auxiliares (`ROLE_AUXILIAR_ACADEMICO`) | `HU-ASC-01`, `HU-OPO-01` |"
+  - source_line: 1187
+    dimension: Tiempo previo
+    ASCENSO_RPA: Dos, cuatro, cuatro y cinco años según la categoría de destino. Excluir el tiempo contratado y el excedente de categorías previas. Aplicar DEC-22 si se necesita una equivalencia.
+    OPOSICION_RCO: Distinguir la apertura cumplidos dos años del ingreso. Contratados con más de dos años en dedicación exclusiva o completa, más de cuatro a medio tiempo o más de seis a tiempo convencional. En estos dos últimos casos conservar la discrepancia sobre el título. Para auxiliares, al menos seis años de antigüedad académica y título de Ingeniero o Licenciado.
+    story_ids:
+      - HU-ASC-01
+      - HU-OPO-01
+    baseline_text: "| **Tiempo previo** | `2`, `4`, `4` y `5` años por categoría (sin tiempo contratado ni arrastre) | `> 2` años `DE`/`TC`; `> 4` años `MT` y `> 6` años `TCV` con Maestría o Especialización (`RPA Art. 29 a)`) vs. Maestría o grado equivalente (`RCO Art. 4 P1–P2`; `ICO N4 Nota`); Auxiliar `>= 6` años | `HU-ASC-01`, `HU-OPO-01` |"
+  - source_line: 1188
+    dimension: Postgrado y exoneración
+    ASCENSO_RPA: Verificar la titulación por categoría. El artículo 55 admite trabajos de grado para Agregado y tesis doctorales para Asociado o Titular sin extrapolar esa vía a Asistente.
+    OPOSICION_RCO: Contrastar las veinte unidades de crédito, la nota de ocho sobre diez o equivalente y Metodología con el umbral de Instructor pendiente de DEC-02. Mantener desactivada la exoneración derogada.
+    story_ids:
+      - HU-ASC-02
+      - HU-OPO-02
+    baseline_text: "| **Postgrado y exoneración** | Título obligatorio en Agregado (`Esp. c/TG`, `Mg.`, `Dr.`) y Asociado (`Dr.`) | `20 UC >= 8,00` + Metodología (`RCO Art. 4`; contraste `10 UC` Instructor en `RPA Art. 33 a)`); **`regla_ingreso_escalafon.permite_exoneracion_postgrado = false` por defecto** tras derogación `Res. CU-O-14-812` `[VERIFICAR CON LA UNIVERSIDAD]` | `HU-ASC-02`, `HU-OPO-02` |"
+  - source_line: 1189
+    dimension: Composición de jurado
+    ASCENSO_RPA: Sin tutor. Dos principales seleccionados directamente y uno de la terna del aspirante. Exigir suplencia sin fijar el número discutido en DEC-15.
+    OPOSICION_RCO: El tutor es miembro nato. Los otros dos ordinarios los propone el Consejo Departamental. No se exige terna. Aplicar las restricciones de DEC-06 y DEC-18.
+    story_ids:
+      - HU-ASC-08
+      - HU-ASC-09
+      - HU-OPO-08
+      - HU-OPO-09
+    baseline_text: "| **Composición de jurado** | **Sin Profesor-Tutor**: `2` CA (propuesta CAD) + `1` de **terna del aspirante** (`Art. 58` `[2004: 57]`) | **Profesor-Tutor miembro nato obligatorio** + `2` propuestos por CAD; **sin terna** (`RCO Art. 19`; equivalencia ABAC de `oposicion:integrar_jurado_nato` sin asignar `ROLE_JURADO`) | `HU-ASC-08`, `HU-ASC-09`, `HU-OPO-08`, `HU-OPO-09` |"
+  - source_line: 1190
+    dimension: Incompatibilidades
+    ASCENSO_RPA: Cónyuge o concubino, parentesco hasta cuarto grado de consanguinidad o segundo de afinidad y enemistad manifiesta.
+    OPOSICION_RCO: Además de los impedimentos comunes, comprobar la amistad manifiesta.
+    story_ids:
+      - HU-ASC-10
+      - HU-OPO-10
+    baseline_text: "| **Incompatibilidades** | Cónyuge/concubino, 4.ºC/2.ºA, **enemistad manifiesta** (`Art. 60`) | Mismas causales **más amistad manifiesta** (`RCO Art. 20`) | `HU-ASC-10`, `HU-OPO-10` |"
+  - source_line: 1191
+    dimension: Ausencia del jurado
+    ASCENSO_RPA: El principal avisa a la presidencia con al menos quince días continuos. La presidencia avisa al Vicerrector Académico con quince días y cómputo pendiente de DEC-15.
+    OPOSICION_RCO: Distinguir enfermedad, fuerza mayor y funciones institucionales. Verificar la autoridad de sustitución pendiente de DEC-14.
+    story_ids:
+      - HU-ASC-10
+      - HU-OPO-10
+    baseline_text: "| **Ausencia del jurado** | Aviso `>= 15 d.c.` al Presidente o al VRA (reasigna Presidencia, `Art. 62`) | Enfermedad, fuerza mayor, funciones de interés público por CU (`RCO Art. 21.3`) o funciones universitarias por CA o CU (`ICO N21 c)`) `[VERIFICAR]` | `HU-ASC-10`, `HU-OPO-10` |"
+  - source_line: 1192
+    dimension: Compuerta previa y mejoras
+    ASCENSO_RPA: Treinta días continuos para mejoras desde la entrega escrita. Nueva convocatoria dentro del mes siguiente a la primera.
+    OPOSICION_RCO: Distinguir inadmisibilidad y mejoras sugeridas antes de la defensa. La defensa se celebra un mes después de las observaciones. Un vencimiento no equivale a rechazo.
+    story_ids:
+      - HU-ASC-12
+      - HU-OPO-11
+      - HU-OPO-12
+    baseline_text: "| **Compuerta previa y mejoras** | Devolución para mejoras `30 d.c.` y reconvocatoria `1 mes` desde 1.ª convocatoria (`Art. 63`) | Admisibilidad previa `Art. 17` (`INADMITIDO_ADMISIBILIDAD` / `INADMITIDA_ADMISIBILIDAD`) + mejoras previas `1 mes` (`DEVUELTA_PARA_MEJORAS`, `RPA Art. 41`) | `HU-ASC-12`, `HU-OPO-11`, `HU-OPO-12` |"
+  - source_line: 1193
+    dimension: Ejemplares y original de acta
+    ASCENSO_RPA: Acta por triplicado en tres días hábiles. Original al Vicerrector Académico y copias al aspirante y a la presidencia.
+    OPOSICION_RCO: Acta motivada con artículos citados. Original al Consejo Académico y copias al Departamento, al aspirante y a la presidencia.
+    story_ids:
+      - HU-ASC-15
+      - HU-OPO-13A
+      - HU-OPO-13B
+    baseline_text: "| **Ejemplares y original de acta** | **3 actas** (`<= 3 d.h.`): **original VRA**, aspirante, Presidente (`Art. 66`) | **4 actas** con cita de artículos: **original CA**, Dpto., aspirante, Presidente (`RCO Arts. 22–23`) | `HU-ASC-15`, `HU-OPO-13A`, `HU-OPO-13B` |"
+  - source_line: 1194
+    dimension: Impugnación de forma (`3 d.h.`)
+    ASCENSO_RPA: Escrito por forma o procedimiento ante el Consejo Académico en tres días hábiles. La reposición depende del acto y del intento.
+    OPOSICION_RCO: Tres días hábiles para el escrito. La diferencia entre Consejo Académico y Departamento sigue pendiente de DEC-05.
+    story_ids:
+      - HU-ASC-16
+      - HU-OPO-14
+    baseline_text: "| **Impugnación de forma (`3 d.h.`)** | Ante **Consejo Académico** (`Art. 67 PU`) | Divergencia trazada: **CA** (`RCO Art. 22 PU`) frente a **Departamento** (`ICO Norma 22 Nota`) | `HU-ASC-16`, `HU-OPO-14` |"
+  - source_line: 1195
+    dimension: Efecto del rechazo / reprobación
+    ASCENSO_RPA: Tras el primer rechazo firme se prevé un nuevo trabajo en seis meses. Registrar ambos rechazos y mantener la calificación disciplinaria sujeta a DEC-09.
+    OPOSICION_RCO: Sin segundo intento de seis meses. Conservar la etapa impugnable. La diferencia entre falta grave y muy grave queda sujeta a DEC-01.
+    story_ids:
+      - HU-ASC-17
+      - HU-OPO-14
+    baseline_text: "| **Efecto del rechazo / reprobación** | 1.er rechazo: nuevo trabajo `<= 6 meses` (`Art. 68`); 2.º rechazo: Falta Grave (`Art. 69`) | Sin segundo intento de 6 meses; variante léxica «Reprobado» (`RCO`) / «Rechazado» (`ICO`) y antinomia sin sanción automática (`RCO Art. 24` Grave vs `ICO N24` Muy Grave) | `HU-ASC-17`, `HU-OPO-14` |"
+  - source_line: 1196
+    dimension: Depósito tras aprobación
+    ASCENSO_RPA: Un impreso encuadernado y una copia digital en Publicaciones Periódicas y en el Departamento dentro de quince días continuos antes de elevar.
+    OPOSICION_RCO: Tres impresos y una copia electrónica en el Departamento. No trasladar el plazo de ascenso ni bloquear por él la remisión. Aplicar DEC-17 al efecto discutido.
+    story_ids:
+      - HU-ASC-18
+      - HU-OPO-15
+      - HU-OPO-16B
+    baseline_text: "| **Depósito tras aprobación** | `<= 15 d.c.` bloqueante previo a elevación (`Art. 71`): `1` impreso + `1` digital en **UPP** y **Departamento** (`Art. 70`) | `3` impresos + `1` digital solo en **Departamento** (`RCO Art. 16`) en **paralelo** sin bloquear a la Comisión Clasificadora (`RCO Art. 25`; `ICO P14–P16`) | `HU-ASC-18`, `HU-OPO-15`, `HU-OPO-16B` |"
+  - source_line: 1197
+    dimension: Cierre y fecha de vigencia
+    ASCENSO_RPA: Tras los depósitos, elevación al Consejo Universitario en treinta días hábiles. Categoría y remuneración desde el acta de aprobación del jurado. Verificar DEC-10.
+    OPOSICION_RCO: Comprobar todas las inscripciones y las plazas antes del cierre. Verificar ruta y fecha efectiva con DEC-07 y DEC-08. Mantener Agregado pendiente de DEC-23 y el máximo de Instructor para auxiliares.
+    story_ids:
+      - HU-ASC-19
+      - HU-OPO-16B
+      - HU-OPO-17
+    baseline_text: "| **Cierre y fecha de vigencia** | VRA eleva directo al CU (`<= 30 d.h.`, **sin voto CA**; contraste `Art. 18 c)` `[VERIFICAR]`); vigencia retroactiva a fecha acta jurado (`Art. 71`) | Comisión Clasificadora ubica (`Instructor`, `Asistente` o `Agregado`), VRA eleva al CU (`RCO Art. 25` / `ICO P17`, contraste `ICO N26`); concurso `CONCLUIDO` solo al cerrar todas las inscripciones/plazas (`numero_cargos`); vigencia trazada (`RPA Art. 42 PU` vs `RCO Art. 25 PU`) | `HU-ASC-19`, `HU-OPO-16B`, `HU-OPO-17` |"

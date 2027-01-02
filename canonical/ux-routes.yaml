@@ -21,6 +21,49 @@ screen_policy:
     disabled_status: 501
     disabled_code: MODULO_FASE2_DESHABILITADO
     stories: Sin historias operativas hasta habilitación institucional. Las referencias a operaciones solo documentan la fase diferida.
+  routing:
+    source_lines:
+      - 66
+      - 67
+      - 68
+      - 69
+    resource_urls: Las rutas identifican recursos sin prefijos de rol. Volver a comprobar el acceso a cada recurso al cambiar de contexto.
+    role_switch:
+      operation_id: patchAuthContexto
+      position: barra superior
+      preserve_resource_url: true
+      context:
+        - usuario_rol
+        - id_usuario_suplido
+      refresh:
+        - menu
+        - acciones
+        - ambito
+      denied: Ocultar los datos del contexto anterior y registrar la denegación si se pierde acceso al recurso.
+    jury:
+      operation_id: getJurados
+      badge: regimen
+      routes:
+        ASCENSO_RPA: /app/jurados/ascenso/:juradoId
+        OPOSICION_RCO: /app/jurados/oposicion/:juradoId
+      on_mismatch: cross_regime
+    read_only_notice:
+      paths:
+        - /app/mi-expediente
+        - /app/normativa
+      excluded:
+        - Credenciales
+        - Becas
+        - Año Sabático
+        - Congresos
+        - Obvenciones
+    institutional_badge:
+      scope: Todas las pantallas que dependen de un parámetro institucional. Mostrar su valor y estado de ratificación juntos. Conservar los límites de lectura del rol activo.
+      fields:
+        - valor
+        - estado
+      source: ParametrosInstitucionalesResponse.gobierno.parametros
+      pending: Indicar que el valor pendiente no resuelve por sí mismo la cuestión.
 screens:
   - path: /login
     source_line: 75
@@ -385,7 +428,7 @@ screens:
     source_line: 82
     phase: sprint0
     purpose: Renovaciones y contratos de asesores. Separar propuesta del Vicerrector Académico y resolución del Consejo Universitario por necesidad impostergable.
-    access: "`contrato:considerar_renovacion_alta`, `contrato:informar_renovacion`, `contrato:proponer_necesidad_impostergable`"
+    access: "`contrato:considerar_renovacion_alta`, `contrato:informar_renovacion`, `contrato:proponer_necesidad_impostergable`, `contrato:sancionar_cu`"
     story_ids:
       - HU-TR-06B
       - HU-TR-11
@@ -401,6 +444,7 @@ screens:
       - contrato:considerar_renovacion_alta
       - contrato:informar_renovacion
       - contrato:proponer_necesidad_impostergable
+      - contrato:sancionar_cu
     normative_refs:
       - REG-RPA-ART-020
       - REG-RPA-ART-027
@@ -1667,12 +1711,12 @@ access_by_role:
     source_line: 113
     phase: S0
     home: "`/app/mi-expediente`"
-    access: "`/app/mi-expediente`, `/app/planes-formacion` (lectura propia Instructor, `HU-ASC-02 C1`), `/app/ascensos`, `/app/dedicacion`, `/app/escalafon`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`"
+    access: "`/app/mi-expediente`, `/app/planes-formacion` (lectura propia Instructor, `HU-ASC-02 C1`), `/app/ascensos`, `/app/dedicacion`, `/app/escalafon`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`, `/app/situaciones-administrativas`"
   ROLE_PROFESOR_CONTRATADO:
     source_line: 114
     phase: S0
     home: "`/app/oposiciones`"
-    access: "`/app/mi-expediente` (lectura propia), `/app/planes-formacion` (lectura propia), `/app/oposiciones`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`"
+    access: "`/app/mi-expediente` (lectura propia), `/app/planes-formacion` (lectura propia), `/app/oposiciones`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`, `/app/desempeno/renovaciones` (solo lectura del contrato propio)"
   ROLE_AUXILIAR_ACADEMICO:
     source_line: 115
     phase: S0
@@ -1702,7 +1746,7 @@ access_by_role:
     source_line: 119
     phase: S0
     home: "`/app/bandeja-hitl`"
-    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/disciplina`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/disciplina`, `/app/desempeno/renovaciones`"
   ROLE_CAD:
     source_line: 120
     phase: S0
@@ -1722,12 +1766,12 @@ access_by_role:
     source_line: 123
     phase: S0
     home: "`/app/bandeja-hitl`"
-    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`, `/app/desempeno/renovaciones`"
   ROLE_CONSEJO_UNIVERSITARIO:
     source_line: 124
     phase: S0+F2
     home: "`/app/bandeja-hitl`"
-    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/clasificadora`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`, `/app/disciplina`, `/app/normativa/casos-no-previstos` · *(F2: `/app/rsi/puntos-cuenta`, `/app/mdc`)*"
+    access: "`/app/bandeja-hitl`, `/app/ascensos`, `/app/oposiciones`, `/app/clasificadora`, `/app/desempeno`, `/app/escalafon`, `/app/dedicacion`, `/app/disciplina`, `/app/normativa/casos-no-previstos`, `/app/desempeno/renovaciones` · *(F2: `/app/rsi/puntos-cuenta`, `/app/mdc`)*"
   ROLE_VICERRECTOR_ACADEMICO:
     source_line: 125
     phase: S0+F2

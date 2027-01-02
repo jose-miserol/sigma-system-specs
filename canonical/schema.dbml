@@ -1,8 +1,8 @@
 // =====================================================================
 // SIGMA - UNEG | Esquema Lógico-Físico Relacional (DBML para dbdiagram.io)
 // Motor SGBD destino: PostgreSQL 15+
-// Versión: 0.5-remediado-D09 (Entrega Final Canónica — Remediación Integral D09 lista para PostgreSQL 15+)
-// Totales verificados D09: 104 tablas (10 módulos), 101 enumeraciones (488 valores), 1.084 columnas, 158 reglas CHECK, 219 relaciones Ref: (212 simples + 7 compuestas disjuntas), 164 índices.
+// Versión canónica de los contratos y las migraciones para PostgreSQL 15+.
+// Totales del modelo canónico. 104 tablas en 10 módulos, 101 enumeraciones con 512 valores, 1.105 columnas, 164 reglas CHECK, 220 relaciones Ref (213 simples y 7 compuestas) y 165 índices.
 // Fuentes: RPA 2022 (Res. CU-O-11-249), RCO 2006 (Res. CU-E-03-168), ICO 2006 (Res. CU-O-04-182), RSI 2006 (Res. CU-O-04-196), MDC 2026 [BORRADOR v0.0.1]
 // Formato: DBML v2 puro UTF-8 sin BOM (LF), compatible con dbdiagram.io y @dbml/core (utiliza bloques `checks {}` con backticks).
 // Alcance Sprint 0 (MVP Académico): módulos m01–m07 y m10. Los módulos m08–m09 (RSI/MDC) se preservan saneados para Fase 2 tras sanción oficial del MDC por el CU.
@@ -2038,7 +2038,7 @@ Table concurso_oposicion {
     `tipo_tramite = 'APERTURA_CONCURSO_OPOSICION'` [name: 'ck_concurso_tipo_tramite']
     `fecha_fin_inscripcion is null or (fecha_inicio_inscripcion is not null and fecha_fin_inscripcion >= fecha_inicio_inscripcion)` [name: 'ck_concurso_lapso_inscripcion']
   }
-  Note: 'Secuencia post-Comisión Clasificadora -> Vicerrectorado Académico -> CU sujeta a confirmación formal UNEG (ICO Norma 26 vs Paso 17; RCO Art. 25). SUBTIPO de tramite para ingreso ordinario regido por RPA Arts. 36-38 e ICO. En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_concurso_activo_periodo_area_ded_cat ON concurso_oposicion (anio, numero_convocatoria, id_area_conocimiento, id_dedicacion_ofertada, id_categoria_convocada) NULLS NOT DISTINCT WHERE estado NOT IN (NEGADO, DECLARADO_DESIERTO); admite convocatorias simultáneas de distinta categoría (RPA Art. 32.a) y repropuestas tras negativa o declaratoria de desierto. [REG-ICO-NOR-001] [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-002] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-006] [REG-ICO-PAS-009] [REG-ICO-PAS-017] [REG-RCO-ART-001] [REG-RCO-ART-002] [REG-RCO-ART-007] [REG-RCO-ART-008] [REG-RCO-ART-025] [REG-RPA-ART-029] [REG-RPA-ART-032] [REG-RPA-ART-036] [REG-RPA-ART-037] [REG-RPA-ART-038] [REG-RPA-ART-042]'
+  Note: 'Secuencia post-Comisión Clasificadora -> Vicerrectorado Académico -> CU sujeta a confirmación formal UNEG (ICO Norma 26 vs Paso 17; RCO Art. 25). SUBTIPO de tramite para ingreso ordinario regido por RPA Arts. 36-38 e ICO. En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_concurso_activo_periodo_area_ded_cat ON concurso_oposicion (anio, numero_convocatoria, id_area_conocimiento, id_dedicacion_ofertada, id_categoria_convocada) NULLS NOT DISTINCT WHERE estado NOT IN (\'NEGADO\', \'DECLARADO_DESIERTO\'); admite convocatorias simultáneas de distinta categoría (RPA Art. 32.a) y repropuestas tras negativa o declaratoria de desierto. [REG-ICO-NOR-001] [REG-ICO-NOR-002] [REG-ICO-NOR-007] [REG-ICO-NOR-008] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-002] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-006] [REG-ICO-PAS-009] [REG-ICO-PAS-017] [REG-RCO-ART-001] [REG-RCO-ART-002] [REG-RCO-ART-007] [REG-RCO-ART-008] [REG-RCO-ART-025] [REG-RPA-ART-029] [REG-RPA-ART-032] [REG-RPA-ART-036] [REG-RPA-ART-037] [REG-RPA-ART-038] [REG-RPA-ART-042]'
 }
 
 Table inscripcion_concurso {
@@ -2770,7 +2770,7 @@ Table usuario {
   estado_cuenta estado_cuenta_usuario [not null, default: 'ACTIVA', note: 'Ciclo de vida explícito de la cuenta (ACTIVA, BLOQUEADA, SUSPENDIDA, REVOCADA)']
   intentos_fallidos smallint [not null, default: 0, note: 'Contador de intentos fallidos para mitigación de fuerza bruta']
   bloqueado_hasta timestamptz [null, note: 'Marca temporal de expiración de bloqueo temporal']
-  activo boolean [not null, default: true, note: 'Indicador sincronizado estrictamente con estado_cuenta = ACTIVA (elegible para GENERATED ALWAYS AS (estado_cuenta = ACTIVA) STORED en PG15+)']
+  activo boolean [not null, default: true, note: 'Indicador sincronizado estrictamente con estado_cuenta = \'ACTIVA\' (elegible para GENERATED ALWAYS AS (estado_cuenta = \'ACTIVA\') STORED en PG15+)']
   ultimo_acceso timestamptz [null, note: 'Marca temporal de última autenticación exitosa']
   created_at timestamptz [default: `now()`, not null, note: 'Marca temporal de creación']
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
@@ -3116,6 +3116,7 @@ Table notificacion {
     id_tramite [name: 'ix_notificacion_tramite']
     id_plazo_tramite [name: 'ix_notificacion_plazo']
     id_ejecucion_agente [name: 'ix_notificacion_ejecucion']
+    id_falta_disciplinaria [name: 'ix_notificacion_falta_disciplinaria']
   }
   checks {
     `num_nonnulls(id_tramite, id_plazo_tramite) <= 1` [name: 'ck_notificacion_sin_redundancia_tramite']
@@ -3487,7 +3488,7 @@ TableGroup m05_antiguedad_situaciones_disciplina [note: 'Procesos excluidos (sol
   evaluacion_elegibilidad
 }
 
-TableGroup m06_tramites_decisiones_recaudos [note: 'Supertipo tramite (Disjunta y Total) que unifica decisiones colegiadas, recaudos verificados y bitácora inmutable de eventos.'] {
+TableGroup m06_tramites_decisiones_recaudos [note: 'Especialización disjunta y parcial de tramite. Cuatro de los seis tipos comparten clave con su subtipo. TRASLADO y EXPEDIENTE_DISCIPLINARIO carecen de tabla de subtipo. Las decisiones, los recaudos y la bitácora se vinculan al trámite.'] {
   tramite
   decision_instancia
   tipo_recaudo
@@ -3560,4 +3561,4 @@ TableGroup m10_seguridad_multiagente_rag_plazos [note: 'RBAC completo con scopin
   auditoria_cambio
   transicion_estado_permitida
 }
-Ref fk_notificacion_falta_disciplinaria: notificacion.id_falta_disciplinaria > falta_disciplinaria.id_falta_disciplinaria
+Ref fk_notificacion_falta_disciplinaria: notificacion.id_falta_disciplinaria > falta_disciplinaria.id_falta_disciplinaria [delete: set null, update: cascade]

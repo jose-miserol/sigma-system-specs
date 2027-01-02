@@ -29,3 +29,22 @@ SIGMA SHALL distinguir la actuación por rol, el expediente y la evidencia previ
 #### Scenario: Evidencia reservada
 - **WHEN** se conserva una referencia heredada de la segunda fase
 - **THEN** la cita conserva su procedencia sin activar contratos, permisos ni coberturas de esa fase
+
+### Requirement: Vías de acceso y prueba del alcance
+SIGMA SHALL enlazar los permisos vigentes con sus actores, pantallas y fuentes, e identificar las condiciones de escritura autorizadas a cada agente.
+
+#### Scenario: Postulación de un auxiliar académico
+- **WHEN** el aspirante se identifica como auxiliar
+- **THEN** la vía que le corresponde exige el título y la antigüedad reglamentaria y la de profesores contratados rechaza su postulación
+
+#### Scenario: Sanción de un contrato
+- **WHEN** el Consejo Universitario resuelve sobre un contrato
+- **THEN** la autorización distingue la consideración previa del Consejo Académico, la sanción contractual y el traslado de personal
+
+#### Scenario: Evidencia de una notificación
+- **WHEN** una notificación cita un expediente disciplinario
+- **THEN** el modelo y la migración declaran el mismo índice y las mismas acciones para la relación opcional
+
+#### Scenario: Recuperación de detalle funcional
+- **WHEN** se consulta una pantalla o una historia
+- **THEN** se puede comprobar su contexto de rol, agrupación, regla aplicable y los límites de cualquier decisión pendiente

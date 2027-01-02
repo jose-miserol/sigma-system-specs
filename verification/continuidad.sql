@@ -14,6 +14,21 @@ BEGIN
 END;
 $$;
 DO $$
+DECLARE descritas integer; columnas integer;
+BEGIN
+  SELECT count(DISTINCT c.oid) FILTER (WHERE obj_description(c.oid,'pg_class') IS NOT NULL),
+         count(*) FILTER (WHERE col_description(c.oid,a.attnum) IS NOT NULL)
+    INTO descritas,columnas
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
+    WHERE c.relkind IN ('r','p') AND NOT c.relispartition
+      AND n.nspname IN ('sigma_core','sigma_sec','sigma_fase2','sigma_audit');
+  IF descritas<>104 OR columnas<>1105 THEN
+    RAISE EXCEPTION 'Notas incompletas en % tablas y % columnas',descritas,columnas;
+  END IF;
+END;
+$$;
+DO $$
 DECLARE persona uuid; titular uuid; emisor uuid; admin uuid; docente uuid; otro uuid; act uuid; org uuid; pend uuid;
 BEGIN
   INSERT INTO sigma_sec.rol_sistema(codigo,nombre) VALUES ('ROLE_ADMIN_SISTEMA','Prueba A')
@@ -35,6 +50,33 @@ BEGIN
         VALUES(emisor,admin,current_date,act);
     END IF;
   END LOOP;
+  DECLARE expediente uuid; nuevo uuid := gen_random_uuid(); aviso uuid;
+  BEGIN
+    INSERT INTO sigma_core.personal_academico(id_persona,codigo_ficha,clasificacion_vigente,fecha_ingreso_uneg)
+      VALUES(persona,'PRUEBA_CARTEL','ORDINARIO',current_date);
+    INSERT INTO sigma_core.falta_disciplinaria(id_persona,gravedad,causal,descripcion,fecha_conocimiento)
+      VALUES(persona,'GRAVE','DATOS_INEXACTOS_O_INICIO_ANTICIPADO_LABOR_EXTERNA','Prueba',current_date)
+      RETURNING id_falta_disciplinaria INTO expediente;
+    INSERT INTO sigma_core.notificacion(id_persona_destinatario,tipo,canal,asunto,cuerpo,id_falta_disciplinaria,numero_cartel)
+      VALUES(persona,'REQUIERE_ACCION_HUMANA','CARTELERA','Prueba','Prueba',expediente,1)
+      RETURNING id_notificacion INTO aviso;
+    UPDATE sigma_core.falta_disciplinaria SET id_falta_disciplinaria=nuevo WHERE id_falta_disciplinaria=expediente;
+    IF NOT EXISTS (SELECT FROM sigma_core.notificacion WHERE id_notificacion=aviso AND id_falta_disciplinaria=nuevo)
+       OR to_regclass('sigma_core.ix_notificacion_falta_disciplinaria') IS NULL THEN
+      RAISE EXCEPTION 'Falta la referencia actualizada o su índice';
+    END IF;
+    BEGIN
+      UPDATE sigma_core.notificacion SET numero_cartel=4 WHERE id_notificacion=aviso;
+      RAISE EXCEPTION 'Se aceptó un cuarto cartel';
+    EXCEPTION WHEN check_violation THEN
+      IF SQLERRM NOT LIKE '%ck_notificacion_numero_cartel%' THEN RAISE; END IF;
+    END;
+    DELETE FROM sigma_core.falta_disciplinaria WHERE id_falta_disciplinaria=nuevo;
+    IF NOT EXISTS (SELECT FROM sigma_core.notificacion
+                   WHERE id_notificacion=aviso AND id_falta_disciplinaria IS NULL AND numero_cartel=1) THEN
+      RAISE EXCEPTION 'La notificación no conservó la evidencia del cartel';
+    END IF;
+  END;
   pend:=sigma_sec.fn_gestionar_usuario_rol(otro,admin,emisor);
   IF NOT EXISTS (SELECT FROM sigma_sec.usuario_rol WHERE id_usuario_rol=pend
     AND requiere_doble_aprobacion AND NOT activo) THEN RAISE EXCEPTION 'Aprobación omitida'; END IF;
