@@ -424,7 +424,7 @@ cases:
       - DEC-04
     condition: Registrar la notificación de la medida y el recibo del recurso. Distinguir los quince días para recurrir ante el Rector de los quince días hábiles para su decisión. El artículo 190 excluye una segunda reconsideración.
     effect: El artículo 191 contempla cinco días hábiles para apelar tras la notificación de improcedencia, y el agotamiento de la vía administrativa tras la decisión del Consejo de Apelaciones.
-    limit: No presumir que la remisión del artículo 188, la vía del 178 y los artículos 190 y 191 tienen idénticos presupuestos ni cerrar automáticamente la vía recursiva.
+    limit: No presumir que la remisión del artículo 188, la vía del 178 y los artículos 190 y 191 tienen idénticos presupuestos ni cerrar automáticamente la vía recursiva. Consultar la discordancia documentada en external_contrasts.
   - subject: Referencias externas y competencia
     rule_ids:
       - REG-RPA-ART-005
@@ -519,6 +519,39 @@ cases:
     condition: Distinguir las treinta y ocho horas de dedicación exclusiva de las treinta y cuatro a tiempo completo. En exclusiva se prohíbe otra actividad remunerada. Las obvenciones requieren las autorizaciones y los supuestos del parágrafo del artículo 11.
     effect: En tiempo completo el permiso para toda labor remunerada externa se tramita ante el departamento y requiere aprobación de los consejos Académico y Universitario. Declarar compromisos y tiempo semanal. Contrastar la carga académica asignada con el componente académico externo para el tope conjunto de cuarenta horas.
     limit: Conservar la verificación de compatibilidad por índole y horario para las actividades profesionales. No extender la suma académica a todo trabajo externo ni fijar la carga asignada a partir de las horas de dedicación. El parágrafo segundo califica dos supuestos de falta grave. La aplicación requiere valoración humana.
+  - subject: Versión y procedimiento aplicable
+    rule_ids:
+      - REG-RPA-ART-197
+      - REG-RPA-ART-198
+      - REG-RPA-ART-199
+    decision_refs: []
+    condition: Distinguir la entrada en vigencia del 11 de octubre de 2004 de la reimpresión consolidada aprobada en 2022. Identificar inicio y conocimiento por el Consejo Universitario.
+    effect: Para procedimientos ya iniciados y conocidos por el Consejo, conservar el régimen derogado hasta culminar. Contrastar las materias del artículo 199 y la excepción de sabáticos según la fecha de ingreso.
+    limit: No atribuir a la reimpresión una fecha general nueva. Para reconstruir reformas y concordancias obtener el texto anterior y la resolución modificatoria. La coincidencia del número de artículo no basta.
+  - subject: Aplicabilidad por materia y expediente
+    rule_ids:
+      - REG-RPA-ART-037
+      - REG-RPA-ART-038
+      - REG-RPA-ART-041
+      - REG-RPA-ART-042
+      - REG-RPA-ART-082
+      - REG-RPA-ART-085
+      - REG-RPA-ART-086
+      - REG-RPA-ART-087
+      - REG-RPA-ART-200
+    decision_refs: []
+    condition: La aplicación del articulado sobre concursos de oposición y desempeño profesoral requiere la sanción del manual correspondiente y la validación de los instrumentos.
+    effect: Verificar ambas condiciones por separado en cada materia antes de atribuir consecuencias a ese articulado. Registrar la fuente de cada comprobación conforme a applicability.
+    limit: Una copia oficial, la fecha de reimpresión, la clasificación de vigencia del catálogo, el instructivo de oposición, el manual de cargos o el procedimiento de selección administrativa no acreditan por sí solos ambas condiciones. Las constancias pendientes no prueban inexistencia.
+  - subject: Alcance de la competencia residual
+    rule_ids:
+      - REG-RPA-ART-201
+      - REG-RCO-ART-026
+    decision_refs:
+      - DEC-11
+    condition: Una cuestión carece de solución expresa en el instrumento correspondiente.
+    effect: Elevar la consulta al Consejo Universitario. Conservar la referencia y el alcance de su pronunciamiento.
+    limit: La atribución residual no constituye por sí misma un acto que fije plazos, equivalencias, cierres o consecuencias disciplinarias.
 clauses:
   - rule_id: REG-RPA-ART-012
     clause: Parágrafo Segundo
@@ -761,3 +794,29 @@ editorial:
     REG-RPA-ART-201: 1301dac1264e3b90e0b4020e17392b05090015524cbd3c8c1fef5512fd7667b2
     REG-RCO-ART-026: 71c2ed9c8b59e2d209e7db418e164115726f162eb095e91e11fdea835ae45c9b
     REG-ICO-PAS-018: ab7da497c4b9825d8dfa8ed538b53119c0641b610e32c7d0ede53ab6ba849e77
+applicability:
+  rule_id: REG-RPA-ART-200
+  source: docs/normativa/analisis-normalizado.yaml
+  scope: Antes de atribuir un efecto a una disposición del Reglamento del Personal Académico sobre oposición o desempeño profesoral, comprobar la versión, el régimen transitorio y la evidencia institucional correspondiente a esa materia y expediente.
+  requirements:
+    - manual_sancionado
+    - instrumentos_validados
+  evidence_fields:
+    - referencia
+    - fecha
+    - autoridad
+    - alcance
+  subjects:
+    OPOSICION:
+      manual_sancionado: null
+      instrumentos_validados: null
+    DESEMPENO_PROFESORAL:
+      manual_sancionado: null
+      instrumentos_validados: null
+  evaluation: Ambas constancias deben estar verificadas para la materia, el periodo y la actuación. La evidencia ausente, incompleta o de otra materia deja la aplicación pendiente. Comprobar el acto y la validación en la configuración institucional versionada, fuera del cuerpo de la solicitud. Un parámetro, el instructivo por sí solo o un ensayo no acreditan el cumplimiento.
+  pending_effect: Conservar hechos y solicitudes. Suspender solo el efecto que dependa del articulado condicionado y devolver 422 BLOCKED_PENDING_UNEG_RESOLUTION al intentar aplicarlo. Evaluar separadamente cualquier fundamento autónomo acreditado. No presumir derogación, incumplimiento ni denegación.
+external_contrasts:
+  - law_id: EXT-REGL-APELACIONES-UNEG
+    url: https://uneg.edu.ve/storage/reglamentos/201106001.pdf#page=4
+    sha256: a6b65493108ff5a11e4614044f7d184cd2b2f35d0853a270901e184d65fcb7c0
+    scope: Contraste puntual del artículo 23. El impreso dice «cinco (7)» y menciona el día hábil siguiente a la notificación. El RPA 191 contempla cinco días hábiles tras la notificación de la improcedencia. Distinguir interposición, admisión y decisión. Preservar el recurso y consultar la discrepancia antes de excluirlo por tardío. Vigencia y revisión integral pendientes.

@@ -76,7 +76,7 @@ external_sources:
       - "REG-RPA-ART-188"
       - "REG-RPA-ART-191"
       - "REG-RPA-ART-196"
-    notes: "Reglamento interno externo no verificado por fuente primaria; citado en RPA Arts. 178, 188, 191, 196."
+    notes: "Contraste parcial del art. 23 documentado en analisis-normalizado.yaml. Se mantiene pendiente la verificación integral del instrumento, su vigencia y la discordancia con el RPA 191. Véanse también RPA 178, 188 y 196."
   - law_id: "EXT-REGL-OBVENCIONES-UNEG"
     name: "Reglamento de Obvenciones y Subvenciones de la UNEG"
     status: "UNAUDITED_EXTERNAL_SOURCE"

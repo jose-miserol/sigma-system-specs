@@ -327,6 +327,7 @@ stories:
       - REG-RPA-ART-047
       - REG-RPA-ART-082
       - REG-RPA-ART-092
+      - REG-RPA-ART-200
     phase: sprint0
     source_refs:
       - 213
@@ -407,6 +408,7 @@ stories:
       - REG-RPA-ART-170
       - REG-RPA-ART-172
       - REG-RPA-ART-177
+      - REG-RPA-ART-200
     phase: sprint0
     source_refs:
       - 243
@@ -1292,6 +1294,7 @@ stories:
       - REG-RPA-ART-029
       - REG-RPA-ART-081
       - REG-RPA-ART-085
+      - REG-RPA-ART-200
     phase: sprint0
     source_refs:
       - 738
@@ -1380,7 +1383,10 @@ stories:
         baseline_text: "2. **Dado** un aspirante que alega un título de `DOCTORADO`, `MAESTRIA` o `ESPECIALIZACION` con trabajo de grado obtenido durante los `2` años de contratación en `titulo_academico`, **cuando** `EVALUADOR_DE_ELEGIBILIDAD` ejecuta el chequeo, **entonces** si `permite_exoneracion_postgrado = false` **no concede exoneración automática** y solo anota el soporte para revisión humana si se eleva al CU (`Art. 201`); únicamente si el Consejo Universitario habilita expresamente `permite_exoneracion_postgrado = true` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: false]`, aplica `TITULO_DOCTORADO`, `TITULO_MAESTRIA` o `ESPECIALIZACION_CON_TRABAJO_GRADO` exigiendo `id_titulo_exoneracion` no nulo e `id_credencial_exoneracion` nulo (`ck_inscripcion_exoneracion_coherente`)."
       - id: HU-OPO-02.C3
         source_line: 769
-        text: 3. **Dado** un aspirante que registra una acreditación en `credencial_investigador` (`PPI` o `PEII_ONCTI`), **cuando** se evalúa la regla vigente, **entonces** mientras `permite_exoneracion_postgrado = false` no otorga exoneración automática (advirtiendo que `PEII` no consta en `Base/` y `PPI` solo aparece en `RPA Art. 23 h)` para Concursos de Credenciales excluidos); únicamente si el CU habilita el parámetro institucional y el `nivel` es `NIVEL_I` a `NIVEL_V` o `EMERITO` (nunca `CANDIDATO`), aplica `PPI_PEII_NIVEL_I_O_SUPERIOR` exigiendo `id_credencial_exoneracion` no nulo e `id_titulo_exoneracion` nulo (`ck_inscripcion_exoneracion_coherente`).
+        text: Mantener permite_exoneracion_postgrado = false. Registrar en credencial_investigador las acreditaciones PPI o PEII_ONCTI y el nivel declarado. Ningún nivel, incluidos NIVEL_I a NIVEL_V y EMERITO, habilita la exoneración PPI_PEII_NIVEL_I_O_SUPERIOR. En una nueva inscripción, id_credencial_exoneracion e id_titulo_exoneracion quedan nulos. ck_inscripcion_exoneracion_coherente describe la consistencia de los datos históricos. El artículo 23.h se refiere a credenciales. El artículo 40 consolidado no contiene el antiguo parágrafo tercero.
+        baseline_text: 3. **Dado** un aspirante que registra una acreditación en `credencial_investigador` (`PPI` o `PEII_ONCTI`), **cuando** se evalúa la regla vigente, **entonces** mientras `permite_exoneracion_postgrado = false` no otorga exoneración automática (advirtiendo que `PEII` no consta en `Base/` y `PPI` solo aparece en `RPA Art. 23 h)` para Concursos de Credenciales excluidos); únicamente si el CU habilita el parámetro institucional y el `nivel` es `NIVEL_I` a `NIVEL_V` o `EMERITO` (nunca `CANDIDATO`), aplica `PPI_PEII_NIVEL_I_O_SUPERIOR` exigiendo `id_credencial_exoneracion` no nulo e `id_titulo_exoneracion` nulo (`ck_inscripcion_exoneracion_coherente`).
+        normalization_note: Una opción técnica no restablece una disposición derogada. Conservar la evidencia histórica y comprobar la fuente modificatoria.
+        review_required: true
       - id: HU-OPO-02.C4
         source_line: 770
         review_required: true
@@ -1450,6 +1456,7 @@ stories:
       - REG-RCO-ART-008
       - REG-RPA-ART-037
       - REG-RPA-ART-038
+      - REG-RPA-ART-200
     phase: sprint0
     source_refs:
       - 795
@@ -2181,6 +2188,7 @@ stories:
       - REG-RPA-ART-042
       - REG-RPA-ART-201
       - REG-ICO-NOR-025
+      - REG-RPA-ART-200
     phase: sprint0
     source_refs:
       - 1062
@@ -2457,7 +2465,10 @@ stories:
         text: 1. **Dado** el informe jurídico recibido de Consultoría Jurídica, **cuando** `ROLE_RECTOR` asienta la sanción (`<= 15 d.h.`, `disciplina:sancionar_grave`, `Art. 186`) y, de interponerse reconsideración (`15` días para interponer y `15 d.h.` para decidir, `disciplina:decidir_reconsideracion`, sin suspender la ejecución inmediata conforme a `Art. 187`/`LOPA`, `Arts. 186–187, 190`), **entonces** el sistema registra la resolución firme o en trámite de recurso en `sancion_disciplinaria`.
       - id: HU-OPO-20C.C2
         source_line: 1160
-        text: 2. **Dado** la notificación de improcedencia de la reconsideración (o sanción leve apelada del `Art. 178`), **cuando** el interesado apela dentro de los `5` días hábiles siguientes (`RPA Art. 191`) ante `ROLE_CONSEJO_APELACIONES` (`disciplina:recibir_apelacion`, órgano autónomo distinto del CU), **entonces** `ROLE_CONSEJO_APELACIONES` registra la confirmación, modificación o revocación definitiva (`disciplina:resolver_apelacion`, `Arts. 178 y 188`) conforme a su reglamento respectivo.
+        text: ROLE_CONSEJO_APELACIONES registra la interposición con disciplina:recibir_apelacion. El artículo 191 prevé cinco días hábiles desde la notificación de la improcedencia de la reconsideración. Para una sanción leve, el artículo 178 remite a la ley de procedimientos y al reglamento respectivo. No extenderle el plazo por analogía. Documentar la discrepancia «cinco (7)» y preservar el recurso pendiente de aclaratoria. Distinguir recepción, admisión y decisión del órgano autónomo con disciplina:resolver_apelacion. Conservar el pronunciamiento que confirme, modifique o revoque la medida, según la vía y el instrumento acreditados.
+        baseline_text: 2. **Dado** la notificación de improcedencia de la reconsideración (o sanción leve apelada del `Art. 178`), **cuando** el interesado apela dentro de los `5` días hábiles siguientes (`RPA Art. 191`) ante `ROLE_CONSEJO_APELACIONES` (`disciplina:recibir_apelacion`, órgano autónomo distinto del CU), **entonces** `ROLE_CONSEJO_APELACIONES` registra la confirmación, modificación o revocación definitiva (`disciplina:resolver_apelacion`, `Arts. 178 y 188`) conforme a su reglamento respectivo.
+        normalization_note: Separar el supuesto del artículo 191 de la secuencia del artículo 178. Mantener DEC-04 pendiente.
+        review_required: true
   - epic_id: EP-OPO-07
     normative_refs:
       - REG-RPA-ART-080
@@ -2499,7 +2510,7 @@ stories:
       - id: HU-OPO-20D.C3
         source_line: 1176
         review_required: true
-        text: Contrastar la defensa del artículo 178 con la contestación del 182 y el lapso de pruebas del 184. Mostrar sin corregir la remisión escrita del 182 al 188 y la del 196 al parágrafo del 174. Conservar los recursos de los artículos 188, 190 y 191 con sus propios plazos y puntos iniciales. DEC-04 excluye la resolución automática de estas diferencias. AUDITOR_NORMATIVO distingue los tres días para la defensa ante el Rector de los ocho días hábiles desde la notificación de cargos y de los ocho hábiles de prueba. En el artículo 190 distinguir los quince días desde la notificación de la medida de los quince hábiles para decidir desde la recepción. En el 191 contar cinco hábiles desde la notificación de la improcedencia para apelar.
+        text: Contrastar la defensa del artículo 178 con la contestación del 182 y el lapso de pruebas del 184. Mostrar sin corregir la remisión escrita del 182 al 188 y la del 196 al parágrafo del 174. Conservar los recursos de los artículos 188, 190 y 191 con sus propios plazos y puntos iniciales. DEC-04 excluye la resolución automática de estas diferencias. AUDITOR_NORMATIVO distingue los tres días para la defensa ante el Rector de los ocho días hábiles desde la notificación de cargos y de los ocho hábiles de prueba. En el artículo 190 distinguir los quince días desde la notificación de la medida de los quince hábiles para decidir desde la recepción. En el 191 contar cinco hábiles desde la notificación de la improcedencia para apelar. Conservar la fecha de interposición aun ante discrepancias. El artículo 23 del Reglamento Interno del Consejo de Apelaciones imprime «cinco (7)». Solicitar aclaratoria antes de cerrar por plazo y separar la admisión de la decisión.
         normalization_note: No unificar procedimientos, plazos o unidades que el texto distingue ni corregir la remisión por inferencia.
         baseline_text: '3. **Dado** el tratamiento de expedientes bajo el `Capítulo XIII del RPA 2022` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: exponer advertencias informativas sin automatizar sanciones hasta aclaración reglamentaria del CU]`, **cuando** `AUDITOR_NORMATIVO` muestra la alerta HITL asociada a faltas y recursos, **entonces** explicita sin automatizar sanciones las contradicciones y remisiones erróneas internas del capítulo: (a) discrepancia de plazo de descargos entre `Art. 178` (`3` días) y `Art. 182` (`8 d.h.`); (b) remisión errónea del `Art. 182` al `"Art. 188"` cuando el lapso de pruebas corresponde al `Art. 184`; (c) remisión del `Art. 196` al `"PU del Art. 174"` con alcance ambiguo; y (d) divergencia competencial y procedimental entre el `Art. 188` y los `Arts. 190–191` sobre reconsideración y apelación.'
     decision_refs:

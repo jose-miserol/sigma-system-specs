@@ -134,9 +134,11 @@ def test_catalog_projection(transitions):
             assert ",false)" in row
         if ",false)" in row:
             conditions = t["db_preconditions"]
-            assert any(f"{d}.blocking_gate_active = false" in conditions and
-                       f"{d}.ratification_status = UNEG_RATIFIED" in conditions
-                       for d in t["decision_refs"])
+            assert any(
+                f"{d}.blocking_gate_active = false" in conditions
+                and f"{d}.ratification_status = UNEG_RATIFIED" in conditions
+                for d in t["decision_refs"]
+            )
 
 
 def test_every_criterion_preserved():

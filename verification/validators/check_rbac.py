@@ -86,8 +86,10 @@ def validate_rules(data: dict, *, require_grants: bool = True) -> None:
                 f"agente {a['id']}: solo {EXPECTED_DEFERRED_AGENT} puede estar diferido en Fase 2"
             )
 
-    if (len(perms) != EXPECTED_PERMISSIONS + EXPECTED_EXTENSIONS
-            or sum("extension_story" in p for p in perms.values()) != EXPECTED_EXTENSIONS):
+    if (
+        len(perms) != EXPECTED_PERMISSIONS + EXPECTED_EXTENSIONS
+        or sum("extension_story" in p for p in perms.values()) != EXPECTED_EXTENSIONS
+    ):
         raise RbacError("inventario de permisos de base y extensiones incorrecto")
     bloqueados = [p for p in perms.values() if p["status"] == "blocked"]
     if len(bloqueados) != EXPECTED_PHASE2_PERMISSIONS:

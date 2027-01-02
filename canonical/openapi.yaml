@@ -13800,6 +13800,27 @@ info:
     persistence: Mantener la configuración aplicativa por clave y versión con el valor tipado, estado y referencia al acto. Contrastar P-01 y P-02 con regla_ingreso_escalafon y los plazos con regla_plazo. Conservar el criterio aplicado en impugnacion_veredicto y los hechos en sus expedientes. Evitar cualquier sobrescritura retroactiva.
     consistency: El ETag comprende la versión de la configuración y el resumen SHA-256 de decision_registry. Verificar If-Match, Idempotency-Key y el acto del Consejo Universitario antes de publicar la nueva versión con su historial en auditoria_cambio. Si falla una comprobación, conservar íntegra la versión anterior.
     authority: Derivar estado y decisión de la versión validada del registro. El acto del parámetro no cambia el registro. Contrastar la ratificación o el aval provisional con la evidencia exigida por su clase y el ámbito del acto. Bloquear el efecto discutido si falta evidencia. Un valor x-baseline-value es histórico y nunca suple un acto. Los campos fijos, la exoneración derogada y la activación de fase 2 no se pueden alterar mediante este catálogo.
+  x-applicability:
+    rule_id: REG-RPA-ART-200
+    source: docs/normativa/analisis-normalizado.yaml
+    scope: Antes de atribuir un efecto a una disposición del Reglamento del Personal Académico sobre oposición o desempeño profesoral, comprobar la versión, el régimen transitorio y la evidencia institucional correspondiente a esa materia y expediente.
+    requirements:
+      - manual_sancionado
+      - instrumentos_validados
+    evidence_fields:
+      - referencia
+      - fecha
+      - autoridad
+      - alcance
+    subjects:
+      OPOSICION:
+        manual_sancionado: null
+        instrumentos_validados: null
+      DESEMPENO_PROFESORAL:
+        manual_sancionado: null
+        instrumentos_validados: null
+    evaluation: Ambas constancias deben estar verificadas para la materia, el periodo y la actuación. La evidencia ausente, incompleta o de otra materia deja la aplicación pendiente. Comprobar el acto y la validación en la configuración institucional versionada, fuera del cuerpo de la solicitud. Un parámetro, el instructivo por sí solo o un ensayo no acreditan el cumplimiento.
+    pending_effect: Conservar hechos y solicitudes. Suspender solo el efecto que dependa del articulado condicionado y devolver 422 BLOCKED_PENDING_UNEG_RESOLUTION al intentar aplicarlo. Evaluar separadamente cualquier fundamento autónomo acreditado. No presumir derogación, incumplimiento ni denegación.
 openapi: 3.1.0
 paths:
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/cotejo:
@@ -21926,6 +21947,7 @@ paths:
         - REG-RPA-ART-082
         - REG-RPA-ART-084
         - REG-RPA-ART-092
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:elaborar_informe
       x-source-line: 232
@@ -21942,6 +21964,8 @@ paths:
       x-decision-refs:
         - DEC-21
       x-pending-effects: Si la jefatura coincide con la persona evaluada, impedir la autoevaluación y remitir la designación del sustituto a la instancia competente sin preasignar otra autoridad.
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
     get:
       operationId: getDesempenoInformes
       summary: Lista informes de desempeño por año y departamento.
@@ -22203,6 +22227,7 @@ paths:
         - REG-RPA-ART-039
         - REG-RPA-ART-047
         - REG-RPA-ART-082
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:cofirmar_informe
       x-source-line: 234
@@ -22221,6 +22246,8 @@ paths:
       x-decision-refs:
         - DEC-21
       x-pending-effects: Si la jefatura coincide con la persona evaluada, impedir la autoevaluación y remitir la designación del sustituto a la instancia competente sin preasignar otra autoridad.
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/desempeno/informes/{evaluacionId}/conocimiento-cad:
     parameters:
       - in: path
@@ -22264,6 +22291,7 @@ paths:
       x-normative-refs:
         - REG-RPA-ART-082
         - REG-RPA-ART-083
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:conocer_elevar
       x-source-line: 235
@@ -22279,6 +22307,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getDesempenoInformesEvaluacionId
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/desempeno/informes/{evaluacionId}/observacion:
     parameters:
       - in: path
@@ -22322,6 +22352,7 @@ paths:
         - REG-RPA-ART-083
         - REG-RPA-ART-085
         - REG-RPA-ART-087
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:activar_observacion
       x-source-line: 241
@@ -22336,6 +22367,8 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
       description: Creación idempotente. Comprobar y bloquear el informe en la transacción. Si ya tiene período de observación, devolver 409 ante una nueva creación.
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
     get:
       operationId: getDesempenoInformesEvaluacionIdObservacion
       summary: Consulta el período de observación del informe.
@@ -22422,6 +22455,7 @@ paths:
       summary: Registra el resultado al concluir la observación.
       x-normative-refs:
         - REG-RPA-ART-085
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:activar_observacion
       x-source-line: 242
@@ -22437,6 +22471,8 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-etag-source: getDesempenoInformesEvaluacionIdObservacion
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/desempeno/informes/{evaluacionId}/observacion/decision-cu:
     parameters:
       - in: path
@@ -22479,6 +22515,7 @@ paths:
       summary: Registra la decisión universitaria tras las dos opiniones requeridas.
       x-normative-refs:
         - REG-RPA-ART-086
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:ponderar_y_remover
       x-source-line: 244
@@ -22500,6 +22537,8 @@ paths:
       x-authorization-condition: Ambas opiniones del mismo expediente. DEC-03 impide deducir una remoción o sanción automática.
       x-etag-source: getDesempenoInformesEvaluacionIdObservacion
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/desempeno/informes/{evaluacionId}/observacion/expedicion-remocion:
     parameters:
       - in: path
@@ -22542,6 +22581,7 @@ paths:
       summary: Registra la expedición rectoral sin automatizar la remoción.
       x-normative-refs:
         - REG-RPA-ART-086
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:expedir_remocion
       x-source-line: 245
@@ -22560,6 +22600,8 @@ paths:
       x-decision-refs:
         - DEC-03
       x-pending-effects: La persistencia del índice bajo no basta para ejecutar una remoción. Conservar decisión, expediente y opiniones sin resolver por código la colisión de sanciones.
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-ca:
     parameters:
       - in: path
@@ -22604,6 +22646,7 @@ paths:
         - ADR-0003
       x-normative-refs:
         - REG-RPA-ART-086
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:opinar_remocion
       x-source-line: 243
@@ -22624,6 +22667,8 @@ paths:
         - DEC-03
       x-etag-source: getDesempenoInformesEvaluacionIdObservacion
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/desempeno/informes/{evaluacionId}/revision-aspectos:
     parameters:
       - in: path
@@ -22718,6 +22763,7 @@ paths:
       summary: Consulta las ponderaciones del año.
       x-normative-refs:
         - REG-RPA-ART-084
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:conocer_ponderar
       x-source-line: 237
@@ -22727,6 +22773,8 @@ paths:
       x-required-permission-alternatives:
         - desempeno:ponderar_y_remover
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
     parameters:
       - in: path
         name: anio
@@ -22767,6 +22815,7 @@ paths:
       summary: Registra las ponderaciones del año según la autoridad competente.
       x-normative-refs:
         - REG-RPA-ART-084
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:conocer_ponderar
       x-source-line: 238
@@ -22785,6 +22834,8 @@ paths:
       x-etag-source: getDesempenoPonderacionesAnio
       x-authorization-condition: La actuación del rol activo registra su intervención. Exigir en el acto de aprobación evidencia de ambos consejos para aplicar los criterios de ponderación.
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/disciplina/denuncias-leves:
     post:
       operationId: postDisciplinaDenunciasLeves
@@ -22951,6 +23002,7 @@ paths:
       x-decision-refs:
         - DEC-04
       x-pending-effects: Conservar cada fecha y remisión literal. No equiparar plazos ni resolver la remisión controvertida por código. El archivo no acredita agotamiento de recursos.
+      description: Registrar el escrito y su fecha de interposición. Conservar la notificación del acto y distinguir improcedencia de reconsideración de la vía del artículo 178. Antes de excluir por tardía una apelación, consultar la discordancia del artículo 23 del reglamento de apelaciones documentada en el análisis normalizado. La recepción no decide la admisión ni el fondo.
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/apelacion/resolucion:
     parameters:
       - in: path
@@ -23619,6 +23671,7 @@ paths:
         - REG-RPA-ART-187
         - REG-RPA-ART-195
         - REG-RPA-ART-173
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: disciplina:sancionar_grave
       x-source-line: 432
@@ -23640,6 +23693,8 @@ paths:
       x-etag-source: getDisciplinaExpedientesFaltaDisciplinariaId
       x-rate-limit-per-minute: 120
       x-pending-effects: Registrar hechos y la actuación de la autoridad. Los rechazos de trabajos, la reprobación del concurso y el desempeño bajo no generan calificación ni sanción automática. No completar causales por analogía.
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion-leve:
     parameters:
       - in: path
@@ -26007,6 +26062,7 @@ paths:
         - REG-RCO-ART-019
         - REG-RPA-ART-041
         - REG-RCO-ART-004
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: jurado:designar
       x-source-line: 320
@@ -26029,6 +26085,8 @@ paths:
       x-authorization-condition: Pendiente DEC-06 sobre autoridad. DEC-18 mantiene bloqueada la aplicación por analogía de presidencia inicial o suplencias de ascenso.
       x-rate-limit-per-minute: 120
       x-pending-effects: INSC-T03 exige resolver DEC-06 para la designación definitiva. Si el acto incluye presidencia inicial o suplencia, exigir además DEC-18 antes de aplicar la composición. Conservar la propuesta y la recepción documental sin activar efectos pendientes.
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -26141,6 +26199,7 @@ paths:
         - ADR-0003
       x-normative-refs:
         - REG-RPA-ART-041
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:cargar_mejoras
       x-source-line: 323
@@ -26163,6 +26222,8 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-rate-limit-per-minute: 20
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/inscripciones-oposicion/{inscripcionId}/presentacion-clasificadora:
     parameters:
       - in: path
@@ -26400,6 +26461,7 @@ paths:
         - REG-RPA-ART-042
         - REG-RCO-ART-025
         - REG-ICO-NOR-025
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:sancionar_nombrar
       x-source-line: 335
@@ -26423,6 +26485,8 @@ paths:
         - DEC-08
         - DEC-17
       x-pending-effects: Bloquear los efectos de INSC-T17 si falta resolución válida de cualquiera de las tres cuestiones. No deducir del plazo de depósito la fecha de ingreso ni del refrendo una fecha de nómina.
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos:
     parameters:
       - in: path
@@ -26487,6 +26551,7 @@ paths:
         - REG-RCO-ART-017
         - REG-RPA-ART-040
         - REG-RPA-ART-081
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:consignar_trabajo
       x-source-line: 321
@@ -26509,6 +26574,8 @@ paths:
       x-rate-limit-per-minute: 20
       x-decision-refs:
         - DEC-12
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/inscripciones-oposicion/{inscripcionId}/veredicto:
     get:
       operationId: getInscripcionesOposicionInscripcionidVeredicto
@@ -27488,6 +27555,7 @@ paths:
         - REG-ICO-NOR-019
         - REG-RCO-ART-019
         - REG-RPA-ART-041
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: jurado:acceder_trabajo
       x-source-line: 375
@@ -27499,6 +27567,8 @@ paths:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
       x-rate-limit-per-minute: 120
       x-rbac-equivalence: tutor_equivalence
+      x-applicability-subjects:
+        - OPOSICION
     parameters:
       - in: path
         name: juradoId
@@ -27619,6 +27689,7 @@ paths:
         - REG-ICO-NOR-015
         - REG-RCO-ART-017
         - REG-ICO-NOR-017
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:verificar_admisibilidad
       x-source-line: 378
@@ -27647,6 +27718,8 @@ paths:
         ADMISIBLE: SIN_CAMBIO_DE_INSCRIPCION
       x-transitions:
         - INSC-T04
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/jurados/oposicion/{juradoId}/defensas:
     parameters:
       - in: path
@@ -27696,6 +27769,7 @@ paths:
         - REG-ICO-PAS-011
         - REG-RCO-ART-018
         - REG-RPA-ART-041
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:fijar_defensa
       x-source-line: 383
@@ -27717,6 +27791,8 @@ paths:
       x-transitions:
         - INSC-T06
         - INSC-T07
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -27837,6 +27913,7 @@ paths:
         - REG-RCO-ART-019
         - REG-RCO-ART-020
         - REG-RPA-ART-041
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: jurado:declarar_impedimento
       x-source-line: 379
@@ -27856,6 +27933,8 @@ paths:
       x-etag-source: getJuradosOposicionJuradoid
       x-rate-limit-per-minute: 120
       x-rbac-equivalence: tutor_equivalence
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/jurados/oposicion/{juradoId}/inasistencias:
     parameters:
       - in: path
@@ -27972,6 +28051,7 @@ paths:
         - REG-ICO-NOR-019
         - REG-RCO-ART-019
         - REG-RPA-ART-041
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:sugerir_mejoras
       x-source-line: 382
@@ -27994,6 +28074,8 @@ paths:
       description: El jurado registra las sugerencias previas a la defensa. Conservar la fecha de las observaciones. La programación corresponde a la presidencia.
       x-transitions:
         - INSC-T05
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/jurados/oposicion/{juradoId}/suplentes:
     parameters:
       - in: path
@@ -28221,6 +28303,7 @@ paths:
         - REG-RCO-ART-022
         - REG-RCO-ART-023
         - REG-RPA-ART-041
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: jurado:emitir_veredicto
       x-source-line: 385
@@ -28244,6 +28327,8 @@ paths:
       x-transitions:
         - INSC-T09
         - INSC-T10
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/jurados/oposicion/{juradoId}/veredicto/remision-vra:
     parameters:
       - in: path
@@ -28415,6 +28500,7 @@ paths:
         - REG-RCO-ART-007
         - REG-RCO-ART-008
         - REG-RPA-ART-037
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:proponer_apertura
       x-source-line: 296
@@ -28428,6 +28514,8 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - OPOSICION
     get:
       operationId: getOposiciones
       summary: Lista concursos por año, estado y área.
@@ -28540,6 +28628,7 @@ paths:
         - REG-RCO-ART-002
         - REG-RPA-ART-037
         - REG-RPA-ART-038
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:autorizar_apertura
       x-source-line: 299
@@ -28565,6 +28654,8 @@ paths:
       x-transitions:
         - CONV-T07
       description: Registrar la decisión del Consejo Académico. APROBADO deja constancia para la presentación del Vicerrector con disponibilidad acreditada sin ejecutar esa acción. Solo NEGADO puede producir la transición de denegación si DEC-11 lo autoriza. Un diferimiento o devolución no equivale a denegación.
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/oposiciones/{concursoId}/aval-cad:
     parameters:
       - in: path
@@ -28611,6 +28702,7 @@ paths:
         - REG-RCO-ART-002
         - REG-RPA-ART-037
         - REG-RPA-ART-038
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:autorizar_apertura
       x-source-line: 297
@@ -28636,6 +28728,8 @@ paths:
       x-transitions:
         - CONV-T01
         - CONV-T02
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria:
     parameters:
       - in: path
@@ -28867,6 +28961,7 @@ paths:
         - OPERATIONAL_EXTENSION
         - REG-ICO-PAS-002
         - REG-RPA-ART-038
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:proponer_apertura
       x-source-line: 298
@@ -28886,6 +28981,8 @@ paths:
       x-transitions:
         - CONV-T03
         - CONV-T04
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/oposiciones/{concursoId}/inscripciones:
     parameters:
       - in: path
@@ -28934,6 +29031,7 @@ paths:
         - REG-ICO-PAS-007
         - REG-RCO-ART-009
         - REG-RPA-ART-037
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:inscribirse
       x-source-line: 315
@@ -28957,6 +29055,8 @@ paths:
       x-allowed-roles:
         - ROLE_PROFESOR_CONTRATADO
       x-source-adjustment: La postulación auxiliar se conserva en postOposicionInscripcionesPostulacionAuxiliar con sus propias condiciones.
+      x-applicability-subjects:
+        - OPOSICION
     get:
       operationId: getOposicionesConcursoIdInscripciones
       summary: Lista las inscripciones del concurso.
@@ -29038,6 +29138,7 @@ paths:
         - REG-RPA-ART-085
         - REG-RPA-ART-033
         - REG-RPA-ART-040
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:consultar_elegibilidad
       x-source-line: 312
@@ -29050,6 +29151,9 @@ paths:
       x-eligibility-condition: Separar apertura (RPA 20) e ingreso (RPA 29.a). Contrastar los títulos de medio tiempo y tiempo convencional por instrumento. Si para resolver se necesita equiparar títulos en disputa, responder 409 BLOCKED_PENDING_UNEG_RESOLUTION en lugar de consolidar un corte binario. La evaluación de desempeño del RCO 4 y la observación del RPA 85 son controles distintos.
       x-rate-limit-per-minute: 120
       x-pending-effects: Separar el diagnóstico por fuente de la decisión. Reservar umbral de créditos, Especialización, equivalencia del tiempo y Agregado. La exoneración derogada permanece desactivada.
+      x-applicability-subjects:
+        - OPOSICION
+        - DESEMPENO_PROFESORAL
     parameters:
       - in: path
         name: concursoId
@@ -29111,6 +29215,7 @@ paths:
         - REG-RPA-ART-040
         - REG-RCO-ART-006
         - REG-ICO-NOR-006
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:consultar_elegibilidad
       x-source-line: 313
@@ -29133,6 +29238,9 @@ paths:
       x-eligibility-condition: Separar apertura (RPA 20) e ingreso (RPA 29.a). Contrastar los títulos de medio tiempo y tiempo convencional por instrumento. Si para resolver se necesita equiparar títulos en disputa, responder 409 BLOCKED_PENDING_UNEG_RESOLUTION en lugar de consolidar un corte binario. La evaluación de desempeño del RCO 4 y la observación del RPA 85 son controles distintos.
       x-rate-limit-per-minute: 120
       x-pending-effects: Separar el diagnóstico por fuente de la decisión. Reservar umbral de créditos, Especialización, equivalencia del tiempo y Agregado. La exoneración derogada permanece desactivada.
+      x-applicability-subjects:
+        - OPOSICION
+        - DESEMPENO_PROFESORAL
   /api/v1/oposiciones/{concursoId}/presentacion-cu:
     parameters:
       - in: path
@@ -29180,6 +29288,7 @@ paths:
         - REG-RCO-ART-007
         - REG-RPA-ART-037
         - REG-RPA-ART-038
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:presentar_apertura_cu
       x-source-line: 302
@@ -29203,6 +29312,8 @@ paths:
         - ROLE_VICERRECTOR_ACADEMICO
       x-transitions:
         - CONV-T06
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/oposiciones/{concursoId}/publicacion:
     parameters:
       - in: path
@@ -29313,6 +29424,7 @@ paths:
         - REG-ICO-NOR-007
         - REG-RCO-ART-007
         - REG-RPA-ART-037
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:gestionar_presupuesto
       x-source-line: 300
@@ -29329,6 +29441,8 @@ paths:
       x-etag-source: getOposicionesConcursoId
       x-rate-limit-per-minute: 120
       description: Solicitar un informe financiero al área de presupuesto. Registrar la solicitud y la notificación sin certificar disponibilidad.
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/oposiciones/{concursoId}/sancion-apertura:
     parameters:
       - in: path
@@ -29374,6 +29488,7 @@ paths:
         - REG-ICO-PAS-005
         - REG-RCO-ART-002
         - REG-RPA-ART-038
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:sancionar_apertura
       x-source-line: 303
@@ -29399,6 +29514,8 @@ paths:
       x-transitions:
         - CONV-T09
       description: Registrar la decisión del Consejo Universitario. APROBADO deja constancia para la publicación por la jefatura sin ejecutar esa acción. Solo NEGADO puede producir la transición de denegación si DEC-11 lo autoriza. Un diferimiento o devolución no equivale a denegación.
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/peticiones-apertura-oposicion:
     post:
       operationId: postPeticionesAperturaOposicion
@@ -29434,6 +29551,7 @@ paths:
       x-normative-refs:
         - OPERATIONAL_EXTENSION
         - REG-RPA-ART-037
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:solicitar_apertura
       x-source-line: 293
@@ -29452,6 +29570,8 @@ paths:
       x-allowed-roles:
         - ROLE_PROFESOR_CONTRATADO
       description: Registrar una petición personal ante la jefatura sin abrir el concurso ni emitir un evento de trámite.
+      x-applicability-subjects:
+        - OPOSICION
   /api/v1/planes-formacion:
     post:
       operationId: postPlanesFormacion
@@ -32750,6 +32870,7 @@ paths:
         - ADR-0003
       x-normative-refs:
         - REG-RPA-ART-086
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: desempeno:opinar_remocion_cad
       x-source-line: 2686
@@ -32770,6 +32891,8 @@ paths:
       x-source-file: docs/normativa/rule-catalog.yaml
       x-etag-source: getDesempenoInformesEvaluacionIdObservacion
       x-rate-limit-per-minute: 120
+      x-applicability-subjects:
+        - DESEMPENO_PROFESORAL
     parameters:
       - name: evaluacionId
         in: path
@@ -32817,6 +32940,7 @@ paths:
         - REG-RPA-ART-081
         - REG-ICO-PAS-007
         - REG-RPA-ART-037
+        - REG-RPA-ART-200
       x-phase: sprint0
       x-required-permission: oposicion:postular_auxiliar
       x-source-file: docs/normativa/rule-catalog.yaml
@@ -32839,6 +32963,8 @@ paths:
       x-pending-effects: Conservar el antecedente de la solicitud. La diferencia sobre solicitud individual previa requiere revisión y no permite denegar ni conceder automáticamente la inscripción.
       x-allowed-roles:
         - ROLE_AUXILIAR_ACADEMICO
+      x-applicability-subjects:
+        - OPOSICION
     parameters:
       - name: concursoId
         in: path
