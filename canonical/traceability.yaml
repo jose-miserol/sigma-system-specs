@@ -581,5 +581,20 @@ links:
     test_ids:
       - verification/arranque.sql
       - verification/pgtap/02_rls_and_exploits.sql
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-041
+    rationale: El archivo previo se conserva y los eventos nuevos se encadenan por mes con control concurrente.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/schema.dbml
+    source_hash: b1950d44045bdcd4846c5333b843c91d25c3367e20fe647d00e2c939eebfbc74
+    target_artifact: canonical/migrations/0022_auditoria_mensual.sql
+    target_hash: 9c4b8747c841f20653d6dec8885f49f4c49dadcf5d2a5787b0ef3a4e13c7df3f
+    test_ids:
+      - verification/auditoria.sql
+      - verification/prueba_concurrencia.py
+      - verification/pgtap/02_rls_and_exploits.sql
 repository: sigma-system-specs
 schema_version: "1.0"

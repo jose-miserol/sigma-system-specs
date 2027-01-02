@@ -82,3 +82,12 @@ La migración 0019 materializa las concesiones de la versión de `canonical/rbac
 La migración 0020 incorpora categorías y órganos centrales identificados por su tipo, sin nombrar titulares. Dedicación Exclusiva y Tiempo Completo son las referencias de tiempo íntegro. El despliegue debe incorporar las sedes y divisiones reales mediante el catálogo institucional. Medio Tiempo y Tiempo Convencional requieren el factor respaldado por la decisión DEC-22 y las horas efectivas correspondientes. Ninguna simulación resuelve esa decisión.
 
 El control de jurados aplica la amistad manifiesta solo en oposición. La regla de apertura permanece como extensión operativa pendiente. DEC-11 trata los cierres excepcionales. Los controles de ocupación de plaza y límites del baremo en 0021 protegen las tablas reservadas sin habilitar acceso al módulo.
+
+## Auditoría mensual
+La migración 0022 conserva los registros globales anteriores en `sigma_resguardo.auditoria_previa` sin reescribirlos. Los auditores consultan ese archivo separadamente. El control de integridad mensual se aplica desde el cambio de estructura.
+
+El servidor particiona por mes de operación en UTC. Instala el mes en curso y los doce siguientes. Antes de agotar el calendario, el responsable de migración llama a `sigma_audit.fn_preparar_mes(fecha)` para cada mes nuevo. Si falta la partición, la escritura falla y revierte la operación. Los objetos de almacenamiento y las filas de control permanecen en `sigma_resguardo`, fuera de los catálogos de negocio.
+
+Cada inserción bloquea la fila mensual de control hasta el fin de la transacción. El orden es el de anexión, incluso con fechas iguales o desordenadas. El servidor calcula la huella SHA-256 de la representación versionada del evento, su instante y su predecesor. La aplicación no proporciona las huellas. El auditor consulta `sigma_audit.fn_verificar_mes(fecha)` para recorrer la cadena desde la última huella y contrastar su longitud. Un periodo vacío devuelve falso. La comprobación depende de proteger el propietario, la fila de control y los respaldos.
+
+En una base efímera recién migrada, `verification/auditoria.sql` comprueba el aislamiento entre meses. Ejecutar `python verification/prueba_concurrencia.py` al final de la prueba con la conexión de PostgreSQL apuntando a esa base. Confirma datos sintéticos para observar las escrituras desde sesiones distintas.
