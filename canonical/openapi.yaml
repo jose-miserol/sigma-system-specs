@@ -24591,7 +24591,7 @@ paths:
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-authorization-condition: Pendiente DEC-06 sobre autoridad. DEC-18 mantiene bloqueada la aplicación por analogía de presidencia inicial o suplencias de ascenso.
       x-rate-limit-per-minute: 120
-      x-pending-effects: La propuesta o recepción de un acto no resuelve quién designa al jurado. La presidencia inicial y las suplencias siguen pendientes. Mantener el bloqueo de la designación definitiva.
+      x-pending-effects: INSC-T03 exige resolver DEC-06 para la designación definitiva. Si el acto incluye presidencia inicial o suplencia, exigir además DEC-18 antes de aplicar la composición. Conservar la propuesta y la recepción documental sin activar efectos pendientes.
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado/recusaciones:
     parameters:
       - in: path
@@ -24955,13 +24955,13 @@ paths:
       x-additional-permissions:
         - hitl:responder_intervencion
       x-etag-source: getInscripcionesoposicionInscripcionId
-      description: Conservar cumplimiento de requisitos y defensa aprobatoria. DEC-08 impide activar el ingreso mientras se discuta la fecha aplicable.
+      description: Conservar el acto, el cumplimiento de requisitos, la defensa aprobatoria y el eventual refrendo. Para ejecutar conjuntamente el ingreso, el alta y el historial, verificar la ruta de DEC-07, la fecha de DEC-08 y el efecto del refrendo de DEC-17 sin presumir que sea obligatorio.
       x-rate-limit-per-minute: 120
       x-decision-refs:
         - DEC-07
         - DEC-08
         - DEC-17
-      x-pending-effects: Distinguir acto, defensa, cumplimiento de requisitos y refrendo. No activar ingreso, rol, historial ni nómina con la ruta o la fecha sin resolver. El refrendo no fija una fecha por sí solo.
+      x-pending-effects: Bloquear los efectos de INSC-T17 si falta resolución válida de cualquiera de las tres cuestiones. No deducir del plazo de depósito la fecha de ingreso ni del refrendo una fecha de nómina.
   /api/v1/inscripciones-oposicion/{inscripcionId}/trabajos:
     parameters:
       - in: path
