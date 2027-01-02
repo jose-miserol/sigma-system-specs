@@ -51,3 +51,11 @@ SIGMA SHALL hacer comprobable la relación entre las reglas, el detalle operativ
 #### Scenario: Criterios y referencias
 - **WHEN** se modifica un criterio respecto de la línea base
 - **THEN** el contrato conserva los identificadores aplicables, documenta las diferencias, distingue el rechazo impugnable del firme y enlaza las fuentes de jurados y términos
+
+#### Scenario: Autoridad y activación del ingreso
+- **WHEN** se recibe la composición de un jurado de oposición o una propuesta de nombramiento
+- **THEN** se conservan las evidencias y se controla por separado la designación de principales, la eventual presidencia o suplencia y la habilitación de la vigencia en el escalafón
+
+#### Scenario: Ensayo de la línea base
+- **WHEN** se comparan las alternativas históricas con las condiciones efectivas
+- **THEN** el ensayo reproduce los parámetros históricos exclusivamente en desarrollo y pruebas, identifica los pasos pendientes y nunca modifica la configuración operativa

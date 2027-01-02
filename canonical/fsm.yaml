@@ -1558,6 +1558,7 @@ machines:
           - intervencion_confirmada = true
           - DEC-06.ratification_status = UNEG_RATIFIED
           - DEC-06.blocking_gate_active = false
+          - incluye_presidencia_o_suplencia = false OR (DEC-18.ratification_status = UNEG_RATIFIED AND DEC-18.blocking_gate_active = false)
         emitted_events:
           - inscripcion.jurado_designado
         event: DESIGNAR_JURADO
@@ -1957,6 +1958,8 @@ machines:
           - DEC-07.ratification_status = UNEG_RATIFIED
           - DEC-07.blocking_gate_active = false
           - DEC-08.ratification_status = UNEG_RATIFIED
+          - DEC-17.ratification_status = UNEG_RATIFIED
+          - DEC-17.blocking_gate_active = false
         emitted_events:
           - inscripcion.ingreso_sancionado
         event: SANCIONAR_NOMBRAMIENTO
@@ -2605,3 +2608,10 @@ service_predicates:
       - decision_instancia.resultado
       - decision_instancia.id_acto_administrativo
     evaluation: Para el mismo expediente, verificar el acto competente y la decisión vigente de tipo SANCION_CONSEJO_UNIVERSITARIO con resultado NEGADO. No interpretar un diferimiento como negativa.
+  incluye_presidencia_o_suplencia:
+    type: boolean
+    inputs:
+      - jurado.regimen
+      - miembro_jurado.tipo
+      - miembro_jurado.es_presidente
+    evaluation: Antes de registrar la designación de oposición, comprobar si al menos un miembro propuesto preside el jurado o tiene tipo SUPLENTE. Evaluar la composición completa del acto. Si faltan datos, no suponer que la respuesta es negativa.
