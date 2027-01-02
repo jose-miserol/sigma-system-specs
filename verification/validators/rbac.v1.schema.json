@@ -112,6 +112,27 @@
         "binding"
       ]
     },
+    "process_boundaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "process",
+          "coverage",
+          "source_line",
+          "limit",
+          "normative_refs"
+        ],
+        "properties": {
+          "process": { "type": "string", "minLength": 1 },
+          "coverage": { "enum": ["excluded", "partial"] },
+          "source_line": { "type": "integer", "minimum": 1 },
+          "limit": { "type": "string", "minLength": 1 },
+          "normative_refs": { "$ref": "#/$defs/normative_refs" }
+        }
+      }
+    },
     "permission_policy": {
       "type": "object",
       "properties": {
@@ -167,6 +188,9 @@
           "maxLength": 40
         },
         "type": { "const": "human" },
+        "name": { "type": "string", "minLength": 1 },
+        "name_source_line": { "type": "integer", "minimum": 1 },
+        "reference_area": { "type": "string", "minLength": 1 },
         "data_scope": {
           "type": "object",
           "additionalProperties": false,

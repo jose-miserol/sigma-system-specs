@@ -51,3 +51,11 @@ SIGMA SHALL enlazar operaciones, situaciones jurídicas, condiciones de autoriza
 #### Scenario: Acciones y pantallas
 - **WHEN** se genera la especificación para implementación
 - **THEN** se identifican las operaciones de cada transición, la evidencia previa, los parámetros de ruta y las restricciones de las pantallas y de la fase reservada
+
+#### Scenario: Rótulos y límites operativos
+- **WHEN** se consulta un rol o se actualiza el catálogo inicial
+- **THEN** se conserva el nombre de referencia y su fuente sin sustituir adaptaciones locales ni cambiar las concesiones, se distingue la segunda fase y se señalan los procesos fuera de alcance
+
+#### Scenario: Duración de la excedencia
+- **WHEN** se recibe una solicitud o se actualiza un período de excedencia pasiva
+- **THEN** se distingue la solicitud del tiempo autorizado y del disfrutado, se verifican los aniversarios del intervalo continuo y se remite a revisión el cómputo incierto sin ordenar una exclusión automática

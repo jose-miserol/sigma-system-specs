@@ -4376,6 +4376,9 @@ roles:
         - impugnacion_nombramiento
         - supervision_asignada_de_tc
       restriction: Puede consultar su expediente personal, historial de categorías y evaluaciones, iniciar trámites propios de ascenso, traslado, reincorporación o cambio de dedicación, y consignar recursos administrativos sobre sus expedientes o contra nombramientos irregulares de ingreso.
+    name: Profesor ordinario
+    reference_area: RPA (Ascenso y desempeño)
+    name_source_line: 36
   - id: ROLE_PROFESOR_CONTRATADO
     phase: sprint0
     source_refs:
@@ -4439,6 +4442,9 @@ roles:
       any_of:
         - propio
       restriction: Puede gestionar únicamente su propio expediente de contratación, seguimiento de formación, evaluación anual e inscripciones a Concursos de Oposición. Los subtipos `CONTRATADO`, `INVESTIGADOR_LIBRE`, `DOCENTE_LIBRE` y `ASESOR_ACADEMICO` se distinguen en `academico_especial.tipo_especial`.
+    name: Profesor contratado y especiales
+    reference_area: RPA / RCO / ICO
+    name_source_line: 37
   - id: ROLE_AUXILIAR_ACADEMICO
     phase: sprint0
     source_refs:
@@ -4499,6 +4505,9 @@ roles:
       any_of:
         - propio
       restriction: Limitado a su propio expediente, registro de actividades de colaboración, cofirma de su informe anual de desempeño (`Arts. 6 y 82 RPA`), avisos disciplinarios propios (`Arts. 80 y 93.7 RPA`) y participación completa como aspirante en Concursos de Oposición bajo el `Art. 81, Parágrafo Único del RPA` (sin privilegios de profesor contratado como `oposicion:solicitar_apertura` ni `oposicion:inscribirse`).
+    name: Auxiliar académico
+    reference_area: RPA (Arts. 76–81)
+    name_source_line: 38
   - id: ROLE_PROFESOR_TUTOR
     phase: sprint0
     source_refs:
@@ -4530,6 +4539,9 @@ roles:
         - tutoria_academica.id_persona_tutor = actor.id_persona
         - tutoria_academica.id_persona_tutorado = expediente.id_persona
         - tutoria_academica vigente
+    name: Profesor-Tutor
+    reference_area: RPA / RCO / ICO
+    name_source_line: 39
   - id: ROLE_HONORARIO
     phase: sprint0
     source_refs:
@@ -4547,6 +4559,9 @@ roles:
       any_of:
         - historial_propio_lectura
       restriction: Lectura pasiva de su propio historial (`Art. 7` honorarios designados por méritos excepcionales sin obligaciones académicas impuestas en el artículo; `Art. 8` jubilados declarados por el CU).
+    name: Miembro honorario
+    reference_area: RPA (Arts. 7 y 93)
+    name_source_line: 40
   - id: ROLE_JUBILADO
     phase: sprint0
     source_refs:
@@ -4564,6 +4579,9 @@ roles:
       any_of:
         - historial_propio_lectura
       restriction: Lectura pasiva de su propio historial (`Art. 7` honorarios designados por méritos excepcionales sin obligaciones académicas impuestas en el artículo; `Art. 8` jubilados declarados por el CU).
+    name: Miembro jubilado
+    reference_area: RPA (Arts. 8 y 93)
+    name_source_line: 41
   - id: ROLE_JEFE_AREA
     phase: sprint0
     source_refs:
@@ -4583,6 +4601,9 @@ roles:
       any_of:
         - area_conocimiento
       restriction: Limitado a solicitudes de ascenso, inscripciones a concurso e incidencias de su área de conocimiento.
+    name: Jefe de Área de Conocimiento
+    reference_area: RPA / RCO / ICO
+    name_source_line: 42
   - id: ROLE_JEFE_DEPARTAMENTO
     phase: sprint0
     source_refs:
@@ -4626,6 +4647,9 @@ roles:
       any_of:
         - departamento
       restriction: Limitado al personal académico, concursos y solicitudes de ascenso adscritos a su departamento.
+    name: Jefe de Departamento
+    reference_area: RPA / RCO / ICO
+    name_source_line: 43
   - id: ROLE_CAD
     phase: sprint0
     source_refs:
@@ -4673,6 +4697,9 @@ roles:
       any_of:
         - departamento
       restriction: Exclusivo sobre trámites, docentes, tutores y evaluaciones anuales de su departamento.
+    name: Consejo Asesor Departamental (CAD)
+    reference_area: RPA / RCO / ICO
+    name_source_line: 44
   - id: ROLE_COORD_PROYECTO_CARRERA
     phase: sprint0
     source_refs:
@@ -4686,6 +4713,9 @@ roles:
       any_of:
         - proyecto_carrera
       restriction: Exclusivo sobre incidencias disciplinarias leves ocurridas en su proyecto de carrera.
+    name: Coordinador de Proyecto de Carrera
+    reference_area: RPA (Art. 178)
+    name_source_line: 45
   - id: ROLE_UNIDAD_PUBLICACIONES
     phase: sprint0
     source_refs:
@@ -4699,6 +4729,9 @@ roles:
       any_of:
         - deposito_ascenso_aprobado
       restriction: Limitado al registro y validación documental de depósitos de trabajos de ascenso aprobados.
+    name: Unidad de Publicaciones Periódicas
+    reference_area: RPA (Art. 70)
+    name_source_line: 46
   - id: ROLE_CONSEJO_ACADEMICO
     phase: sprint0
     source_refs:
@@ -4757,6 +4790,9 @@ roles:
       any_of:
         - expediente_elevado
       restriction: Institucional sobre todos los expedientes académicos elevados por los departamentos.
+    name: Consejo Académico (CA)
+    reference_area: RPA / RCO / ICO
+    name_source_line: 47
   - id: ROLE_CONSEJO_UNIVERSITARIO
     phase: sprint0
     source_refs:
@@ -4801,6 +4837,9 @@ roles:
       any_of:
         - expediente_sometido_al_consejo
       restriction: Acceso institucional de lectura y sanción definitiva sobre todos los expedientes académicos, disciplinarios elevados y administrativos sometidos a su consideración, sin edición directa de recaudos ni actas de jurado.
+    name: Consejo Universitario (CU)
+    reference_area: RPA / RCO / ICO / RSI / MDC
+    name_source_line: 48
   - id: ROLE_VICERRECTOR_ACADEMICO
     phase: sprint0
     source_refs:
@@ -4836,6 +4875,9 @@ roles:
         - propuesta_art_27
         - reasignacion_presidencia_art_62
       restriction: Institucional sobre Comisión Clasificadora, control de plazos de ascenso, expedientes de oposición elevados, solicitudes de ascenso listas para elevar al CU y Puntos de Cuenta adscritos a su despacho. No publica convocatorias de Concurso de Oposición (facultad atribuida al Departamento Académico en el `Paso 6 del ICO`; `Art. 21 del RPA` le asigna únicamente el Concurso de Credenciales, proceso excluido).
+    name: Vicerrector Académico
+    reference_area: RPA / RCO / ICO / RSI
+    name_source_line: 49
   - id: ROLE_COMISION_CLASIFICADORA
     phase: sprint0
     source_refs:
@@ -4870,6 +4912,9 @@ roles:
         - traslado
         - reincorporacion
       restriction: Institucional para análisis de credenciales, aplicación de baremo de ubicación inicial en ingresos por oposición, clasificación de investigadores/docentes libres y dictamen técnico de traslados o reincorporaciones. Se excluyen los Concursos de Credenciales (`Art. 18 literal a)`).
+    name: Comisión Clasificadora
+    reference_area: RPA / RCO / ICO
+    name_source_line: 50
   - id: ROLE_JURADO
     phase: sprint0
     source_refs:
@@ -4909,6 +4954,9 @@ roles:
       all_of:
         - miembro_jurado.id_persona = actor.id_persona
         - jurado.regimen = expediente.regimen
+    name: Jurado evaluador
+    reference_area: RPA / RCO / ICO
+    name_source_line: 51
   - id: ROLE_PRESIDENTE_JURADO
     phase: sprint0
     source_refs:
@@ -4954,6 +5002,9 @@ roles:
         - miembro_jurado.id_persona = actor.id_persona
         - jurado.regimen = expediente.regimen
         - miembro_jurado.es_presidente = true
+    name: Presidente del jurado
+    reference_area: RPA / RCO / ICO
+    name_source_line: 52
   - id: ROLE_RECTOR
     phase: sprint0
     source_refs:
@@ -4990,6 +5041,9 @@ roles:
         - nombramiento
         - adscripcion_rectorado
       restriction: Institucional sobre expedientes disciplinarios docentes, nombramientos ejecutivos administrativos u obreros y Puntos de Cuenta adscritos al Rectorado.
+    name: Rector
+    reference_area: RPA / RSI / MDC
+    name_source_line: 53
   - id: ROLE_INSTRUCTOR_AVERIGUACION
     phase: sprint0
     source_refs:
@@ -5010,6 +5064,9 @@ roles:
       any_of:
         - expediente_asignado
       restriction: Exclusivo sobre los expedientes disciplinarios asignados para sustanciación externa.
+    name: Instructor de averiguación
+    reference_area: RPA Cap. XIII (externo)
+    name_source_line: 54
   - id: ROLE_CONSULTORIA_JURIDICA
     phase: sprint0
     source_refs:
@@ -5024,6 +5081,9 @@ roles:
       any_of:
         - consulta_juridica_solicitada
       restriction: Lectura e informe técnico únicamente sobre los expedientes disciplinarios sometidos a su opinión.
+    name: Consultoría Jurídica
+    reference_area: RPA Cap. XIII (externo)
+    name_source_line: 55
   - id: ROLE_CONSEJO_APELACIONES
     phase: sprint0
     source_refs:
@@ -5040,6 +5100,9 @@ roles:
         - expediente_apelado
         - resolucion_archivo
       restriction: Lectura de expedientes sancionatorios apelados y archivo de copias de resoluciones sancionatorias.
+    name: Consejo de Apelaciones
+    reference_area: RPA Cap. XIII (externo)
+    name_source_line: 56
   - id: ROLE_PERSONAL_ADMINISTRATIVO
     phase: fase2
     source_refs:
@@ -5052,6 +5115,9 @@ roles:
         - propio
         - catalogo_publico
       restriction: Estricto a su expediente laboral (`empleado_administrativo`, `asignacion_cargo`), evaluaciones de desempeño, candidaturas y registros de elegibles propios, más lectura del catálogo público de cargos y rutas MDC. Por principio de mínimo privilegio, este rol **no** otorga acceso de analista de talento humano ni secretaría de consejos; tales funciones requieren asignación adicional auditable en `usuario_rol`.
+    name: Personal administrativo y técnico
+    reference_area: RSI / MDC
+    name_source_line: 57
   - id: ROLE_PERSONAL_OBRERO
     phase: fase2
     source_refs:
@@ -5064,6 +5130,9 @@ roles:
         - propio
         - sede_propia
       restriction: Limitado a su propio expediente, adscripción a sede, candidaturas y registro de elegibles.
+    name: Personal obrero
+    reference_area: RSI / LOTTT
+    name_source_line: 58
   - id: ROLE_SUPERVISOR_UNIDAD
     phase: fase2
     source_refs:
@@ -5075,6 +5144,9 @@ roles:
       any_of:
         - unidad_organizativa
       restriction: Exclusivo sobre plazas RAC, solicitudes de personal, ternas de selección y evaluaciones de desempeño de su unidad organizativa (`UNIDAD_SOLICITANTE`).
+    name: Supervisor de unidad solicitante
+    reference_area: RSI / MDC
+    name_source_line: 59
   - id: ROLE_DIRECCION_PERSONAL
     phase: sprint0
     source_refs:
@@ -5096,6 +5168,9 @@ roles:
         - resolucion_ingreso
         - clasificador
       restriction: Institucional sobre expedientes del personal académico y administrativo u obrero, RAC, Puntos de Cuenta, resoluciones de ingreso y clasificador MDC.
+    name: Dirección de Personal
+    reference_area: RSI / MDC / RPA
+    name_source_line: 60
   - id: ROLE_JEFE_SELECCION_CLASIF
     phase: fase2
     source_refs:
@@ -5107,6 +5182,9 @@ roles:
       any_of:
         - seleccion_institucional
       restriction: Institucional sobre solicitudes de personal, estrategias de reclutamiento, evaluaciones preselectivas, baremos, Puntos de Cuenta y borradores del MDC (`DPTO_SELECCION_DESARROLLO_CLASIFICACION`).
+    name: Jefe de Selección, Desarrollo y Clasificación
+    reference_area: RSI / MDC
+    name_source_line: 61
   - id: ROLE_ANALISTA_PERSONAL
     phase: fase2
     source_refs:
@@ -5118,6 +5196,9 @@ roles:
       any_of:
         - asignacion_departamento
       restriction: Expedientes de solicitudes de personal, candidaturas, registros de elegibles, baremos y mantenimiento técnico de fichas MDC asignados dentro del departamento.
+    name: Analista de personal
+    reference_area: RSI / MDC
+    name_source_line: 62
   - id: ROLE_FORMULACION_PRESUPUESTO
     phase: sprint0
     source_refs:
@@ -5137,6 +5218,9 @@ roles:
       any_of:
         - presupuesto_sin_datos_medicos_ni_psicotecnicos
       restriction: Institucional sobre disponibilidad financiera de plazas RAC, Puntos de Cuenta, traspasos presupuestarios e imputaciones contables; sin acceso a pruebas psicotécnicas ni datos médicos.
+    name: Departamento de Formulación Presupuestaria
+    reference_area: RSI / ICO
+    name_source_line: 63
   - id: ROLE_PLANIFICACION_EVALUACION
     phase: fase2
     source_refs:
@@ -5149,6 +5233,9 @@ roles:
         - traspaso_ingreso
         - estructura_organizativa
       restriction: Traspasos presupuestarios de ingreso y estructura organizativa o descriptores de cargos MDC.
+    name: Dirección de Planificación y Evaluación
+    reference_area: RSI / MDC
+    name_source_line: 64
   - id: ROLE_VICERRECTOR_ADMINISTRATIVO
     phase: fase2
     source_refs:
@@ -5161,6 +5248,9 @@ roles:
         - gestion_administrativa
         - adscripcion_despacho
       restriction: Institucional sobre tableros de gestión administrativa u obrera, aprobación de traspasos presupuestarios y autorización de Puntos de Cuenta de su adscripción.
+    name: Vicerrector Administrativo
+    reference_area: RSI / MDC
+    name_source_line: 65
   - id: ROLE_SECRETARIO
     phase: fase2
     source_refs:
@@ -5173,6 +5263,9 @@ roles:
         - adscripcion_secretaria
         - refrendo_cu
       restriction: Puntos de Cuenta adscritos a Secretaría y refrendo de resoluciones del Consejo Universitario.
+    name: Secretario
+    reference_area: RSI / CU
+    name_source_line: 66
   - id: ROLE_SECRETARIA_ACTAS
     phase: fase2
     source_refs:
@@ -5184,6 +5277,9 @@ roles:
       any_of:
         - tramite_documental_post_sancion
       restriction: Institucional limitado a tramitación documental posterior a la sanción (imputación presupuestaria y emisión de resoluciones), sin evaluación de candidatos ni modificación de montos.
+    name: Secretaría de Actas
+    reference_area: RSI / Actos CU
+    name_source_line: 67
   - id: ROLE_ADMIN_SISTEMA
     phase: sprint0
     source_refs:
@@ -5203,6 +5299,9 @@ roles:
         - auditoria
         - telemetria
       restriction: Exclusivo sobre configuración técnica, catálogos paramétricos, telemetría de agentes y bitácoras de auditoría.
+    name: Administrador del sistema
+    reference_area: Seguridad RBAC y catálogos
+    name_source_line: 68
 schema_version: "1.0"
 source:
   path: docs/normativa/baseline/sigma-roles-y-permisos.md
@@ -5282,3 +5381,128 @@ permission_policy:
   source: El nombre y el detalle operativo describen el permiso en su ámbito. Los campos baseline_citation y baseline_detail conservan el texto de procedencia. Consultar la regla vigente y el registro de decisiones antes de producir efectos.
   enforcement: Exigir el rol activo, su ámbito de datos y la relación con el expediente. En fase 2 los detalles y las citas son referencias reservadas sin efecto sobre los permisos activos.
   agent_writes: El servicio restringe cada identidad autenticada a allowed_writes. Denegar toda tabla, acción o columna no autorizada. Si se omiten columnas, aplicar las admitidas por la operación sobre la tabla. Las restricciones globales y los permisos de PostgreSQL también se aplican. El agente diferido no escribe.
+process_boundaries:
+  - process: Concursos de credenciales
+    coverage: excluded
+    source_line: 92
+    limit: El concurso de credenciales queda fuera del flujo. Conservar el contrato histórico y distinguir la propuesta por necesidad impostergable del artículo 27.
+    normative_refs:
+      - REG-RPA-ART-016
+      - REG-RPA-ART-017
+      - REG-RPA-ART-018
+      - REG-RPA-ART-019
+      - REG-RPA-ART-020
+      - REG-RPA-ART-021
+      - REG-RPA-ART-022
+      - REG-RPA-ART-023
+      - REG-RPA-ART-024
+      - REG-RPA-ART-025
+      - REG-RPA-ART-027
+  - process: Becas de postgrado
+    coverage: excluded
+    source_line: 93
+    limit: Conservar el antecedente administrativo sin tramitar la beca. Verificar su efecto en el cómputo por la regla aplicable.
+    normative_refs:
+      - REG-RPA-ART-100
+      - REG-RPA-ART-101
+      - REG-RPA-ART-102
+      - REG-RPA-ART-103
+      - REG-RPA-ART-104
+      - REG-RPA-ART-105
+      - REG-RPA-ART-106
+      - REG-RPA-ART-107
+      - REG-RPA-ART-108
+      - REG-RPA-ART-109
+      - REG-RPA-ART-110
+      - REG-RPA-ART-111
+      - REG-RPA-ART-112
+      - REG-RPA-ART-113
+  - process: Año sabático
+    coverage: excluded
+    source_line: 94
+    limit: Conservar el registro histórico. La concesión y la reincorporación por este concepto se tramitan fuera.
+    normative_refs:
+      - REG-RPA-ART-114
+      - REG-RPA-ART-115
+      - REG-RPA-ART-116
+      - REG-RPA-ART-117
+      - REG-RPA-ART-118
+      - REG-RPA-ART-119
+      - REG-RPA-ART-120
+      - REG-RPA-ART-121
+      - REG-RPA-ART-122
+      - REG-RPA-ART-123
+  - process: Asistencia a congresos, viajes, entrenamiento y postdoctorados
+    coverage: excluded
+    source_line: 95
+    limit: Registrar el antecedente que conste. La participación y el financiamiento se tramitan externamente.
+    normative_refs:
+      - REG-RPA-ART-124
+      - REG-RPA-ART-125
+      - REG-RPA-ART-126
+      - REG-RPA-ART-127
+      - REG-RPA-ART-128
+      - REG-RPA-ART-129
+      - REG-RPA-ART-130
+      - REG-RPA-ART-131
+      - REG-RPA-ART-132
+      - REG-RPA-ART-133
+      - REG-RPA-ART-134
+      - REG-RPA-ART-135
+      - REG-RPA-ART-136
+      - REG-RPA-ART-137
+      - REG-RPA-ART-138
+      - REG-RPA-ART-139
+      - REG-RPA-ART-140
+      - REG-RPA-ART-141
+      - REG-RPA-ART-142
+  - process: Obvenciones (Dedicación Exclusiva)
+    coverage: excluded
+    source_line: 96
+    limit: Los pagos por obvenciones quedan fuera del cálculo automático. La remisión del artículo 164 sobre excedencia activa exige identificar el reglamento aplicable antes de equipararlo con otro instrumento.
+    normative_refs:
+      - REG-RPA-ART-011
+      - REG-RPA-ART-093
+      - REG-RPA-ART-164
+  - process: Comisiones de servicio
+    coverage: partial
+    source_line: 97
+    limit: Registrar la comisión acreditada, sus fechas y aprobaciones. Distinguir el historial del efecto sobre la antigüedad.
+    normative_refs:
+      - REG-RPA-ART-056
+      - REG-RPA-ART-155
+      - REG-RPA-ART-156
+      - REG-RPA-ART-157
+      - REG-RPA-ART-158
+      - REG-RPA-ART-159
+      - REG-RPA-ART-160
+  - process: Permisos y licencias
+    coverage: partial
+    source_line: 98
+    limit: Conservar el acto, el motivo y los períodos. El registro de un permiso no atribuye por sí mismo derecho al cómputo.
+    normative_refs:
+      - REG-RPA-ART-056
+      - REG-RPA-ART-143
+      - REG-RPA-ART-144
+      - REG-RPA-ART-145
+      - REG-RPA-ART-146
+      - REG-RPA-ART-147
+      - REG-RPA-ART-148
+      - REG-RPA-ART-149
+      - REG-RPA-ART-150
+      - REG-RPA-ART-151
+      - REG-RPA-ART-152
+      - REG-RPA-ART-153
+      - REG-RPA-ART-154
+  - process: Excedencias
+    coverage: partial
+    source_line: 99
+    limit: Distinguir excedencia activa y pasiva, solicitud y tiempo disfrutado. La Dirección de Personal actualiza el historial. Un cálculo del agente no excluye a un profesor.
+    normative_refs:
+      - REG-RPA-ART-161
+      - REG-RPA-ART-162
+      - REG-RPA-ART-163
+      - REG-RPA-ART-164
+      - REG-RPA-ART-165
+      - REG-RPA-ART-166
+      - REG-RPA-ART-167
