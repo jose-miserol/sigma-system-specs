@@ -1970,16 +1970,22 @@ rules:
     decision_refs: []
     external_refs: []
     fsm_transitions: []
-    openapi_operations: []
-    rationale: Son Miembros Honorarios del Personal Académico, quienes por sus excepcionales méritos en labores científicas, culturales o profesionales, sean considerados merecedores de tal distinción por el Consejo Universitario.
+    openapi_operations:
+      - getExpedientesMiHistorico
+    rationale: Son Miembros Honorarios del Personal Académico, quienes por sus excepcionales méritos en labores científicas, culturales o profesionales, sean considerados merecedores de tal distinción por el Consejo Universitario. El artículo caracteriza a la persona titular. La vista de su propio historial es una extensión operativa sin facultades de escritura.
     rbac_permissions:
       - escalafon:consultar_general
       - expediente:consultar_historico
     rule_id: REG-RPA-ART-007
-    stories: []
+    stories:
+      - HU-TR-08
     tables:
+      - acto_administrativo
+      - contrato_academico
+      - historial_categoria
       - personal_academico
-    ux_routes: []
+    ux_routes:
+      - /app/mi-expediente
   - amendment_note: null
     columns: []
     coverage_status: MODELADA
@@ -1987,16 +1993,22 @@ rules:
     external_refs:
       - EXT-RJP-UNEG
     fsm_transitions: []
-    openapi_operations: []
-    rationale: Son jubilados los miembros del personal académico declarados como tales por el Consejo Universitario, previo el cumplimiento de los requisitos establecidos para ello en el Reglamento de Jubilaciones y Pensiones del Personal Académico de la UNEG.
+    openapi_operations:
+      - getExpedientesMiHistorico
+    rationale: Son jubilados los miembros del personal académico declarados como tales por el Consejo Universitario, previo el cumplimiento de los requisitos establecidos para ello en el Reglamento de Jubilaciones y Pensiones del Personal Académico de la UNEG. El artículo caracteriza a la persona titular. La vista de su propio historial es una extensión operativa sin facultades de escritura.
     rbac_permissions:
       - escalafon:consultar_general
       - expediente:consultar_historico
     rule_id: REG-RPA-ART-008
-    stories: []
+    stories:
+      - HU-TR-08
     tables:
+      - acto_administrativo
+      - contrato_academico
+      - historial_categoria
       - personal_academico
-    ux_routes: []
+    ux_routes:
+      - /app/mi-expediente
   - amendment_note: null
     columns: []
     coverage_status: MODELADA
@@ -4225,7 +4237,6 @@ rules:
       - EXT-RG-UNEG
     fsm_transitions: []
     openapi_operations:
-      - getExpedientesMiHistorico
       - getJuradosAscensoJuradoid
       - patchTutoriasTutoriaidSustitucion
       - postDesempenoInformes

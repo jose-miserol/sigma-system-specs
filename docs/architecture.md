@@ -124,3 +124,9 @@ El gestor verifica el vencimiento. El servicio inicia un ciclo de orquestación 
 En el momento de responder, la aplicación contrasta la intervención almacenada, la firma humana, el acto emitido por el Consejo y su correspondencia con el expediente y la actuación. Traduce la versión de la intervención a su marca completa de actualización. Después llama a `sigma_sec.fn_responder_demora` con el plazo, el acto, el resultado y el motivo. Solo pasa una nueva fecha ante prórroga expresa del depósito. La función vuelve a comprobar identidad, alcance, vencimiento, estado y autorización, y registra la decisión, la intervención y el evento en una transacción. El resultado se refiere al incidente.
 
 El servicio reanuda el seguimiento desde `demora.respondida` y evita repetirlo por identificador de evento. No declara la reanudación hasta recibir confirmación. El depósito y las correcciones se comprueban por su vía ordinaria. No se añade una transición de fondo por vencimiento. Los cierres excepcionales siguen sujetos a decisión institucional.
+
+## Respuestas de error y consulta personal
+
+La interfaz utiliza los códigos técnicos en inglés definidos en OpenSpec. Por ejemplo, una denegación general devuelve `ACCESS_DENIED` y conserva `ACCESO_DENEGADO` en `operacionRegistrada`. Las pantallas reconocen `INCOMPATIBLE_JURY_REGIME` y `PHASE2_MODULE_NOT_IMPLEMENTED`. En la asignación de un rol reservado también corresponde la respuesta 501 sin caché. Los recursos ajenos se ocultan con 404 antes de comprobar la versión o la fase. El servicio documenta el intento internamente.
+
+El historial de honorarios y jubilados deriva la persona de la sesión y limita las categorías, los contratos, las resoluciones y los eventos al expediente propio. El alta de terna se deduplica y valida dentro del trámite. La asignación de roles sí verifica la versión de la cuenta existente porque cambia sus concesiones.

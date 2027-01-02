@@ -67,3 +67,18 @@ SIGMA SHALL hacer comprobable la relación entre las reglas, el detalle operativ
 #### Scenario: Reanudación sin sanción
 - **WHEN** la autoridad documenta su pronunciamiento sobre la demora
 - **THEN** se cierra únicamente la intervención, se conserva el seguimiento por la vía ordinaria y una prórroga del depósito exige acto, aprobación y nueva fecha expresa, sin aplicar esa extensión a oposición
+
+### Requirement: Lectura personal y errores coherentes
+SIGMA SHALL conservar el contenido funcional del historial, las precondiciones que corresponden a recursos existentes y los identificadores técnicos de error del contrato HTTP.
+
+#### Scenario: Historial personal
+- **WHEN** un titular autorizado consulta su historial personal
+- **THEN** recibe su ficha, categorías, contratos y eventos en un único expediente de lectura sin parámetros de paginación ni acceso a personas ajenas
+
+#### Scenario: Alta de terna
+- **WHEN** el aspirante propone su terna por primera vez
+- **THEN** se valida el trámite y la composición con clave de idempotencia sin exigir la versión de una terna que todavía no existe
+
+#### Scenario: Errores de contrato
+- **WHEN** el servicio emite un error
+- **THEN** el código técnico en inglés corresponde al estado HTTP y a la pantalla, la operación de auditoría conserva el identificador del modelo y la ocultación de un recurso impide exponer detalles de su estado

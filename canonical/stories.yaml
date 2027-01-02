@@ -61,7 +61,9 @@ stories:
           restantes incluidos disciplinarios y Fase 2 (`fn_enforce_rbac_sod_usuario_rol`), doble aprobación 4-eyes (`requiere_doble_aprobacion = true`, `id_usuario_aprobador <> id_usuario_asignador` y `<> id_usuario`, sobre asignación pendiente no revocada con `id_acto_autorizacion` correspondiente al rol crítico), exclusión de edición en tiempo de ejecución del catálogo `rol_permiso`/`permiso_sistema` y coherencia de revocación (`ck_usuario_rol_activo_revocado`)."
       - id: HU-TR-01.C3
         source_line: 121
-        text: 3. **Dado** el despliegue de Sprint 0 con `SIGMA_MODULE_RSI_MDC_ENABLED=false`, **cuando** se intenta asignar cualquiera de los `9` roles exclusivos de Fase 2 en `usuario_rol` **o** cuando cualquiera de los `5` roles compartidos activos en Sprint 0 (`ROLE_CONSEJO_UNIVERSITARIO`, `ROLE_VICERRECTOR_ACADEMICO`, `ROLE_FORMULACION_PRESUPUESTO`, `ROLE_RECTOR`, `ROLE_DIRECCION_PERSONAL`) invoca en tiempo de ejecución cualquiera de sus `16` permisos heredados de Fase 2 (`rsi:*`, `mdc:*`, `presupuesto:certificar_rac`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:asentar_imputacion` —todos encapsulados bajo `/api/v1/admin-rsi/*` junto con los `37` permisos de roles exclusivos—), **entonces** el middleware deniega determinísticamente la solicitud con `501 Not Implemented` (`MODULO_FASE2_DESHABILITADO`) sin ejecutar ninguna mutación sobre `m08`–`m09`.
+        text: 3. **Dado** el despliegue de Sprint 0 con `SIGMA_MODULE_RSI_MDC_ENABLED=false`, **cuando** se intenta asignar cualquiera de los `9` roles exclusivos de Fase 2 en `usuario_rol` **o** cuando cualquiera de los `5` roles compartidos activos en Sprint 0 (`ROLE_CONSEJO_UNIVERSITARIO`, `ROLE_VICERRECTOR_ACADEMICO`, `ROLE_FORMULACION_PRESUPUESTO`, `ROLE_RECTOR`, `ROLE_DIRECCION_PERSONAL`) invoca en tiempo de ejecución cualquiera de sus `16` permisos heredados de Fase 2 (`rsi:*`, `mdc:*`, `presupuesto:certificar_rac`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:asentar_imputacion` —todos encapsulados bajo `/api/v1/admin-rsi/*` junto con los `37` permisos de roles exclusivos—), **entonces** el middleware deniega determinísticamente la solicitud con `501 Not Implemented` (`PHASE2_MODULE_NOT_IMPLEMENTED`) sin ejecutar ninguna mutación sobre `m08`–`m09`.
+        baseline_text: 3. **Dado** el despliegue de Sprint 0 con `SIGMA_MODULE_RSI_MDC_ENABLED=false`, **cuando** se intenta asignar cualquiera de los `9` roles exclusivos de Fase 2 en `usuario_rol` **o** cuando cualquiera de los `5` roles compartidos activos en Sprint 0 (`ROLE_CONSEJO_UNIVERSITARIO`, `ROLE_VICERRECTOR_ACADEMICO`, `ROLE_FORMULACION_PRESUPUESTO`, `ROLE_RECTOR`, `ROLE_DIRECCION_PERSONAL`) invoca en tiempo de ejecución cualquiera de sus `16` permisos heredados de Fase 2 (`rsi:*`, `mdc:*`, `presupuesto:certificar_rac`, `presupuesto:verificar_punto_cuenta`, `presupuesto:tramitar_traspaso`, `presupuesto:asentar_imputacion` —todos encapsulados bajo `/api/v1/admin-rsi/*` junto con los `37` permisos de roles exclusivos—), **entonces** el middleware deniega determinísticamente la solicitud con `501 Not Implemented` (`MODULO_FASE2_DESHABILITADO`) sin ejecutar ninguna mutación sobre `m08`–`m09`.
+        normalization_note: El código de respuesta PHASE2_MODULE_NOT_IMPLEMENTED reemplaza MODULO_FASE2_DESHABILITADO. Los valores persistidos de auditoría conservan el vocabulario del modelo.
       - id: HU-TR-01.C4
         source_line: 122
         text: 4. **Dado** el catálogo `regla_plazo` y la tabla `dia_no_habil` (clave subrogada `id_dia_no_habil` con unicidad `UNIQUE NULLS NOT DISTINCT (fecha, id_sede)` en PostgreSQL 15+ para admitir asuetos locales simultáneos en distintas sedes e impedir feriados nacionales duplicados), **cuando** el administrador registra un feriado nacional, asueto universitario, receso académico o suspensión de actividades para una sede específica, **entonces** `GESTOR_DE_PLAZOS` recalcula únicamente vencimientos expresados en `DIAS_HABILES` de esa sede sin alterar los lapsos en `DIAS_CONTINUOS`.
@@ -72,7 +74,9 @@ stories:
           modificación o nueva versión normativa exige crear un nuevo registro enlazado por `id_coleccion_anterior` en estado `activa = false` y aprobarlo nuevamente preservando historial), recuperando fragmentos con su identificador exacto de instrumento, artículo y parágrafo."
       - id: HU-TR-01.C6
         source_line: 124
-        text: 6. **Dado** un usuario con `ROLE_ADMIN_SISTEMA` (cuenta técnica dedicada incompatible por `SoD` con los `32` roles restantes), **cuando** intenta autoasignarse roles, acumular otro rol, modificar una colección RAG ya aprobada o invocar endpoints de creación o edición sobre `decision_instancia`, `veredicto`, `voto_jurado`, `impugnacion_veredicto`, `acto_administrativo`, `sancion_disciplinaria`, `punto_cuenta` o `asignacion_cargo`, **entonces** el middleware y los triggers rechazan la operación (`403` o `409 COLECCION_APROBADA_INMUTABLE`) y registran explícitamente el intento en `auditoria_cambio` con `operacion = ACCESO_DENEGADO` (`operacion_auditoria.ACCESO_DENEGADO`) y `tipo_actor` (`HUMANO` o `SISTEMA`), sin depender de triggers de mutación `OLD`/`NEW`.
+        text: 6. **Dado** un usuario con `ROLE_ADMIN_SISTEMA` (cuenta técnica dedicada incompatible por `SoD` con los `32` roles restantes), **cuando** intenta autoasignarse roles, acumular otro rol, modificar una colección RAG ya aprobada o invocar endpoints de creación o edición sobre `decision_instancia`, `veredicto`, `voto_jurado`, `impugnacion_veredicto`, `acto_administrativo`, `sancion_disciplinaria`, `punto_cuenta` o `asignacion_cargo`, **entonces** el middleware y los triggers rechazan la operación (`403` o `409 IMMUTABLE_APPROVED_COLLECTION`) y registran explícitamente el intento en `auditoria_cambio` con `operacion = ACCESO_DENEGADO` (`operacion_auditoria.ACCESO_DENEGADO`) y `tipo_actor` (`HUMANO` o `SISTEMA`), sin depender de triggers de mutación `OLD`/`NEW`. Para la denegación de acceso genérica, devolver 403 ACCESS_DENIED.
+        baseline_text: 6. **Dado** un usuario con `ROLE_ADMIN_SISTEMA` (cuenta técnica dedicada incompatible por `SoD` con los `32` roles restantes), **cuando** intenta autoasignarse roles, acumular otro rol, modificar una colección RAG ya aprobada o invocar endpoints de creación o edición sobre `decision_instancia`, `veredicto`, `voto_jurado`, `impugnacion_veredicto`, `acto_administrativo`, `sancion_disciplinaria`, `punto_cuenta` o `asignacion_cargo`, **entonces** el middleware y los triggers rechazan la operación (`403` o `409 COLECCION_APROBADA_INMUTABLE`) y registran explícitamente el intento en `auditoria_cambio` con `operacion = ACCESO_DENEGADO` (`operacion_auditoria.ACCESO_DENEGADO`) y `tipo_actor` (`HUMANO` o `SISTEMA`), sin depender de triggers de mutación `OLD`/`NEW`.
+        normalization_note: El código de respuesta IMMUTABLE_APPROVED_COLLECTION reemplaza COLECCION_APROBADA_INMUTABLE. Los valores persistidos de auditoría conservan el vocabulario del modelo.
   - adr_refs:
       - ADR-0001
     epic_id: EP-TR-01
@@ -447,6 +451,9 @@ stories:
       - DEC-03
   - epic_id: EP-TR-02
     normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-007
+      - REG-RPA-ART-008
       - REG-RPA-ART-076
     phase: sprint0
     source_refs:
@@ -468,6 +475,9 @@ stories:
       - auxiliar:validar_actividades
     agents: []
     tables:
+      - contrato_academico
+      - acto_administrativo
+      - evento_tramite
       - personal_academico
       - historial_categoria
       - historial_dedicacion

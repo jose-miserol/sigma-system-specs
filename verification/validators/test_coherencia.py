@@ -84,7 +84,7 @@ def test_transporte_y_contexto(api, ops):
     for status, code, extra in [
         (
             403,
-            "ACCESO_DENEGADO",
+            "ACCESS_DENIED",
             dict(auditoriaCambioId=UID, operacionRegistrada="ACCESO_DENEGADO"),
         ),
         (409, "INVALID_EFSM_TRANSITION", dict(estadoActual="X", transicionesPermitidas=[])),
