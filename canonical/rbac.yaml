@@ -4515,3 +4515,24 @@ separation_of_duties:
       "asignacion_cargo",
     ]
   emergency: Exige acto del Consejo Universitario y protocolo auditado ante un único administrador activo.
+tutor_equivalence:
+  role: ROLE_PROFESOR_TUTOR
+  permission: oposicion:integrar_jurado_nato
+  substitutes:
+    - jurado:acceder_trabajo
+    - oposicion:verificar_admisibilidad
+    - jurado:declarar_impedimento
+    - jurado:notificar_imposibilidad
+    - oposicion:sugerir_mejoras
+    - jurado:evaluar_defensa
+    - jurado:emitir_veredicto
+    - jurado:salvar_voto
+  source_line: 296
+  requires:
+    jurado.regimen: OPOSICION_RCO
+    miembro_jurado.tipo: PRINCIPAL
+    miembro_jurado.origen_designacion: TUTOR_NATO_OPOSICION
+    miembro_jurado.estado:
+      - DESIGNADO
+      - ACEPTADO
+  binding: La persona de la sesión debe ser el miembro y tutor del aspirante para ese mismo jurado y trabajo. Contrastar el vínculo con tutoria_academica y el acto de designación. La alternativa no concede ROLE_JURADO, presidencia ni actuaciones en ASCENSO_RPA.

@@ -26,7 +26,7 @@ links:
     source_artifact: docs/normativa/institutional-decisions.yaml
     source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
     target_artifact: canonical/rbac.yaml
-    target_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    target_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     test_ids:
       - verification/validators/test_institutional_decisions.py
       - verification/validators/test_rbac.py
@@ -51,10 +51,11 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    source_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     target_artifact: canonical/fsm.yaml
-    target_hash: e70eac92afcc4282a677aaed2c689a27bf5745956c34bb1ebebc30d7c879b029
+    target_hash: 3640a0103b7972cc59d9e1a38e772d246f6a8493d4bc59536c05c7212d7bec02
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/validators/test_rbac.py
       - verification/validators/test_efsm.py
   - author: jose-miserol
@@ -65,10 +66,11 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    source_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     target_artifact: canonical/openapi.yaml
-    target_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
+    target_hash: 780f578796e7c865faa703a507c6a0e22263ad99678625bb7ef07d9510347ffc
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/validators/test_rbac.py
       - verification/validators/test_referential_integrity.py
       - verification/validators/test_qa_stage1.py
@@ -80,7 +82,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/openapi.yaml
-    source_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
+    source_hash: 780f578796e7c865faa703a507c6a0e22263ad99678625bb7ef07d9510347ffc
     target_artifact: canonical/ux-routes.yaml
     target_hash: 74bbb4a50d332baf899569f5cf09815186ea3824e12eec3b15fbe9a88b803741
     test_ids:
@@ -191,7 +193,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    source_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     target_artifact: canonical/migrations/0008_roles_and_schemas.sql
     target_hash: 479c58689bde4da04e15dcef72c3d6ad3a225bb3be8ad3697d8ec069fef967b8
     test_ids:
@@ -205,7 +207,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    source_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     target_artifact: canonical/migrations/0009_rls_and_views.sql
     target_hash: ec0af632d7f9b8492bcc4497c0086833d3037c3235d6ccde365521a117ea7de4
     test_ids:
@@ -219,7 +221,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    source_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     target_artifact: canonical/migrations/0010_phase2_isolation.sql
     target_hash: a7907ccc2b6dc4f79cd3861b1494df03745fefbea4033cd5cc9ccf07527e8dc3
     test_ids:
@@ -289,10 +291,11 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/rbac.yaml
-    source_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    source_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     target_artifact: canonical/migrations/0015_limites_de_autoridad.sql
     target_hash: 3da85da05a8308cdf6d67187777214871ea8f62585088a4dfcafd2eae4301444
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/continuidad.sql
       - verification/validators/test_continuidad.py
   - author: Codex
@@ -318,10 +321,11 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/fsm.yaml
-    source_hash: e70eac92afcc4282a677aaed2c689a27bf5745956c34bb1ebebc30d7c879b029
+    source_hash: 3640a0103b7972cc59d9e1a38e772d246f6a8493d4bc59536c05c7212d7bec02
     target_artifact: canonical/migrations/0017_catalogo_transiciones.sql
-    target_hash: 1db92d5a6cd9719c3c505dae2654f1b8fefe7a8919e606dbff78b4418cd8ebac
+    target_hash: ed833e432fcb8a6f89dc3c646fb4d60fcde0765f55d6aed790e88964e3b92167
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/continuidad.sql
       - verification/validators/test_efsm.py
       - verification/validators/test_continuidad.py
@@ -365,6 +369,7 @@ links:
     target_artifact: docs/normativa/analisis-normalizado.yaml
     target_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/validators/test_institutional_decisions.py
       - verification/validators/test_normalizacion.py
   - author: Codex
@@ -390,8 +395,9 @@ links:
     source_artifact: docs/normativa/analisis-normalizado.yaml
     source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
     target_artifact: canonical/openapi.yaml
-    target_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
+    target_hash: 780f578796e7c865faa703a507c6a0e22263ad99678625bb7ef07d9510347ffc
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/validators/test_normalizacion.py
       - verification/validators/test_openapi_contracts.py
   - author: Codex
@@ -404,8 +410,9 @@ links:
     source_artifact: docs/normativa/analisis-normalizado.yaml
     source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
     target_artifact: canonical/fsm.yaml
-    target_hash: e70eac92afcc4282a677aaed2c689a27bf5745956c34bb1ebebc30d7c879b029
+    target_hash: 3640a0103b7972cc59d9e1a38e772d246f6a8493d4bc59536c05c7212d7bec02
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/validators/test_normalizacion.py
       - verification/validators/test_efsm.py
   - author: Codex
@@ -418,7 +425,7 @@ links:
     source_artifact: docs/normativa/analisis-normalizado.yaml
     source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
     target_artifact: canonical/rule-matrix.yaml
-    target_hash: 86be5a62151a330a5281496c6906efd53818e65b2846dbe2b30a5e28e279d402
+    target_hash: 05976b882cb0c751dc8acbc0e6409f995c792bed4ee60ce1e2448477aa7039c0
     test_ids:
       - verification/validators/test_normalizacion.py
       - verification/validators/test_rule_matrix.py
@@ -433,7 +440,7 @@ links:
     source_artifact: docs/normativa/rule-catalog.yaml
     source_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
     target_artifact: canonical/rule-matrix.yaml
-    target_hash: 86be5a62151a330a5281496c6906efd53818e65b2846dbe2b30a5e28e279d402
+    target_hash: 05976b882cb0c751dc8acbc0e6409f995c792bed4ee60ce1e2448477aa7039c0
     test_ids:
       - verification/validators/test_rule_matrix.py
       - verification/validators/test_normative_corpus_integration.py
@@ -460,7 +467,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-roles-y-permisos.md
     source_hash: 91c34be817018c4e30a04068604cc4fe2d95cfec021e932e12a0e65711c894d7
     target_artifact: canonical/rbac.yaml
-    target_hash: 109fffe193cb0e58259a1a0cb9d72b1625b7ec6e639b7e7317ef3a0397deb67e
+    target_hash: b71c702d351538e6cc3f5af856593a3ef60a3db0e13e7cb2e9e7abfe9755c760
     test_ids:
       - verification/validators/test_normalizacion.py
       - verification/validators/test_rbac.py
@@ -488,8 +495,9 @@ links:
     source_artifact: docs/normativa/baseline/sigma-ux-api.md
     source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
     target_artifact: canonical/openapi.yaml
-    target_hash: abf5f8e46421a7d804ee68517e3f093b27f58436e5ed642483a3c95fd5059ab1
+    target_hash: 780f578796e7c865faa703a507c6a0e22263ad99678625bb7ef07d9510347ffc
     test_ids:
+      - verification/validators/test_coherencia.py
       - verification/validators/test_continuidad.py
       - verification/validators/test_normalizacion.py
   - author: Codex

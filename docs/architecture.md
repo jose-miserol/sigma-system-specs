@@ -54,6 +54,12 @@ comprobar el agente, el ámbito y la lista de escritura de cada operación. El r
 El servidor combina permisos alternativos con `data_scope` y consulta `x-etag-source` para `If-Match`.
 Las condiciones y los límites de cada caso se documentan en `docs/normativa/analisis-normalizado.yaml`.
 
+El servicio obtiene las decisiones de la versión de `institutional-decisions.yaml` identificada
+por el resumen de `decision_registry` en la máquina de estados. Los parámetros viven en la
+configuración auditada. Cambiarlos exige el acto y la versión vigentes. Solo una nueva versión
+coherente del registro y sus proyecciones puede levantar un bloqueo. El servidor evalúa
+`service_predicates` con los datos de la misma transacción. Una condición sin respaldo falla.
+
 En `canonical/fsm.yaml`, `prior_evidence` identifica actuaciones previas del mismo caso.
 `required_permissions` se exige al ejecutor. `0017_catalogo_transiciones.sql` controla pares de
 estados y bloquea rutas pendientes. Un par activo aún requiere guardas, permisos y evidencia

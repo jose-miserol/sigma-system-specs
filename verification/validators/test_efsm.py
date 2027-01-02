@@ -50,7 +50,7 @@ def _transition(
 
 def test_real_canonical_fsm_passes() -> None:
     summary = run_checks(DEFAULT_FSM_PATH)
-    assert summary == {"ASC": 36, "CONV": 14, "INSC": 22}
+    assert summary == {"ASC": 43, "CONV": 14, "INSC": 22}
 
 
 def test_integer_enum_and_mutex_axioms_mece_pass() -> None:
@@ -166,7 +166,7 @@ def test_rejects_var_vs_var_comparison_and_undeclared_variable() -> None:
 def test_rejects_sql_enum_drift() -> None:
     data = _base_fsm()
     sql_enums = load_sql_enums(DEFAULT_MIGRATIONS_DIR)
-    assert validate_fsm_data(data, sql_enums=sql_enums) == {"ASC": 36, "CONV": 14, "INSC": 22}
+    assert validate_fsm_data(data, sql_enums=sql_enums) == {"ASC": 43, "CONV": 14, "INSC": 22}
 
     bad_enums = {k: set(v) for k, v in sql_enums.items()}
     bad_enums["estado_solicitud_ascenso"].discard("CONSIGNADA")
@@ -198,13 +198,13 @@ def test_rejects_duplicate_yaml_keys_and_missing_tuple_field(tmp_path: Path) -> 
             "APROBADA_POR_JURADO",
             "ASC-T20",
             "DEPOSITADA_PUBLICACIONES",
-            "depositos.upp_y_dpto_completos = true",
+            "depositos_ascenso_acreditados = true",
         ),
         (
             "DEPOSITADA_PUBLICACIONES",
             "ASC-T21",
             "EN_CONSEJO_UNIVERSITARIO",
-            "acta_veredicto.recibida = true",
+            "acta_recibida = true",
         ),
     ],
 )
