@@ -737,7 +737,7 @@ links:
     target_artifact: canonical/migrations/0027_integridad_jurados.sql
     target_hash: b680b4fbbda4b3c5c660a9af1f18546f60fff5957c225b19024299df60a8e57a
     test_ids:
-      - verification\prueba_integridad_jurados.py
+      - verification/prueba_integridad_jurados.py
   - author: Codex
     criticality: CRITICAL
     independent_reviewer: null
@@ -750,8 +750,8 @@ links:
     target_artifact: canonical/migrations/0028_continuidad_administrativa.sql
     target_hash: e873d94712f01ebe4cf066eb5155f44e292b4487fcca9784d508e851018450c8
     test_ids:
-      - verification\continuidad_administrativa.sql
-      - verification\prueba_continuidad_administrativa.py
+      - verification/continuidad_administrativa.sql
+      - verification/prueba_continuidad_administrativa.py
   - author: Codex
     criticality: CRITICAL
     independent_reviewer: null
@@ -764,8 +764,8 @@ links:
     target_artifact: canonical/migrations/0029_acceso_por_ambito.sql
     target_hash: 1ad23a0ede5a9692a4a11292cae4c10368061d85d7e074455a6c1d8388abaf6f
     test_ids:
-      - verification\acceso_por_ambito.sql
-      - verification\prueba_integridad_jurados.py
+      - verification/acceso_por_ambito.sql
+      - verification/prueba_integridad_jurados.py
   - author: Codex
     criticality: CRITICAL
     independent_reviewer: null
@@ -778,7 +778,7 @@ links:
     target_artifact: canonical/migrations/0030_historia_jurado.sql
     target_hash: 717dadf6a8e64cac278df4feff7975022b0466c58853098ecebc6168fa0d2c8b
     test_ids:
-      - verification\historia_jurado.sql
+      - verification/historia_jurado.sql
   - author: Codex
     criticality: CRITICAL
     independent_reviewer: null

@@ -5,4 +5,4 @@
 - [x] Comprobar el origen de los plazos y el orden de las evidencias.
 - [x] Vincular cada transición con sus operaciones y permisos efectivos.
 - [x] Distinguir solicitudes, actuaciones competentes, cortes y respuestas de error.
-- [ ] Revisar la documentación de alcance, los catálogos y los enlaces de entrega.
+- [x] Revisar la documentación de alcance, los catálogos y los enlaces de entrega.
