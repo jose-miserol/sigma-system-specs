@@ -3646,8 +3646,11 @@ rules:
       - ASC-T17
       - ASC-T18
     openapi_operations:
+      - getAscensosTramiteidActasCa
+      - postAscensosTramiteidActasCaAcuse
       - postAscensosTramiteidImpugnaciones
       - postAscensosTramiteidImpugnacionesVeredictoidResolucion
+      - postJuradosAscensoJuradoidVeredictoActas
     rationale: El jurado podrá aprobar o rechazar el trabajo y, en este último caso, este veredicto deberá ser razonado y consignado como parte del acta ante el Consejo Académico, en un plazo no mayor de 15 días continuos a partir de la fecha del acto de defensa del trabajo. El parágrafo admite el planteamiento por procedimiento y forma. HU-ASC-16.C3 conserva la reposición al punto válido indicado por el acto. Los destinos proceden del grafo y de la historia del expediente, no de una lista impuesta por el artículo.
     rbac_permissions:
       - ascenso:apelar_forma

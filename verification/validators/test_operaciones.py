@@ -143,3 +143,59 @@ def test_efectos_condicionados(operaciones, vinculadas):
         "inscripciones_activas_no_terminales = 0",
     } <= set(cierre["db_preconditions"])
     assert cierre["operation_id"] == transitions["INSC-T17"]["operation_id"]
+
+
+def test_diagnostico_corte_y_bloqueo(api, operaciones):
+    get = operaciones["getOposicionesConcursoidMiElegibilidad"]
+    post = operaciones["postOposicionesConcursoidMiElegibilidadEvaluaciones"]
+    assert post["x-etag-source"] == "getOposicionesConcursoId"
+    assert {"412", "422", "428"} <= post["responses"].keys()
+    for v in (get, post):
+        assert "422 BLOCKED_PENDING_UNEG_RESOLUTION" in v["x-eligibility-condition"]
+        assert "409 BLOCKED" not in v["x-eligibility-condition"]
+        assert v["responses"]["422"]["$ref"] == "#/components/responses/ProblemError"
+        error = dict(type="urn:sigma:pendiente", title="Decisión pendiente", requestId=UID)
+        error.update(v["x-blocked-response"])
+        rule = validate(api, "ProblemDetails")
+        rule.validate(error)
+        assert not rule.is_valid(dict(error, status=409))
+    schemas = api["components"]["schemas"]
+    name = "CorteElegibilidadOposicionResponse"
+    result = schemas[name]["examples"][0]
+    assert post["responses"]["201"]["content"]["application/json"]["schema"]["$ref"].endswith(name)
+    first, stored = schemas["ElegibilidadOposicion"]["examples"]
+    assert first["corte"] is None
+    assert stored["corte"] == result["resultado"]
+    validate(api, "ElegibilidadOposicion").validate(first)
+    validate(api, name).validate(result)
+    assert not validate(api, name).is_valid(dict(result, resultado=None))
+
+
+def test_interesado_no_decide(api, operaciones):
+    codigo = "postEscalafonFuncionesAdministrativasFuncionadministrativaidExclusion"
+    solicitud = operaciones[codigo]["requestBody"]["content"]["application/json"]["schema"]
+    rule = validate(api, solicitud["$ref"].split("/")[-1])
+    rule.validate({})
+    for campo in ("decision", "idActoAdministrativo", "actoAdministrativo", "aprobado"):
+        assert not rule.is_valid({campo: UID})
+    traslado = validate(api, "TrasladoMultipartRequest")
+    assert not traslado.is_valid(dict(modalidadIngreso="REINCORPORACION", archivo="prueba.pdf"))
+    retorno = validate(api, "ReincorporacionRequest")
+    retorno.validate(
+        dict(idPersona=UID, modalidadIngreso="REINCORPORACION", idCategoriaEscalafon=UID)
+    )
+
+
+def test_distribucion_y_rechazo(api, operaciones):
+    nombre = "DistribucionActaAscensoRequest"
+    normal, rechazo = api["components"]["schemas"][nombre]["examples"]
+    rule = validate(api, nombre)
+    rule.validate(normal)
+    rule.validate(rechazo)
+    assert not rule.is_valid(normal | rechazo)
+    assert not rule.is_valid(dict(rechazo, fechaConsignacion=None))
+    assert {a["destinatario"] for a in normal["actas"]}.isdisjoint({rechazo["destinatario"]})
+    remitir = operaciones["postJuradosAscensoJuradoidVeredictoActas"]
+    acuse = operaciones[remitir["x-acknowledgement-operation"]]
+    assert acuse["x-required-permission"] != remitir["x-required-permission"]
+    assert "REG-RPA-ART-067" in acuse["x-normative-refs"]
