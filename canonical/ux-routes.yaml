@@ -1173,8 +1173,8 @@ screens:
   - path: /app/disciplina
     source_line: 91
     phase: sprint0
-    purpose: Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20D.C3`) y regla de no interrupción por renuncia (`Art. 173 PU`)
-    access: "`disciplina:custodiar_domicilio_sancion`, `disciplina:recibir_aviso_previo`, `disciplina:reportar_falta_leve`"
+    purpose: Frontera disciplinaria externa (`EN_INSTRUCCION`), denuncias leves, aviso previo, hitos externos, separación cautelar CU, sanciones firmes, banner de las `4` contradicciones del Cap. XIII (`HU-OPO-20D.C3`) y regla de no interrupción por renuncia (`Art. 173 PU`) y registro de la detección por el Rector antes del auto
+    access: "`disciplina:custodiar_domicilio_sancion`, `disciplina:recibir_aviso_previo`, `disciplina:reportar_falta_leve`, `disciplina:ordenar_apertura`"
     story_ids:
       - HU-OPO-20A
       - HU-OPO-20B
@@ -1186,19 +1186,33 @@ screens:
       - getDisciplinaExpedientes
       - getDisciplinaMisAvisos
       - postDisciplinaDenunciasLeves
+      - postDisciplinaExpedientes
     permissions:
       - disciplina:custodiar_domicilio_sancion
       - disciplina:recibir_aviso_previo
       - disciplina:reportar_falta_leve
+      - disciplina:ordenar_apertura
     normative_refs:
+      - REG-RPA-ART-012
       - REG-RPA-ART-093
+      - REG-RPA-ART-169
+      - REG-RPA-ART-170
       - REG-RPA-ART-171
+      - REG-RPA-ART-174
+      - REG-RPA-ART-175
+      - REG-RPA-ART-177
       - REG-RPA-ART-178
+      - REG-RPA-ART-179
+      - REG-RPA-ART-180
       - REG-RPA-ART-182
       - REG-RPA-ART-192
       - REG-RPA-ART-193
     decision_refs:
+      - DEC-01
+      - DEC-03
       - DEC-04
+      - DEC-09
+      - DEC-19
   - path: /app/disciplina/expedientes/:faltaDisciplinariaId
     source_line: 91
     phase: sprint0

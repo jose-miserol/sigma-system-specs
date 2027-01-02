@@ -178,3 +178,7 @@ El contrato de la interfaz identifica la transición que corresponde a cada actu
 La primera consulta de elegibilidad admite un diagnóstico sin corte. El registro verifica la versión del concurso, preserva la secuencia por fecha y devuelve la identidad del corte persistido. Una condición pendiente que impida decidir devuelve el error de bloqueo con estado 422. El estado 412 indica que cambió el recurso cuya versión se protegía.
 
 La reincorporación y el traslado disponen de entradas separadas. El solicitante de una exclusión acredita la petición en su propia función administrativa. Su solicitud no concede la exclusión. En ascenso la remisión de un rechazo razonado al Consejo Académico se registra aparte del reparto ordinario, con constancia de envío y acuse. El auditor aporta evidencia de la alerta y el orquestador registra el evento del expediente.
+
+## Registro inicial y auto de apertura
+
+El canal de recepción conserva la noticia, aun si carece de tipificación. El Rector registra la detección grave o muy grave tras examinar los hechos. La referencia de la fuente, la posible derivación de la vía leve y la fecha de recepción de una solicitud motivada se conservan junto al registro. La misma clave de idempotencia con el mismo contenido recupera el identificador generado. El auto exige consultar primero ese identificador y comprobar la versión. La designación del instructor se acredita aparte. Los plazos de inicio y de averiguación conservan su propio origen y un vencimiento se remite a revisión humana.

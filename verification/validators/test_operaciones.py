@@ -199,3 +199,55 @@ def test_distribucion_y_rechazo(api, operaciones):
     acuse = operaciones[remitir["x-acknowledgement-operation"]]
     assert acuse["x-required-permission"] != remitir["x-required-permission"]
     assert "REG-RPA-ART-067" in acuse["x-normative-refs"]
+
+
+def test_noticia_antes_del_auto(api, operaciones):
+    alta = operaciones["postDisciplinaExpedientes"]
+    auto = operaciones["postDisciplinaExpedientesFaltadisciplinariaidApertura"]
+    for v in (alta, auto):
+        assert v["x-required-permission"] == "disciplina:ordenar_apertura"
+        assert v["x-allowed-roles"] == ["ROLE_RECTOR"]
+        assert {"REG-RPA-ART-179", "REG-RPA-ART-180"} <= set(v["x-normative-refs"])
+    assert [p["$ref"].split("/")[-1] for p in alta["parameters"]] == ["IdempotencyKeyHeader"]
+    assert "Location" in alta["responses"]["201"]["headers"] and "409" in alta["responses"]
+    assert auto["x-etag-source"] == "getDisciplinaExpedientesFaltaDisciplinariaId"
+    assert alta["x-deadline-source"]["SOLICITUD_MOTIVADA"] == "fechaRecepcionSolicitud"
+    assert alta["x-deadline-source"]["business_days"] == 15
+    salida = validate(api, "DisciplinaDeteccionResponse")
+    salida.validate(dict(idFaltaDisciplinaria=UID, estado="DETECTADA"))
+    assert not salida.is_valid(dict(idFaltaDisciplinaria=UID, estado="EN_INSTRUCCION"))
+    origen = validate(api, "DisciplinaDeteccionRequest")
+    apertura = validate(api, "DisciplinaAutoAperturaRequest")
+    hechos = dict(
+        idPersona=UID,
+        gravedad="MUY_GRAVE",
+        causal="NOTORIA_MALA_CONDUCTA",
+        descripcion="Hechos de prueba",
+        fechaConocimiento="2026-05-12",
+    )
+    soporte = hechos | dict(referenciaNoticia="Constancia de recepción")
+    for medio, detalle in [
+        ("DE_OFICIO", {}),
+        ("DENUNCIA", {}),
+        ("SOLICITUD_MOTIVADA", dict(fechaRecepcionSolicitud="2026-05-10")),
+        ("DERIVACION_LEVE", dict(idFaltaLeveOrigen=UID)),
+    ]:
+        noticia = soporte | dict(origenNoticia=medio)
+        origen.validate(noticia | detalle)
+        assert origen.is_valid(noticia) == (not detalle)
+        assert not apertura.is_valid(noticia | detalle)
+        for extra in [
+            dict(fechaAcuerdoApertura="2026-05-13"),
+            dict(sancion="AMONESTACION"),
+            dict(gravedad="GRAVE"),
+            dict(causal="OTRA"),
+        ]:
+            assert not origen.is_valid(noticia | detalle | extra)
+    assert not origen.is_valid(soporte | dict(origenNoticia="DENUNCIA", idFaltaLeveOrigen=UID))
+    acuerdo = hechos | dict(
+        referenciaAuto="Auto acreditado", fechaAcuerdoApertura="2026-05-13", iniciativa="DE_OFICIO"
+    )
+    apertura.validate(acuerdo)
+    assert not apertura.is_valid(acuerdo | dict(iniciativa="DENUNCIA"))
+    assert not apertura.is_valid(hechos)
+    assert not validate(api, "DenunciaLeveRequest").is_valid(acuerdo)

@@ -2092,6 +2092,7 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - getEscalafonCambiosDedicacion
+      - postDisciplinaExpedientes
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
       - postEscalafonCambiosDedicacion
       - postSituacionesAdministrativasPermisosLaborExterna
@@ -2115,6 +2116,7 @@ rules:
       - permiso_licencia
     ux_routes:
       - /app/dedicacion
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
       - /app/situaciones-administrativas
   - amendment_note: null
@@ -5390,6 +5392,7 @@ rules:
       - EXT-CRBV
     fsm_transitions: []
     openapi_operations:
+      - postDisciplinaExpedientes
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
     rationale: Doce numerales de faltas muy graves identificados en analisis-normalizado.yaml. No resolver por código la discrepancia del numeral 11 con el artículo 170.9 ni la frontera jurídica externa (DEC-01 y DEC-19).
     rbac_permissions:
@@ -5402,6 +5405,7 @@ rules:
     tables:
       - falta_disciplinaria
     ux_routes:
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
     evidence:
       scope: Correspondencia de las causales con los numerales y la gravedad indicada al abrir el expediente
@@ -5421,6 +5425,7 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations:
+      - postDisciplinaExpedientes
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
     rationale: Diez numerales de faltas graves. El numeral 9 distingue ambos trabajos. Se conservan los bloqueos de calificación y sanción ante discrepancias.
     rbac_permissions:
@@ -5435,6 +5440,7 @@ rules:
     tables:
       - falta_disciplinaria
     ux_routes:
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
     evidence:
       scope: Correspondencia de las causales con los numerales y la gravedad indicada al abrir el expediente
@@ -5522,6 +5528,7 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations:
+      - postDisciplinaExpedientes
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
       - postDisciplinaExpedientesFaltadisciplinariaidArchivoRrhh
     rationale: La parte controvertida queda pendiente de DEC-04. Las faltas del personal académico prescribirán al año, contado a partir de la fecha en que se tenga conocimiento de la comisión del hecho por denuncia formal.
@@ -5532,6 +5539,7 @@ rules:
     tables:
       - falta_disciplinaria
     ux_routes:
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
   - amendment_note: null
     columns: []
@@ -5540,6 +5548,7 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations:
+      - postDisciplinaExpedientes
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
     rationale: No podrá imponerse sanción a los miembros del personal académico sin la previa instrucción del expediente correspondiente.
     rbac_permissions:
@@ -5551,6 +5560,7 @@ rules:
       - falta_disciplinaria
       - sancion_disciplinaria
     ux_routes:
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
   - amendment_note: null
     columns: []
@@ -5573,6 +5583,7 @@ rules:
     external_refs: []
     fsm_transitions: []
     openapi_operations:
+      - postDisciplinaExpedientes
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
       - postDisciplinaExpedientesFaltadisciplinariaidSancion
     rationale: La parte controvertida queda pendiente de DEC-03. Las sanciones de las faltas muy graves o graves las impondrá el Rector una vez sustanciado el expediente, que a tales efectos se ordenará instruir.
@@ -5589,6 +5600,7 @@ rules:
       - instancia
       - sancion_disciplinaria
     ux_routes:
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
   - amendment_note: null
     columns: []
@@ -5602,14 +5614,18 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - postDisciplinaDenunciasLeves
+      - postDisciplinaExpedientes
+      - postDisciplinaExpedientesFaltadisciplinariaidApertura
       - postDisciplinaExpedientesFaltadisciplinariaidSancionLeve
     rationale: La parte controvertida queda pendiente de DEC-04, DEC-19. Las faltas leves del personal académico serán sancionadas por el Rector previa comunicación remitida por el Jefe del Área de Conocimiento, el Coordinador del Proyecto de Carrera o el Jefe del Departamento, según sea el lugar donde haya ocurrido el hecho, con la documentación respectiva que sustenta la denuncia.
     rbac_permissions:
+      - disciplina:ordenar_apertura
       - disciplina:reportar_falta_leve
       - disciplina:sancionar_leve
     rule_id: REG-RPA-ART-178
     stories:
       - HU-OPO-20A
+      - HU-OPO-20B
       - HU-OPO-20D
     tables:
       - falta_disciplinaria
@@ -5627,6 +5643,7 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - getDisciplinaExpedientesFaltadisciplinariaidAuditoriaJuridica
+      - postDisciplinaExpedientes
       - postDisciplinaExpedientesFaltadisciplinariaidApelacion
       - postDisciplinaExpedientesFaltadisciplinariaidApelacionResolucion
       - postDisciplinaExpedientesFaltadisciplinariaidApertura
@@ -5658,6 +5675,7 @@ rules:
       - notificacion
       - regla_plazo
     ux_routes:
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
   - amendment_note: null
     columns: []
@@ -5668,10 +5686,13 @@ rules:
       - EXT-LOPA
     fsm_transitions: []
     openapi_operations:
+      - postDisciplinaExpedientes
+      - postDisciplinaExpedientesFaltadisciplinariaidApertura
       - postDisciplinaExpedientesFaltadisciplinariaidInstructor
     rationale: La parte controvertida queda pendiente de DEC-19. La iniciación del procedimiento disciplinario con ocasión de las faltas muy graves o graves de algún miembro del personal académico, es de la competencia del Rector, de oficio.
     rbac_permissions:
       - disciplina:designar_instructor
+      - disciplina:ordenar_apertura
     rule_id: REG-RPA-ART-180
     stories:
       - HU-OPO-20B
@@ -5679,6 +5700,7 @@ rules:
       - falta_disciplinaria
       - instancia
     ux_routes:
+      - /app/disciplina
       - /app/disciplina/expedientes/:faltaDisciplinariaId
   - amendment_note: null
     columns: []
