@@ -107,7 +107,14 @@ def test_alternativas_y_ambitos(operations):
         choices = {perm, *operation.get("x-required-permission-alternatives", [])}
         original = operation.get("x-baseline-contract", "").split("|")[0]
         names = set(re.findall(r"`(\w+:\w+)`", original))
-        if len(names) > 1:
+        if operation["operationId"] == "postOposicionesConcursoidInscripciones":
+            aux = operations["postOposicionInscripcionesPostulacionAuxiliar"]
+            assert choices == {"oposicion:inscribirse"}
+            assert aux["x-required-permission"] == "oposicion:postular_auxiliar"
+            assert operation["x-allowed-roles"] == ["ROLE_PROFESOR_CONTRATADO"]
+            assert aux["x-allowed-roles"] == ["ROLE_AUXILIAR_ACADEMICO"]
+            assert names == choices | {aux["x-required-permission"]}
+        elif len(names) > 1:
             assert names == choices
         for name in choices:
             assert phases[name] == operation["x-phase"]

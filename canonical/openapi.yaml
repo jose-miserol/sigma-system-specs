@@ -8603,6 +8603,7 @@ components:
           type: string
           format: uuid
       description: La exoneración está desactivada. Omitir las referencias de exoneración en el formulario y conservar ambas nulas en persistencia. El archivo puede agrupar los recaudos verificables del expediente. Comprobar que el título de Ingeniero o Licenciado y la antigüedad académica en la UNEG corresponden a la misma persona según el artículo 81.
+      additionalProperties: false
     CambioDedicacionRequest:
       type: object
       required:
@@ -11409,6 +11410,7 @@ components:
           x-magic-bytes: "%PDF-"
           x-sanitize-before-analysis: true
       description: La exoneración está desactivada. Omitir las referencias de exoneración en el formulario y conservar ambas nulas en persistencia. El archivo puede agrupar los recaudos verificables del expediente.
+      additionalProperties: false
     VotoJuradoEmisionItem:
       type: object
       required:
@@ -12414,6 +12416,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiCandidatura
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:cotejar_ofertas_externas
+            source_line: 817
+            citation: "`RSI-Recl. Pasos 18–24; RSI-Sel. Normas 3–5, Pasos 1–2`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-ingreso:
     parameters:
       - in: path
@@ -12468,6 +12478,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiCandidatura
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:entrevistar_ingreso
+            source_line: 771
+            citation: "`RSI-Sel. Pasos 1, 20–22`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/entrevista-supervisor:
     parameters:
       - in: path
@@ -12522,6 +12540,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiCandidatura
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:entrevistar_terna
+            source_line: 751
+            citation: "`RSI-Sel. Pasos 10–12`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/notificacion-oferta:
     parameters:
       - in: path
@@ -12576,6 +12602,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiCandidatura
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:notificar_ofertar_sueldo
+            source_line: 795
+            citation: "`RSI-Sel. Norma 11 y Pasos 15–19, 23`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/preempleo:
     parameters:
       - in: path
@@ -12630,6 +12664,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiCandidatura
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:coordinar_preempleo
+            source_line: 818
+            citation: "`RSI-Recl. Normas 10–11; RSI-Ing. Pasos 3 y 5`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/pruebas-notificaciones:
     get:
       operationId: getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
@@ -12670,6 +12712,14 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:atender_seleccion_pruebas
+            source_line: 711
+            citation: "`RSI-Recl. Normas 10–11; RSI-Sel. Norma 11; RSI-Ing. Paso 3`"
+        documents:
+          - RSI_2006_CU-O-04-196
     parameters:
       - in: path
         name: candidaturaId
@@ -12731,6 +12781,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:atender_seleccion_pruebas
+            source_line: 711
+            citation: "`RSI-Recl. Normas 10–11; RSI-Sel. Norma 11; RSI-Ing. Paso 3`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/soportes-prima:
     parameters:
       - in: path
@@ -12789,6 +12847,14 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 20
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:cargar_soportes_prima
+            source_line: 712
+            citation: "`RSI-Ing. Norma 10`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/desempeno/evaluaciones:
     post:
       operationId: postAdminRsiDesempenoEvaluaciones
@@ -12831,6 +12897,15 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: desempeno:evaluar_admin
+            source_line: 754
+            citation: "`RSI-Recl. Norma 8 d); MDC §4.1.3`"
+        documents:
+          - RSI_2006_CU-O-04-196
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/elegibles:
     post:
       operationId: postAdminRsiElegibles
@@ -12873,6 +12948,14 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:administrar_elegibles
+            source_line: 816
+            citation: "`RSI-Recl. Norma 5 y Paso 11.4; RSI-Sel. Normas 6–7, Pasos 24–25`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/elegibles/{registroElegibleId}:
     parameters:
       - in: path
@@ -12927,6 +13010,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiRegistroElegible
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:administrar_elegibles
+            source_line: 816
+            citation: "`RSI-Recl. Norma 5 y Paso 11.4; RSI-Sel. Normas 6–7, Pasos 24–25`"
+        documents:
+          - RSI_2006_CU-O-04-196
     get:
       operationId: getAdminRsiRegistroElegible
       summary: Consulta el registro individual de elegibilidad y su versión.
@@ -12967,6 +13058,14 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:administrar_elegibles
+            source_line: 816
+            citation: "`RSI-Recl. Norma 5 y Paso 11.4; RSI-Sel. Normas 6–7, Pasos 24–25`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}/archivo-nomina:
     parameters:
       - in: path
@@ -13021,6 +13120,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiVersionAsignacion
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:archivar_inducir_nomina
+            source_line: 773
+            citation: "`RSI-Ing. Norma 12 y Pasos 20–22`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}/induccion-cargo:
     parameters:
       - in: path
@@ -13075,6 +13182,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiVersionAsignacion
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:impartir_induccion_cargo
+            source_line: 753
+            citation: "`RSI-Ing. Norma 12`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}/seguimiento-prueba:
     get:
       operationId: getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
@@ -13115,6 +13230,14 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:seguir_induccion_prueba
+            source_line: 713
+            citation: "`RSI-Ing. Normas 12–13, Pasos 21–22`"
+        documents:
+          - RSI_2006_CU-O-04-196
     parameters:
       - in: path
         name: asignacionCargoId
@@ -13168,6 +13291,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:seguir_induccion_prueba
+            source_line: 713
+            citation: "`RSI-Ing. Normas 12–13, Pasos 21–22`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/mdc/estructura/sancion-cu:
     post:
       operationId: postAdminRsiMdcEstructuraSancionCu
@@ -13213,6 +13344,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiEstructura
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:sancionar_estructura
+            source_line: 467
+            citation: "`MDC Introducción y §2.3` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/mdc/fichas:
     get:
       operationId: getAdminRsiMdcFichas
@@ -13254,6 +13393,29 @@ paths:
         - $ref: "#/components/parameters/LimitQueryParam"
         - $ref: "#/components/parameters/SortQueryParam"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:consultar_rutas
+            source_line: 707
+            citation: "`MDC §3.1 y §4.1–4.2` `[Borrador v0.0.1]`"
+          - permission: mdc:elaborar_fichas
+            source_line: 820
+            citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+          - permission: mdc:revisar_fichas
+            source_line: 798
+            citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+          - permission: mdc:coaprobar_fichas
+            source_line: 774
+            citation: "`MDC §3.1 Control Documental` `[Borrador v0.0.1]`"
+          - permission: mdc:coaprobar_estructura
+            source_line: 858
+            citation: "`MDC Introducción y §3.1` `[Borrador v0.0.1]`"
+          - permission: mdc:sancionar_estructura
+            source_line: 467
+            citation: "`MDC Introducción y §2.3` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
     post:
       operationId: postAdminRsiMdcFichas
       responses:
@@ -13295,6 +13457,14 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:elaborar_fichas
+            source_line: 820
+            citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/mdc/fichas/{claseCargoId}:
     get:
       operationId: getAdminRsiMdcFichasClasecargoid
@@ -13341,6 +13511,29 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:consultar_rutas
+            source_line: 707
+            citation: "`MDC §3.1 y §4.1–4.2` `[Borrador v0.0.1]`"
+          - permission: mdc:elaborar_fichas
+            source_line: 820
+            citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+          - permission: mdc:revisar_fichas
+            source_line: 798
+            citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+          - permission: mdc:coaprobar_fichas
+            source_line: 774
+            citation: "`MDC §3.1 Control Documental` `[Borrador v0.0.1]`"
+          - permission: mdc:coaprobar_estructura
+            source_line: 858
+            citation: "`MDC Introducción y §3.1` `[Borrador v0.0.1]`"
+          - permission: mdc:sancionar_estructura
+            source_line: 467
+            citation: "`MDC Introducción y §2.3` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
     parameters:
       - in: path
         name: claseCargoId
@@ -13394,6 +13587,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiMdcFichasClasecargoid
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:elaborar_fichas
+            source_line: 820
+            citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-dpei:
     parameters:
       - in: path
@@ -13448,6 +13649,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiMdcFichasClasecargoid
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:coaprobar_estructura
+            source_line: 858
+            citation: "`MDC Introducción y §3.1` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/coaprobacion-personal:
     parameters:
       - in: path
@@ -13502,6 +13711,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiMdcFichasClasecargoid
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:coaprobar_fichas
+            source_line: 774
+            citation: "`MDC §3.1 Control Documental` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/mdc/fichas/{claseCargoId}/revision:
     parameters:
       - in: path
@@ -13556,6 +13773,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiMdcFichasClasecargoid
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:revisar_fichas
+            source_line: 798
+            citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/mdc/rutas:
     get:
       operationId: getAdminRsiMdcRutas
@@ -13587,6 +13812,14 @@ paths:
       x-baseline-contract: "`mdc:consultar_rutas` | `ROLE_PERSONAL_ADMINISTRATIVO` | `clase_cargo`, `transicion_cargo`, `grupo_transferencia` | Transiciones verticales/horizontales y transferencias entre grupos (`319` regulares + `9` transitorios = `328`, `[Borrador v0.0.1]`)."
       x-deferred-contract: Referencia sin habilitación. Prevalece 501.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:consultar_rutas
+            source_line: 707
+            citation: "`MDC §3.1 y §4.1–4.2` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/mi-elegibilidad:
     get:
       operationId: getAdminRsiMiElegibilidad
@@ -13625,6 +13858,14 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:consultar_elegibilidad
+            source_line: 709
+            citation: "`RSI-Recl. Norma 5; RSI-Sel. Normas 2 y 6` `[extensión operativa]`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/obreros/mi-perfil:
     get:
       operationId: getAdminRsiObrerosMiPerfil
@@ -13663,6 +13904,14 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: obrero:consultar_perfil
+            source_line: 729
+            citation: "`RSI-Ing. Normas 3–9; LOTTT / CCU`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta:
     get:
       operationId: getAdminRsiPuntoCuentaLista
@@ -13695,6 +13944,12 @@ paths:
       x-deferred-contract: Referencia sin habilitación. Prevalece 501.
       x-baseline-contract: Según rol/alcance | Actores de Punto de Cuenta | `punto_cuenta` | Listado paginado de Puntos de Cuenta.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references: []
+        scope: Referencia al módulo reservado. La fuente de la operación no indica una disposición específica.
+        documents:
+          - RSI_2006_CU-O-04-196
     post:
       operationId: postAdminRsiPuntosCuenta
       responses:
@@ -13736,6 +13991,14 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:elaborar_punto_cuenta
+            source_line: 819
+            citation: "`RSI-Ing. Normas 2, 10, 11, 14 y Pasos 4, 6, 7`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-fijo:
     parameters:
       - in: path
@@ -13791,6 +14054,14 @@ paths:
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-authorization-condition: Reservada para ingreso fijo por resolución rectoral.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:aprobar_ingreso_fijo
+            source_line: 593
+            citation: "`RSI-Ing. Normas 4, 5 y 6`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/aprobacion-suplencia-corta:
     parameters:
       - in: path
@@ -13849,6 +14120,14 @@ paths:
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-authorization-condition: Reservada a suplencia eventual de duración positiva de hasta tres meses. La autorización rectoral genera asignación sin resolución de ingreso.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:aprobar_suplencia_corta
+            source_line: 594
+            citation: "`RSI-Ing. Norma 9`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/autorizacion-adscripcion:
     parameters:
       - in: path
@@ -13908,6 +14187,23 @@ paths:
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-authorization-condition: La autoridad habilitada depende de la unidad de adscripción del expediente. Las alternativas de permiso no autorizan unidades ajenas.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:autorizar_punto_cuenta_rect
+            source_line: 592
+            citation: "`RSI-Ing. Norma 8 y Pasos 15–16`"
+          - permission: rsi:autorizar_punto_cuenta_vra
+            source_line: 493
+            citation: "`RSI-Ing. Norma 8 y Pasos 15–16`"
+          - permission: rsi:autorizar_punto_cuenta_vrad
+            source_line: 876
+            citation: "`RSI-Ing. Norma 8 y Pasos 15–16`"
+          - permission: rsi:autorizar_punto_cuenta_sec
+            source_line: 892
+            citation: "`RSI-Ing. Norma 8 y Paso 15`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/firma-seleccion:
     parameters:
       - in: path
@@ -13962,6 +14258,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:firmar_punto_cuenta
+            source_line: 796
+            citation: "`RSI-Ing. Normas 1, 14 y Pasos 2, 4, 8, 9`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/imputacion:
     parameters:
       - in: path
@@ -14016,6 +14320,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: presupuesto:asentar_imputacion
+            source_line: 841
+            citation: "`RSI-Ing. Pasos 17 y 18`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/notificacion-imputacion:
     parameters:
       - in: path
@@ -14070,6 +14382,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:notificar_imputacion
+            source_line: 909
+            citation: "`RSI-Ing. Paso 17`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/refrendo-secretario:
     parameters:
       - in: path
@@ -14124,6 +14444,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: cu:refrendar_resolucion
+            source_line: 893
+            citation: "`RSI-Ing. Paso 16` `[extensión operativa]`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/remision:
     parameters:
       - in: path
@@ -14178,6 +14506,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:cursar_punto_cuenta
+            source_line: 772
+            citation: "`RSI-Ing. Norma 8 y Pasos 1, 10, 15`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/resolucion-ingreso:
     parameters:
       - in: path
@@ -14236,6 +14572,14 @@ paths:
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-authorization-condition: Conservar el acto y la asignación. Rechazar con 422 la resolución de ingreso para suplencia eventual de hasta tres meses.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:emitir_resolucion_ingreso
+            source_line: 910
+            citation: "`RSI-Ing. Normas 5–7 y Paso 19`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/sancion-cu:
     parameters:
       - in: path
@@ -14291,6 +14635,14 @@ paths:
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-authorization-condition: Reservada para contratación o suplencia eventual superior a tres meses.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:sancionar_contratado
+            source_line: 466
+            citation: "`RSI-Ing. Normas 3, 5, 7 y Paso 16`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso:
     parameters:
       - in: path
@@ -14348,6 +14700,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: presupuesto:tramitar_traspaso
+            source_line: 840
+            citation: "`RSI-Ing. Norma 11 y Pasos 13, 13.1, 14`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/traspaso/coaprobacion:
     parameters:
       - in: path
@@ -14403,6 +14763,14 @@ paths:
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-authorization-condition: Registrar por separado la intervención de Planificación y Evaluación y la del Vicerrectorado Administrativo. La coaprobación requiere ambas.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: presupuesto:coaprobar_traspaso
+            source_line: 857
+            citation: "`RSI-Ing. Norma 11 y Paso 13.1`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/puntos-cuenta/{puntoCuentaId}/verificacion-presupuesto:
     parameters:
       - in: path
@@ -14457,6 +14825,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiPuntoCuentaDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: presupuesto:verificar_punto_cuenta
+            source_line: 839
+            citation: "`RSI-Ing. Pasos 11 y 12`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/rac/mi-perfil:
     get:
       operationId: getAdminRsiRacMiPerfil
@@ -14495,6 +14871,15 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: admin:consultar_perfil_rac
+            source_line: 706
+            citation: "`RSI-Recl. Norma 8 d)–e); MDC §4.1.3` `[extensión operativa]`"
+        documents:
+          - RSI_2006_CU-O-04-196
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/rac/plazas/{plazaRacId}/certificacion-presupuestaria:
     parameters:
       - in: path
@@ -14546,6 +14931,15 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: presupuesto:certificar_rac
+            source_line: 838
+            citation: "`RSI-Recl. Paso 1; MDC §4.1.1`"
+        documents:
+          - RSI_2006_CU-O-04-196
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/rac/plazas/{plazaRacId}/disponibilidad:
     get:
       operationId: getAdminRsiRacPlazasPlazaracidDisponibilidad
@@ -14586,6 +14980,14 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:verificar_vacante_rac
+            source_line: 749
+            citation: "`RSI-Recl. Paso 1`"
+        documents:
+          - RSI_2006_CU-O-04-196
     parameters:
       - in: path
         name: plazaRacId
@@ -14625,6 +15027,12 @@ paths:
       x-baseline-contract: Según rol/alcance | Actores RSI | `solicitud_personal` | Listado paginado de solicitudes de personal.
       x-authorization-condition: Solo participantes de la solicitud o punto de cuenta dentro del ámbito de su rol activo en la fase habilitada.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references: []
+        scope: Referencia al módulo reservado. La fuente de la operación no indica una disposición específica.
+        documents:
+          - RSI_2006_CU-O-04-196
     post:
       operationId: postAdminRsiSolicitudes
       responses:
@@ -14666,6 +15074,14 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:solicitar_personal
+            source_line: 750
+            citation: "`RSI-Recl. Normas 2, 8 y Pasos 2–4`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/solicitudes/{solicitudId}/acuse-personal:
     parameters:
       - in: path
@@ -14720,6 +15136,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiSolicitudPersonalDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:recibir_tramitar_solicitud
+            source_line: 770
+            citation: "`RSI-Recl. Pasos 1, 5 y 6; RSI-Sel. Norma 12`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/solicitudes/{solicitudId}/asignacion:
     parameters:
       - in: path
@@ -14774,6 +15198,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiSolicitudPersonalDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:asignar_solicitud
+            source_line: 792
+            citation: "`RSI-Recl. Pasos 7 y 8`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/solicitudes/{solicitudId}/baremo-interno:
     parameters:
       - in: path
@@ -14828,6 +15260,15 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiSolicitudPersonalDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:evaluar_internos_baremo
+            source_line: 815
+            citation: "`RSI-Recl. Normas 3, 8 y Pasos 10–11.3; MDC §4.1.3`"
+        documents:
+          - RSI_2006_CU-O-04-196
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/excepcion-rectoral:
     parameters:
       - in: path
@@ -14882,6 +15323,15 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiSolicitudPersonalDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:exceptuar_seleccion
+            source_line: 591
+            citation: "`RSI-Recl. Norma 7; MDC §2.3`"
+        documents:
+          - RSI_2006_CU-O-04-196
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/ofertas:
     parameters:
       - in: path
@@ -14940,6 +15390,14 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 20
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:consignar_oferta
+            source_line: 710
+            citation: "`RSI-Recl. Norma 6, Pasos 20–21; RSI-Sel. Norma 3`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/solicitudes/{solicitudId}/perfil-cargo:
     get:
       operationId: getAdminRsiSolicitudesSolicitudidPerfilCargo
@@ -14980,6 +15438,15 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:determinar_perfil
+            source_line: 814
+            citation: "`RSI-Recl. Paso 9; MDC §3.1`"
+        documents:
+          - RSI_2006_CU-O-04-196
+          - MDC_2026_DRAFT-v0.0.1
     parameters:
       - in: path
         name: solicitudId
@@ -15038,6 +15505,15 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:optar_ascenso_interno
+            source_line: 708
+            citation: "`RSI-Recl. Normas 3 y 8; MDC §4.1.1–4.1.2`"
+        documents:
+          - RSI_2006_CU-O-04-196
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/solicitudes/{solicitudId}/reclutamiento-externo:
     parameters:
       - in: path
@@ -15093,6 +15569,14 @@ paths:
       x-etag-source: getAdminRsiSolicitudPersonalDetalle
       x-authorization-condition: Acreditar el agotamiento del reclutamiento interno y de los registros de elegibles antes de abrir la búsqueda externa.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:gestionar_reclutamiento_ext
+            source_line: 793
+            citation: "`RSI-Recl. Normas 3–4 y Pasos 12–17`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/solicitudes/{solicitudId}/seleccion-ganador:
     parameters:
       - in: path
@@ -15147,6 +15631,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiSolicitudPersonalDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:seleccionar_ganador
+            source_line: 752
+            citation: "`RSI-Recl. Norma 9; RSI-Sel. Norma 10 y Pasos 13–14`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/solicitudes/{solicitudId}/terna:
     parameters:
       - in: path
@@ -15204,6 +15696,14 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminRsiSolicitudPersonalDetalle
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:preseleccionar_terna
+            source_line: 794
+            citation: "`RSI-Sel. Normas 8–9 y Pasos 3–5, 7–9`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/tableros/gestion:
     get:
       operationId: getAdminRsiTablerosGestion
@@ -15235,6 +15735,14 @@ paths:
       x-baseline-contract: "`rsi:supervisar_gestion` | `ROLE_VICERRECTOR_ADMINISTRATIVO` | `plaza_rac`, `solicitud_personal`, `plazo_tramite` | Consulta gerencial de vacantes RAC, plazos RSI y MDC (`GET` puro)."
       x-deferred-contract: Referencia sin habilitación. Prevalece 501.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:supervisar_gestion
+            source_line: 874
+            citation: "`RSI-Recl. N1; RSI-Sel. N1; RSI-Ing. N1`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/tableros/sla:
     get:
       operationId: getAdminRsiTablerosSla
@@ -15266,6 +15774,14 @@ paths:
       x-baseline-contract: "`rsi:monitorear_sla` | `ROLE_JEFE_SELECCION_CLASIF` | `plazo_tramite`, `solicitud_personal` | Tablero de control de `8 d.h.`, `6 d.h.`, `7 d.h.` y `2 d.h.` (`GET` puro)."
       x-deferred-contract: Referencia sin habilitación. Prevalece 501.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:monitorear_sla
+            source_line: 797
+            citation: "`RSI-Recl. Normas 10–11; RSI-Sel. Norma 12; RSI-Ing. Norma 14`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin/auditoria/cambios:
     get:
       operationId: getAdminAuditoriaCambios
@@ -19337,7 +19853,7 @@ paths:
         - REG-RPA-ART-076
         - REG-RPA-ART-027
       x-phase: sprint0
-      x-required-permission: contrato:considerar_renovacion_alta
+      x-required-permission: contrato:sancionar_cu
       x-source-line: 250
       x-baseline-contract: "`escalafon:sancionar_traslado` | `ROLE_CONSEJO_UNIVERSITARIO` | `contrato_academico`, `acto_administrativo` (`RESOLUCION`), `auditoria_cambio` | `If-Match` + `Idempotency-Key`. Sanciona prórroga o contratación especial (`HU-TR-06 C3`, `Arts. 20, 74, 76`)."
       requestBody:
@@ -25900,12 +26416,11 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "429":
           $ref: "#/components/responses/RateLimited"
-      summary: Inscribe al aspirante contratado o auxiliar con sus recaudos.
+      summary: Inscribe al profesor contratado con sus recaudos.
       x-normative-refs:
         - REG-ICO-NOR-009
         - REG-ICO-PAS-007
         - REG-RCO-ART-009
-        - REG-RPA-ART-081
         - REG-RPA-ART-037
       x-phase: sprint0
       x-required-permission: oposicion:inscribirse
@@ -25922,13 +26437,13 @@ paths:
                 contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
-      x-required-permission-alternatives:
-        - oposicion:postular_auxiliar
-      x-authorization-condition: Solo postulación propia. El permiso de inscripción corresponde al profesor contratado y el permiso de postulación de auxiliar al auxiliar académico.
+      x-authorization-condition: Exigir que idPersonaAspirante sea la persona contratada de la sesión. La postulación de auxiliares corresponde exclusivamente a la operación postOposicionInscripcionesPostulacionAuxiliar.
       x-rate-limit-per-minute: 20
       x-decision-refs:
         - DEC-16
       x-pending-effects: Conservar el antecedente de la solicitud. La diferencia sobre solicitud individual previa requiere revisión y no permite denegar ni conceder automáticamente la inscripción.
+      x-allowed-roles:
+        - ROLE_PROFESOR_CONTRATADO
     get:
       operationId: getOposicionesConcursoIdInscripciones
       summary: Lista las inscripciones del concurso.
@@ -28832,6 +29347,12 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references: []
+        scope: Referencia al módulo reservado. La fuente de la operación no indica una disposición específica.
+        documents:
+          - RSI_2006_CU-O-04-196
     parameters:
       - name: solicitudId
         in: path
@@ -28874,6 +29395,12 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references: []
+        scope: Referencia al módulo reservado. La fuente de la operación no indica una disposición específica.
+        documents:
+          - RSI_2006_CU-O-04-196
     parameters:
       - name: puntoCuentaId
         in: path
@@ -28888,10 +29415,7 @@ paths:
       x-phase: sprint0
       x-agent: ORQUESTADOR
       x-source-line: 559
-      x-write-boundary:
-        "`ejecucion_agente`, `mensaje_agente`, `solicitud_intervencion_humana` (solo `INSERT` `PENDIENTE`),
-        `evento_tramite` (`tipo_actor = AGENTE`, solo anexar), estados FSM de `tramite` no decisorios tras evento automático
-        (p. ej. cierre de plazo)"
+      x-write-boundary: Anexar eventos con actor AGENTE, mensajes, ejecuciones e intervenciones pendientes. El servicio ejecuta los cambios de estado automáticos admitidos por la máquina y la evidencia. El agente carece de actualización directa sobre el trámite.
       description:
         Escala obligatoriamente ante toda decisión humana; bloquea procesos excluidos (`422 PROCESO_EXCLUIDO`).
         Requiere coincidencia de identidad mTLS, agentType y workflowRunId con la ejecución. Denegar y auditar accesos
@@ -28943,6 +29467,7 @@ paths:
         - ASC-T15
         - CONV-T10
         - INSC-T11B
+      x-agent-policy: rbac.yaml#/agents/0/allowed_writes
   /internal/v1/verificador/recaudos:
     post:
       operationId: postInternalVerificadorRecaudos
@@ -28992,6 +29517,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+      x-agent-policy: rbac.yaml#/agents/1/allowed_writes
   /internal/v1/antiguedad/calculos:
     post:
       operationId: postInternalAntiguedadCalculos
@@ -29040,6 +29566,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+      x-agent-policy: rbac.yaml#/agents/2/allowed_writes
   /internal/v1/elegibilidad/evaluaciones:
     post:
       operationId: postInternalElegibilidadEvaluaciones
@@ -29104,6 +29631,7 @@ paths:
         - DEC-22
         - DEC-23
       x-pending-effects: Diagnóstico por instrumento y régimen. Ningún cálculo técnico resuelve puntos pendientes de pronunciamiento institucional.
+      x-agent-policy: rbac.yaml#/agents/3/allowed_writes
   /internal/v1/jurado/verificaciones:
     post:
       operationId: postInternalJuradoVerificaciones
@@ -29152,6 +29680,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+      x-agent-policy: rbac.yaml#/agents/4/allowed_writes
   /internal/v1/plazos/calculos:
     post:
       operationId: postInternalPlazosCalculos
@@ -29200,6 +29729,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+      x-agent-policy: rbac.yaml#/agents/5/allowed_writes
   /internal/v1/baremo/calculos:
     post:
       operationId: postInternalBaremoCalculos
@@ -29207,9 +29737,7 @@ paths:
       x-phase: fase2
       x-agent: CALCULADOR_DE_BAREMO
       x-source-line: 565
-      x-write-boundary:
-        "`ejecucion_agente`, `evidencia_normativa_ejecucion`, `puntaje_baremo` (**exclusivo para `candidatura`
-        en `m09` RSI — Fase 2**)"
+      x-write-boundary: Sin escrituras habilitadas. El baremo de la segunda fase queda reservado a candidaturas administrativas.
       description:
         "**Aislamiento `BA-03`:** en Concurso de Oposición (`m07`) **nunca escribe** en `puntaje_baremo`;
         entrega contraste solo vía `evidencia_normativa_ejecucion` / `ejecucion_agente.salida`. Requiere coincidencia
@@ -29251,6 +29779,13 @@ paths:
         "501":
           $ref: "#/components/responses/ModuloDeshabilitado"
       x-deferred-contract: Referencia sin habilitación. Prevalece 501.
+      x-agent-policy: rbac.yaml#/agents/6/allowed_writes
+      x-reserved-evidence:
+        status: blocked
+        references: []
+        scope: Referencia al módulo reservado. La fuente de la operación no indica una disposición específica.
+        documents:
+          - RSI_2006_CU-O-04-196
   /internal/v1/notificaciones/despachos:
     post:
       operationId: postInternalNotificacionesDespachos
@@ -29302,6 +29837,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+      x-agent-policy: rbac.yaml#/agents/7/allowed_writes
   /internal/v1/normativa/auditorias:
     post:
       operationId: postInternalNormativaAuditorias
@@ -29309,9 +29845,7 @@ paths:
       x-phase: sprint0
       x-agent: AUDITOR_NORMATIVO
       x-source-line: 567
-      x-write-boundary:
-        "`ejecucion_agente`, `evidencia_normativa_ejecucion`, `falta_disciplinaria` (solo `INSERT` alerta
-        `estado_expediente = DETECTADA` ante antinomias o 2.º rechazo firme)"
+      x-write-boundary: Insertar ejecución, evidencia y, si procede, alerta DETECTADA. Registrar la discrepancia sin convertir rechazos en una sanción ni fijar por cuenta propia su número.
       description:
         Recupera texto literal de `coleccion_normativa` y adjunta alertas de antinomias (reprobación oposición,
         `Art. 86` vs `170.2`, Cap. XIII) sin emitir jamás `sancion_disciplinaria`. Requiere coincidencia de identidad
@@ -29350,6 +29884,7 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "422":
           $ref: "#/components/responses/ProblemError"
+      x-agent-policy: rbac.yaml#/agents/8/allowed_writes
   /api/v1/desempeno/informes/{evaluacionId}/observacion/opinion-cad:
     post:
       operationId: postDesempenoInformesEvaluacionidObservacionOpinionCad
@@ -29461,11 +29996,13 @@ paths:
                 contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
-      x-authorization-condition: La persona autenticada debe ser el auxiliar solicitante e idTramiteConcurso debe coincidir con concursoId. Verificar título y antigüedad en la UNEG según el artículo 81.
+      x-authorization-condition: Exigir que idPersonaAuxiliar identifique a la persona de la sesión y que idTramiteConcurso coincida con concursoId. Contrastar los seis años mínimos de antigüedad académica en la Universidad y el título de Ingeniero o Licenciado con el expediente del auxiliar. La declaración del cliente por sí sola no acredita esos hechos.
       x-rate-limit-per-minute: 20
       x-decision-refs:
         - DEC-16
       x-pending-effects: Conservar el antecedente de la solicitud. La diferencia sobre solicitud individual previa requiere revisión y no permite denegar ni conceder automáticamente la inscripción.
+      x-allowed-roles:
+        - ROLE_AUXILIAR_ACADEMICO
     parameters:
       - name: concursoId
         in: path
@@ -31599,6 +32136,14 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: mdc:sancionar_estructura
+            source_line: 467
+            citation: "`MDC Introducción y §2.3` `[Borrador v0.0.1]`"
+        documents:
+          - MDC_2026_DRAFT-v0.0.1
   /api/v1/admin-rsi/candidaturas/{candidaturaId}:
     parameters:
       - name: candidaturaId
@@ -31652,6 +32197,26 @@ paths:
       x-rate-limit-per-minute: 120
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:cotejar_ofertas_externas
+            source_line: 817
+            citation: "`RSI-Recl. Pasos 18–24; RSI-Sel. Normas 3–5, Pasos 1–2`"
+          - permission: rsi:entrevistar_terna
+            source_line: 751
+            citation: "`RSI-Sel. Pasos 10–12`"
+          - permission: rsi:notificar_ofertar_sueldo
+            source_line: 795
+            citation: "`RSI-Sel. Norma 11 y Pasos 15–19, 23`"
+          - permission: rsi:entrevistar_ingreso
+            source_line: 771
+            citation: "`RSI-Sel. Pasos 1, 20–22`"
+          - permission: rsi:coordinar_preempleo
+            source_line: 818
+            citation: "`RSI-Recl. Normas 10–11; RSI-Ing. Pasos 3 y 5`"
+        documents:
+          - RSI_2006_CU-O-04-196
   /api/v1/admin-rsi/ingresos/{asignacionCargoId}:
     parameters:
       - name: asignacionCargoId
@@ -31702,6 +32267,17 @@ paths:
           $ref: "#/components/responses/ModuloDeshabilitado"
       x-deferred-contract: Referencia sin habilitación. Prevalece 501.
       x-rate-limit-per-minute: 120
+      x-reserved-evidence:
+        status: blocked
+        references:
+          - permission: rsi:archivar_inducir_nomina
+            source_line: 773
+            citation: "`RSI-Ing. Norma 12 y Pasos 20–22`"
+          - permission: rsi:impartir_induccion_cargo
+            source_line: 753
+            citation: "`RSI-Ing. Norma 12`"
+        documents:
+          - RSI_2006_CU-O-04-196
 security:
   - bearerAuth: []
 servers:

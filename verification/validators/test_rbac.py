@@ -208,7 +208,7 @@ def test_sprint0_roles_grants_anclados_y_cu_desempeno_art_83_84(data):
     )
     assert any(
         g["role"] == "ROLE_CONSEJO_UNIVERSITARIO"
-        and g["permission"] == "contrato:considerar_renovacion_alta"
+        and g["permission"] == "contrato:sancionar_cu"
         for g in data["grants"]
     )
     assert any(

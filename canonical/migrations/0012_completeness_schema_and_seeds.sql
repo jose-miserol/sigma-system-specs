@@ -77,7 +77,8 @@ ALTER TABLE sigma_core."sancion_disciplinaria" ADD COLUMN "circunstancias_atenua
 -- REG-RPA-ART-192 y REG-RPA-ART-193: vínculo disciplinario y 3 carteles en notificacion
 ALTER TABLE sigma_core."notificacion" ADD COLUMN "id_falta_disciplinaria" uuid;
 ALTER TABLE sigma_core."notificacion" ADD COLUMN "numero_cartel" smallint;
-ALTER TABLE sigma_core."notificacion" ADD CONSTRAINT "fk_notificacion_falta_disciplinaria" FOREIGN KEY ("id_falta_disciplinaria") REFERENCES sigma_core."falta_disciplinaria" ("id_falta_disciplinaria");
+ALTER TABLE sigma_core."notificacion" ADD CONSTRAINT "fk_notificacion_falta_disciplinaria" FOREIGN KEY ("id_falta_disciplinaria") REFERENCES sigma_core."falta_disciplinaria" ("id_falta_disciplinaria") ON DELETE SET NULL ON UPDATE CASCADE;
+CREATE INDEX "ix_notificacion_falta_disciplinaria" ON sigma_core."notificacion" ("id_falta_disciplinaria");
 ALTER TABLE sigma_core."notificacion" ADD CONSTRAINT "ck_notificacion_numero_cartel" CHECK (numero_cartel IS NULL OR numero_cartel BETWEEN 1 AND 3);
 
 -- REG-RPA-ART-015: carga académica semanal asignada en evaluacion_desempeno_detalle (DE/TC)
@@ -122,5 +123,28 @@ VALUES
   ('PLAZO_RPA_ART_185_INFORME_LEGAL_15DH', 'Emisión de informe legal por Consultoría Jurídica', 'EXPEDIENTE_DISCIPLINARIO', 15, 'DIAS_HABILES', 'RPA Art. 185', true),
   ('PLAZO_RPA_ART_186_RESOLUCION_15DH', 'Resolución sancionadora motivada del Rector', 'EXPEDIENTE_DISCIPLINARIO', 15, 'DIAS_HABILES', 'RPA Art. 186', true)
 ON CONFLICT (codigo) DO NOTHING;
+
+-- Notas de las columnas incorporadas en esta migración.
+COMMENT ON COLUMN sigma_core."tramite"."recaudos_traslado_completos" IS 'Verificación de los 6 recaudos de traslado (RPA Art. 35)';
+COMMENT ON COLUMN sigma_core."plan_formacion"."meses_compromiso_servicio" IS 'Compromiso de servicio por el doble del tiempo financiado (RPA Art. 99 PU)';
+COMMENT ON COLUMN sigma_core."plan_formacion"."requiere_resarcimiento" IS 'Obligación de resarcimiento si incumple compromiso (RPA Art. 99 PU)';
+COMMENT ON COLUMN sigma_core."plan_formacion"."medidas_facilitacion" IS 'Medidas institucionales de facilitación y aplicación posterior (RPA Art. 96)';
+COMMENT ON COLUMN sigma_core."falta_disciplinaria"."fecha_acuerdo_apertura" IS 'Fecha del acuerdo de apertura del expediente disciplinario (RPA Art. 179)';
+COMMENT ON COLUMN sigma_core."falta_disciplinaria"."separacion_cautelar_activa" IS 'Indica separación cautelar vigente (RPA Art. 189)';
+COMMENT ON COLUMN sigma_core."falta_disciplinaria"."separacion_cautelar_hasta" IS 'Fecha tope de duración estrictamente necesaria (RPA Art. 189)';
+COMMENT ON COLUMN sigma_core."falta_disciplinaria"."funciones_reasignadas" IS 'Funciones administrativas o académicas reasignadas (RPA Art. 189)';
+COMMENT ON COLUMN sigma_core."sancion_disciplinaria"."circunstancias_atenuantes_agravantes" IS 'Circunstancias atenuantes o agravantes valoradas (RPA Art. 195)';
+COMMENT ON COLUMN sigma_core."notificacion"."id_falta_disciplinaria" IS 'FK opcional hacia falta_disciplinaria para boletas y carteles (RPA Arts. 192-193)';
+COMMENT ON COLUMN sigma_core."notificacion"."numero_cartel" IS 'Número de cartel publicado (1..3 en 15 d.h., RPA Art. 192 PU)';
+COMMENT ON COLUMN sigma_core."evaluacion_desempeno_detalle"."horas_carga_semanal" IS 'Horas semanales asignadas en carga académica DE/TC (RPA Art. 12 Párrafo Tercero)';
+COMMENT ON COLUMN sigma_core."contrato_academico"."objetivos" IS 'Objetivos concretos para asesoría académica (RPA Art. 74)';
+COMMENT ON COLUMN sigma_core."contrato_academico"."monto_remuneracion" IS 'Remuneración fijada conforme a categoría y dedicación (RPA Art. 72)';
+COMMENT ON COLUMN sigma_core."experiencia_laboral"."prestigio_universitario_verificado" IS 'Verificación de institución universitaria de reconocido prestigio para extranjeros (RPA Art. 75)';
+COMMENT ON COLUMN sigma_core."permiso_licencia"."horas_semanales_externas" IS 'Tiempo externo total declarado, incluidas actividades administrativas y profesionales (RPA Art. 12 P2)';
+COMMENT ON COLUMN sigma_core."permiso_licencia"."horas_academicas_externas" IS 'Componente académico de los compromisos externos en tiempo completo (RPA Art. 12 P3)';
+COMMENT ON COLUMN sigma_core."permiso_licencia"."carga_academica_asignada" IS 'Carga vigente verificada por la institución al evaluar la compatibilidad. No se deriva de las horas de dedicación';
+COMMENT ON COLUMN sigma_core."permiso_licencia"."compromisos_academicos" IS 'Declaración académica externa';
+COMMENT ON COLUMN sigma_core."permiso_licencia"."compromisos_administrativos" IS 'Declaración administrativa externa';
+COMMENT ON COLUMN sigma_core."permiso_licencia"."compromisos_profesionales" IS 'Declaración profesional externa';
 
 COMMIT;

@@ -12,6 +12,25 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/rule_entry" }
+    },
+    "reserved_sources": {
+      "type": "object",
+      "properties": {
+        "phase": { "const": "fase2" },
+        "status": { "const": "blocked" },
+        "scope": { "type": "string", "minLength": 1 },
+        "sources": {
+          "type": "object",
+          "properties": {
+            "RSI": { "$ref": "#/$defs/reserved_source" },
+            "MDC": { "$ref": "#/$defs/reserved_source" }
+          },
+          "additionalProperties": false,
+          "required": ["RSI", "MDC"]
+        }
+      },
+      "additionalProperties": false,
+      "required": ["phase", "status", "scope", "sources"]
     }
   },
   "$defs": {
@@ -200,6 +219,28 @@
           "then": { "$ref": "#/$defs/empty_artifacts" }
         }
       ]
+    },
+    "reserved_source": {
+      "type": "object",
+      "properties": {
+        "document": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "version": { "type": "string", "minLength": 1 },
+        "permissions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "operations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": ["document", "sha256", "version", "permissions", "operations"]
     }
   }
 }

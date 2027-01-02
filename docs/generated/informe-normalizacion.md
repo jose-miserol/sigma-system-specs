@@ -1,6 +1,6 @@
 # SIGMA · Comparación técnica y normalización normativa
 
-**Resultado del corte del 1 de enero de 2027** · Rama `fix/normalizacion-normativa` sobre `main` en `ed51eb7`.
+**Segunda comparación del 2 de enero de 2027, en tiempo universal.** La rama `fix/proyecciones-normativas` incluye la corrección de contratos de `564935f` y parte de la versión auditada `e16ad46`.
 
 La versión canónica supera la línea base en los aspectos técnicos comprobados. Conserva las estructuras y los contratos de origen que se enumeran abajo, separa los desacuerdos documentales de los permisos de operación y permite probar los límites con datos sintéticos. Conviene usarla para diseñar e implementar el sistema, conservando la [línea base congelada](../normativa/baseline/REGULARIZATION.md) como antecedente auditable.
 
@@ -27,27 +27,31 @@ La comprobación mecánica encuentra las 276 transcripciones en las páginas dec
 | Enumeraciones y valores | 101 y 488 | 101 y 512 | Se mantienen todos los valores de A. Los nuevos identifican supuestos o estados diferenciados. |
 | Claves foráneas | 219 | 220 | Comparación por nombre, tablas, columnas y orden de las claves compuestas. |
 | Restricciones `CHECK` | 158 | 164 | Las 158 expresiones de A se conservan. Los 164 nombres constan en PostgreSQL. |
-| Roles humanos y permisos | 33 y 188 | 33 y 193 | Los 188 identificadores originales se preservan. Hay cinco extensiones operativas y 53 permisos de segunda fase bloqueados. |
-| Historias y criterios | 54 y 182 | 57 y 188 | Los 182 textos originales se recuperan por línea. Hay 41 criterios con redacción operativa diferenciada y nueve títulos y narrativas con su versión histórica. |
+| Roles humanos y permisos | 33 y 188 | 33 y 194 | Los 188 identificadores originales se preservan. Hay seis extensiones operativas y 53 permisos de segunda fase bloqueados. |
+| Historias y criterios | 54 y 182 | 57 y 188 | Los 182 textos originales se recuperan por línea. Hay 45 criterios con redacción operativa diferenciada y nueve títulos y narrativas con su versión histórica. |
 | Pares de método y ruta | 313 | 375 | Están presentes los 313 pares. Hay 366 operaciones públicas y nueve de servicio. |
 | Pantallas | 51 | 53 | Todas las operaciones públicas tienen una pantalla y las nueve internas permanecen aisladas. |
 
 Los incrementos en el inventario se calculan frente a A. Incluyen trabajo de cortes anteriores. La comparación conserva el detalle documental de las alternativas descartadas o pendientes. No se mide la calidad por cantidad de líneas ni se asigna una calificación jurídica.
 
-## Resultado por prioridad
+## Resultado de la segunda auditoría
 
-| Prioridad de la auditoría | Resolución y prueba |
+La comparación externa favoreció la versión canónica y señaló rescates obligatorios. Las correcciones que siguen se contrastaron con los documentos congelados y con el [análisis de los supuestos](../normativa/analisis-normalizado.yaml). Las decisiones de diseño se distinguen de los requisitos de los reglamentos.
+
+| Prioridad | Cambio y forma de comprobarlo |
 |---|---|
-| 1. Datos y causales | El [modelo](../../canonical/schema.dbml) y las [18 migraciones](../../canonical/migrations/) mantienen cuatro subtipos de clave compartida y seis valores de trámite. Traslado y expediente disciplinario no implican dos tablas de subtipo nuevas. Se conservaron el rechazo impugnable, resarcimiento, carga semanal, vínculo y número de cartel, y la validación de horas por dedicación. |
-| 2. Autorización | Se comprobaron las alternativas originales y la existencia de ejecutores por rol. El Vicerrector Académico propone la contratación por necesidad impostergable y el Consejo Universitario decide. Las opiniones departamental y académica sobre desempeño se registran por separado. |
-| 3. Estados y funciones | La [máquina de estados](../../canonical/fsm.yaml) contiene 72 eventos para 71 pares distintos. Los eventos de vencimiento ASC-T14, ASC-T15, CONV-T10 e INSC-T11B corresponden al orquestador. La ratificación o sustitución del jurado usa ASC-T06B. Se retiraron CONV-T05 e INSC-T23 a T25. Los 35 pares inactivos coinciden con guardas explícitas de ratificación. |
-| 4. Contratos | Los [esquemas de operación](../../canonical/openapi.yaml) distinguen la consignación de la solicitud y del trabajo, designación y ratificación, admisibilidad y evaluación, contrato y asesoría, y las distintas actuaciones disciplinarias. Se verifica la intervención humana, el acto en línea o existente y la coherencia de estados. |
-| 5. Lecturas y concurrencia | Se recuperaron los filtros de once consultas. Los identificadores de ruta usan UUID, salvo el año entero. Hay respuestas de dominio y 202 lecturas de versión para `If-Match` con acceso compatible por rol. La prueba de permisos no sustituye la comprobación de identidad y expediente en un servidor. |
-| 6. Alcance de datos | Los [33 ámbitos de rol](../../canonical/rbac.yaml) conservan la restricción y la línea de origen. Las condiciones delimitan titularidad, adscripción, tutoría o pertenencia al jurado y régimen. El servicio debe aplicar esas condiciones al expediente concreto. |
-| 7. Historias | Las [57 historias](../../canonical/stories.yaml) incorporan actores, permisos, agentes y tablas. HU-OPO-16B.C3 conserva las restricciones de Asociado, Titular y auxiliares. Agregado por oposición sigue bloqueado por DEC-23. |
-| 8. Navegación y mantenimiento | Las [pantallas](../../canonical/ux-routes.yaml) relacionan historias, operaciones y permisos. HU-TR-09 tiene 35 operaciones para siete catálogos y cuatro para consultar, crear o actualizar personas. El borrado físico de personas carece de respaldo en esa historia y quedó fuera del contrato. |
-| 9. Procedencia | Se corrigieron los vínculos de los pasos 1, 5, 9 y 10 del Instructivo de Concursos de Oposición (ICO), el artículo 11 del RCO y los artículos 18 y 20 del RPA. Los parámetros fijos se excluyeron de la edición. Las referencias de línea base son históricas. |
-| 10. Entrega y revisión | El paquete contiene las siete piezas YAML, el modelo, las 18 migraciones, las cinco fuentes PDF, las imágenes y transcripciones, los registros, las vistas, los esquemas y las pruebas. Los 37 enlaces tienen huellas vigentes. La revisión independiente de 35 enlaces críticos y dos ordinarios sigue abierta. |
+| 1. Contrato transversal | [OpenAPI](../../canonical/openapi.yaml) describe los algoritmos RS256 y EdDSA, la sesión de quince minutos, sus atributos, la identidad certificada de agentes, la retención de claves de al menos 24 horas y las respuestas de error. Las cargas documentales declaran el tipo de archivo, el límite de 25 MB, la cabecera %PDF- y el saneamiento. Son controles que el servicio debe implementar. |
+| 2. Solicitudes y respuestas | Las pruebas cubren el título según modalidad, los coautores, la síntesis curricular, las firmas de desempeño y el período de observación. Al crear este último se comprueba el informe existente. Las resoluciones distinguen el recurso del mérito. Se separan también los subtipos administrativos, actividades, reconsideración, cuenta, colección y reincorporación. |
+| 3. Separación de funciones | Las dos aprobaciones administrativas solo reciben la referencia a un acto ya emitido. Se exige un aprobador distinto. La [prueba transaccional](../../verification/continuidad.sql) comprueba las restricciones de autoridad. |
+| 4. Consistencia de estados | La [máquina](../../canonical/fsm.yaml) declara 34 predicados de servicio y 79 transiciones para 78 pares de estados. El contrato enlaza a la máquina en una dirección. El tutor actúa en su propio jurado de oposición sin adquirir presidencia. La reposición solo procede a una etapa acreditada del intento conforme al acto. Los 35 pares suspendidos coinciden con las guardas de ratificación. |
+| 5. Gobierno institucional | El registro versionado conserva la clase, el estado y la evidencia de cada decisión. Los trece parámetros se exponen con estado y acto de soporte. La configuración auditada no altera el registro. P-08 mantiene pendientes la cifra de suplentes directos y el cómputo del aviso de la presidencia. P-11 remite a HU-OPO-20D.C3. |
+| 6. Inscripciones y contratos | La inscripción del contratado y la postulación del auxiliar tienen permisos y datos propios. El retiro previo al veredicto conserva ambas vías bajo DEC-11. El permiso de sanción contractual corresponde exclusivamente al Consejo Universitario. Se distingue de la consideración académica y de los traslados. |
+| 7. Remisiones | Las peticiones de apertura, consultas de presupuesto y remisiones entre autoridades usan sus propios datos. Se pide decisión e intervención humana en las actuaciones que las requieren. |
+| 8. Detalle y procedencia | Se recuperaron las [15 épicas y 12 comparaciones de régimen](../../canonical/stories.yaml), agentes de las historias transversales, detalle de permisos, límites de escritura y [principios de navegación](../../canonical/ux-routes.yaml). Las referencias de la fase diferida se conservan en la sección reserved_sources de la matriz. Se identifican 47 permisos con citas del manual de reclutamiento, selección e ingreso y 13 con citas del borrador de cargos. Siete aparecen en ambos conjuntos. El bloqueo se mantiene. |
+| 9. Modelo y metadatos | El [modelo](../../canonical/schema.dbml) declara seis tipos de trámite y cuatro tablas de subtipo, 165 entradas de índice y la relación opcional de notificación. La prueba de actualización y borrado conserva la notificación y comprueba su índice. Las descripciones de 104 tablas y 1.105 columnas se cotejaron con PostgreSQL, separando las etiquetas de procedencia. Las operaciones de borrado comparten la política de versiones. |
+| 10. Evidencia | La [guía de los 37 enlaces](guia-revision-enlaces.csv) relaciona la comprobación técnica y la revisión que falta. Se mantienen abiertos 35 enlaces críticos y dos ordinarios. Las migraciones pertenecen a la entrega canónica. El registro, el catálogo y las pruebas están en el soporte separado. |
+
+Las [pruebas de contratos](../../verification/validators/test_coherencia.py) y de [proyecciones](../../verification/validators/test_proyecciones.py) comprueban los casos positivos, las entradas incompatibles y el alcance. Las 201 lecturas de versión admiten los roles necesarios. La autorización efectiva requiere además comprobar el contexto y la pertenencia al expediente en el servicio.
 
 ### Diferencias que deben conservarse por régimen
 
@@ -86,12 +90,12 @@ Hay 13 evidencias marcadas como probadas y dos como impuestas, cada una limitada
 
 | Prueba | Resultado |
 |---|---|
-| `make verify STRICT_STACK=1` | Políticas, seis cambios de OpenSpec, formato, tipos, dos pruebas de Bun y compilación correctos. El objetivo opcional de contratos del Makefile carece de validador configurado, por lo que se ejecutó Redocly por separado. |
-| Python y OpenAPI | 413 pruebas aprobadas. Redocly sin advertencias. 363 esquemas verificados, 33 ejemplos positivos y 38 negativos. |
+| `make verify STRICT_STACK=1` | Políticas, siete cambios de OpenSpec, formato, tipos, dos pruebas de Bun y compilación correctos. El objetivo opcional de contratos del Makefile carece de validador configurado, por lo que se ejecutó Redocly por separado. |
+| Python y OpenAPI | 427 pruebas aprobadas. Redocly sin advertencias. 382 esquemas verificados, 45 ejemplos positivos y 57 negativos. |
 | PostgreSQL 15 | 18 migraciones sobre una base vacía, continuidad transaccional y 86 aserciones pgTAP aprobadas. Se contrastaron tipos de columnas, enumeraciones, claves foráneas y presencia de restricciones. |
 | Causales y horas | 84 combinaciones de causal y gravedad en el contrato y la base, 26 aceptadas y 58 rechazadas. Se preservaron dos registros históricos sintéticos. En la prueba de carga hubo cuatro aceptaciones y siete rechazos, incluido el límite de cuarenta horas y su exceso por una centésima. |
 | Integridad | Se comprobaron los cinco archivos de la línea base, los cinco PDF, las 276 filas, los vínculos bidireccionales y las huellas de los 37 enlaces. |
 | Revisión independiente | `check_citations --require-coverage` se detiene en TRC-001. Los 37 enlaces se mantienen en `UNREVIEWED`, sin firmas ni excepciones añadidas. |
-| Escaneo de secretos | `make security STRICT_SECRETS=1` señala dos apariciones históricas en la línea 19 de `check_legacy_baseline.py`. Ambas coinciden con la huella SHA-256 de `sigma-ux-api.md`, comprobada en los dos cortes señalados. El escaneo del contenido de entrega se realiza por separado. |
+| Escaneo de secretos | `make security STRICT_SECRETS=1` señala dos apariciones históricas en la línea 19 de `check_legacy_baseline.py`. Ambas coinciden con la huella SHA-256 de `sigma-ux-api.md` en el inventario congelado. Los dos commits están fuera de la historia de esta rama. Se examinó la historia de la rama por separado. |
 
-Para repetir los ensayos del paquete, consulte `LEEME.md` y el manifiesto `SHA256SUMS.txt` de su raíz. Se requiere una base de pruebas vacía. Las migraciones corregidas conservan su numeración de especificación. Antes de actualizar una instalación anterior se necesita un plan incremental, con revisión de los valores previamente almacenados y de los clientes afectados. Este corte no publica el sistema ni autoriza un despliegue.
+Para repetir los ensayos, extraiga los tres paquetes en una misma carpeta. Consulte `LEEME.md` y el manifiesto `SHA256SUMS.txt` del soporte. Los cuatro documentos base y las transcripciones se conservan con los reglamentos. El manual de cargos se identifica como borrador en el soporte. Se requiere una base de pruebas vacía. Las migraciones corregidas conservan su numeración de especificación. Antes de actualizar una instalación anterior se necesita un plan incremental, con revisión de los valores previamente almacenados y de los clientes afectados. Este corte no publica el sistema ni autoriza un despliegue.

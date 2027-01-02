@@ -11,7 +11,8 @@
     "permissions",
     "grants",
     "unmapped_actors",
-    "tutor_equivalence"
+    "tutor_equivalence",
+    "permission_policy"
   ],
   "properties": {
     "schema_version": { "const": "1.0" },
@@ -110,6 +111,16 @@
         "requires",
         "binding"
       ]
+    },
+    "permission_policy": {
+      "type": "object",
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "enforcement": { "type": "string", "minLength": 1 },
+        "agent_writes": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false,
+      "required": ["source", "enforcement", "agent_writes"]
     }
   },
   "$defs": {
@@ -178,13 +189,54 @@
     "agent": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "status", "phase", "source_refs"],
+      "required": [
+        "id",
+        "status",
+        "phase",
+        "source_refs",
+        "purpose",
+        "baseline_boundary",
+        "allowed_writes"
+      ],
       "properties": {
         "id": { "type": "string", "pattern": "^[A-Z_]+$" },
         "status": { "enum": ["active", "deferred"] },
         "phase": { "$ref": "#/$defs/phase" },
-        "source_refs": { "$ref": "#/$defs/source_refs" }
-      }
+        "source_refs": { "$ref": "#/$defs/source_refs" },
+        "purpose": { "type": "string", "minLength": 1 },
+        "baseline_boundary": { "type": "string", "minLength": 1 },
+        "allowed_writes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "table": { "type": "string", "minLength": 1 },
+              "action": { "type": "string", "enum": ["INSERT", "UPDATE"] },
+              "columns": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "constraint": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false,
+            "required": ["table", "action"]
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["status"],
+            "properties": { "status": { "const": "deferred" } }
+          },
+          "then": { "properties": { "allowed_writes": { "maxItems": 0 } } },
+          "else": { "properties": { "allowed_writes": { "minItems": 1 } } }
+        }
+      ]
     },
     "permission": {
       "type": "object",
@@ -194,18 +246,27 @@
         "operational_extension",
         "status",
         "phase",
-        "source_refs"
+        "source_refs",
+        "name",
+        "operational_detail"
       ],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z_]+:[a-z0-9_]+$" },
         "operational_extension": { "type": "boolean" },
-        "extension_story": { "type": "string", "pattern": "^HU-TR-[0-9]{2}$" },
+        "extension_story": {
+          "type": "string",
+          "pattern": "^HU-TR-[0-9]{2}[A-Z]?$"
+        },
         "status": { "enum": ["active", "blocked"] },
         "phase": { "$ref": "#/$defs/phase" },
         "source_refs": { "$ref": "#/$defs/source_refs" },
         "normative_refs": { "$ref": "#/$defs/normative_refs" },
         "decision_refs": { "$ref": "#/$defs/decision_refs" },
-        "adr_refs": { "$ref": "#/$defs/adr_refs" }
+        "adr_refs": { "$ref": "#/$defs/adr_refs" },
+        "name": { "type": "string", "minLength": 1 },
+        "operational_detail": { "type": "string", "minLength": 1 },
+        "baseline_citation": { "type": "string", "minLength": 1 },
+        "baseline_detail": { "type": "string", "minLength": 1 }
       }
     },
     "grant": {

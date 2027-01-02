@@ -943,7 +943,7 @@ COMMENT ON COLUMN "falta_disciplinaria"."id_tramite" IS 'Trámite de ascenso o c
 
 COMMENT ON COLUMN "falta_disciplinaria"."gravedad" IS 'LEVE, GRAVE o MUY_GRAVE (RPA Art. 168 [2004: 167])';
 
-COMMENT ON COLUMN "falta_disciplinaria"."causal" IS 'Tipificación vinculada a permanencia, índice, rechazos o concurso (RPA Arts. 43-44, 53, 69, 86, 169-171)';
+COMMENT ON COLUMN "falta_disciplinaria"."causal" IS 'Tipificación humana y origen literal en analisis-normalizado.yaml (RPA Arts. 12, 43-44, 53, 69, 86, 169-171)';
 
 COMMENT ON COLUMN "falta_disciplinaria"."descripcion" IS 'Relación sucinta de los hechos detectados';
 
@@ -1019,7 +1019,7 @@ COMMENT ON COLUMN "evaluacion_elegibilidad"."created_at" IS 'Marca temporal inmu
 
 COMMENT ON COLUMN "evaluacion_elegibilidad"."updated_at" IS 'Marca temporal de actualización';
 
-COMMENT ON TABLE "tramite" IS 'SUPERTIPO MERE. Cuatro subtipos base comparten clave (PK=FK 1:1). Las extensiones del dominio no crean otras subtablas. Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes.';
+COMMENT ON TABLE "tramite" IS 'SUPERTIPO MERE. Los cuatro subtipos de la línea base comparten clave (PK=FK 1:1). Los dominios adicionales no tienen subtipo propio. Resuelve polimorfismo con integridad referencial estricta hacia decisiones, recaudos, plazos, eventos y agentes.';
 
 COMMENT ON COLUMN "tramite"."id_tramite" IS 'Identificador único del expediente transaccional';
 
@@ -1027,7 +1027,7 @@ COMMENT ON COLUMN "tramite"."id_persona_solicitante" IS 'Actor que inicia el tr�
 
 COMMENT ON COLUMN "tramite"."codigo_expediente" IS 'Código correlativo legible del expediente institucional';
 
-COMMENT ON COLUMN "tramite"."tipo_tramite" IS 'Atributo discriminante MERE: SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO';
+COMMENT ON COLUMN "tramite"."tipo_tramite" IS 'Discriminante con cuatro subtipos de clave compartida y dos extensiones de dominio, TRASLADO y EXPEDIENTE_DISCIPLINARIO';
 
 COMMENT ON COLUMN "tramite"."fecha_apertura" IS 'Inicio formal del trámite';
 
@@ -1175,7 +1175,7 @@ COMMENT ON COLUMN "solicitud_ascenso"."created_at" IS 'Marca temporal de creaci�
 
 COMMENT ON COLUMN "solicitud_ascenso"."updated_at" IS 'Marca temporal de última actualización';
 
-COMMENT ON TABLE "concurso_oposicion" IS 'Secuencia post-Comisión Clasificadora -> Vicerrectorado Académico -> CU sujeta a confirmación formal UNEG (ICO Norma 26 vs Paso 17; RCO Art. 25). SUBTIPO de tramite para ingreso ordinario regido por RPA Arts. 36-38 e ICO. En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_concurso_activo_periodo_area_ded_cat ON concurso_oposicion (anio, numero_convocatoria, id_area_conocimiento, id_dedicacion_ofertada, id_categoria_convocada) NULLS NOT DISTINCT WHERE estado NOT IN (NEGADO, DECLARADO_DESIERTO); admite convocatorias simultáneas de distinta categoría (RPA Art. 32.a) y repropuestas tras negativa o declaratoria de desierto.';
+COMMENT ON TABLE "concurso_oposicion" IS 'Secuencia post-Comisión Clasificadora -> Vicerrectorado Académico -> CU sujeta a confirmación formal UNEG (ICO Norma 26 vs Paso 17; RCO Art. 25). SUBTIPO de tramite para ingreso ordinario regido por RPA Arts. 36-38 e ICO. En DDL PostgreSQL 15+ emitir índice único parcial: CREATE UNIQUE INDEX uq_concurso_activo_periodo_area_ded_cat ON concurso_oposicion (anio, numero_convocatoria, id_area_conocimiento, id_dedicacion_ofertada, id_categoria_convocada) NULLS NOT DISTINCT WHERE estado NOT IN (''NEGADO'', ''DECLARADO_DESIERTO''); admite convocatorias simultáneas de distinta categoría (RPA Art. 32.a) y repropuestas tras negativa o declaratoria de desierto.';
 
 COMMENT ON COLUMN "concurso_oposicion"."id_tramite" IS 'PK = FK 1:1 hacia tramite; el solicitante en tramite es el Jefe de Departamento proponente (ICO Norma 8)';
 
@@ -1973,7 +1973,7 @@ COMMENT ON COLUMN "usuario"."intentos_fallidos" IS 'Contador de intentos fallido
 
 COMMENT ON COLUMN "usuario"."bloqueado_hasta" IS 'Marca temporal de expiración de bloqueo temporal';
 
-COMMENT ON COLUMN "usuario"."activo" IS 'Indicador sincronizado estrictamente con estado_cuenta = ACTIVA (elegible para GENERATED ALWAYS AS (estado_cuenta = ACTIVA) STORED en PG15+)';
+COMMENT ON COLUMN "usuario"."activo" IS 'Indicador sincronizado estrictamente con estado_cuenta = ''ACTIVA'' (elegible para GENERATED ALWAYS AS (estado_cuenta = ''ACTIVA'') STORED en PG15+)';
 
 COMMENT ON COLUMN "usuario"."ultimo_acceso" IS 'Marca temporal de última autenticación exitosa';
 

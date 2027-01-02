@@ -2271,7 +2271,7 @@ rules:
     rbac_permissions:
       - contrato:considerar_renovacion_alta
       - contrato:informar_renovacion
-      - escalafon:sancionar_traslado
+      - contrato:sancionar_cu
     rule_id: REG-RPA-ART-020
     stories:
       - HU-OPO-01
@@ -2391,7 +2391,7 @@ rules:
     rationale: El Vicerrector Académico propone y el Consejo Universitario decide por las causales de los literales a hasta g. La vigencia máxima llega al fin del ejercicio fiscal en curso. La necesidad persistente requiere concurso de credenciales fuera de SIGMA.
     rbac_permissions:
       - contrato:proponer_necesidad_impostergable
-      - escalafon:sancionar_traslado
+      - contrato:sancionar_cu
     rule_id: REG-RPA-ART-027
     stories:
       - HU-TR-11
@@ -3445,7 +3445,7 @@ rules:
       - postJuradosAscensoJuradoidDefensas
       - postJuradosAscensoJuradoidInicioRevision
       - postJuradosAscensoJuradoidReasignacionPresidencia
-    rationale: "El Consejo Académico designa al presidente del jurado de ascenso. Conservar entrega, cronograma, anuncio una semana antes y defensa dentro de los dos meses siguientes a la entrega al jurado. DEC-18 se refiere a la analogía en oposición y no suspende la presidencia de ascenso."
+    rationale: El Consejo Académico designa al presidente del jurado de ascenso. Conservar entrega, cronograma, anuncio una semana antes y defensa dentro de los dos meses siguientes a la entrega al jurado. DEC-18 se refiere a la analogía en oposición y no suspende la presidencia de ascenso.
     rbac_permissions:
       - ascenso:fijar_defensa
       - ascenso:reasignar_presidencia
@@ -3527,7 +3527,7 @@ rules:
     fsm_transitions: []
     openapi_operations:
       - postAscensosTramiteidDemoras
-    rationale: "El Vicerrectorado Académico garantiza el cumplimiento de los plazos de los artículos 61, 62 y 63."
+    rationale: El Vicerrectorado Académico garantiza el cumplimiento de los plazos de los artículos 61, 62 y 63.
     rbac_permissions:
       - ascenso:reportar_demora_vra
       - ascenso:vigilar_plazos
@@ -3772,7 +3772,8 @@ rules:
     openapi_operations:
       - postContratosContratoacademicoidSancionCu
     rationale: La Universidad podrá contratar profesores para determinadas actividades académicas, previa solicitud del Consejo Departamental y aprobación de los Concursos de Credenciales correspondientes, según lo dispuesto en el Capítulo III del presente Reglamento.
-    rbac_permissions: []
+    rbac_permissions:
+      - contrato:sancionar_cu
     rule_id: REG-RPA-ART-072
     stories:
       - HU-TR-06B
@@ -3817,7 +3818,7 @@ rules:
     rationale: El asesor académico se contrata para objetivos concretos por tiempo determinado previa autorización de los consejos Académico y Universitario. Se prescinde del concurso de credenciales.
     rbac_permissions:
       - contrato:considerar_renovacion_alta
-      - escalafon:sancionar_traslado
+      - contrato:sancionar_cu
     rule_id: REG-RPA-ART-074
     stories:
       - HU-TR-11
@@ -3859,7 +3860,7 @@ rules:
       - auxiliar:consultar_supervisor
       - auxiliar:registrar_actividades
       - contrato:considerar_renovacion_alta
-      - escalafon:sancionar_traslado
+      - contrato:sancionar_cu
     rule_id: REG-RPA-ART-076
     stories:
       - HU-TR-08
@@ -3956,7 +3957,6 @@ rules:
       - postClasificadoraInscripcionesInscripcionidUbicacion
       - postInscripcionesOposicionInscripcionidTrabajos
       - postOposicionInscripcionesPostulacionAuxiliar
-      - postOposicionesConcursoidInscripciones
       - postOposicionesConcursoidMiElegibilidadEvaluaciones
     rationale: El auxiliar puede optar por oposición cumpliendo los requisitos. Con al menos seis años de antigüedad académica en la UNEG y título de Ingeniero o Licenciado, su categoría máxima de ingreso es Instructor.
     rbac_permissions:
@@ -3987,7 +3987,7 @@ rules:
       - postDesempenoInformes
       - postDesempenoInformesEvaluacionidCofirma
       - postDesempenoInformesEvaluacionidConocimientoCad
-    rationale: "La evaluación se hace conforme al plan aprobado por el Consejo Asesor Departamental. Jefatura y tutor son responsables del informe, que firman junto con el evaluado. El evaluado puede pronunciarse sobre la calificación. La sustitución de la jefatura evaluada sigue pendiente de DEC-21."
+    rationale: La evaluación se hace conforme al plan aprobado por el Consejo Asesor Departamental. Jefatura y tutor son responsables del informe, que firman junto con el evaluado. El evaluado puede pronunciarse sobre la calificación. La sustitución de la jefatura evaluada sigue pendiente de DEC-21.
     rbac_permissions:
       - desempeno:cofirmar_informe
       - desempeno:conocer_elevar
@@ -6092,3 +6092,152 @@ rules:
     tables: []
     ux_routes: []
 schema_version: "1.0"
+reserved_sources:
+  phase: fase2
+  status: blocked
+  scope: Referencias heredadas y pendientes de normalización. No forman parte de las unidades activas ni acreditan una revisión de cada disposición. El manual de cargos es un borrador. Consultar cada cita en rbac.yaml por identificador de permiso y las referencias de la operación en openapi.yaml.
+  sources:
+    RSI:
+      document: docs/normativa/pdfs/RSI_2006_CU-O-04-196.pdf
+      sha256: 88a73ae670c45060f46fab0998425d152d033c33f98262b18fe71346f9e78f0b
+      version: RSI_2006_CU-O-04-196
+      permissions:
+        - admin:consultar_perfil_rac
+        - cu:refrendar_resolucion
+        - desempeno:evaluar_admin
+        - obrero:consultar_perfil
+        - presupuesto:asentar_imputacion
+        - presupuesto:certificar_rac
+        - presupuesto:coaprobar_traspaso
+        - presupuesto:tramitar_traspaso
+        - presupuesto:verificar_punto_cuenta
+        - rsi:administrar_elegibles
+        - rsi:aprobar_ingreso_fijo
+        - rsi:aprobar_suplencia_corta
+        - rsi:archivar_inducir_nomina
+        - rsi:asignar_solicitud
+        - rsi:atender_seleccion_pruebas
+        - rsi:autorizar_punto_cuenta_rect
+        - rsi:autorizar_punto_cuenta_sec
+        - rsi:autorizar_punto_cuenta_vra
+        - rsi:autorizar_punto_cuenta_vrad
+        - rsi:cargar_soportes_prima
+        - rsi:consignar_oferta
+        - rsi:consultar_elegibilidad
+        - rsi:coordinar_preempleo
+        - rsi:cotejar_ofertas_externas
+        - rsi:cursar_punto_cuenta
+        - rsi:determinar_perfil
+        - rsi:elaborar_punto_cuenta
+        - rsi:emitir_resolucion_ingreso
+        - rsi:entrevistar_ingreso
+        - rsi:entrevistar_terna
+        - rsi:evaluar_internos_baremo
+        - rsi:exceptuar_seleccion
+        - rsi:firmar_punto_cuenta
+        - rsi:gestionar_reclutamiento_ext
+        - rsi:impartir_induccion_cargo
+        - rsi:monitorear_sla
+        - rsi:notificar_imputacion
+        - rsi:notificar_ofertar_sueldo
+        - rsi:optar_ascenso_interno
+        - rsi:preseleccionar_terna
+        - rsi:recibir_tramitar_solicitud
+        - rsi:sancionar_contratado
+        - rsi:seguir_induccion_prueba
+        - rsi:seleccionar_ganador
+        - rsi:solicitar_personal
+        - rsi:supervisar_gestion
+        - rsi:verificar_vacante_rac
+      operations:
+        - getAdminRsiCandidatura
+        - getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
+        - getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+        - getAdminRsiMiElegibilidad
+        - getAdminRsiObrerosMiPerfil
+        - getAdminRsiPuntoCuentaDetalle
+        - getAdminRsiPuntoCuentaLista
+        - getAdminRsiRacMiPerfil
+        - getAdminRsiRacPlazasPlazaracidDisponibilidad
+        - getAdminRsiRegistroElegible
+        - getAdminRsiSolicitudPersonalDetalle
+        - getAdminRsiSolicitudPersonalLista
+        - getAdminRsiSolicitudesSolicitudidPerfilCargo
+        - getAdminRsiTablerosGestion
+        - getAdminRsiTablerosSla
+        - getAdminRsiVersionAsignacion
+        - patchAdminRsiElegiblesRegistroelegibleid
+        - patchAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+        - postAdminRsiCandidaturasCandidaturaidCotejo
+        - postAdminRsiCandidaturasCandidaturaidEntrevistaIngreso
+        - postAdminRsiCandidaturasCandidaturaidEntrevistaSupervisor
+        - postAdminRsiCandidaturasCandidaturaidNotificacionOferta
+        - postAdminRsiCandidaturasCandidaturaidPreempleo
+        - postAdminRsiCandidaturasCandidaturaidPruebasNotificacionesConfirmacion
+        - postAdminRsiCandidaturasCandidaturaidSoportesPrima
+        - postAdminRsiDesempenoEvaluaciones
+        - postAdminRsiElegibles
+        - postAdminRsiIngresosAsignacioncargoidArchivoNomina
+        - postAdminRsiIngresosAsignacioncargoidInduccionCargo
+        - postAdminRsiPuntosCuenta
+        - postAdminRsiPuntosCuentaPuntocuentaidAprobacionFijo
+        - postAdminRsiPuntosCuentaPuntocuentaidAprobacionSuplenciaCorta
+        - postAdminRsiPuntosCuentaPuntocuentaidAutorizacionAdscripcion
+        - postAdminRsiPuntosCuentaPuntocuentaidFirmaSeleccion
+        - postAdminRsiPuntosCuentaPuntocuentaidImputacion
+        - postAdminRsiPuntosCuentaPuntocuentaidNotificacionImputacion
+        - postAdminRsiPuntosCuentaPuntocuentaidRefrendoSecretario
+        - postAdminRsiPuntosCuentaPuntocuentaidRemision
+        - postAdminRsiPuntosCuentaPuntocuentaidResolucionIngreso
+        - postAdminRsiPuntosCuentaPuntocuentaidSancionCu
+        - postAdminRsiPuntosCuentaPuntocuentaidTraspaso
+        - postAdminRsiPuntosCuentaPuntocuentaidTraspasoCoaprobacion
+        - postAdminRsiPuntosCuentaPuntocuentaidVerificacionPresupuesto
+        - postAdminRsiRacPlazasPlazaracidCertificacionPresupuestaria
+        - postAdminRsiSolicitudes
+        - postAdminRsiSolicitudesSolicitudidAcusePersonal
+        - postAdminRsiSolicitudesSolicitudidAsignacion
+        - postAdminRsiSolicitudesSolicitudidBaremoInterno
+        - postAdminRsiSolicitudesSolicitudidExcepcionRectoral
+        - postAdminRsiSolicitudesSolicitudidOfertas
+        - postAdminRsiSolicitudesSolicitudidPostulacionesInternas
+        - postAdminRsiSolicitudesSolicitudidReclutamientoExterno
+        - postAdminRsiSolicitudesSolicitudidSeleccionGanador
+        - postAdminRsiSolicitudesSolicitudidTerna
+        - postInternalBaremoCalculos
+    MDC:
+      document: docs/normativa/pdfs/MDC_2026_DRAFT-v0.0.1.pdf
+      sha256: 0695647c6a92552d37eda5576eb09b4c1d034aa6cc290ce6b34ae97a1c275749
+      version: MDC_2026_DRAFT-v0.0.1
+      permissions:
+        - admin:consultar_perfil_rac
+        - desempeno:evaluar_admin
+        - mdc:coaprobar_estructura
+        - mdc:coaprobar_fichas
+        - mdc:consultar_rutas
+        - mdc:elaborar_fichas
+        - mdc:revisar_fichas
+        - mdc:sancionar_estructura
+        - presupuesto:certificar_rac
+        - rsi:determinar_perfil
+        - rsi:evaluar_internos_baremo
+        - rsi:exceptuar_seleccion
+        - rsi:optar_ascenso_interno
+      operations:
+        - getAdminRsiEstructura
+        - getAdminRsiMdcFichas
+        - getAdminRsiMdcFichasClasecargoid
+        - getAdminRsiMdcRutas
+        - getAdminRsiRacMiPerfil
+        - getAdminRsiSolicitudesSolicitudidPerfilCargo
+        - patchAdminRsiMdcFichasClasecargoid
+        - postAdminRsiDesempenoEvaluaciones
+        - postAdminRsiMdcEstructuraSancionCu
+        - postAdminRsiMdcFichas
+        - postAdminRsiMdcFichasClasecargoidCoaprobacionDpei
+        - postAdminRsiMdcFichasClasecargoidCoaprobacionPersonal
+        - postAdminRsiMdcFichasClasecargoidRevision
+        - postAdminRsiRacPlazasPlazaracidCertificacionPresupuestaria
+        - postAdminRsiSolicitudesSolicitudidBaremoInterno
+        - postAdminRsiSolicitudesSolicitudidExcepcionRectoral
+        - postAdminRsiSolicitudesSolicitudidPostulacionesInternas

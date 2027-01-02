@@ -6,46 +6,154 @@ agents:
     source_refs:
       - 966
     status: active
+    purpose: Coordina el ciclo de vida de trámites activos y transiciones de estado.
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+      - table: mensaje_agente
+        action: INSERT
+      - table: solicitud_intervencion_humana
+        action: INSERT
+        constraint: Solo PENDIENTE. Omitir emisor humano y respuesta.
+      - table: evento_tramite
+        action: INSERT
+        constraint: Solo anexar con tipo_actor AGENTE. El servicio de estados verifica la transición y actualiza el subtipo.
+    baseline_boundary: "`ejecucion_agente`, `mensaje_agente`, `solicitud_intervencion_humana` (solo `INSERT` en `PENDIENTE`), `evento_tramite` (solo anexar)"
   - id: VERIFICADOR_DE_RECAUDOS
     phase: sprint0
     source_refs:
       - 967
     status: active
+    purpose: Audita completitud documental, versionado de subsanaciones, vigencia 2 años de tesis y normas APA (`RCO Art. 15`).
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+      - table: evidencia_normativa_ejecucion
+        action: INSERT
+      - table: recaudo_tramite
+        action: UPDATE
+        columns:
+          - id_ejecucion_agente_auditor
+          - verificado
+          - fecha_verificacion
+          - observacion
+          - es_vigente
+      - table: trabajo_merito
+        action: UPDATE
+        columns:
+          - cumple_normas_apa
+          - es_reproduccion_publicacion_previa
+          - es_producto_proyecto_institucional_obligatorio
+        constraint: La inadmisión formal exige intervención humana.
+    baseline_boundary: "`ejecucion_agente`, `evidencia_normativa_ejecucion`, `recaudo_tramite` (`id_ejecucion_agente_auditor`, `verificado`, `fecha_verificacion`, `observacion`, `es_vigente`), `trabajo_merito` (solo `cumple_normas_apa`, `es_reproduccion_publicacion_previa`, `es_producto_proyecto_institucional_obligatorio`; nunca `trabajo_merito.estado`)"
   - id: CALCULADOR_DE_ANTIGUEDAD
     phase: sprint0
     source_refs:
       - 968
     status: active
+    purpose: Calcula antigüedad bruta, equivalente (`MT`/`TCV`) y neta descontando permisos no académicos y topes.
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+    baseline_boundary: "`ejecucion_agente` (solo lectura sobre `situacion_administrativa`, `excedencia` y antigüedad)"
   - id: EVALUADOR_DE_ELEGIBILIDAD
     phase: sprint0
     source_refs:
       - 969
     status: active
+    purpose: Emite dictámenes de elegibilidad en Fase 1 de Ascenso (`ASCENSO`) y Oposición (`OPOSICION`) con soporte de cortes múltiples (`secuencia_corte`).
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+      - table: evaluacion_elegibilidad
+        action: INSERT
+        constraint: Identificar el corte por secuencia_corte y respetar las condiciones pendientes.
+      - table: evidencia_normativa_ejecucion
+        action: INSERT
+      - table: falta_disciplinaria
+        action: INSERT
+        columns:
+          - id_persona
+          - id_tramite
+          - gravedad
+          - causal
+          - descripcion
+          - fecha_conocimiento
+        constraint: Solo alerta DETECTADA. No emitir sanciones ni dar por resuelta una antinomia.
+    baseline_boundary: "`ejecucion_agente`, `evaluacion_elegibilidad`, `evidencia_normativa_ejecucion`, `falta_disciplinaria` (solo `INSERT` de alerta con `estado_expediente = DETECTADA`)"
   - id: GESTOR_DE_JURADO
     phase: sprint0
     source_refs:
       - 970
     status: active
+    purpose: Verifica incompatibilidades de `impedimento_persona` (incluyendo amistad en oposición) y composición por régimen.
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+      - table: evidencia_normativa_ejecucion
+        action: INSERT
+    baseline_boundary: "`ejecucion_agente`, `evidencia_normativa_ejecucion` (sin escritura en `postulacion_jurado`, `jurado` ni `miembro_jurado`)"
   - id: GESTOR_DE_PLAZOS
     phase: sprint0
     source_refs:
       - 971
     status: active
+    purpose: Monitorea términos hábiles y continuos (`30 d.h.`, `15 d.c.`, `6 m`, `8 d.h.`, `2 d.h.`), suspensiones y prórrogas auditadas en trámites activos.
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+      - table: plazo_tramite
+        action: UPDATE
+        columns:
+          - fecha_suspension
+          - dias_suspendidos_acumulados
+          - id_acto_prorroga
+          - id_ejecucion_agente
+        constraint: Solo trámites activos. Comprobar el acto de prórroga cuando corresponda.
+    baseline_boundary: "`ejecucion_agente`, `plazo_tramite` (solo trámites activos)"
   - id: CALCULADOR_DE_BAREMO
     phase: fase2
     source_refs:
       - 972
     status: deferred
+    purpose: "*(Diferido a Fase 2 · `m09`)* Calcula puntajes asistidos de baremo interno administrativo (`RSI`, módulo `m09`); no opera activamente en Sprint 0."
+    allowed_writes: []
+    baseline_boundary: "`ejecucion_agente`, `evidencia_normativa_ejecucion`, `puntaje_baremo` (exclusivo para `candidatura` en `m09` RSI)"
   - id: NOTIFICADOR
     phase: sprint0
     source_refs:
       - 973
     status: active
+    purpose: Despacha avisos institucionales de hitos y plazos próximos a vencer.
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+      - table: notificacion
+        action: INSERT
+        constraint: Excluir procesos excluidos y parcialmente excluidos.
+    baseline_boundary: "`ejecucion_agente`, `notificacion`"
   - id: AUDITOR_NORMATIVO
     phase: sprint0
     source_refs:
       - 974
     status: active
+    purpose: Recupera artículos literales de `coleccion_normativa` y detecta tensiones normativas antes de escalar a humano.
+    allowed_writes:
+      - table: ejecucion_agente
+        action: INSERT
+      - table: evidencia_normativa_ejecucion
+        action: INSERT
+      - table: falta_disciplinaria
+        action: INSERT
+        columns:
+          - id_persona
+          - id_tramite
+          - gravedad
+          - causal
+          - descripcion
+          - fecha_conocimiento
+        constraint: Solo alerta DETECTADA. No emitir sanciones ni dar por resuelta una antinomia.
+    baseline_boundary: "`ejecucion_agente`, `evidencia_normativa_ejecucion`, `falta_disciplinaria` (solo `INSERT` de alerta con `estado_expediente = DETECTADA` ante antinomias)"
 grants:
   - permission: auditoria:consultar_bitacora
     role: ROLE_ADMIN_SISTEMA
@@ -563,12 +671,15 @@ grants:
       - 463
     normative_refs:
       - REG-RPA-ART-189
-  - permission: contrato:considerar_renovacion_alta
-    role: ROLE_CONSEJO_UNIVERSITARIO
+  - role: ROLE_CONSEJO_UNIVERSITARIO
+    permission: contrato:sancionar_cu
     source_refs:
       - 464
     normative_refs:
+      - OPERATIONAL_EXTENSION
       - REG-RPA-ART-020
+      - REG-RPA-ART-027
+      - REG-RPA-ART-072
       - REG-RPA-ART-074
       - REG-RPA-ART-076
     decision_refs:
@@ -578,14 +689,9 @@ grants:
     source_refs:
       - 464
     normative_refs:
-      - REG-RPA-ART-020
       - REG-RPA-ART-030
       - REG-RPA-ART-034
       - REG-RPA-ART-035
-      - REG-RPA-ART-074
-      - REG-RPA-ART-076
-    decision_refs:
-      - DEC-16
   - permission: hitl:responder_intervencion
     role: ROLE_CONSEJO_UNIVERSITARIO
     source_refs:
@@ -1812,12 +1918,19 @@ permissions:
     status: active
     decision_refs:
       - DEC-17
+    baseline_citation: "`Ley de Universidades` `[extensión operativa sobre Arts. 42 y 71 RPA]`"
+    baseline_detail: Firma ejecutiva como Rector-Presidente del CU sobre las resoluciones sancionadas por el Consejo Universitario.
+    name: Refrendar resoluciones de ingreso y ascenso
+    operational_detail: Registrar la firma del Rector sobre la resolución del Consejo Universitario. En oposición, conservar el hecho del refrendo separado de los efectos pendientes de DEC-17.
   - id: admin:consultar_perfil_rac
     operational_extension: true
     phase: fase2
     source_refs:
       - 706
     status: blocked
+    baseline_citation: "`RSI-Recl. Norma 8 d)–e); MDC §4.1.3` `[extensión operativa]`"
+    name: Consultar perfil, plaza RAC y evaluaciones
+    operational_detail: Lectura de posición RAC, código OPSU (`GGCCD`), nivel salarial CCU, asignaciones y evaluaciones.
   - id: antiguedad:mantener_situaciones
     normative_refs:
       - REG-RPA-ART-056
@@ -1826,6 +1939,9 @@ permissions:
     source_refs:
       - 776
     status: active
+    baseline_citation: "`Arts. 53, 56 y 100–167 (RPA)`"
+    name: Mantener datos históricos de situaciones administrativas
+    operational_detail: Actualización en `situacion_administrativa` de registros históricos y estados de permisos, comisiones, excedencias y procesos excluidos únicamente para cómputo de antigüedad (`6` años por designación `Art. 165 b)` y `12` años acumulados de excedencia pasiva `Art. 167`). **Restricción estricta:** no autoriza aprobar permisos, conceder licencias, aprobar comisiones ni conceder excedencias en SIGMA; toda modificación retroactiva exige `id_acto_administrativo` u `observacion` justificativa con trazabilidad inmutable `OLD`/`NEW` en `auditoria_cambio`.
   - id: antiguedad:solicitar_exclusion_adm
     normative_refs:
       - REG-RPA-ART-053
@@ -1834,6 +1950,9 @@ permissions:
     source_refs:
       - 156
     status: active
+    baseline_citation: "`Art. 53, P1 (RPA)` `[extensión operativa]`"
+    name: Solicitar exclusión de funciones administrativas
+    operational_detail: Solicitud del docente ordinario para descontar el tiempo ejercido en cargos administrativos del límite de permanencia `> 2×`, canalizada por el CAD.
   - id: ascenso:apelar_forma
     normative_refs:
       - REG-RPA-ART-067
@@ -1842,6 +1961,10 @@ permissions:
     source_refs:
       - 165
     status: active
+    baseline_citation: "`Art. 67, PU (RPA)`"
+    baseline_detail: Recurso ante el Consejo Académico dentro de los **3 días hábiles** siguientes; el veredicto de fondo es inapelable.
+    name: Impugnar vicios de procedimiento o forma
+    operational_detail: Presentar por escrito al Consejo Académico los vicios de procedimiento o forma dentro de tres días hábiles. El recurso no abre el fondo del veredicto.
   - id: ascenso:cargar_mejoras
     normative_refs:
       - REG-RPA-ART-063
@@ -1850,6 +1973,10 @@ permissions:
     source_refs:
       - 161
     status: active
+    baseline_citation: "`Art. 63 (RPA)`"
+    baseline_detail: Carga de la versión mejorada en un plazo máximo de **30 días continuos** tras la devolución del jurado.
+    name: Cargar correcciones de mejoras
+    operational_detail: Incorporar las mejoras en los treinta días continuos contados desde la entrega escrita de observaciones del jurado. Registrar la nueva versión y conservar las anteriores.
   - id: ascenso:consignar_nuevo_trabajo
     normative_refs:
       - REG-RPA-ART-068
@@ -1858,6 +1985,9 @@ permissions:
     source_refs:
       - 166
     status: active
+    baseline_citation: "`Art. 68 (RPA)`"
+    name: Consignar nuevo trabajo tras 1.er rechazo
+    operational_detail: Carga de un nuevo trabajo ante el Departamento de adscripción en un lapso máximo de **6 meses** tras el primer rechazo firme.
   - id: ascenso:consignar_trabajo
     normative_refs:
       - REG-RPA-ART-045
@@ -1874,6 +2004,9 @@ permissions:
     source_refs:
       - 158
     status: active
+    baseline_citation: "`Arts. 48, 54, 55, 58 (RPA)`"
+    name: Consignar trabajo de ascenso o mérito
+    operational_detail: Carga del trabajo en PDF ante la jefatura departamental de adscripción (inicia plazo de 30 días hábiles para designar jurado).
   - id: ascenso:consultar_veredicto
     normative_refs:
       - REG-RPA-ART-066
@@ -1882,6 +2015,9 @@ permissions:
     source_refs:
       - 164
     status: active
+    baseline_citation: "`Art. 66 (RPA)`"
+    name: Recibir notificación del veredicto
+    operational_detail: Acceso de lectura al ejemplar digital del acta veredicto emitida por el jurado en un máximo de 3 días hábiles.
   - id: ascenso:defender_trabajo
     normative_refs:
       - REG-RPA-ART-065
@@ -1890,6 +2026,9 @@ permissions:
     source_refs:
       - 162
     status: active
+    baseline_citation: "`Art. 65 (RPA)`"
+    name: Defender trabajo de ascenso en acto público
+    operational_detail: Participación en la defensa pública presencial con exposición oral resumida de hasta **45 minutos** y respuesta a preguntas del jurado y público presente.
   - id: ascenso:devolver_mejoras
     normative_refs:
       - REG-RPA-ART-063
@@ -1898,6 +2037,10 @@ permissions:
     source_refs:
       - 556
     status: active
+    baseline_citation: "`Art. 63 (RPA)`"
+    baseline_detail: Registra observaciones escritas y activa contador de 30 días continuos.
+    name: Devolver trabajo para mejoras (`30 d.c.`)
+    operational_detail: Entregar por escrito las observaciones. La entrega al aspirante inicia los treinta días continuos para corregir el trabajo de ascenso.
   - id: ascenso:emitir_acuerdo
     normative_refs:
       - REG-RPA-ART-046
@@ -1906,6 +2049,9 @@ permissions:
     source_refs:
       - 346
     status: active
+    baseline_citation: "`Art. 46 (RPA)`"
+    name: Validar recaudos y aprobar Acuerdo de ascenso
+    operational_detail: Verificación de requisitos de ascenso y emisión del Acuerdo de aprobación departamental para elevar al CA.
   - id: ascenso:fijar_defensa
     normative_refs:
       - REG-RPA-ART-061
@@ -1914,6 +2060,9 @@ permissions:
     source_refs:
       - 555
     status: active
+    baseline_citation: "`Art. 61 (RPA)`"
+    name: Fijar cronograma y defensa (`1 sem.` + `<= 2 m`)
+    operational_detail: Fija fecha (`fecha_fijacion_cronograma`) y publica aviso al menos 1 semana antes, dentro de los 2 meses tras la entrega.
   - id: ascenso:iniciar_solicitud
     normative_refs:
       - REG-RPA-ART-045
@@ -1928,6 +2077,10 @@ permissions:
     source_refs:
       - 157
     status: active
+    baseline_citation: "`Arts. 45–47 (RPA)`"
+    baseline_detail: Apertura de expediente digital ante la Jefatura de Área adjuntando la evaluación anual de desempeño del período (`Art. 47`).
+    name: Iniciar solicitud de ascenso
+    operational_detail: Iniciar la solicitud ante la Jefatura de Área con la evaluación anual del período. La consignación del trabajo ante la jefatura departamental tiene su propia operación.
   - id: ascenso:proponer_terna
     normative_refs:
       - REG-RPA-ART-048
@@ -1937,6 +2090,10 @@ permissions:
     source_refs:
       - 159
     status: active
+    baseline_citation: "`Art. 58 (RPA)` `[2004: 57]`"
+    baseline_detail: Postulación de 3 candidatos ordinarios (`postulacion_jurado` con `TERNA_ASPIRANTE`) para que el CA elija 1 principal y 1 suplente.
+    name: Proponer terna para 1 jurado
+    operational_detail: Presentar una terna de tres candidatos ordinarios con su síntesis curricular. El Consejo Académico elige un principal y un suplente de la terna. La propuesta del Consejo Departamental se registra por separado.
   - id: ascenso:reasignar_presidencia
     normative_refs:
       - REG-RPA-ART-061
@@ -1946,6 +2103,10 @@ permissions:
     source_refs:
       - 490
     status: active
+    baseline_citation: "`Art. 62 (RPA)`"
+    baseline_detail: Ante ausencia justificada del Presidente notificada `>= 15 días continuos` antes de la defensa, designa nuevo Presidente entre los otros 2 principales.
+    name: Reasignar la presidencia del jurado de ascenso
+    operational_detail: Ante el aviso de ausencia de la presidencia al Vicerrector Académico con al menos quince días de anticipación, designar al reemplazo entre los otros dos principales. El tipo de día en este aviso sigue pendiente de DEC-15.
   - id: ascenso:recibir_acta_elevar_cu
     normative_refs:
       - REG-RPA-ART-071
@@ -1957,6 +2118,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-10
+    baseline_citation: "`Arts. 66, 70 PU y 71 (RPA)`"
+    baseline_detail: Recepción del original del acta de ascenso (`<= 3 d.h.`), recepción del aviso de depósitos del Jefe de Dpto. y elevación al CU en `<= 30 días hábiles`.
+    name: Recibir acta original y elevar ascenso al CU
+    operational_detail: Recibir el acta original y el aviso de depósito. Verificar los tres días hábiles de remisión del acta y los treinta días hábiles de elevación según los respectivos hechos de inicio. La ruta con la Comisión Clasificadora requiere DEC-10.
   - id: ascenso:recibir_deposito_upp
     normative_refs:
       - REG-RPA-ART-070
@@ -1965,6 +2130,9 @@ permissions:
     source_refs:
       - 402
     status: active
+    baseline_citation: "`Art. 70 (RPA)`"
+    name: Recibir depósito editorial y emitir constancia
+    operational_detail: Recepción de **1 ejemplar impreso encuadernado + 1 copia digitalizada** en `<= 15 días continuos` y emisión del comprobante para verificación del Jefe de Departamento.
   - id: ascenso:recibir_jefatura_area
     normative_refs:
       - REG-RPA-ART-046
@@ -1973,6 +2141,9 @@ permissions:
     source_refs:
       - 368
     status: active
+    baseline_citation: "`Art. 46 (RPA)`"
+    name: Recibir solicitud de ascenso y recaudos
+    operational_detail: Ventanilla de consignación obligatoria para iniciar el trámite y remitirlo al Consejo Departamental.
   - id: ascenso:recibir_trabajo
     normative_refs:
       - REG-RPA-ART-058
@@ -1984,6 +2155,9 @@ permissions:
     status: active
     decision_refs:
       - DEC-09
+    baseline_citation: "`Arts. 58 y 68 (RPA)`"
+    name: Recibir trabajo de ascenso y nuevo trabajo
+    operational_detail: Registro de consignación ante jefatura departamental (`30 d.h.` para jurado, `Art. 58`) o de nuevo trabajo tras 1.er rechazo (`<= 6 meses`, `Art. 68`).
   - id: ascenso:reconvocar_defensa
     normative_refs:
       - REG-RPA-ART-063
@@ -1992,6 +2166,9 @@ permissions:
     source_refs:
       - 557
     status: active
+    baseline_citation: "`Art. 63 (RPA)`"
+    name: Reconvocar acto público tras mejoras (`1 mes`)
+    operational_detail: Programa la 2.ª convocatoria dentro del mes siguiente a la fecha de la primera convocatoria (`Art. 63 RPA`).
   - id: ascenso:recusar_jurado
     normative_refs:
       - REG-RPA-ART-059
@@ -2001,6 +2178,9 @@ permissions:
     source_refs:
       - 160
     status: active
+    baseline_citation: "`Art. 60 (RPA); Art. 20 (RCO)` `[extensión operativa]`"
+    name: Recusar miembros del jurado
+    operational_detail: Solicitud de exclusión por parentesco (4.º consanguinidad, 2.º afinidad), cónyuge o concubino, o enemistad manifiesta.
   - id: ascenso:registrar_depositos
     normative_refs:
       - REG-RPA-ART-070
@@ -2009,6 +2189,9 @@ permissions:
     source_refs:
       - 167
     status: active
+    baseline_citation: "`Art. 70 (RPA)`"
+    name: Registrar depósitos en Publicaciones y Dpto.
+    operational_detail: Consignación obligatoria en `<= 15 días continuos` de **1 ejemplar impreso encuadernado + 1 copia digital** tanto en Unidad de Publicaciones Periódicas como en el Departamento.
   - id: ascenso:remitir_actas
     normative_refs:
       - REG-RPA-ART-066
@@ -2017,6 +2200,9 @@ permissions:
     source_refs:
       - 558
     status: active
+    baseline_citation: "`Arts. 66 y 67 (RPA)`"
+    name: Remitir acta original al VRA y rechazo al CA
+    operational_detail: Remite original al **VRA** en `<= 3 d.h.` (`Art. 66`) o acta razonada de rechazo al **CA** en `<= 15 d.c.` (`Art. 67`).
   - id: ascenso:reportar_demora_vra
     normative_refs:
       - REG-RPA-ART-064
@@ -2025,6 +2211,9 @@ permissions:
     source_refs:
       - 163
     status: active
+    baseline_citation: "`Art. 64 (RPA)` `[extensión operativa]`"
+    name: Reportar retraso en plazos del jurado
+    operational_detail: Alerta al Vicerrectorado Académico cuando vencen los lapsos de entrega, mejoras o defensa previstos en los `Arts. 61–63`.
   - id: ascenso:sancionar_cu
     normative_refs:
       - REG-RPA-ART-046
@@ -2037,6 +2226,9 @@ permissions:
     status: active
     decision_refs:
       - DEC-10
+    baseline_citation: "`Art. 71 (RPA)`"
+    name: Sancionar ascensos académicos con vigencia retroactiva
+    operational_detail: Sanción definitiva del ascenso elevado por el Vicerrector Académico; la categoría y remuneración rigen desde la **fecha del acta aprobatoria del jurado**.
   - id: ascenso:verificar_depositos
     normative_refs:
       - REG-RPA-ART-070
@@ -2045,6 +2237,9 @@ permissions:
     source_refs:
       - 320
     status: active
+    baseline_citation: "`Art. 70, PU (RPA)`"
+    name: Verificar depósitos de ascenso y notificar al VRA
+    operational_detail: Constatación física y digital en Unidad de Publicaciones Periódicas y Departamento, y notificación formal al Vicerrector Académico.
   - id: ascenso:vigilar_plazos
     normative_refs:
       - REG-RPA-ART-064
@@ -2053,6 +2248,9 @@ permissions:
     source_refs:
       - 491
     status: active
+    baseline_citation: "`Art. 64 (RPA)`"
+    name: Garantizar cumplimiento de plazos en ascenso
+    operational_detail: Control y exigencia de cumplimiento de los lapsos establecidos en los `Arts. 61, 62 y 63 del RPA`.
   - adr_refs:
       - ADR-0002
     id: auditoria:consultar_bitacora
@@ -2063,6 +2261,9 @@ permissions:
     source_refs:
       - 954
     status: active
+    baseline_citation: "`auditoria_cambio`, `ejecucion_agente`"
+    name: Consultar `auditoria_cambio` y telemetría de agentes
+    operational_detail: Lectura inmutable (solo lectura) de trazas forenses (`tipo_actor` en `HUMANO`, `AGENTE`, `SISTEMA`; operaciones `INSERT`, `UPDATE`, `DELETE`, `ACCESO_DENEGADO` con encadenamiento `prev_hash`/`row_hash`) y ejecuciones multiagente.
   - id: auxiliar:consultar_supervisor
     normative_refs:
       - REG-RPA-ART-076
@@ -2071,6 +2272,9 @@ permissions:
     source_refs:
       - 237
     status: active
+    baseline_citation: "`Art. 76 (RPA)`"
+    name: Visualizar profesor supervisor asignado
+    operational_detail: Lectura de la asignación vigente del docente ordinario a `DE` o `TC` responsable de su supervisión.
   - id: auxiliar:registrar_actividades
     normative_refs:
       - REG-RPA-ART-076
@@ -2080,6 +2284,9 @@ permissions:
     source_refs:
       - 236
     status: active
+    baseline_citation: "`Art. 77 (RPA)`"
+    name: Registrar actividades de colaboración
+    operational_detail: "Carga de horas y actividades en `actividad_auxiliar_academico` (`tipo_actividad_auxiliar`: clases teóricas, laboratorio, taller, material instruccional, supervisión, investigación o autoformación) para validación del supervisor (`DE`/`TC`)."
   - id: calendario:configurar_plazos
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -2090,6 +2297,9 @@ permissions:
     status: active
     adr_refs:
       - ADR-0002
+    baseline_citation: "`regla_plazo`, `dia_no_habil`"
+    name: Configurar `regla_plazo` y `dia_no_habil`
+    operational_detail: Parametría de días hábiles o continuos y feriados o asuetos institucionales por sede (`id_dia_no_habil` con unicidad `UNIQUE NULLS NOT DISTINCT (fecha, id_sede)` en PostgreSQL 15+) para el motor de plazos.
   - id: clasificadora:clasificar_libres
     normative_refs:
       - REG-RCO-ART-005
@@ -2099,6 +2309,9 @@ permissions:
     source_refs:
       - 512
     status: active
+    baseline_citation: "`Art. 73, PU (RPA)`"
+    name: Determinar categoría de Investigador y Docente Libre
+    operational_detail: Asignación de categoría equivalente para personal especial de investigación o docencia libre.
   - id: clasificadora:evaluar_recaudos
     normative_refs:
       - REG-ICO-NOR-009
@@ -2112,6 +2325,9 @@ permissions:
     source_refs:
       - 510
     status: active
+    baseline_citation: "`Art. 18 b) (RPA)`"
+    name: Evaluar recaudos y méritos de ingreso
+    operational_detail: Revisión de títulos de postgrado, equivalencias y años de servicio útil al ingreso ordinario.
   - id: clasificadora:gestionar_secretario
     normative_refs:
       - REG-RPA-ART-017
@@ -2120,6 +2336,9 @@ permissions:
     source_refs:
       - 485
     status: active
+    baseline_citation: "`Art. 17, P2 (RPA)`"
+    name: Designar y remover al Secretario de la Comisión
+    operational_detail: Libre nombramiento y remoción del secretario técnico de la Comisión Clasificadora.
   - id: clasificadora:opinar_traslados
     normative_refs:
       - REG-RPA-ART-035
@@ -2128,6 +2347,9 @@ permissions:
     source_refs:
       - 513
     status: active
+    baseline_citation: "`Art. 18 b) y Art. 35 (RPA)` `[extensión operativa]`"
+    name: Emitir dictamen técnico sobre traslados y reincorporaciones
+    operational_detail: Apoyo técnico al Consejo Académico sobre los 6 recaudos presentados para traslado o reincorporación.
   - id: clasificadora:presidir
     normative_refs:
       - REG-RPA-ART-017
@@ -2136,6 +2358,9 @@ permissions:
     source_refs:
       - 484
     status: active
+    baseline_citation: "`Art. 17 (RPA)`"
+    name: Convocar y presidir Comisión Clasificadora
+    operational_detail: Convocatoria y dirección de sesiones de los representantes departamentales y profesorales.
   - id: clasificadora:recurrir_cu
     normative_refs:
       - REG-RPA-ART-018
@@ -2144,6 +2369,9 @@ permissions:
     source_refs:
       - 168
     status: active
+    baseline_citation: "`Art. 18, PU (RPA)`"
+    name: Recurrir decisión de la Comisión Clasificadora
+    operational_detail: Interposición de recurso ante el Consejo Universitario contra la clasificación de ingreso o traslado asignada por la Comisión.
   - id: clasificadora:resolver_recurso
     normative_refs:
       - REG-RPA-ART-018
@@ -2152,6 +2380,9 @@ permissions:
     source_refs:
       - 459
     status: active
+    baseline_citation: "`Art. 18, PU (RPA)`"
+    name: Resolver recursos contra la Comisión Clasificadora
+    operational_detail: Decisión en última instancia institucional sobre impugnaciones a la ubicación asignada en el escalafón.
   - id: clasificadora:ubicar_postveredicto
     normative_refs:
       - REG-ICO-NOR-005
@@ -2177,6 +2408,10 @@ permissions:
       - DEC-07
       - DEC-22
       - DEC-23
+    baseline_citation: "`Art. 18 c) y 28–33 (RPA); Art. 5 (RCO); Norma 25 y Pasos 15–16 (ICO)`"
+    baseline_detail: Conocido el veredicto aprobatorio en oposición, determina ubicación (`Instructor`, `Asistente` o `Agregado` — nunca Asociado/Titular por oposición) y remite comunicación al **Vicerrector Académico**.
+    name: Determinar la ubicación tras el veredicto
+    operational_detail: Contrastar los requisitos de Instructor y Asistente después del veredicto. Para auxiliares rige el máximo de Instructor. No habilitar Agregado mientras siga pendiente DEC-23. Asociado y Titular quedan fuera de esta vía.
   - id: contrato:considerar_renovacion_alta
     normative_refs:
       - REG-RPA-ART-020
@@ -2189,6 +2424,9 @@ permissions:
     status: active
     decision_refs:
       - DEC-16
+    baseline_citation: "`Arts. 20, 20 P2, 74 y 76 (RPA)`"
+    name: Considerar renovación anual y contratación especial
+    operational_detail: Evaluación y aprobación previa al CU de contrataciones de personal especial (incluidos asesores y auxiliares) e informes anuales de renovación de octubre.
   - id: contrato:informar_renovacion
     normative_refs:
       - REG-RPA-ART-020
@@ -2199,12 +2437,18 @@ permissions:
     status: active
     decision_refs:
       - DEC-16
+    baseline_citation: "`Art. 20, P2 (RPA)`"
+    name: Elaborar informe anual de renovación (octubre)
+    operational_detail: Emisión en el mes de **octubre** del informe de desempeño de contratados para someterlo a CA y CU.
   - id: cu:refrendar_resolucion
     operational_extension: true
     phase: fase2
     source_refs:
       - 893
     status: blocked
+    baseline_citation: "`RSI-Ing. Paso 16` `[extensión operativa]`"
+    name: Presentar Punto de Cuenta al CU y refrendar resoluciones
+    operational_detail: "Elevación al CU de Puntos de Cuenta aprobados en su despacho (`Paso 16`: «Rector/Vicerrectores/Secretario»); el refrendo como Secretario del CU se infiere de la firma del documento (`pág. 14`), sin regulación procedimental expresa en el RSI."
   - id: dedicacion:evaluar_ca
     normative_refs:
       - REG-RPA-ART-011
@@ -2216,6 +2460,9 @@ permissions:
     source_refs:
       - 432
     status: active
+    baseline_citation: "`Arts. 11–14, 93.9 (RPA)`"
+    name: Evaluar cambio de dedicación
+    operational_detail: Aprobación intermedia de cambios de dedicación antes de elevar al CU.
   - id: dedicacion:evaluar_cad
     normative_refs:
       - REG-RPA-ART-011
@@ -2227,6 +2474,9 @@ permissions:
     source_refs:
       - 351
     status: active
+    baseline_citation: "`Arts. 11–14, 53 P1, 93.9 (RPA)`"
+    name: Evaluar cambio de dedicación y exención adm.
+    operational_detail: Evaluación inicial de cambios de dedicación y canalización de solicitudes de exclusión administrativa (`[extensión operativa]`).
   - id: dedicacion:sancionar_cambio
     normative_refs:
       - REG-RPA-ART-011
@@ -2236,6 +2486,9 @@ permissions:
     source_refs:
       - 465
     status: active
+    baseline_citation: "`Arts. 11–14, 93.9 (RPA)`"
+    name: Aprobar cambios de dedicación
+    operational_detail: Otorgamiento definitivo de cambio de dedicación en el escalafón.
   - id: dedicacion:solicitar_cambio
     normative_refs:
       - REG-RPA-ART-011
@@ -2248,6 +2501,10 @@ permissions:
     source_refs:
       - 172
     status: active
+    baseline_citation: "`Art. 93.9 (RPA)`"
+    baseline_detail: Solicitud de modificación de dedicación (`DE`, `TC`, `MT`, `TCV`) para trámite CAD, CA y CU.
+    name: Solicitar cambio de dedicación
+    operational_detail: Solicitar el cambio de dedicación para las instancias correspondientes. En tiempo completo también permite solicitar la autorización de labor externa del artículo 12, con el límite conjunto de cuarenta horas.
   - id: desempeno:activar_observacion
     normative_refs:
       - REG-RPA-ART-083
@@ -2258,6 +2515,10 @@ permissions:
     source_refs:
       - 350
     status: active
+    baseline_citation: "`Arts. 85 y 86 (RPA)`"
+    baseline_detail: Plan especial de trabajo por 1 año si el índice cae bajo `7,5`; si persiste bajo `7,5`, eleva opinión de remoción al CA y CU (`Art. 170.2 RPA`).
+    name: Abrir el período de observación de desempeño
+    operational_detail: Abrir un año de observación con fechas y plan especial de trabajo cuando el índice es inferior a 7,5. Registrar el resultado al cierre. Si persiste la deficiencia, documentar las opiniones departamental y académica y someter la decisión al Consejo Universitario (DEC-03).
   - id: desempeno:cofirmar_informe
     normative_refs:
       - REG-RPA-ART-039
@@ -2268,6 +2529,9 @@ permissions:
     source_refs:
       - 170
     status: active
+    baseline_citation: "`Art. 82 (RPA)`"
+    name: Firmar y objetar informe anual de desempeño
+    operational_detail: Revisión, ingreso libre de observaciones (`pronunciamiento_del_evaluado`) y firma conjunta con el Jefe de Departamento y el Profesor-Tutor en `evaluacion_desempeno_academico` (`firmado_por_jefe_departamento`, `firmado_por_tutor`, `firmado_por_evaluado`, `sellado_y_elevado_cad`).
   - id: desempeno:conocer_elevar
     normative_refs:
       - REG-RPA-ART-082
@@ -2278,6 +2542,9 @@ permissions:
     source_refs:
       - 348
     status: active
+    baseline_citation: "`Art. 83 (RPA)`"
+    name: Conocer informes anuales y elevar a CA y CU
+    operational_detail: Conocimiento sumativo de los informes firmados (sin suplantar la función formativa del Tutor) y remisión al CA y al CU.
   - id: desempeno:conocer_ponderar
     normative_refs:
       - REG-RPA-ART-083
@@ -2287,6 +2554,9 @@ permissions:
     source_refs:
       - 429
     status: active
+    baseline_citation: "`Arts. 83 y 84 (RPA)`"
+    name: Conocer informes anuales y fijar ponderación
+    operational_detail: Revisión de informes anuales elevados por el CAD y fijación conjunta con el CU de los criterios de ponderación.
   - id: desempeno:elaborar_informe
     normative_refs:
       - REG-RPA-ART-039
@@ -2300,12 +2570,18 @@ permissions:
     status: active
     decision_refs:
       - DEC-21
+    baseline_citation: "`Art. 82 (RPA)`"
+    name: Elaborar y cofirmar informe anual
+    operational_detail: Emisión y firma conjunta (con Jefe de Departamento y evaluado) del informe sumativo de desempeño.
   - id: desempeno:evaluar_admin
     operational_extension: false
     phase: fase2
     source_refs:
       - 754
     status: blocked
+    baseline_citation: "`RSI-Recl. Norma 8 d); MDC §4.1.3`"
+    name: Evaluar desempeño administrativo o técnico
+    operational_detail: Registro de evaluación periódica del personal supervisado en `evaluacion_desempeno_administrativo` (sin autoevaluación).
   - id: desempeno:evaluar_aspectos
     normative_refs:
       - REG-RPA-ART-084
@@ -2315,6 +2591,9 @@ permissions:
     source_refs:
       - 349
     status: active
+    baseline_citation: "`Arts. 36, 84 y 87 (RPA)`"
+    name: Aplicar criterios y revisar evaluación anual
+    operational_detail: Revisión permanente del proceso de evaluación y recuperación del índice sobre los aspectos del `Art. 36` (conocimientos, habilidades, destrezas, credenciales, desempeño y comportamiento ético y moral).
   - id: desempeno:expedir_remocion
     normative_refs:
       - REG-RPA-ART-086
@@ -2323,6 +2602,9 @@ permissions:
     source_refs:
       - 603
     status: active
+    baseline_citation: "`Art. 86 (RPA)`"
+    name: Expedir remoción ordenada por el CU
+    operational_detail: Ejecución formal del acto de remoción acordado por el CU cuando persiste índice `< 7,5`.
   - id: desempeno:opinar_remocion
     normative_refs:
       - REG-RPA-ART-086
@@ -2331,6 +2613,9 @@ permissions:
     source_refs:
       - 430
     status: active
+    baseline_citation: "`Art. 86 (RPA)`"
+    name: Opinar sobre remoción por índice bajo
+    operational_detail: Emisión de opinión previa a la decisión del CU cuando el índice persiste `< 7,5` tras observación.
   - id: desempeno:ponderar_y_remover
     normative_refs:
       - REG-RPA-ART-086
@@ -2341,6 +2626,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-03
+    baseline_citation: "`Arts. 83, 84 y 86 (RPA)`"
+    baseline_detail: Aprobación conjunta con el CA de criterios de ponderación y decisión final de remoción si persiste índice `< 7,5` (oídos CAD y CA; ver antinomia en §5.1).
+    name: Fijar ponderación y decidir remoción por índice bajo
+    operational_detail: Acordar con el Consejo Académico la ponderación y decidir sobre la remoción si persiste el índice inferior a 7,5. Verificar las opiniones de ambos consejos y la cuestión pendiente de DEC-03. No automatizar la sanción.
   - id: disciplina:acordar_separacion
     normative_refs:
       - REG-RPA-ART-189
@@ -2349,6 +2638,9 @@ permissions:
     source_refs:
       - 463
     status: active
+    baseline_citation: "`Art. 189 (RPA)`"
+    name: Acordar separación temporal de funciones investigadas
+    operational_detail: Separación cautelar durante averiguación o auto de detención a solicitud del Rector, con reasignación de funciones (el CU **no** decide apelaciones disciplinarias).
   - id: disciplina:archivar_copia_sancion
     normative_refs:
       - REG-RPA-ART-196
@@ -2357,6 +2649,9 @@ permissions:
     source_refs:
       - 657
     status: active
+    baseline_citation: "`Art. 196 (RPA)`"
+    name: Recibir copia de resolución sancionatoria
+    operational_detail: Recepción de la copia remitida por la Coordinación de Recursos Humanos (Dirección de Personal) para control del órgano.
   - id: disciplina:cooperar_instruccion
     normative_refs:
       - REG-RPA-ART-179
@@ -2365,6 +2660,9 @@ permissions:
     source_refs:
       - 638
     status: active
+    baseline_citation: "`Art. 179 (RPA)`"
+    name: Cooperar y auditar expediente en instrucción
+    operational_detail: Acompañamiento jurídico y consulta de piezas del expediente durante la sustanciación externa.
   - id: disciplina:custodiar_domicilio_sancion
     normative_refs:
       - REG-RPA-ART-182
@@ -2376,6 +2674,9 @@ permissions:
     source_refs:
       - 775
     status: active
+    baseline_citation: "`Arts. 192.2 y 196 (RPA)`"
+    name: Custodiar domicilios, archivar sanciones y avisar CA
+    operational_detail: Provisión de domicilio de habitación para notificaciones, archivo de sanciones en expediente y envío de copia al Consejo de Apelaciones.
   - id: disciplina:decidir_reconsideracion
     normative_refs:
       - REG-RPA-ART-190
@@ -2384,6 +2685,9 @@ permissions:
     source_refs:
       - 602
     status: active
+    baseline_citation: "`Arts. 187 y 190 (RPA)`"
+    name: Decidir recurso de reconsideración (`15d` / `15 d.h.`)
+    operational_detail: Recepción del recurso interpuesto en 15 días y decisión en 15 d.h., sin suspender la ejecución inmediata de la sanción.
   - id: disciplina:designar_instructor
     normative_refs:
       - REG-RPA-ART-180
@@ -2392,6 +2696,9 @@ permissions:
     source_refs:
       - 598
     status: active
+    baseline_citation: "`Art. 180 (RPA)`"
+    name: Designar Instructor de Averiguación
+    operational_detail: Nombramiento de profesor ordinario para sustanciar faltas graves o muy graves.
   - id: disciplina:emitir_informe_legal
     normative_refs:
       - REG-RPA-ART-185
@@ -2400,6 +2707,9 @@ permissions:
     source_refs:
       - 639
     status: active
+    baseline_citation: "`Art. 185 (RPA)`"
+    name: Emitir informe jurídico (`<= 15 d.h.`) y remitir al Rector
+    operational_detail: Registro del dictamen jurídico dentro de los 15 días hábiles desde la recepción y traslado del expediente al Rector.
   - id: disciplina:evacuar_pruebas
     normative_refs:
       - REG-RPA-ART-181
@@ -2410,6 +2720,9 @@ permissions:
     source_refs:
       - 621
     status: active
+    baseline_citation: "`Arts. 183 y 184 (RPA)`"
+    name: Abrir lapso probatorio (`8 d.h.`) y evaluar defensas
+    operational_detail: Recepción de descargos, negativa motivada de diligencias si procede (`Art. 183`) y control del lapso probatorio de 8 d.h. prorrogable una vez.
   - id: disciplina:formular_cargos
     normative_refs:
       - REG-RPA-ART-181
@@ -2420,6 +2733,10 @@ permissions:
     source_refs:
       - 620
     status: active
+    baseline_citation: "`Arts. 181, 182, 192 y 193 (RPA)`"
+    baseline_detail: Registro de cargos y notificación personal o mediante 3 carteles en 15 d.h., con lapso de 8 días hábiles para contestar.
+    name: Elaborar expediente y notificar cargos (`8 d.h.`)
+    operational_detail: Formular cargos y registrar la notificación personal escrita. En el domicilio comprobar la identificación del familiar y la firma de la copia. Si falla la notificación personal, admitir tres carteles dentro de quince días hábiles. Distinguir este trámite de los ocho días hábiles de contestación.
   - id: disciplina:ordenar_apertura
     normative_refs:
       - REG-RPA-ART-175
@@ -2439,6 +2756,9 @@ permissions:
       - DEC-03
       - DEC-09
       - DEC-19
+    baseline_citation: "`Art. 179 (RPA)`"
+    name: Ordenar apertura de averiguación (`<= 15 d.h.`)
+    operational_detail: Apertura de oficio, por denuncia o solicitud motivada dentro de los 15 días hábiles siguientes al conocimiento del hecho.
   - id: disciplina:proponer_responsabilidad
     normative_refs:
       - REG-RPA-ART-185
@@ -2447,6 +2767,9 @@ permissions:
     source_refs:
       - 622
     status: active
+    baseline_citation: "`Art. 185 (RPA)`"
+    name: Formular propuesta (`<= 10 d.h.`) y remitir a Consultoría
+    operational_detail: Registro de propuesta fundamentada y envío del expediente a Consultoría Jurídica dentro de 10 d.h. tras vencer pruebas.
   - id: disciplina:recibir_apelacion
     normative_refs:
       - REG-RPA-ART-188
@@ -2456,6 +2779,9 @@ permissions:
     source_refs:
       - 655
     status: active
+    baseline_citation: "`Art. 191 (RPA)`"
+    name: Recibir recurso de apelación (`<= 5 d.h.`)
+    operational_detail: Acceso al expediente apelado dentro de los 5 días hábiles posteriores a la notificación de improcedencia de reconsideración.
   - id: disciplina:recibir_aviso_previo
     normative_refs:
       - REG-RPA-ART-093
@@ -2464,6 +2790,9 @@ permissions:
     source_refs:
       - 171
     status: active
+    baseline_citation: "`Art. 93.7 (RPA)`"
+    name: Ser informado previamente de expediente
+    operational_detail: Derecho a recibir notificación formal antes de sustanciarse un expediente disciplinario previo.
   - id: disciplina:reportar_falta_leve
     normative_refs:
       - REG-RPA-ART-178
@@ -2472,6 +2801,9 @@ permissions:
     source_refs:
       - 325
     status: active
+    baseline_citation: "`Art. 178 (RPA)`"
+    name: Reportar faltas leves al Rector
+    operational_detail: Remisión al Rector de denuncia documentada sobre faltas leves ocurridas en su departamento.
   - id: disciplina:resolver_apelacion
     normative_refs:
       - REG-RPA-ART-188
@@ -2481,6 +2813,9 @@ permissions:
     source_refs:
       - 656
     status: active
+    baseline_citation: "`Arts. 178 y 188 (RPA)`"
+    name: Confirmar, modificar o revocar sanción
+    operational_detail: Registro de la decisión administrativa definitiva sobre sanciones disciplinarias del Rector.
   - id: disciplina:sancionar_grave
     normative_refs:
       - REG-RPA-ART-043
@@ -2499,6 +2834,9 @@ permissions:
       - DEC-01
       - DEC-03
       - DEC-09
+    baseline_citation: "`Arts. 172 a)–b), 177 y 186 (RPA)`"
+    name: Registrar sanción por falta grave o muy grave (`<= 15 d.h.`)
+    operational_detail: Registro de suspensión o destitución impuesta dentro de los 15 d.h. tras recibir el expediente e informe de Consultoría Jurídica.
   - id: disciplina:sancionar_leve
     normative_refs:
       - REG-RPA-ART-080
@@ -2512,6 +2850,9 @@ permissions:
     source_refs:
       - 600
     status: active
+    baseline_citation: "`Arts. 172 c) y 178 PU (RPA)`"
+    name: Sancionar faltas leves (`3d` + `3 d.h.`) o escalar
+    operational_detail: Amonestación verbal o escrita tras denuncia de Jefe de Área, Coordinador de Carrera o Jefe de Departamento (3 días para descargos y 3 d.h. para decidir), o apertura de expediente si amerita sanción mayor.
   - id: disciplina:solicitar_separacion
     normative_refs:
       - REG-RPA-ART-189
@@ -2520,6 +2861,9 @@ permissions:
     source_refs:
       - 599
     status: active
+    baseline_citation: "`Art. 189 (RPA)`"
+    name: Solicitar al CU separación temporal cautelar
+    operational_detail: Solicitud motivada al CU para separar temporalmente al investigado de funciones afines al hecho y reasignarle otras.
   - id: disciplina:sustanciar_sumario
     normative_refs:
       - REG-RPA-ART-179
@@ -2530,6 +2874,9 @@ permissions:
     source_refs:
       - 619
     status: active
+    baseline_citation: "`Art. 180 (RPA)`"
+    name: Abrir período de averiguación (`30 d.h.`)
+    operational_detail: Registro de apertura (30 días hábiles prorrogables una vez) o registro de inhibición o recusación bajo LOPA (`Art. 180 PU`).
   - id: escalafon:aprobar_traslado
     normative_refs:
       - REG-RPA-ART-030
@@ -2540,6 +2887,10 @@ permissions:
     source_refs:
       - 431
     status: active
+    baseline_citation: "`Arts. 34 y 35 (RPA)`"
+    baseline_detail: Recepción de los 6 recaudos del aspirante de otra Universidad Nacional (`Art. 35`) y aprobación para elevar al CU.
+    name: Recibir y aprobar traslados y reincorporaciones
+    operational_detail: Examinar por separado la reincorporación y el traslado. Verificar los requisitos específicos de los artículos 34 y 35 antes de elevar la decisión correspondiente.
   - id: escalafon:consultar_general
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -2552,6 +2903,9 @@ permissions:
     status: active
     adr_refs:
       - ADR-0002
+    baseline_citation: "`Art. 93.1 (RPA)` `[extensión operativa]`"
+    name: Consultar listado de escalafón general
+    operational_detail: Consulta pasiva de la nómina escalafonaria ordinaria institucional.
   - id: escalafon:consultar_propio
     normative_refs:
       - REG-RPA-ART-033
@@ -2561,24 +2915,25 @@ permissions:
     source_refs:
       - 155
     status: active
+    baseline_citation: "`Art. 93.1 (RPA)`"
+    name: Consultar escalafón y antigüedad
+    operational_detail: Lectura de perfil docente, historial de categorías y fecha proyectada de elegibilidad (`[extensión operativa]` derivada del derecho de petición).
   - id: escalafon:sancionar_traslado
     normative_refs:
-      - REG-RPA-ART-020
+      - REG-RPA-ART-029
       - REG-RPA-ART-030
+      - REG-RPA-ART-031
       - REG-RPA-ART-034
       - REG-RPA-ART-035
-      - REG-RPA-ART-074
-      - REG-RPA-ART-076
-      - REG-RPA-ART-027
-      - REG-RPA-ART-029
-      - REG-RPA-ART-031
     operational_extension: false
     phase: sprint0
     source_refs:
       - 464
     status: active
-    decision_refs:
-      - DEC-16
+    baseline_citation: "`Arts. 20, 34, 35, 74, 76 (RPA)`"
+    baseline_detail: Aprobación definitiva de contratos especiales, traslados y reincorporaciones aprobados por el CA.
+    name: Sancionar traslados, reincorporaciones e ingresos habilitados
+    operational_detail: Resolver traslados y reincorporaciones con los antecedentes exigibles a cada supuesto. Verificar las condiciones específicas de ingreso por mención honorífica cuando proceda. La sanción de contratos tiene una autorización propia.
   - id: escalafon:solicitar_traslado
     normative_refs:
       - REG-RPA-ART-030
@@ -2589,6 +2944,10 @@ permissions:
     source_refs:
       - 173
     status: active
+    baseline_citation: "`Arts. 29 b), 30, 34, 35 (RPA)`"
+    baseline_detail: Carga de los 6 recaudos ante el Consejo Académico para traslado desde otra Universidad Nacional o reincorporación.
+    name: Solicitar traslado o reincorporación
+    operational_detail: Iniciar un traslado con sus seis recaudos. Tramitar la reincorporación por su vía propia del artículo 34 sin exigirle los seis recaudos del artículo 35.
   - id: expediente:consultar_historico
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -2601,6 +2960,9 @@ permissions:
     status: active
     adr_refs:
       - ADR-0002
+    baseline_citation: "`Art. 93 (RPA)`"
+    name: Consultar propio expediente histórico
+    operational_detail: Lectura de historial de categorías, contratos y resoluciones académicas pasadas.
   - adr_refs:
       - ADR-0004
     id: hitl:responder_intervencion
@@ -2611,6 +2973,9 @@ permissions:
     source_refs:
       - 316
     status: active
+    baseline_citation: "`Arquitectura HITL SIGMA` `[extensión operativa]`"
+    name: Responder compuertas HITL asignadas
+    operational_detail: Registro de decisión humana firmada en `solicitud_intervencion_humana` enlazada con el permiso decisorio de la etapa.
   - id: ingreso:procesar_revocatoria
     normative_refs:
       - REG-RPA-ART-093
@@ -2619,6 +2984,9 @@ permissions:
     source_refs:
       - 434
     status: active
+    baseline_citation: "`Art. 93.4 (RPA)` `[extensión operativa]`"
+    name: Procesar solicitud de revocatoria de ingreso
+    operational_detail: Sustanciación de la solicitud de revocatoria interpuesta dentro de 20 días continuos tras publicación.
   - id: ingreso:revocar_nombramiento
     normative_refs:
       - REG-RPA-ART-093
@@ -2627,6 +2995,9 @@ permissions:
     source_refs:
       - 461
     status: active
+    baseline_citation: "`Arts. 42 y 93.4 (RPA)` `[extensión operativa]`"
+    name: Decidir revocatoria de nombramiento irregular
+    operational_detail: Resolución definitiva del Consejo Universitario como órgano emisor sobre la revocatoria de nombramientos de ingreso sustanciados por el CA dentro de `20 d.c.`.
   - id: ingreso:solicitar_revocatoria
     normative_refs:
       - REG-RPA-ART-093
@@ -2635,6 +3006,9 @@ permissions:
     source_refs:
       - 169
     status: active
+    baseline_citation: "`Art. 93.4 (RPA)`"
+    name: Solicitar revocatoria de nombramiento
+    operational_detail: Solicitud dentro de los **20 días continuos** siguientes a la publicación de un nombramiento de ingreso efectuado sin requisitos legales.
   - id: jurado:acceder_trabajo
     normative_refs:
       - REG-RPA-ART-061
@@ -2643,6 +3017,9 @@ permissions:
     source_refs:
       - 549
     status: active
+    baseline_citation: "`Arts. 48, 54 (RPA); Arts. 10–18 (RCO)`"
+    name: Acceder al trabajo digitalizado
+    operational_detail: Descarga y lectura segura del documento PDF y su huella SHA-256.
   - id: jurado:declarar_impedimento
     normative_refs:
       - REG-ICO-NOR-020
@@ -2655,6 +3032,9 @@ permissions:
     source_refs:
       - 553
     status: active
+    baseline_citation: "`Art. 60 (RPA); Art. 20 (RCO); Norma 20 (ICO)`"
+    name: Declarar impedimento o inhibición
+    operational_detail: Registro en `impedimento_persona`; incluye amistad manifiesta solo en oposición.
   - id: jurado:designar
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -2673,6 +3053,10 @@ permissions:
       - DEC-06
       - DEC-15
       - DEC-18
+    baseline_citation: "`Arts. 48, 58, 61 (RPA); Art. 19 (RCO); Paso 10 (ICO)`"
+    baseline_detail: Designación formal (`<= 30 d.h.` en ascenso; parámetro supletorio de `30 d.h.` en oposición `[extensión operativa]`).
+    name: Designar el jurado según el régimen aplicable
+    operational_detail: Designar el jurado de ascenso dentro de treinta días hábiles desde la consignación del trabajo. Verificar la suplencia sin presuponer una cifra exacta de selección directa (DEC-15). En oposición, comprobar la autoridad y los alcances pendientes de DEC-06 y DEC-18, sin trasladar el plazo de ascenso.
   - id: jurado:designar_suplente
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -2686,6 +3070,10 @@ permissions:
     decision_refs:
       - DEC-14
       - DEC-18
+    baseline_citation: "`Art. 21 (RCO); Norma 21 (ICO)` `[extensión operativa]`"
+    baseline_detail: Reemplazo cuando un integrante justifica causal del `Art. 21 RCO` / `Norma 21 ICO`.
+    name: Designar jurado suplente por inasistencia justificada
+    operational_detail: Comprobar la causa documentada del artículo 21 y la norma 21. Cuando la ausencia se deba a funciones de interés público o universitarias, conservar la discrepancia de autoridades pendiente de DEC-14.
   - id: jurado:emitir_veredicto
     normative_refs:
       - REG-ICO-NOR-022
@@ -2701,6 +3089,9 @@ permissions:
     source_refs:
       - 551
     status: active
+    baseline_citation: "`Arts. 66–67 (RPA); Art. 22 (RCO); Norma 22 (ICO)`"
+    name: Emitir veredicto por mayoría
+    operational_detail: Votación en un solo acto; en oposición exige razonamiento y cita expresa de artículos (`razonamiento` y `articulos_normativos_citados`) tanto en `APROBADO` como en `RECHAZADO` (`fn_validate_veredicto_oposicion_citas`). BD guarda `APROBADO` o `RECHAZADO`.
   - id: jurado:evaluar_defensa
     normative_refs:
       - REG-ICO-NOR-003
@@ -2713,6 +3104,9 @@ permissions:
     source_refs:
       - 550
     status: active
+    baseline_citation: "`Art. 65 (RPA); Art. 18 (RCO); Norma 18 (ICO)`"
+    name: Evaluar defensa pública (`<= 45 min`)
+    operational_detail: Registro de asistencia, verificación de exposición oral resumida y preguntas.
   - id: jurado:notificar_imposibilidad
     normative_refs:
       - REG-ICO-NOR-021
@@ -2723,6 +3117,10 @@ permissions:
     source_refs:
       - 554
     status: active
+    baseline_citation: "`Art. 62 (RPA); Art. 21 (RCO); Norma 21 (ICO)`"
+    baseline_detail: "En ascenso: `IMPOSIBILIDAD_JUSTIFICADA_ASCENSO` (`>= 15 d.c.`) al `PRESIDENTE_JURADO` o `VICERRECTORADO_ACADEMICO`. En oposición: `ENFERMEDAD_COMPROBADA`, `FUERZA_MAYOR` o `FUNCIONES_INTERES_PUBLICO_O_UNIVERSITARIAS` (CU en `RCO Art. 21.3`; CA o CU en `ICO Norma 21 c)`)."
+    name: Reportar imposibilidad o inasistencia justificada
+    operational_detail: En ascenso un principal comunica la imposibilidad a la presidencia con al menos quince días continuos. El presidente avisa al Vicerrector Académico con quince días de anticipación y cómputo pendiente (DEC-15). En oposición comprobar enfermedad, fuerza mayor o funciones de interés público o universitarias y la autoridad de reemplazo (DEC-14).
   - id: jurado:proponer_candidatos
     normative_refs:
       - REG-ICO-NOR-019
@@ -2735,6 +3133,10 @@ permissions:
     source_refs:
       - 347
     status: active
+    baseline_citation: "`Art. 58 PU (RPA); Art. 19 (RCO); Paso 9 (ICO)`"
+    baseline_detail: "Carga de candidatos ordinarios y su **síntesis curricular** obligatoria (ascenso: propuesta CAD + terna del aspirante; oposición: 2 ordinarios + Tutor nato)."
+    name: Proponer candidatos a jurado con síntesis curricular
+    operational_detail: Proponer candidatos ordinarios con síntesis curricular en ascenso. Distinguir la terna del aspirante de la propuesta del Consejo Departamental. En oposición se proponen dos ordinarios y el tutor es miembro nato.
   - id: jurado:ratificar_o_reemplazar
     normative_refs:
       - REG-RPA-ART-068
@@ -2746,6 +3148,9 @@ permissions:
     status: active
     decision_refs:
       - DEC-15
+    baseline_citation: "`Art. 68, PU (RPA)`"
+    name: Ratificar o designar nuevo jurado tras rechazo
+    operational_detail: Decisión colegiada ante consignación de nuevo trabajo en `<= 6 meses`, según su contenido.
   - id: jurado:salvar_voto
     normative_refs:
       - REG-ICO-NOR-023
@@ -2756,48 +3161,72 @@ permissions:
     source_refs:
       - 552
     status: active
+    baseline_citation: "`Art. 66 PU (RPA); Art. 23 PU (RCO)`"
+    name: Cargar voto salvado razonado (`<= 3 d.h.`)
+    operational_detail: Consignación escrita del disenso ante el Consejo Académico en el acta o dentro de los `3 d.h.` posteriores a la defensa (`voto_jurado`, `ck_voto_salvado_motivado`).
   - id: mdc:coaprobar_estructura
     operational_extension: false
     phase: fase2
     source_refs:
       - 858
     status: blocked
+    baseline_citation: "`MDC Introducción y §3.1` `[Borrador v0.0.1]`"
+    name: Co-aprobar fichas técnicas de cargos y estructura RAC
+    operational_detail: Aprobación conjunta con Dirección de Personal de fichas descriptivas y su correspondencia organizacional.
   - id: mdc:coaprobar_fichas
     operational_extension: false
     phase: fase2
     source_refs:
       - 774
     status: blocked
+    baseline_citation: "`MDC §3.1 Control Documental` `[Borrador v0.0.1]`"
+    name: Co-aprobar fichas descriptivas del MDC
+    operational_detail: Aprobación institucional conjunta con DPEI de nuevas clases de cargo y rutas de promoción.
   - id: mdc:consultar_rutas
     operational_extension: false
     phase: fase2
     source_refs:
       - 707
     status: blocked
+    baseline_citation: "`MDC §3.1 y §4.1–4.2` `[Borrador v0.0.1]`"
+    name: Consultar rutas de promoción MDC
+    operational_detail: Navegación de transiciones verticales, horizontales y transferencias entre grupos y requisitos Alternativa A o B.
   - id: mdc:elaborar_fichas
     operational_extension: false
     phase: fase2
     source_refs:
       - 820
     status: blocked
+    baseline_citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+    name: Elaborar y actualizar fichas y rutas MDC
+    operational_detail: Carga y mantenimiento técnico de los 5 bloques descriptivos, grupos y transiciones de promoción.
   - id: mdc:revisar_fichas
     operational_extension: false
     phase: fase2
     source_refs:
       - 798
     status: blocked
+    baseline_citation: "`MDC §3.1` `[Borrador v0.0.1]`"
+    name: Revisar fichas de cargos y rutas de promoción
+    operational_detail: Validación técnica de 2.º nivel previo a aprobación de Dirección de Personal y DPEI.
   - id: mdc:sancionar_estructura
     operational_extension: false
     phase: fase2
     source_refs:
       - 467
     status: blocked
+    baseline_citation: "`MDC Introducción y §2.3` `[Borrador v0.0.1]`"
+    name: Sancionar estructura y clasificador de cargos
+    operational_detail: Aprobación institucional de la estructura RAC y designaciones directivas de su competencia.
   - id: obrero:consultar_perfil
     operational_extension: false
     phase: fase2
     source_refs:
       - 729
     status: blocked
+    baseline_citation: "`RSI-Ing. Normas 3–9; LOTTT / CCU`"
+    name: Consultar perfil, sede y condición laboral
+    operational_detail: Lectura de condición (`FIJO`, `CONTRATADO`, `SUPLENTE_EVENTUAL`), antigüedad y campus de adscripción.
   - id: oposicion:apelar_forma
     normative_refs:
       - REG-ICO-NOR-022
@@ -2809,6 +3238,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-05
+    baseline_citation: "`Art. 22 PU (RCO); Norma 22 Nota (ICO)`"
+    baseline_detail: Recurso escrito en **3 días hábiles** tras el acto público. **Criterio provisional `[VERIFICAR CON LA UNIVERSIDAD]`:** se registra en `impugnacion_veredicto` con `criterio_normativo_aplicado = RCO_ART_22` (resuelve **Consejo Académico**), dejando trazada la divergencia con `ICO Norma 22 Nota` (comunicación escrita al **Departamento Académico**).
+    name: Impugnar por vicios de forma o procedimiento
+    operational_detail: Presentar un escrito por vicios de procedimiento o forma en tres días hábiles. Conservar el criterio citado y la recepción. Contrastar las dos vías documentadas antes de resolver la competencia pendiente (DEC-05).
   - id: oposicion:autorizar_apertura
     normative_refs:
       - REG-ICO-NOR-002
@@ -2822,6 +3255,9 @@ permissions:
     source_refs:
       - 342
     status: active
+    baseline_citation: "`Paso 1 (ICO); Art. 38 (RPA)`"
+    name: Autorizar u opinar sobre apertura de oposición
+    operational_detail: Emisión de autorización u opinión departamental sobre la necesidad del cargo permanente antes de elevar al CA.
   - id: oposicion:cargar_mejoras
     normative_refs:
       - REG-RPA-ART-041
@@ -2832,6 +3268,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-11
+    baseline_citation: "`Art. 41 (RPA)`"
+    baseline_detail: Carga de ajustes sugeridos por el jurado; la defensa pública se reprograma **1 mes después**.
+    name: Cargar correcciones previas al veredicto
+    operational_detail: Registrar las mejoras observadas por el jurado antes del veredicto y conservar la revisión anterior. La defensa se realiza un mes después según el artículo 41. El vencimiento por sí solo no produce rechazo.
   - id: oposicion:consignar_trabajo
     normative_refs:
       - REG-ICO-NOR-003
@@ -2854,6 +3294,10 @@ permissions:
     source_refs:
       - 205
     status: active
+    baseline_citation: "`Arts. 13–17 (RCO); Normas 13–17 (ICO); Art. 40 P2 (RPA)`"
+    baseline_detail: "Carga de trabajo original elaborado en los **2 últimos años** desde su ingreso como contratado (`ICO 13.1`), o trabajo de grado aprobado en los últimos 2 años (`Art. 40 P2 RPA`: Esp./Mg./Dr.; `ICO 13.3`: Mg./Dr.). Para Agregado exige nivel Maestría/Doctorado y **no puede reutilizarse para ascenso** (`ICO 13.2`)."
+    name: Consignar trabajo de mérito y recaudos
+    operational_detail: Documentar la autoría del trabajo original y su producción en los dos últimos años. Contrastar la modalidad, el título y la fecha de aprobación del trabajo de grado. Mantener pendiente la admisibilidad de Especialización según DEC-12.
   - id: oposicion:consultar_elegibilidad
     normative_refs:
       - REG-ICO-NOR-004
@@ -2867,6 +3311,10 @@ permissions:
     source_refs:
       - 202
     status: active
+    baseline_citation: "`Art. 4 (RCO); Art. 29 a) (RPA)` `[extensión operativa]`"
+    baseline_detail: Consulta previa de permanencia por dedicación, créditos de postgrado (`20 UC >= 8,00` + Metodología), PIFA y desempeño anual antes de inscribirse.
+    name: Consultar diagnóstico de elegibilidad para oposición
+    operational_detail: Consultar permanencia por dedicación, formación y desempeño. Cotejar veinte unidades de crédito, promedio de ocho sobre diez o equivalente y Metodología con los requisitos por categoría. Mantener el umbral de Instructor sujeto a DEC-02 y la exoneración derogada desactivada. No equiparar el artículo 85 al requisito del concurso.
   - id: oposicion:consultar_veredicto
     normative_refs:
       - REG-ICO-NOR-022
@@ -2879,6 +3327,9 @@ permissions:
     status: active
     decision_refs:
       - DEC-05
+    baseline_citation: "`Art. 23 (RCO); Paso 13 (ICO)`"
+    name: Recibir acta veredicto
+    operational_detail: Lectura de la copia oficial emitida tras la deliberación en un solo acto por mayoría de votos.
   - id: oposicion:defender_trabajo
     normative_refs:
       - REG-ICO-NOR-003
@@ -2890,6 +3341,9 @@ permissions:
     source_refs:
       - 208
     status: active
+    baseline_citation: "`Art. 18 (RCO); Norma 18 (ICO)`"
+    name: Defender trabajo de mérito en acto público
+    operational_detail: Participación en defensa pública presencial con exposición máxima de **45 minutos** seguida de preguntas.
   - id: oposicion:depositar_ejemplares
     normative_refs:
       - REG-ICO-NOR-016
@@ -2899,6 +3353,9 @@ permissions:
     source_refs:
       - 211
     status: active
+    baseline_citation: "`Art. 16 (RCO); Norma 16 (ICO)`"
+    name: Depositar ejemplares del trabajo aprobado
+    operational_detail: Entrega en el Departamento correspondiente de **3 ejemplares impresos y 1 en formato electrónico** tras la aprobación.
   - id: oposicion:elaborar_cronograma
     normative_refs:
       - REG-ICO-PAS-009
@@ -2907,6 +3364,9 @@ permissions:
     source_refs:
       - 343
     status: active
+    baseline_citation: "`Paso 9, Sec. V (ICO)`"
+    name: Elaborar cronograma de Concurso de Oposición
+    operational_detail: Programación oficial de fechas de sustanciación de los concursos abiertos en el departamento.
   - id: oposicion:elevar_cu
     normative_refs:
       - REG-ICO-NOR-026
@@ -2919,6 +3379,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-07
+    baseline_citation: "`Art. 18 c) (RPA); Art. 25 (RCO); Norma 26 y Paso 17 (ICO)`"
+    baseline_detail: Elevación formal del expediente completo (acta veredicto y ubicación) para emisión de Resolución definitiva.
+    name: Presentar acta y clasificación ante CA y CU
+    operational_detail: Documentar la remisión del expediente con su acta y ubicación. Contrastar la participación de la Comisión Clasificadora y del Consejo Académico con DEC-07.
   - id: oposicion:fijar_defensa
     normative_refs:
       - REG-ICO-NOR-018
@@ -2930,6 +3394,9 @@ permissions:
     source_refs:
       - 561
     status: active
+    baseline_citation: "`Art. 61 (RPA)` `[extensión operativa]`"
+    name: Fijar fecha y hora de defensa pública
+    operational_detail: Coordinación de fecha y recinto de defensa pública dentro del cronograma del CAD.
   - id: oposicion:gestionar_presupuesto
     normative_refs:
       - REG-ICO-NOR-007
@@ -2940,6 +3407,9 @@ permissions:
     source_refs:
       - 487
     status: active
+    baseline_citation: "`Art. 37 b) (RPA); Norma 7 b) (ICO)` `[extensión operativa]`"
+    name: Gestionar informe vinculante presupuestario
+    operational_detail: Requerimiento ante el Departamento de Formulación Presupuestaria para certificar viabilidad financiera del concurso.
   - id: oposicion:inscribirse
     normative_refs:
       - REG-ICO-NOR-009
@@ -2951,6 +3421,10 @@ permissions:
     source_refs:
       - 204
     status: active
+    baseline_citation: "`Art. 9 (RCO); Norma 9 (ICO)`"
+    baseline_detail: Postulación ante el Jefe de Área adjuntando certificación de servicios, desempeño anual y notas certificadas de postgrado.
+    name: Inscribirse en el Concurso de Oposición
+    operational_detail: El profesor contratado presenta la inscripción propia ante la Jefatura de Área con la certificación de servicios, el desempeño anual y las notas de postgrado. El auxiliar usa oposicion:postular_auxiliar.
   - id: oposicion:integrar_jurado_nato
     normative_refs:
       - REG-ICO-NOR-019
@@ -2960,6 +3434,10 @@ permissions:
     source_refs:
       - 291
     status: active
+    baseline_citation: "`Art. 41 (RPA); Art. 19 (RCO); Norma 19 (ICO)`"
+    baseline_detail: Acceso obligatorio al trabajo de mérito, evaluación en defensa y firma del acta veredicto de su tutelado.
+    name: Participar como tutor nato en el jurado de oposición
+    operational_detail: Aplicar tutor_equivalence en el jurado de oposición del tutelado. El vínculo de tutor y la membresía vigente habilitan las ocho facultades de sustanciación sin asignar presidencia ni extenderlas al jurado de ascenso.
   - id: oposicion:postular_auxiliar
     normative_refs:
       - REG-RPA-ART-081
@@ -2968,6 +3446,10 @@ permissions:
     source_refs:
       - 239
     status: active
+    baseline_citation: "`Art. 81, PU (RPA)`"
+    baseline_detail: Inscripción al concurso para ingresar como **Profesor Instructor** (máximo) tras acreditar `>= 6` años de servicio y título universitario (`Licenciado` o `Ingeniero`).
+    name: Postular a Concurso de Oposición
+    operational_detail: Postular al propio auxiliar por el artículo 81. Verificar al menos seis años de antigüedad académica en la Universidad y título de Ingeniero o Licenciado. La categoría máxima por esta vía es Instructor.
   - id: oposicion:presentar_apertura_cu
     normative_refs:
       - REG-ICO-NOR-002
@@ -2979,6 +3461,9 @@ permissions:
     source_refs:
       - 486
     status: active
+    baseline_citation: "`Paso 4, Sec. V (ICO)`"
+    name: Presentar solicitud de apertura ante el CU
+    operational_detail: Elevación al Consejo Universitario de la apertura aprobada por el CA.
   - id: oposicion:presentar_clasificadora
     normative_refs:
       - REG-ICO-NOR-026
@@ -2990,6 +3475,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-07
+    baseline_citation: "`Paso 14, Sec. V (ICO)`"
+    baseline_detail: Recepción del acta de veredicto aprobatoria en oposición y presentación ante la Comisión Clasificadora.
+    name: Recibir original de acta y pasar a Clasificadora
+    operational_detail: Conservar el expediente aprobatorio y sus antecedentes de clasificación. Exigir la definición de la ruta institucional conforme a DEC-07 antes de aplicar el paso controvertido.
   - id: oposicion:proponer_apertura
     normative_refs:
       - REG-ICO-NOR-001
@@ -3007,6 +3496,9 @@ permissions:
     source_refs:
       - 317
     status: active
+    baseline_citation: "`Art. 38 (RPA); Art. 8 (RCO); Paso 2 (ICO)`"
+    name: Proponer apertura de Concurso de Oposición
+    operational_detail: Presentación escrita y razonada ante el Consejo Académico, oída la opinión o autorización del CAD (`Paso 1 ICO`).
   - id: oposicion:publicar_convocatoria
     normative_refs:
       - REG-ICO-PAS-006
@@ -3015,6 +3507,9 @@ permissions:
     source_refs:
       - 318
     status: active
+    baseline_citation: "`Paso 6, Sec. V (ICO)`"
+    name: Publicar fecha y requisitos del concurso
+    operational_detail: Publicación oficial de la fecha de apertura del Concurso de Oposición y requisitos por el Departamento Académico.
   - id: oposicion:recibir_acta_deposito
     normative_refs:
       - REG-ICO-NOR-016
@@ -3025,6 +3520,9 @@ permissions:
     source_refs:
       - 321
     status: active
+    baseline_citation: "`Normas 16 y 23; Paso 13 (ICO)`"
+    name: Recibir copia de acta y depósito de Oposición
+    operational_detail: Recepción de la 1.ª copia del acta de veredicto y de los **3 ejemplares impresos + 1 digital** del trabajo aprobado.
   - id: oposicion:recibir_impugnacion
     normative_refs:
       - REG-ICO-NOR-022
@@ -3035,6 +3533,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-05
+    baseline_citation: "`Norma 22 Nota (ICO)`"
+    baseline_detail: "Recepción dentro de 3 días hábiles de la comunicación escrita por vicios de procedimiento o forma ante el Departamento Académico y registro/remisión según `impugnacion_veredicto.criterio_normativo_aplicado` (criterio provisional: resuelve el Consejo Académico bajo `RCO Art. 22 PU` `[VERIFICAR CON LA UNIVERSIDAD]`)."
+    name: Recibir comunicación escrita de impugnación en Oposición
+    operational_detail: Conservar la comunicación escrita y su fecha dentro de los tres días hábiles. Identificar la vía departamental del instructivo y la académica del reglamento. La competencia receptora y resolutoria sigue pendiente (DEC-05).
   - id: oposicion:recibir_inscripciones
     normative_refs:
       - REG-ICO-NOR-009
@@ -3044,6 +3546,9 @@ permissions:
     source_refs:
       - 369
     status: active
+    baseline_citation: "`Art. 9 (RCO); Norma 9 y Paso 8 (ICO)`"
+    name: Recibir inscripciones y chequear 3 recaudos
+    operational_detail: Recepción de postulaciones, chequeo de constancia de servicio, evaluación de desempeño y notas de postgrado, y presentación al CAD.
   - id: oposicion:recusar_jurado
     normative_refs:
       - REG-ICO-NOR-020
@@ -3054,6 +3559,9 @@ permissions:
     source_refs:
       - 206
     status: active
+    baseline_citation: "`Art. 20 (RCO)` `[extensión operativa]`"
+    name: Recusar miembros del jurado
+    operational_detail: Solicitud de exclusión por parentesco (4.ºC / 2.ºA), cónyuge/concubino, o **amistad o enemistad manifiesta**.
   - id: oposicion:remitir_expediente_vra
     normative_refs:
       - REG-ICO-NOR-026
@@ -3064,6 +3572,10 @@ permissions:
     source_refs:
       - 562
     status: active
+    baseline_citation: "`Arts. 23 y 25 (RCO); Paso 13 (ICO)`"
+    baseline_detail: Entrega original al CA y copias a Dpto., aspirante y Presidente; remite expediente al **Vicerrectorado Académico** (`fecha_remision_expediente_vra`).
+    name: Distribuir 4 actas y remitir expediente al VRA
+    operational_detail: Distribuir el original al Consejo Académico y copias al Departamento, aspirante y presidencia. Registrar la remisión del expediente al Vicerrectorado Académico sin fijar efectos pendientes.
   - id: oposicion:sancionar_apertura
     normative_refs:
       - REG-ICO-NOR-001
@@ -3075,6 +3587,9 @@ permissions:
     source_refs:
       - 456
     status: active
+    baseline_citation: "`Art. 38 (RPA); Paso 5 (ICO)`"
+    name: Sancionar apertura de Concurso de Oposición
+    operational_detail: Aprobación definitiva de apertura propuesta por Departamento y aprobada por CA.
   - id: oposicion:sancionar_nombrar
     normative_refs:
       - REG-ICO-NOR-026
@@ -3091,6 +3606,10 @@ permissions:
       - DEC-07
       - DEC-08
       - DEC-17
+    baseline_citation: "`Art. 42 (RPA); Art. 25 (RCO); Norma 26 y Paso 18 (ICO)`"
+    baseline_detail: Sanción definitiva del ganador del concurso de oposición y expedición de la Resolución de nombramiento.
+    name: Sancionar ingreso y emitir Resolución de nombramiento
+    operational_detail: Documentar la sanción y la resolución de nombramiento del ganador. Comprobar la ruta y la vigencia según DEC-07 y DEC-08. El refrendo no determina por sí solo la fecha de efecto.
   - id: oposicion:solicitar_apertura
     normative_refs:
       - OPERATIONAL_EXTENSION
@@ -3102,6 +3621,10 @@ permissions:
     status: active
     decision_refs:
       - DEC-16
+    baseline_citation: "`Art. 37 c) (RPA)` `[extensión operativa]`"
+    baseline_detail: Petición escrita del aspirante canalizada a través del Jefe de Departamento para armonizar `Art. 37 c) RPA` y `Art. 8 RCO`.
+    name: Registrar la petición de apertura del aspirante
+    operational_detail: Registrar la petición escrita y su remisión por la jefatura de Departamento. Conservar el antecedente sin convertir la controversia sobre solicitud individual previa en denegación automática (DEC-16).
   - id: oposicion:sugerir_mejoras
     normative_refs:
       - REG-RPA-ART-041
@@ -3110,6 +3633,10 @@ permissions:
     source_refs:
       - 560
     status: active
+    baseline_citation: "`Art. 41 (RPA)`"
+    baseline_detail: Observaciones previas al veredicto; defensa reprogramada 1 mes después.
+    name: Sugerir mejoras previas (`1 mes`)
+    operational_detail: Formular las sugerencias antes de la defensa y del veredicto. La presidencia programa la defensa un mes después. No aplicar el plazo de corrección de ascenso.
   - id: oposicion:verificar_admisibilidad
     normative_refs:
       - REG-ICO-NOR-017
@@ -3129,6 +3656,9 @@ permissions:
     status: active
     decision_refs:
       - DEC-12
+    baseline_citation: "`Arts. 14, 15, 17 (RCO); Normas 14, 15, 17 (ICO)`"
+    name: Verificar modalidad, APA y exclusiones previas
+    operational_detail: Valida `enfoque_metodologico` (`DOCUMENTAL`, `CAMPO`, `EXPERIMENTAL`, `PROYECTO_FACTIBLE`, `MIXTO_OTRO`), `cumple_normas_apa` y ausencia de proyecto obligatorio sin deslinde, coautoría sin deslinde o reproducción previa (`INADMITIDO_ADMISIBILIDAD`).
   - id: pifa:aplicar_correctivos
     normative_refs:
       - REG-RPA-ART-026
@@ -3138,6 +3668,9 @@ permissions:
     source_refs:
       - 289
     status: active
+    baseline_citation: "`Art. 83 (RPA)`"
+    name: Aplicar correctivos formativos
+    operational_detail: Desarrollo e inscripción de estrategias y correctivos formativos antes de emitir el informe anual.
   - id: pifa:aprobar
     normative_refs:
       - REG-RPA-ART-026
@@ -3151,6 +3684,9 @@ permissions:
     source_refs:
       - 345
     status: active
+    baseline_citation: "`Art. 26, PU (RPA)`"
+    name: Co-formular y aprobar el PIFA
+    operational_detail: Aprobación conjunta con el Profesor-Tutor del Plan Individual de Formación Académica.
   - id: pifa:formular
     normative_refs:
       - REG-RPA-ART-026
@@ -3166,6 +3702,9 @@ permissions:
     source_refs:
       - 287
     status: active
+    baseline_citation: "`Art. 26, PU (RPA)`"
+    name: Formular Plan de Formación (PIFA)
+    operational_detail: Elaboración conjunta con el CAD de metas de formación y asignaturas de postgrado del tutelado.
   - id: pifa:registrar_seguimiento
     normative_refs:
       - REG-RPA-ART-026
@@ -3175,12 +3714,18 @@ permissions:
     source_refs:
       - 288
     status: active
+    baseline_citation: "`Art. 26 (RPA)`"
+    name: Registrar seguimiento del PIFA
+    operational_detail: Carga de avances periódicos, control de créditos de postgrado y cumplimiento de metas.
   - id: presupuesto:asentar_imputacion
     operational_extension: false
     phase: fase2
     source_refs:
       - 841
     status: blocked
+    baseline_citation: "`RSI-Ing. Pasos 17 y 18`"
+    name: Asentar imputación presupuestaria definitiva
+    operational_detail: Registro de `imputacion_presupuestaria` tras aprobación y devolución a Secretaría de Actas.
   - id: presupuesto:certificar_oposicion
     normative_refs:
       - REG-ICO-NOR-007
@@ -3192,30 +3737,45 @@ permissions:
     source_refs:
       - 837
     status: active
+    baseline_citation: "`Art. 37 b) (RPA); Art. 7.2 (RCO); Norma 7 b) (ICO)` `[extensión operativa]`"
+    name: Emitir informe vinculante para Concurso de Oposición
+    operational_detail: Las tres normas exigen informe vinculante del «Departamento correspondiente» sin nombrarlo; SIGMA lo asigna a Formulación Presupuestaria para certificar disponibilidad financiera de los cargos permanentes convocados.
   - id: presupuesto:certificar_rac
     operational_extension: false
     phase: fase2
     source_refs:
       - 838
     status: blocked
+    baseline_citation: "`RSI-Recl. Paso 1; MDC §4.1.1`"
+    name: Certificar disponibilidad de plaza RAC
+    operational_detail: Validación financiera conjunta previa a la Solicitud de Personal.
   - id: presupuesto:coaprobar_traspaso
     operational_extension: false
     phase: fase2
     source_refs:
       - 857
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 11 y Paso 13.1`"
+    name: Co-aprobar Traspaso Presupuestario
+    operational_detail: Firma aprobatoria conjunta del traspaso junto con Formulación Presupuestaria y Vicerrectorado Administrativo.
   - id: presupuesto:tramitar_traspaso
     operational_extension: false
     phase: fase2
     source_refs:
       - 840
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 11 y Pasos 13, 13.1, 14`"
+    name: Ejecutar traspaso presupuestario y recabar firmas
+    operational_detail: Registro del traspaso en sistema, emisión del formulario y obtención de firmas de DPEI y Vicerrectorado Administrativo.
   - id: presupuesto:verificar_punto_cuenta
     operational_extension: false
     phase: fase2
     source_refs:
       - 839
     status: blocked
+    baseline_citation: "`RSI-Ing. Pasos 11 y 12`"
+    name: Verificar cobertura de sueldo y beneficios en Punto de Cuenta
+    operational_detail: Comprobación de disponibilidad presupuestaria de sueldos y beneficios socioeconómicos del candidato.
   - adr_refs:
       - ADR-0004
     id: rag:aprobar_coleccion
@@ -3226,6 +3786,9 @@ permissions:
     source_refs:
       - 953
     status: active
+    baseline_citation: "`coleccion_normativa`, `acto_administrativo` `[extensión operativa]`"
+    name: Aprobar y publicar colecciones normativas RAG (4-eyes)
+    operational_detail: Aprobación institucional 4-eyes (`id_usuario_aprobador <> id_usuario_indexador`) respaldada por `id_acto_aprobacion` del `CONSEJO_UNIVERSITARIO` para habilitar `activa = true` y congelar inmutabilidad (`fn_enforce_coleccion_normativa_inmutable`).
   - adr_refs:
       - ADR-0004
     id: rag:gestionar_colecciones
@@ -3236,6 +3799,9 @@ permissions:
     source_refs:
       - 952
     status: active
+    baseline_citation: "`coleccion_normativa`"
+    name: Indexar colecciones normativas RAG en estado borrador
+    operational_detail: "Registro y versionado vectorial inmutable (`hash_sha256`, `id_coleccion_anterior`) de RPA 2022, RCO, ICO, RSI y MDC en estado inicial `activa = false` (`id_usuario_indexador`), así como desactivación posterior (`activa: true -> false`)."
   - adr_refs:
       - ADR-0002
     id: rbac:gestionar_usuarios_roles
@@ -3246,6 +3812,9 @@ permissions:
     source_refs:
       - 950
     status: active
+    baseline_citation: "`usuario`, `sesion_usuario`, `usuario_rol`"
+    name: Administrar usuarios, sesiones y asignaciones `usuario_rol`
+    operational_detail: Alta, estado de cuenta (`ACTIVA`, `BLOQUEADA`, `SUSPENDIDA`, `REVOCADA`), MFA/SSO, revocación de sesiones (`sesion_usuario`) y asignación multi-rol auditable con alcance exclusivo (`id_sede`, `id_departamento_academico`, `id_area_conocimiento` o `id_unidad_organizativa`), suplencia formal (`id_usuario_suplido`), prohibición de autoasignación, SoD con roles decisorios, doble aprobación (4-eyes) para roles críticos (bootstrap inicial con `>= 2` cuentas técnicas `ROLE_ADMIN_SISTEMA` en migración y *break-glass* auditado por acto CU) y bloqueo operativo de Fase 2 mientras `SIGMA_MODULE_RSI_MDC_ENABLED=false` (sin edición runtime de `rol_permiso`).
   - id: reglamento:resolver_no_previsto
     normative_refs:
       - REG-RCO-ART-026
@@ -3255,234 +3824,351 @@ permissions:
     source_refs:
       - 460
     status: active
+    baseline_citation: "`Art. 26 (RCO); Art. 201 (RPA)`"
+    name: Resolver casos no previstos
+    operational_detail: Pronunciamiento normativo del CU ante supuestos no contemplados en los reglamentos (`RESOLUCION_CASO_NO_PREVISTO`).
   - id: rsi:administrar_elegibles
     operational_extension: false
     phase: fase2
     source_refs:
       - 816
     status: blocked
+    baseline_citation: "`RSI-Recl. Norma 5 y Paso 11.4; RSI-Sel. Normas 6–7, Pasos 24–25`"
+    name: Administrar Registro de Elegibles y No Elegibles
+    operational_detail: Mantenimiento de `ELEGIBLE_ASCENSO`, `ELEGIBLE_INGRESO` (sobrecalificados) y `NO_ELEGIBLE` (rechazados en entrevista), o devolución al Jefe si no hay candidatos.
   - id: rsi:aprobar_ingreso_fijo
     operational_extension: false
     phase: fase2
     source_refs:
       - 593
     status: blocked
+    baseline_citation: "`RSI-Ing. Normas 4, 5 y 6`"
+    name: Autorizar ingreso fijo y emitir Resolución Rectoral
+    operational_detail: Potestad exclusiva para designaciones `FIJO` administrativas u obreras mediante Resolución Rectoral en Gaceta.
   - id: rsi:aprobar_suplencia_corta
     operational_extension: false
     phase: fase2
     source_refs:
       - 594
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 9`"
+    name: Autorizar suplencia o eventualidad `<= 3 meses`
+    operational_detail: Autoriza directamente el Punto de Cuenta como autorización de pago para `SUPLENTE_EVENTUAL` `<= 3` meses, sin Resolución ni paso por CU.
   - id: rsi:archivar_inducir_nomina
     operational_extension: false
     phase: fase2
     source_refs:
       - 773
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 12 y Pasos 20–22`"
+    name: Archivar expediente, inducción general y alta Nómina
+    operational_detail: Archivo permanente tras Resolución, inducción general, entrega de tríptico y notificación para Nómina y parasistemas (`CAUNEG`, `ATAUNEG`, `IPSTUNEG`).
   - id: rsi:asignar_solicitud
     operational_extension: false
     phase: fase2
     source_refs:
       - 792
     status: blocked
+    baseline_citation: "`RSI-Recl. Pasos 7 y 8`"
+    name: Verificar Solicitud de Personal y asignar Analista
+    operational_detail: Control de conformidad inicial y asignación operativa al Analista de Personal.
   - id: rsi:atender_seleccion_pruebas
     operational_extension: false
     phase: fase2
     source_refs:
       - 711
     status: blocked
+    baseline_citation: "`RSI-Recl. Normas 10–11; RSI-Sel. Norma 11; RSI-Ing. Paso 3`"
+    name: Asistir a pruebas, entrevistas y recibir resultados
+    operational_detail: Consulta de citaciones (preselección, psicotécnicos, entrevista con Supervisor, oferta salarial, entrevista de ingreso, pre-empleo en `<= 6 d.h.`) y lectura de notificación escrita.
   - id: rsi:autorizar_punto_cuenta_rect
     operational_extension: false
     phase: fase2
     source_refs:
       - 592
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 8 y Pasos 15–16`"
+    name: Autorizar Punto de Cuenta del Rectorado
+    operational_detail: Autoriza Puntos de Cuenta de personal administrativo u obrero adscrito al despacho rectoral.
   - id: rsi:autorizar_punto_cuenta_sec
     operational_extension: false
     phase: fase2
     source_refs:
       - 892
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 8 y Paso 15`"
+    name: Autorizar Punto de Cuenta adscrito a Secretaría
+    operational_detail: Emisión de `AUTORIZACION_PUNTO_CUENTA` para ingresos o ascensos administrativos u obreros bajo Secretaría.
   - id: rsi:autorizar_punto_cuenta_vra
     operational_extension: false
     phase: fase2
     source_refs:
       - 493
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 8 y Pasos 15–16`"
+    name: Autorizar Punto de Cuenta de su adscripción
+    operational_detail: Autorización de Puntos de Cuenta del personal administrativo u obrero adscrito al Vicerrectorado Académico.
   - id: rsi:autorizar_punto_cuenta_vrad
     operational_extension: false
     phase: fase2
     source_refs:
       - 876
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 8 y Pasos 15–16`"
+    name: Autorizar Punto de Cuenta de su adscripción
+    operational_detail: Autorización (`AUTORIZACION_PUNTO_CUENTA`) para personal adscrito al Vicerrectorado Administrativo y elevación a CU o Rector.
   - id: rsi:cargar_soportes_prima
     operational_extension: false
     phase: fase2
     source_refs:
       - 712
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 10`"
+    name: Aportar soportes de Planilla Técnico/Profesional
+    operational_detail: Carga de título TSU o Profesional para liquidación de prima técnica o profesional.
   - id: rsi:consignar_oferta
     operational_extension: false
     phase: fase2
     source_refs:
       - 710
     status: blocked
+    baseline_citation: "`RSI-Recl. Norma 6, Pasos 20–21; RSI-Sel. Norma 3`"
+    name: Consignar Oferta de Servicios y recaudos
+    operational_detail: Carga del formulario y documentos básicos obligatorios para habilitar el trámite.
   - id: rsi:consultar_elegibilidad
     operational_extension: true
     phase: fase2
     source_refs:
       - 709
     status: blocked
+    baseline_citation: "`RSI-Recl. Norma 5; RSI-Sel. Normas 2 y 6` `[extensión operativa]`"
+    name: Consultar estado en Registro de Elegibles
+    operational_detail: Lectura de vigencia en `ELEGIBLE_ASCENSO` (exento de preselección inicial, `Sel. Norma 2`) o `ELEGIBLE_INGRESO`.
   - id: rsi:coordinar_preempleo
     operational_extension: false
     phase: fase2
     source_refs:
       - 818
     status: blocked
+    baseline_citation: "`RSI-Recl. Normas 10–11; RSI-Ing. Pasos 3 y 5`"
+    name: Coordinar pre-empleo, referencias y armar expediente
+    operational_detail: Citación a examen médico y prueba psicométrica (`<= 6 d.h.`), verificación de referencias (`<= 7 d.h.`) y armado de expediente.
   - id: rsi:cotejar_ofertas_externas
     operational_extension: false
     phase: fase2
     source_refs:
       - 817
     status: blocked
+    baseline_citation: "`RSI-Recl. Pasos 18–24; RSI-Sel. Normas 3–5, Pasos 1–2`"
+    name: Gestionar Ofertas de Servicios y análisis curricular
+    operational_detail: Cotejo original y copia («copia fiel del original»), rechazo de ofertas incompletas y preselección curricular.
   - id: rsi:cursar_punto_cuenta
     operational_extension: false
     phase: fase2
     source_refs:
       - 772
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 8 y Pasos 1, 10, 15`"
+    name: Remitir Punto de Cuenta a Presupuesto y Autoridad
+    operational_detail: Traslado del Punto de Cuenta (y traspaso) a Formulación Presupuestaria y luego a la máxima autoridad de adscripción.
   - id: rsi:determinar_perfil
     operational_extension: false
     phase: fase2
     source_refs:
       - 814
     status: blocked
+    baseline_citation: "`RSI-Recl. Paso 9; MDC §3.1`"
+    name: Determinar requisitos según Descripción de Cargos
+    operational_detail: Consulta de ficha (`clase_cargo`, `requisito_cargo`, `competencia_cargo`) para fijar perfil de búsqueda.
   - id: rsi:elaborar_punto_cuenta
     operational_extension: false
     phase: fase2
     source_refs:
       - 819
     status: blocked
+    baseline_citation: "`RSI-Ing. Normas 2, 10, 11, 14 y Pasos 4, 6, 7`"
+    name: Elaborar Punto de Cuenta, Planilla TSU/Prof. y Traspaso
+    operational_detail: Generación del Punto de Cuenta (`<= 2 d.h.`), Planilla de Evaluación Técnico/Profesional y Solicitud de Traspaso Presupuestario.
   - id: rsi:emitir_resolucion_ingreso
     operational_extension: false
     phase: fase2
     source_refs:
       - 910
     status: blocked
+    baseline_citation: "`RSI-Ing. Normas 5–7 y Paso 19`"
+    name: Emitir Resolución de Ingreso y remitir a Personal
+    operational_detail: Numeración de la Resolución de Ingreso en Gaceta (del CU o Rectoral, omitida en suplencias `<= 3` meses de `Norma 9`) y envío a Dirección de Personal.
   - id: rsi:entrevistar_ingreso
     operational_extension: false
     phase: fase2
     source_refs:
       - 771
     status: blocked
+    baseline_citation: "`RSI-Sel. Pasos 1, 20–22`"
+    name: Supervisar preselección y hacer Entrevista de Ingreso
+    operational_detail: Corroboración de CV, conducción de Entrevista de Ingreso y devolución al Jefe de Selección.
   - id: rsi:entrevistar_terna
     operational_extension: false
     phase: fase2
     source_refs:
       - 751
     status: blocked
+    baseline_citation: "`RSI-Sel. Pasos 10–12`"
+    name: Analizar terna y aplicar entrevista de selección
+    operational_detail: Revisión de currículos preseleccionados remitidos el mismo día y conducción de la entrevista de selección.
   - id: rsi:evaluar_internos_baremo
     operational_extension: false
     phase: fase2
     source_refs:
       - 815
     status: blocked
+    baseline_citation: "`RSI-Recl. Normas 3, 8 y Pasos 10–11.3; MDC §4.1.3`"
+    name: Verificar internos elegibles y calcular baremo
+    operational_detail: Evaluación de los 5 factores del baremo (nivel, clasificación, aptitudes, desempeño UNEG y antigüedad) y exención de fase inicial para `ELEGIBLE_ASCENSO`.
   - id: rsi:exceptuar_seleccion
     operational_extension: false
     phase: fase2
     source_refs:
       - 591
     status: blocked
+    baseline_citation: "`RSI-Recl. Norma 7; MDC §2.3`"
+    name: Exceptuar selección para asesores y cargos especiales
+    operational_detail: Habilita `exceptuado_fases_seleccion_rectoral` para cargos administrativos de libre nombramiento o sola aprobación rectoral. **Nota normativa:** no aplica a la figura académica `ASESOR_ACADEMICO` (`Art. 74 RPA`, sujeta a autorización de CA y CU).
   - id: rsi:firmar_punto_cuenta
     operational_extension: false
     phase: fase2
     source_refs:
       - 796
     status: blocked
+    baseline_citation: "`RSI-Ing. Normas 1, 14 y Pasos 2, 4, 8, 9`"
+    name: Determinar condición laboral y firmar Punto de Cuenta
+    operational_detail: Fijación de condición (`FIJO`, `CONTRATADO`, `SUPLENTE_EVENTUAL`), firma del Punto de Cuenta (`<= 2 d.h.`) y Traspaso Presupuestario hacia Dirección de Personal.
   - id: rsi:gestionar_reclutamiento_ext
     operational_extension: false
     phase: fase2
     source_refs:
       - 793
     status: blocked
+    baseline_citation: "`RSI-Recl. Normas 3–4 y Pasos 12–17`"
+    name: Ejecutar estrategia externa agotado el interno
+    operational_detail: Activación de fuentes externas (Fondos de Empleo, Institutos, Asociaciones, Prensa) solo si falla el reclutamiento interno y el Registro de Elegibles.
   - id: rsi:impartir_induccion_cargo
     operational_extension: false
     phase: fase2
     source_refs:
       - 753
     status: blocked
+    baseline_citation: "`RSI-Ing. Norma 12`"
+    name: Impartir inducción específica del cargo
+    operational_detail: Registro de orientación al nuevo trabajador sobre organización, jerarquía, deberes y manual de cargos.
   - id: rsi:monitorear_sla
     operational_extension: false
     phase: fase2
     source_refs:
       - 797
     status: blocked
+    baseline_citation: "`RSI-Recl. Normas 10–11; RSI-Sel. Norma 12; RSI-Ing. Norma 14`"
+    name: Controlar plazos de selección, pruebas y referencias
+    operational_detail: Seguimiento de tableros de `8 d.h.`, `6 d.h.`, `7 d.h.` y `2 d.h.`.
   - id: rsi:notificar_imputacion
     operational_extension: false
     phase: fase2
     source_refs:
       - 909
     status: blocked
+    baseline_citation: "`RSI-Ing. Paso 17`"
+    name: Notificar aprobación a Presupuesto para imputación
+    operational_detail: Comunicación formal al Dpto. de Formulación Presupuestaria y envío del Punto de Cuenta tras sanción.
   - id: rsi:notificar_ofertar_sueldo
     operational_extension: false
     phase: fase2
     source_refs:
       - 795
     status: blocked
+    baseline_citation: "`RSI-Sel. Norma 11 y Pasos 15–19, 23`"
+    name: Notificar decisión, ofertar sueldo y cursar ingreso
+    operational_detail: Notificación verbal y escrita del resultado, entrevista de oferta salarial, envío del ganador a Dirección de Personal y rechazados al Analista.
   - id: rsi:optar_ascenso_interno
     operational_extension: false
     phase: fase2
     source_refs:
       - 708
     status: blocked
+    baseline_citation: "`RSI-Recl. Normas 3 y 8; MDC §4.1.1–4.1.2`"
+    name: Optar por ascenso interno preferente
+    operational_detail: Postulación prioritaria a vacantes RAC evaluando los 5 factores del baremo interno.
   - id: rsi:preseleccionar_terna
     operational_extension: false
     phase: fase2
     source_refs:
       - 794
     status: blocked
+    baseline_citation: "`RSI-Sel. Normas 8–9 y Pasos 3–5, 7–9`"
+    name: Aplicar preselección, psicotécnicos y armar terna
+    operational_detail: Emisión de «Informe de Entrevista de Aspirante», conformación de terna y envío al Supervisor el mismo día.
   - id: rsi:recibir_tramitar_solicitud
     operational_extension: false
     phase: fase2
     source_refs:
       - 770
     status: blocked
+    baseline_citation: "`RSI-Recl. Pasos 1, 5 y 6; RSI-Sel. Norma 12`"
+    name: Verificar RAC, recibir solicitud y activar plazo
+    operational_detail: Validación conjunta de plaza, firma de acuse (inicia contador de 8 d.h.) y remisión al Jefe de Selección.
   - id: rsi:sancionar_contratado
     operational_extension: false
     phase: fase2
     source_refs:
       - 466
     status: blocked
+    baseline_citation: "`RSI-Ing. Normas 3, 5, 7 y Paso 16`"
+    name: Aprobar ingreso temporal o contratado (RSI)
+    operational_detail: Instancia única para aprobar Puntos de Cuenta de ingreso `CONTRATADO` o autorización de pago temporal (`> 3 meses`) mediante Resolución del CU en Gaceta Universitaria.
   - id: rsi:seguir_induccion_prueba
     operational_extension: false
     phase: fase2
     source_refs:
       - 713
     status: blocked
+    baseline_citation: "`RSI-Ing. Normas 12–13, Pasos 21–22`"
+    name: Seguimiento de inducción y período de prueba (`3 m`)
+    operational_detail: Constancia de inducción general (incluyendo LOPCYMAT), prueba de 3 meses y guía para Nómina y parasistemas (`CAUNEG`, `ATAUNEG`, `IPSTUNEG`).
   - id: rsi:seleccionar_ganador
     operational_extension: false
     phase: fase2
     source_refs:
       - 752
     status: blocked
+    baseline_citation: "`RSI-Recl. Norma 9; RSI-Sel. Norma 10 y Pasos 13–14`"
+    name: Decidir ganador y firmar «Selección de Personal»
+    operational_detail: Decisión entre `>= 2` internos elegibles o en terna, firma del formulario y devolución del CV el mismo día al Jefe de Selección.
   - id: rsi:solicitar_personal
     operational_extension: false
     phase: fase2
     source_refs:
       - 750
     status: blocked
+    baseline_citation: "`RSI-Recl. Normas 2, 8 y Pasos 2–4`"
+    name: Emitir y firmar Solicitud de Personal
+    operational_detail: Creación de solicitud formal de cobertura de vacante o cargo nuevo y archivo de acuse de recibo.
   - id: rsi:supervisar_gestion
     operational_extension: false
     phase: fase2
     source_refs:
       - 874
     status: blocked
+    baseline_citation: "`RSI-Recl. N1; RSI-Sel. N1; RSI-Ing. N1`"
+    name: Supervisar reclutamiento, selección e ingreso
+    operational_detail: Consulta gerencial de vacantes RAC, cumplimiento de plazos RSI y políticas del MDC.
   - id: rsi:verificar_vacante_rac
     operational_extension: false
     phase: fase2
     source_refs:
       - 749
     status: blocked
+    baseline_citation: "`RSI-Recl. Paso 1`"
+    name: Evaluar disponibilidad de cargos y presupuesto
+    operational_detail: Verificación conjunta con Dirección de Personal y Formulación Presupuestaria antes de pedir cobertura.
   - id: tutoria:aceptar_o_impedimento
     normative_refs:
       - REG-ICO-NOR-012
@@ -3495,6 +4181,9 @@ permissions:
     source_refs:
       - 286
     status: active
+    baseline_citation: "`Art. 12, P2 (RCO); Norma 12.2 (ICO)`"
+    name: Aceptar tutoría o declarar impedimento
+    operational_detail: Confirmación obligatoria de la designación como Profesor-Tutor o registro justificado de impedimento en `impedimento_persona` para nueva designación por el CAD.
   - id: tutoria:designar_sustituir
     normative_refs:
       - REG-ICO-NOR-012
@@ -3510,6 +4199,9 @@ permissions:
     status: active
     decision_refs:
       - DEC-13
+    baseline_citation: "`Art. 26 (RPA); Norma 12 (ICO)`"
+    name: Designar y sustituir Profesores-Tutores
+    operational_detail: Asignación inicial de tutor del área de conocimiento y sustitución por causales de `Norma 12.3 del ICO`.
   - id: veredicto:recibir_rechazo_voto
     normative_refs:
       - REG-ICO-NOR-023
@@ -3521,6 +4213,9 @@ permissions:
     source_refs:
       - 427
     status: active
+    baseline_citation: "`Arts. 66 PU y 67 (RPA); Art. 23 PU (RCO)`"
+    name: Recibir voto salvado y rechazo razonado
+    operational_detail: Recepción de original del acta en oposición (`Paso 13 ICO`), voto salvado (`<= 3 d.h.`) y rechazo de ascenso (`<= 15 d.c.`).
   - id: veredicto:resolver_impugnacion
     normative_refs:
       - REG-ICO-NOR-022
@@ -3532,9 +4227,14 @@ permissions:
     source_refs:
       - 428
     status: active
+    baseline_citation: "`Art. 67 PU (RPA); Art. 22 PU (RCO)`"
+    baseline_detail: Resolución sobre nulidad y repetición del acto ante vicios formales (`3 d.h.`; ver nota `ICO Norma 22`).
+    name: Resolver recursos por vicios de procedimiento
+    operational_detail: Resolver vicios de procedimiento o forma por acto. En ascenso, ordenar en su caso la reposición a la fase acreditada del intento. En oposición, verificar DEC-05 antes de actuar. El plazo de tres días hábiles corresponde al escrito de impugnación.
   - id: desempeno:opinar_remocion_cad
     extension_story: HU-TR-07
-    adr_refs: [ADR-0002]
+    adr_refs:
+      - ADR-0002
     operational_extension: true
     phase: sprint0
     status: active
@@ -3543,9 +4243,12 @@ permissions:
     normative_refs:
       - OPERATIONAL_EXTENSION
       - REG-RPA-ART-086
+    name: Emitir opinión departamental de remoción
+    operational_detail: Registrar por separado la opinión del Consejo Departamental para que el Consejo Universitario pueda valorar las dos opiniones del artículo 86.
   - id: contrato:proponer_necesidad_impostergable
     extension_story: HU-TR-11
-    adr_refs: [ADR-0002]
+    adr_refs:
+      - ADR-0002
     operational_extension: true
     phase: sprint0
     status: active
@@ -3554,9 +4257,12 @@ permissions:
     normative_refs:
       - OPERATIONAL_EXTENSION
       - REG-RPA-ART-027
+    name: Proponer contratación por necesidad impostergable
+    operational_detail: El Vicerrector Académico documenta la causal y las actividades programadas para someter la contratación al Consejo Universitario. El plazo no puede superar el ejercicio fiscal.
   - id: auxiliar:validar_actividades
     extension_story: HU-TR-08
-    adr_refs: [ADR-0002]
+    adr_refs:
+      - ADR-0002
     operational_extension: true
     phase: sprint0
     status: active
@@ -3565,9 +4271,12 @@ permissions:
     normative_refs:
       - OPERATIONAL_EXTENSION
       - REG-RPA-ART-077
+    name: Validar actividades del auxiliar
+    operational_detail: Comprobar la supervisión asignada, la vigencia y las horas declaradas. Validar únicamente actividades del auxiliar bajo responsabilidad del profesor.
   - id: catalogo:mantener_base
     extension_story: HU-TR-09
-    adr_refs: [ADR-0002]
+    adr_refs:
+      - ADR-0002
     operational_extension: true
     phase: sprint0
     status: active
@@ -3575,9 +4284,12 @@ permissions:
       - 932
     normative_refs:
       - OPERATIONAL_EXTENSION
+    name: Mantener catálogos de referencia
+    operational_detail: Mantener divisiones territoriales, sedes, unidades organizativas, departamentos académicos, áreas de conocimiento, categorías de escalafón y tipos de recaudo. Comprobar las referencias antes de eliminar una entrada.
   - id: persona:mantener_expediente
     extension_story: HU-TR-09
-    adr_refs: [ADR-0002]
+    adr_refs:
+      - ADR-0002
     operational_extension: true
     phase: sprint0
     status: active
@@ -3585,6 +4297,28 @@ permissions:
       - 762
     normative_refs:
       - OPERATIONAL_EXTENSION
+    name: Mantener los datos de la persona
+    operational_detail: Crear y actualizar datos de identificación y contacto con un solo domicilio de notificación y como máximo un teléfono y un correo principal.
+  - id: contrato:sancionar_cu
+    extension_story: HU-TR-06B
+    adr_refs:
+      - ADR-0002
+    operational_extension: true
+    phase: sprint0
+    status: active
+    source_refs:
+      - 464
+    normative_refs:
+      - OPERATIONAL_EXTENSION
+      - REG-RPA-ART-020
+      - REG-RPA-ART-027
+      - REG-RPA-ART-072
+      - REG-RPA-ART-074
+      - REG-RPA-ART-076
+    decision_refs:
+      - DEC-16
+    name: Sancionar una contratación o renovación
+    operational_detail: El Consejo Universitario resuelve por acto tras comprobar la propuesta del Vicerrector Académico en el artículo 27 o la aprobación académica previa en los artículos 20, 74 y 76. Documentar el informe de octubre en renovaciones. DEC-16 mantiene abierto el límite de prórrogas.
 roles:
   - id: ROLE_PROFESOR_ORDINARIO
     phase: sprint0
@@ -4536,3 +5270,7 @@ tutor_equivalence:
       - DESIGNADO
       - ACEPTADO
   binding: La persona de la sesión debe ser el miembro y tutor del aspirante para ese mismo jurado y trabajo. Contrastar el vínculo con tutoria_academica y el acto de designación. La alternativa no concede ROLE_JURADO, presidencia ni actuaciones en ASCENSO_RPA.
+permission_policy:
+  source: El nombre y el detalle operativo describen el permiso en su ámbito. Los campos baseline_citation y baseline_detail conservan el texto de procedencia. Consultar la regla vigente y el registro de decisiones antes de producir efectos.
+  enforcement: Exigir el rol activo, su ámbito de datos y la relación con el expediente. En fase 2 los detalles y las citas son referencias reservadas sin efecto sobre los permisos activos.
+  agent_writes: El servicio restringe cada identidad autenticada a allowed_writes. Denegar toda tabla, acción o columna no autorizada. Si se omiten columnas, aplicar las admitidas por la operación sobre la tabla. Las restricciones globales y los permisos de PostgreSQL también se aplican. El agente diferido no escribe.
