@@ -1,0 +1,53 @@
+## ADDED Requirements
+
+### Requirement: Arranque verificable
+SIGMA SHALL instalar los roles, permisos, concesiones y catálogos respaldados por sus fuentes.
+
+#### Scenario: Instalación limpia
+- **WHEN** se aplican las migraciones a una base de pruebas
+- **THEN** el catálogo coincide con el modelo de acceso, distingue la fase reservada y no inventa sedes, autoridades locales ni cuentas
+
+#### Scenario: Primeros administradores
+- **WHEN** un operador autorizado inicializa dos administradores distintos
+- **THEN** la operación es atómica, queda registrada y no habilita una segunda inicialización
+
+### Requirement: Administración acotada
+SIGMA SHALL comprobar la identidad, el ámbito, las suplencias, la separación de funciones y la vigencia de cada autorización.
+
+#### Scenario: Alta y concesión
+- **WHEN** se crea una cuenta o se propone una asignación crítica
+- **THEN** una función acotada deriva al solicitante de la sesión y la aprobación exige otro administrador y un acto ya emitido
+
+#### Scenario: Bloqueo y revocación
+- **WHEN** se bloquea una cuenta o se revoca una asignación
+- **THEN** las sesiones afectadas pierden su acceso y el registro conserva el motivo y al responsable
+
+### Requirement: Evidencias e identidades técnicas
+SIGMA SHALL verificar la integridad de los cambios por periodo y restringir los actores técnicos a sus propios recursos y operaciones.
+
+#### Scenario: Concurrencia y cambio de mes
+- **WHEN** se agregan cambios concurrentes o comienza otro mes
+- **THEN** cada partición tiene un único orden verificable con huellas calculadas por el servidor y se conserva la evidencia preexistente
+
+#### Scenario: Ejecución interna
+- **WHEN** el servicio recibe una solicitud de agente
+- **THEN** valida una entrada específica, limita la escritura y distingue el registro del agente de las transiciones autorizadas al servicio
+
+### Requirement: Proyección del análisis
+SIGMA SHALL hacer comprobable la relación entre las reglas, el detalle operativo y las decisiones pendientes.
+
+#### Scenario: Jurado y régimen
+- **WHEN** hay amistad manifiesta entre aspirante y miembro del jurado
+- **THEN** la verificación distingue la oposición del ascenso incluso si la relación se registró en el sentido inverso
+
+#### Scenario: Plazos y actos pendientes
+- **WHEN** vencen las mejoras de oposición o los depósitos de ascenso
+- **THEN** se registra el hecho y la intervención, se conserva la posibilidad de continuar y ningún vencimiento por sí mismo deniega la solicitud
+
+#### Scenario: Evidencia institucional
+- **WHEN** faltan decisiones ratificadas o se ensayan valores históricos
+- **THEN** las simulaciones quedan fuera de la configuración operativa y no abren transiciones reservadas ni equivalen a una revisión
+
+#### Scenario: Criterios y referencias
+- **WHEN** se modifica un criterio respecto de la línea base
+- **THEN** el contrato conserva los identificadores aplicables, documenta las diferencias, distingue el rechazo impugnable del firme y enlaza las fuentes de jurados y términos

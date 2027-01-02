@@ -31,10 +31,8 @@ $$;
 DO $$
 DECLARE persona uuid; titular uuid; emisor uuid; admin uuid; docente uuid; otro uuid; act uuid; org uuid; pend uuid;
 BEGIN
-  INSERT INTO sigma_sec.rol_sistema(codigo,nombre) VALUES ('ROLE_ADMIN_SISTEMA','Prueba A')
-    RETURNING id_rol_sistema INTO admin;
-  INSERT INTO sigma_sec.rol_sistema(codigo,nombre) VALUES ('ROLE_PROFESOR_ORDINARIO','Prueba B')
-    RETURNING id_rol_sistema INTO docente;
+  SELECT id_rol_sistema INTO STRICT admin FROM sigma_sec.rol_sistema WHERE codigo='ROLE_ADMIN_SISTEMA';
+  SELECT id_rol_sistema INTO STRICT docente FROM sigma_sec.rol_sistema WHERE codigo='ROLE_PROFESOR_ORDINARIO';
   INSERT INTO sigma_core.instancia(codigo,nombre,tipo) VALUES ('CU','Prueba','CONSEJO_UNIVERSITARIO')
     RETURNING id_instancia INTO org;
   INSERT INTO sigma_core.acto_administrativo(id_instancia,tipo_acto,numero,fecha_emision,asunto)
@@ -107,10 +105,8 @@ CREATE TRIGGER comprobar BEFORE INSERT ON solicitud_ascenso
 DO $$
 DECLARE a uuid; b uuid; r uuid; pa uuid; f uuid; w uuid; org uuid; act uuid; j uuid; t uuid;
 BEGIN
-  INSERT INTO categoria_escalafon(codigo,nombre,orden) VALUES ('INSTRUCTOR','Prueba I',1)
-    RETURNING id_categoria_escalafon INTO a;
-  INSERT INTO categoria_escalafon(codigo,nombre,orden) VALUES ('ASISTENTE','Prueba II',2)
-    RETURNING id_categoria_escalafon INTO b;
+  SELECT id_categoria_escalafon INTO STRICT a FROM categoria_escalafon WHERE codigo='INSTRUCTOR';
+  SELECT id_categoria_escalafon INTO STRICT b FROM categoria_escalafon WHERE codigo='ASISTENTE';
   INSERT INTO regla_ascenso(id_categoria_origen,id_categoria_destino,anios_minimos_permanencia,
     vigente_desde,base_normativa) VALUES(a,b,2,current_date,'prueba') RETURNING id_regla_ascenso INTO r;
   INSERT INTO instancia(codigo,nombre,tipo) VALUES ('TEST','Prueba','CONSEJO_ACADEMICO')
@@ -185,7 +181,7 @@ BEGIN
     AS datos(codigo,horas,invalido) LOOP
     INSERT INTO sigma_core.dedicacion(codigo,nombre,horas_semanales,anios_permanencia_concurso,
       factor_equivalencia_tiempo,permite_actividad_externa)
-      VALUES(r.codigo,r.codigo,r.horas,2,1,r.codigo<>'DE');
+      VALUES(r.codigo,r.codigo,r.horas,2,1,r.codigo<>'DE') ON CONFLICT (codigo) DO NOTHING;
     BEGIN
       UPDATE sigma_core.dedicacion SET horas_semanales=r.invalido WHERE codigo=r.codigo;
       RAISE EXCEPTION 'Horas inválidas aceptadas para %',r.codigo;
@@ -233,10 +229,8 @@ CREATE TRIGGER probar_ubicacion BEFORE INSERT OR UPDATE ON inscripcion_concurso
 DO $$
 DECLARE permitido uuid; pendiente uuid;
 BEGIN
-  INSERT INTO categoria_escalafon(codigo,nombre,orden) VALUES ('ASISTENTE','Asistente',2)
-    RETURNING id_categoria_escalafon INTO permitido;
-  INSERT INTO categoria_escalafon(codigo,nombre,orden) VALUES ('AGREGADO','Agregado',3)
-    RETURNING id_categoria_escalafon INTO pendiente;
+  SELECT id_categoria_escalafon INTO STRICT permitido FROM categoria_escalafon WHERE codigo='ASISTENTE';
+  SELECT id_categoria_escalafon INTO STRICT pendiente FROM categoria_escalafon WHERE codigo='AGREGADO';
   INSERT INTO inscripcion_concurso VALUES(permitido,'UBICADA_POR_COMISION');
   BEGIN
     UPDATE inscripcion_concurso SET id_categoria_ubicacion=pendiente;
