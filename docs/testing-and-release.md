@@ -34,3 +34,7 @@ Al no existir base de datos propia en este repositorio, la compatibilidad se ges
 ## Ensayo concurrente del jurado
 
 Ejecute `python verification/prueba_integridad_jurados.py` en una base local efímera, vacía y recién migrada. Requiere `psycopg` y las variables de conexión de PostgreSQL con `PGHOST` en la dirección local numérica y `PGDATABASE` propia del ensayo. La prueba confirma datos sintéticos para observar los bloqueos entre dos conexiones, por lo que cada ejecución requiere una base nueva. Comprueba las presidencias, las huellas, el acumulado de excedencias, la composición del jurado y la conservación de las actas en ambos regímenes.
+
+## Continuidad de las cuentas
+
+Ejecute `verification/administracion.sql` y `verification/continuidad_administrativa.sql` en una instalación de prueba. Ambos revierten sus datos y el segundo simula la identidad de la sesión de migración. En otra base local recién migrada ejecute `python verification/prueba_continuidad_administrativa.py` con la misma configuración local indicada para jurados. Dos conexiones intentan bloquear y revocar a dos de los tres titulares con cada nivel de aislamiento. Se exige que la segunda espere a la primera y se preserven al menos dos titulares operativos.

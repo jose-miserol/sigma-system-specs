@@ -12065,6 +12065,7 @@ components:
           type: string
           minLength: 3
           maxLength: 60
+          pattern: \S[\s\S]+\S
         correoInstitucional:
           type: string
           format: email
@@ -12074,6 +12075,7 @@ components:
           type: string
           minLength: 1
           maxLength: 40
+          pattern: \S
         credencialInicial:
           type: string
           minLength: 1
@@ -12091,11 +12093,24 @@ components:
             credencialInicial: {}
           additionalProperties: true
       additionalProperties: false
-      description: Alta de la cuenta con proveedor de identidad o credencial inicial. Transformar la credencial en el servidor y conservar solo su hash y la fecha de actualización. No exponer ni registrar la credencial. El correo se contrasta con la persona. Si se pide segundo factor, completar el enrolamiento antes de activarlo según ck_usuario_mfa_secreto.
+      description: Recortar la cuenta y el proveedor antes de validar y guardar. Exigir un proveedor identificable o una credencial inicial. Transformar la credencial en el servidor y conservar solo su hash y la fecha de actualización. No exponer ni registrar la credencial. Comparar el correo institucional de la persona sin distinción de mayúsculas y sin espacios periféricos. Para habilitar el segundo factor exigir el enrolamiento concluido y material cifrado no vacío.
       x-invalid-examples:
         - idPersona: 00000000-0000-4000-8000-000000000001
           nombreUsuario: prueba
           correoInstitucional: prueba@example.invalid
+        - idPersona: 00000000-0000-4000-8000-000000000001
+          nombreUsuario: prueba
+          correoInstitucional: prueba@example.invalid
+          proveedorIdentidad: " \t "
+        - idPersona: 00000000-0000-4000-8000-000000000001
+          nombreUsuario: ' a '
+          correoInstitucional: prueba@example.invalid
+          proveedorIdentidad: directorio
+      examples:
+        - idPersona: 00000000-0000-4000-8000-000000000001
+          nombreUsuario: prueba
+          correoInstitucional: prueba@example.invalid
+          proveedorIdentidad: directorio
     ValidacionVerificacionRequest:
       type: object
       required:
@@ -13768,7 +13783,7 @@ info:
     concurrency: Aplicar ADR-0003. Validar identidad, autorización, formato y presencia de If-Match si se exige (428). Resolver Idempotency-Key en creaciones y transiciones antes de comparar la versión (412) bajo bloqueo. Comprobar después las guardas de estado (409). DELETE no exige clave de idempotencia y mantiene sus precondiciones de versión.
     phase: Las operaciones de Fase 2 no se habilitan con la asignación de permisos. Responder 501 sin almacenar la respuesta en caché.
     access_denied: Registrar cada 403 en auditoria_cambio con operacion ACCESO_DENEGADO, tipo_actor, direccion_ip y encadenamiento prev_hash y row_hash de la partición. Devolver el identificador del registro.
-    bootstrap: HU-TR-01.C2 exige en la instalación al menos dos cuentas técnicas ROLE_ADMIN_SISTEMA, instancia emisora y acto inicial. Con un solo administrador activo se requiere el protocolo de contingencia auditado y un acto del Consejo Universitario. Las migraciones de esquema no aportan cuentas reales ni un acto institucional.
+    bootstrap: HU-TR-01.C2 exige al menos dos titulares distintos de ROLE_ADMIN_SISTEMA con segundo factor, instancia emisora y acto inicial registrados antes del arranque. Las migraciones no aportan cuentas ni actos. Prohibir el autobloqueo, la autorrevocación y las bajas que dejen menos de dos titulares operativos. Si solo queda uno, el operador de migración debe acreditar un acto específico del Consejo Universitario y el motivo para restituir una cuenta previamente autorizada. La contingencia se audita, mantiene la doble aprobación y no tiene ruta HTTP.
     roles: Un único ámbito por asignación o alcance institucional sin clave de ámbito. Verificar rol, titularidad o suplencia, vigencia y adscripción en cada petición. ROLE_ADMIN_SISTEMA es incompatible con los demás roles y no puede escribir actos ni decisiones.
     uploads: Validar cada parte documental antes de almacenarla. Calcular SHA-256 sobre el contenido, sanearlo antes de su análisis y tratar las instrucciones embebidas como datos. La subsanación de recaudos crea una versión inmutable con id_recaudo_anterior y actualiza la vigencia.
     method_not_allowed: Para métodos sin operación en una ruta reconocida, el enrutador devuelve 405 METHOD_NOT_ALLOWED y Allow con los métodos admitidos.
@@ -18507,6 +18522,7 @@ paths:
         function: sigma_sec.fn_estado_usuario
         action: estadoCuenta
         context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
+      description: El servicio aporta el motivo de la actuación administrativa sin credenciales ni datos personales. Si falta una observación, se registra la operación concreta y su alcance. Comprobar la identidad, la asignación activa y la continuidad de los titulares antes de efectuar el cambio.
   /api/v1/admin/usuarios/{usuarioId}/roles:
     get:
       operationId: getAdminUsuariosUsuarioidRoles
@@ -18667,6 +18683,7 @@ paths:
         function: sigma_sec.fn_revocar_rol
         action: operacion
         context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
+      description: El servicio aporta el motivo de la actuación administrativa sin credenciales ni datos personales. Si falta una observación, se registra la operación concreta y su alcance. Comprobar la identidad, la asignación activa y la continuidad de los titulares antes de efectuar el cambio.
     parameters:
       - in: path
         name: usuarioId
@@ -18796,6 +18813,7 @@ paths:
         function: sigma_sec.fn_revocar_sesion_usuario
         action: operacion
         context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
+      description: El servicio aporta el motivo de la actuación administrativa sin credenciales ni datos personales. Si falta una observación, se registra la operación concreta y su alcance. Comprobar la identidad, la asignación activa y la continuidad de los titulares antes de efectuar el cambio.
     parameters:
       - in: path
         name: usuarioId
