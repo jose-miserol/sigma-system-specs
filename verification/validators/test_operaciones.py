@@ -358,3 +358,46 @@ def test_los_soportes_no_deciden(api):
         assert tipos[nombre]["properties"]["payloadRespuesta"]["$ref"].endswith(
             "/SoporteRespuestaHumana"
         )
+
+
+def test_rotulos_y_accesos_por_actuacion(operaciones):
+    roles = load(CANON / "rbac.yaml")
+    ux = load(CANON / "ux-routes.yaml")
+    fuente = (
+        (CANON.parent / "docs/normativa/baseline/sigma-roles-y-permisos.md")
+        .read_text(encoding="utf8")
+        .splitlines()
+    )
+    sql = (CANON / "migrations/0033_rotulos_de_referencia.sql").read_text(encoding="utf8")
+    for r in roles["roles"]:
+        line = fuente[r["name_source_line"] - 1].split("|")
+        assert r["id"] in line[3] and r["name"] == line[2].strip()
+        assert r["reference_area"] == line[5].strip() and r["name"] in sql
+    assert len(roles["process_boundaries"]) == 8
+    for bound in roles["process_boundaries"]:
+        assert bound["process"] == fuente[bound["source_line"] - 1].split("|")[1].strip()
+    vinculos = ux["screen_policy"]["routing"]["reserved_actions"]
+    assert {a["role"] for a in vinculos} == {
+        "ROLE_PERSONAL_OBRERO",
+        "ROLE_PERSONAL_ADMINISTRATIVO",
+        "ROLE_SUPERVISOR_UNIDAD",
+    }
+    for a in vinculos:
+        v = operaciones[a["operation_id"]]
+        assert a["path"].split("/:")[0] in ux["access_by_role"][a["role"]]["access"]
+        assert v["x-phase"] == "fase2" and v["x-required-permission"] == a["permission"]
+        assert "501" in v["responses"]
+    demora = ux["screen_policy"]["deadline_review"]
+    v = operaciones[demora["operation_id"]]
+    assert demora["role"] == v["x-deadline-review"]["role"]
+    assert demora["required_permissions"] == [
+        v["x-required-permission"],
+        v["x-deadline-review"]["required_permission"],
+    ]
+    ruta = next(s for s in ux["screens"] if s["path"].startswith("/app/clasificadora/traslados/"))
+    assert "getEscalafonTrasladosActoAdministrativoId" in ruta["shared_version_sources"]
+    for screen in ux["screens"]:
+        sources = set(screen["operation_ids"] + screen.get("shared_version_sources", []))
+        for action in screen["operation_ids"]:
+            if "x-etag-source" in operaciones[action]:
+                assert operaciones[action]["x-etag-source"] in sources

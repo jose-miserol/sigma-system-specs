@@ -1,6 +1,18 @@
 -- Ejecutar en una instalación limpia. Los identificadores son sintéticos y se revierten.
 BEGIN;
 DO $$
+BEGIN
+  IF (SELECT count(*) FROM sigma_sec.rol_sistema WHERE nullif(btrim(descripcion),'') IS NOT NULL)<>33
+     OR NOT EXISTS (SELECT FROM sigma_sec.rol_sistema WHERE codigo='ROLE_ADMIN_SISTEMA'
+       AND nombre='Administrador del sistema')
+     OR (SELECT count(*) FROM sigma_sec.permiso_sistema WHERE descripcion IS NOT NULL)<>194
+     OR (SELECT count(*) FROM sigma_sec.rol_permiso WHERE activo)<>179 THEN
+    RAISE EXCEPTION 'El catálogo inicial pierde rótulos, descripciones o concesiones';
+  END IF;
+END;
+$$;
+
+DO $$
 DECLARE
   personas uuid[]; administradores uuid[]; persona uuid; titular uuid; reemplazo uuid;
   acto uuid; sede uuid; division uuid; docente uuid; rector uuid; diferido uuid;

@@ -194,3 +194,9 @@ El oficio del Rector y el acuerdo del Consejo Universitario conservan sus claves
 Cada lectura declara un ámbito en `x-read-policy`. Se resuelve antes de contar, paginar, consultar un identificador, emitir la versión o devolver un archivo. La cuenta de la sesión identifica al usuario aunque esté eligiendo un contexto. Los demás recursos requieren acreditar el vínculo aplicable. La denegación es el valor inicial. La segunda fase conserva su respuesta de indisponibilidad y la prohibición de almacenar en caché.
 
 La propiedad `x-column` de cada parámetro de ruta indica su destino en el modelo. `x-data-resources` enumera las tablas relacionadas con la operación para revisar el contrato. El alcance efectivo de una escritura procede de la autorización, las precondiciones y el servicio que la ejecuta. Las respuestas estructuradas de los agentes y los soportes complementarios de una intervención no pueden suplir una decisión humana.
+
+## Procedencia de los roles y contexto de navegación
+
+La tabla inicial de `sigma-roles-y-permisos.md` da nombre a los roles del proyecto. La migración actualiza únicamente los rótulos originales de las semillas y conserva las descripciones personalizadas. La lista informativa de roles de referencia de un permiso no se recalcula al asignar una cuenta. La autorización consulta las concesiones activas y el ámbito aplicable.
+
+El menú cambia con el rol y la suplencia. Volver a consultar el recurso exige comprobar el acceso y la versión. Para las demoras del depósito o de las mejoras, la bandeja exige conjuntamente las dos facultades documentadas para el Consejo Universitario. Las rutas laborales de la segunda fase solo documentan la navegación prevista y mantienen el bloqueo. La Dirección de Personal conserva los antecedentes administrativos de procedimientos externos. El agente de antigüedad consulta esos antecedentes dentro de su límite de escritura.

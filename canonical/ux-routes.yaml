@@ -64,6 +64,68 @@ screen_policy:
         - estado
       source: ParametrosInstitucionalesResponse.gobierno.parametros
       pending: Indicar que el valor pendiente no resuelve por sí mismo la cuestión.
+    contexts:
+      without_context: Consultar el perfil y las sesiones propias. No presentar información de un expediente hasta seleccionar un contexto autorizado.
+      multiple: Elegir entre los roles vigentes. No sumar sus permisos ni sus ámbitos.
+      changed: Volver a autorizar la ruta, el recurso y sus acciones en el nuevo ámbito. Invalidar datos y versiones del contexto anterior.
+      proxy: Mostrar el titular y la suplencia vigente junto al rol activo. Comprobar su vigencia al ejecutar la acción.
+    reserved_actions:
+      - role: ROLE_SUPERVISOR_UNIDAD
+        path: /app/mi-perfil-laboral
+        operation_id: postAdminRsiDesempenoEvaluaciones
+        permission: desempeno:evaluar_admin
+      - role: ROLE_PERSONAL_ADMINISTRATIVO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
+        permission: rsi:atender_seleccion_pruebas
+      - role: ROLE_PERSONAL_ADMINISTRATIVO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+        permission: rsi:seguir_induccion_prueba
+      - role: ROLE_PERSONAL_ADMINISTRATIVO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: patchAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+        permission: rsi:seguir_induccion_prueba
+      - role: ROLE_PERSONAL_ADMINISTRATIVO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: postAdminRsiCandidaturasCandidaturaidPruebasNotificacionesConfirmacion
+        permission: rsi:atender_seleccion_pruebas
+      - role: ROLE_PERSONAL_ADMINISTRATIVO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: postAdminRsiCandidaturasCandidaturaidSoportesPrima
+        permission: rsi:cargar_soportes_prima
+      - role: ROLE_PERSONAL_ADMINISTRATIVO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: postAdminRsiSolicitudesSolicitudidOfertas
+        permission: rsi:consignar_oferta
+      - role: ROLE_PERSONAL_ADMINISTRATIVO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: postAdminRsiSolicitudesSolicitudidPostulacionesInternas
+        permission: rsi:optar_ascenso_interno
+      - role: ROLE_PERSONAL_OBRERO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: getAdminRsiCandidaturasCandidaturaidPruebasNotificaciones
+        permission: rsi:atender_seleccion_pruebas
+      - role: ROLE_PERSONAL_OBRERO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: getAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+        permission: rsi:seguir_induccion_prueba
+      - role: ROLE_PERSONAL_OBRERO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: patchAdminRsiIngresosAsignacioncargoidSeguimientoPrueba
+        permission: rsi:seguir_induccion_prueba
+      - role: ROLE_PERSONAL_OBRERO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: postAdminRsiCandidaturasCandidaturaidPruebasNotificacionesConfirmacion
+        permission: rsi:atender_seleccion_pruebas
+      - role: ROLE_PERSONAL_OBRERO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: postAdminRsiSolicitudesSolicitudidOfertas
+        permission: rsi:consignar_oferta
+      - role: ROLE_PERSONAL_OBRERO
+        path: /app/rsi/solicitudes/:solicitudId
+        operation_id: postAdminRsiSolicitudesSolicitudidPostulacionesInternas
+        permission: rsi:optar_ascenso_interno
   opposition_verdict:
     path: /app/oposiciones/:concursoId/inscripciones/:inscripcionId
     operation_id: getInscripcionesOposicionInscripcionidVeredicto
@@ -87,6 +149,10 @@ screen_policy:
     display: Mostrar expediente, responsable, vencimiento, constancia del gestor y actuación necesaria. Distinguir la respuesta a la demora de la resolución del fondo.
     actions: Habilitar la respuesta solo al responsable con ambos permisos. Ofrecer prórroga exclusivamente en depósito de ascenso con acto, aprobación y fecha futura expresa. Actualizar la vista si la versión cambió.
     follow_up: Mostrar el acto, la fecha y el seguimiento pendiente hasta la reanudación confirmada. Mantener la fase del trámite y la razón de cualquier reasignación.
+    role: ROLE_CONSEJO_UNIVERSITARIO
+    required_permissions:
+      - hitl:responder_intervencion
+      - reglamento:resolver_no_previsto
 screens:
   - path: /login
     source_line: 75
@@ -120,6 +186,8 @@ screens:
     adr_refs:
       - ADR-0002
       - ADR-0003
+    shared_version_sources:
+      - getAuthMe
   - path: /app
     source_line: 76
     phase: sprint0
@@ -1134,6 +1202,8 @@ screens:
     normative_refs:
       - REG-RPA-ART-018
       - REG-RPA-ART-035
+    shared_version_sources:
+      - getEscalafonTrasladosActoAdministrativoId
   - path: /app/bandeja-hitl
     source_line: 90
     phase: sprint0
@@ -1153,7 +1223,7 @@ screens:
     source_line: 90
     phase: sprint0
     purpose: Compuertas `solicitud_intervencion_humana` (`PENDIENTE`), evidencias RAG, alertas de antinomias y firma atómica de `acto_administrativo` + `decision_instancia`
-    access: "`hitl:responder_intervencion`"
+    access: "`hitl:responder_intervencion` y `reglamento:resolver_no_previsto` para las señales de demora del Consejo Universitario"
     story_ids:
       - HU-TR-03
     operation_ids:
@@ -1161,6 +1231,7 @@ screens:
       - postHitlIntervencionesIntervencionidRespuesta
     permissions:
       - hitl:responder_intervencion
+      - reglamento:resolver_no_previsto
     normative_refs:
       - OPERATIONAL_EXTENSION
       - REG-RCO-ART-026
@@ -1617,6 +1688,8 @@ screens:
       - rsi:recibir_tramitar_solicitud
       - rsi:seguir_induccion_prueba
       - rsi:seleccionar_ganador
+    shared_version_sources:
+      - getAdminRsiRegistroElegible
   - path: /app/rsi/tableros
     source_line: 104
     phase: fase2
@@ -1759,7 +1832,7 @@ access_by_role:
     source_line: 114
     phase: S0
     home: "`/app/oposiciones`"
-    access: "`/app/mi-expediente` (lectura propia), `/app/planes-formacion` (lectura propia), `/app/oposiciones`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`, `/app/desempeno/renovaciones` (solo lectura del contrato propio)"
+    access: "`/app/mi-expediente` (lectura propia), `/app/planes-formacion` (lectura propia), `/app/oposiciones`, `/app/desempeno`, `/app/clasificadora`, `/app/disciplina`, `/app/desempeno/renovaciones` (solo lectura del contrato propio), `/app/tutorias` (solo las tutorías vinculadas)"
   ROLE_AUXILIAR_ACADEMICO:
     source_line: 115
     phase: S0
@@ -1824,7 +1897,7 @@ access_by_role:
     source_line: 126
     phase: S0
     home: "`/app/clasificadora`"
-    access: "`/app/bandeja-hitl`, `/app/clasificadora`"
+    access: "`/app/bandeja-hitl`, `/app/clasificadora`, `/app/escalafon` (traslados dentro de su ámbito)"
   ROLE_JURADO:
     source_line: 127
     phase: S0
@@ -1874,17 +1947,17 @@ access_by_role:
     source_line: 133
     phase: F2
     home: "`/app/mi-perfil-laboral`"
-    access: "`/app/mi-perfil-laboral`, `/app/mdc`"
+    access: "`/app/mi-perfil-laboral`, `/app/mdc`, `/app/rsi/solicitudes` (fase reservada, solo actuaciones de la persona)"
   ROLE_PERSONAL_OBRERO:
     source_line: 134
     phase: F2
     home: "`/app/mi-perfil-laboral`"
-    access: "`/app/mi-perfil-laboral`"
+    access: "`/app/mi-perfil-laboral`, `/app/rsi/solicitudes` (fase reservada, solo actuaciones de la persona)"
   ROLE_SUPERVISOR_UNIDAD:
     source_line: 135
     phase: F2
     home: "`/app/rsi/solicitudes`"
-    access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol)"
+    access: "`/app/rsi/solicitudes`, `/app/rsi/tableros`, `/app/rsi/puntos-cuenta`, `/app/mdc` (según permisos del rol), `/app/mi-perfil-laboral` (fase reservada, solo evaluación en su unidad)"
   ROLE_JEFE_SELECCION_CLASIF:
     source_line: 135
     phase: F2
