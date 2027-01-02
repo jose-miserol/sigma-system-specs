@@ -1577,13 +1577,19 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-06.C1
         source_line: 842
-        text: 1. **Dado** un concurso con sanción del CU en `decision_instancia`, **cuando** `ROLE_JEFE_DEPARTAMENTO` registra fechas de apertura y cierre de inscripciones mediante `oposicion:publicar_convocatoria` (`ICO Paso 6`), **entonces** `concurso_oposicion.estado` cambia a `PUBLICADO`, el concurso aparece visible para contratados y auxiliares del departamento y `NOTIFICADOR` difunde el aviso institucional.
+        text: Tras la sanción de apertura del Consejo Universitario en decision_instancia, ROLE_JEFE_DEPARTAMENTO acredita las fechas, los requisitos y los medios de publicación con oposicion:publicar_convocatoria. Conservar el aviso y el plazo del mismo concurso. concurso_oposicion.estado pasa a PUBLICADO y NOTIFICADOR comunica la convocatoria a los contratados y auxiliares del departamento. Una rectificación requiere constancia propia.
+        baseline_text: 1. **Dado** un concurso con sanción del CU en `decision_instancia`, **cuando** `ROLE_JEFE_DEPARTAMENTO` registra fechas de apertura y cierre de inscripciones mediante `oposicion:publicar_convocatoria` (`ICO Paso 6`), **entonces** `concurso_oposicion.estado` cambia a `PUBLICADO`, el concurso aparece visible para contratados y auxiliares del departamento y `NOTIFICADOR` difunde el aviso institucional.
+        normalization_note: Las fechas publicadas delimitan el período de inscripción. Los instrumentos consultados no fijan una duración uniforme de quince días hábiles.
+        review_required: true
       - id: HU-OPO-06.C2
         source_line: 843
         text: 2. **Dado** un usuario con `ROLE_VICERRECTOR_ACADEMICO`, **cuando** consulta un concurso pendiente de publicación, **entonces** no dispone del permiso `oposicion:publicar_convocatoria`, preservando la competencia expresa del Departamento Académico.
       - id: HU-OPO-06.C3
         source_line: 844
-        text: 3. **Dado** el vencimiento de la fecha de cierre de inscripciones configurada, **cuando** `GESTOR_DE_PLAZOS` marca `plazo_tramite.estado = VENCIDO` (dentro de su lista blanca `§7.2`) y notifica el vencimiento, **entonces** el motor de transiciones coordinado por `ORQUESTADOR` actualiza `concurso_oposicion.estado` a `INSCRIPCIONES_CERRADAS` y bloquea nuevas postulaciones.
+        text: Cuando haya transcurrido la fecha final comunicada, GESTOR_DE_PLAZOS comprueba el plazo y la publicación vigente. Conservar la primera evidencia al repetir el cotejo. Solo entonces plazo_tramite.estado puede marcarse VENCIDO y ORQUESTADOR cambia concurso_oposicion.estado a INSCRIPCIONES_CERRADAS para impedir nuevas postulaciones. La falta de constancia o la sustitución del aviso detienen el cierre automático.
+        baseline_text: 3. **Dado** el vencimiento de la fecha de cierre de inscripciones configurada, **cuando** `GESTOR_DE_PLAZOS` marca `plazo_tramite.estado = VENCIDO` (dentro de su lista blanca `§7.2`) y notifica el vencimiento, **entonces** el motor de transiciones coordinado por `ORQUESTADOR` actualiza `concurso_oposicion.estado` a `INSCRIPCIONES_CERRADAS` y bloquea nuevas postulaciones.
+        normalization_note: Conservar por separado la publicación, la constatación y la transición. El selector PLAZO_ICO_APERTURA no fija por sí mismo el plazo.
+        review_required: true
   - epic_id: EP-OPO-02
     normative_refs:
       - REG-ICO-NOR-009

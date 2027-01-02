@@ -72,3 +72,20 @@ def test_tras_mejoras_se_revalida_el_jurado(transitions):
     for tid in ("ASC-T10", "INSC-T07"):
         checks = transitions[tid]["db_preconditions"]
         assert {"correccion_acreditada = true", "jurado_vigente = true"} <= set(checks)
+
+
+def test_inscripcion_depende_de_la_publicacion(api):
+    schemas = api["components"]["schemas"]
+    result = schemas["ParametrosInstitucionalesResponse"]["properties"]
+    changes = schemas["ParametroInstitucionalPatchRequest"]["oneOf"]
+    fields = [branch["properties"]["clave"]["const"] for branch in changes]
+    codes = api["info"]["x-institutional-configuration"]["codes"]
+    assert len(fields) == len(codes) and set(fields) == set(codes.values())
+    assert "diasHabilesInscripcionOposicion" not in result
+    for rule in result["gobierno"]["properties"]["parametros"]["properties"].values():
+        if "if" in rule:
+            candidates = rule["if"]["properties"]["estado"]["enum"]
+            assert set(candidates) <= set(rule["properties"]["estado"]["enum"])
+    policy = load(CANON / "fsm.yaml")["service_predicates"]["fecha_fin_inscripcion_vencida"]
+    assert "evento_tramite.detalle" in policy["inputs"]
+    assert "plazo_tramite.id_ejecucion_agente" in policy["inputs"]
