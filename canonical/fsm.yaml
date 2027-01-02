@@ -309,6 +309,7 @@ machines:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
           - correccion_acreditada = true
+          - jurado_vigente = true
         emitted_events:
           - ascenso.defensa_reconvocada
         event: RECONVOCAR_DEFENSA
@@ -1700,6 +1701,7 @@ machines:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
           - correccion_acreditada = true
+          - jurado_vigente = true
         emitted_events:
           - inscripcion.defensa_tras_mejoras
         event: CONVOCAR_DEFENSA

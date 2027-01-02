@@ -30,3 +30,7 @@ Al no existir base de datos propia en este repositorio, la compatibilidad se ges
 1. **Mitigación inmediata:** desactivar *feature flag* si aplica.
 2. **Reversión inmutable:** promocionar el despliegue anterior estable en Vercel/CDN (Modo B) o re-desplegar la imagen de contenedor `vX.Y.Z-anterior` (Modo A).
 3. **Verificación y seguimiento:** confirmar *smoke tests* + métricas y, si hubo impacto a usuarios/SLOs, abrir postmortem con `docs/postmortem-template.md` en `<= 48h`.
+
+## Ensayo concurrente del jurado
+
+Ejecute `python verification/prueba_integridad_jurados.py` en una base local efímera, vacía y recién migrada. Requiere `psycopg` y las variables de conexión de PostgreSQL con `PGHOST` en la dirección local numérica y `PGDATABASE` propia del ensayo. La prueba confirma datos sintéticos para observar los bloqueos entre dos conexiones, por lo que cada ejecución requiere una base nueva. Comprueba las presidencias, las huellas, el acumulado de excedencias, la composición del jurado y la conservación de las actas en ambos regímenes.
