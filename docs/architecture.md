@@ -206,3 +206,17 @@ El menú cambia con el rol y la suplencia. Volver a consultar el recurso exige c
 El registro conserva las solicitudes sin consumir tiempo autorizado. Pasar a un estado computable comprueba de nuevo el límite bajo el mismo bloqueo que una corrección de fechas. El control usa la fecha de retorno acreditada y, de forma prospectiva, la fecha prevista o el corte actual. La previsión no acredita disfrute. Los límites individuales se comparan por aniversarios civiles. Como convención técnica la fecha del regreso no añade otro día a la duración. El control preexistente de solapamiento protege ambos extremos y admite el inicio al día siguiente.
 
 Los artículos 165 a 167 distinguen el alto cargo de otras causales y establecen límites en años. Para tramos separados se cuentan los aniversarios completos. Si quedan fracciones, el umbral histórico de 4.383 días se conserva como control de revisión de la carga. Por sí solo no define la equivalencia de esas fracciones ni habilita una sanción. Se requiere criterio institucional para el cómputo definitivo. El servicio debe conservar el antecedente y presentar el motivo de revisión al responsable, sin ejecutar la exclusión del profesor.
+
+## Cobertura de la bitácora mensual
+
+Al desplegar, la migración prepara el mes actual y los doce siguientes en tiempo universal. Al cambiar de mes, el operador de la base comprueba la ventana y la amplía con el propietario de migraciones. La consulta de cobertura admite al auditor de solo lectura y comprueba la partición, sus límites y el acceso de respaldo. Ningún cliente de la aplicación debe crear tablas al insertar. La planificación periódica en el servidor queda a cargo de la operación de la instalación.
+
+```sql
+-- Como sigma_auditor_ro, detectar meses pendientes.
+SELECT mes FROM sigma_audit.fn_cobertura_mensual((now() AT TIME ZONE 'UTC')::date)
+WHERE NOT preparada;
+-- Como sigma_migrator, antes de agotar la cobertura.
+SELECT sigma_audit.fn_extender_cobertura((now() AT TIME ZONE 'UTC')::date);
+```
+
+Si faltan meses tras la preparación, comprobar la pertenencia de cada partición, sus límites y los privilegios. Conservar el error y el registro de la operación fallida hasta resolver la incidencia. `fn_verificar_mes` comprueba la cadena de un mes con datos. Devuelve falso en ausencia de registros. Al restaurar se validan por separado las particiones, la cabecera de cada cadena y los registros. Los intentos de eliminar el usuario o la ejecución vinculados a un asiento se rechazan por inmutabilidad pese a la acción referencial declarada.
