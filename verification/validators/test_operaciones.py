@@ -401,3 +401,14 @@ def test_rotulos_y_accesos_por_actuacion(operaciones):
         for action in screen["operation_ids"]:
             if "x-etag-source" in operaciones[action]:
                 assert operaciones[action]["x-etag-source"] in sources
+
+
+def test_referencias_de_prueba_portables():
+    from pathlib import PurePosixPath
+
+    for enlace in load(CANON / "traceability.yaml")["links"]:
+        for referencia in enlace["test_ids"]:
+            ruta = PurePosixPath(referencia)
+            assert chr(92) not in referencia
+            assert not ruta.is_absolute() and ".." not in ruta.parts
+            assert (CANON.parent / ruta).is_file(), referencia
