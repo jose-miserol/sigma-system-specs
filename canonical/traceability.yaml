@@ -752,5 +752,19 @@ links:
     test_ids:
       - verification\continuidad_administrativa.sql
       - verification\prueba_continuidad_administrativa.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-053
+    rationale: El acceso efectivo a las cuentas y expedientes se limita por sesión, designación, ámbito, encargo y columnas permitidas.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/rbac.yaml
+    source_hash: 93b71e2dd8c3831b7a54fc49da31139a17af88f4c768903951009f1368ae286f
+    target_artifact: canonical/migrations/0029_acceso_por_ambito.sql
+    target_hash: 1ad23a0ede5a9692a4a11292cae4c10368061d85d7e074455a6c1d8388abaf6f
+    test_ids:
+      - verification\acceso_por_ambito.sql
+      - verification\prueba_integridad_jurados.py
 repository: sigma-system-specs
 schema_version: "1.0"
