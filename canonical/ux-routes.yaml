@@ -64,6 +64,20 @@ screen_policy:
         - estado
       source: ParametrosInstitucionalesResponse.gobierno.parametros
       pending: Indicar que el valor pendiente no resuelve por sí mismo la cuestión.
+  opposition_verdict:
+    path: /app/oposiciones/:concursoId/inscripciones/:inscripcionId
+    operation_id: getInscripcionesOposicionInscripcionidVeredicto
+    labels:
+      RECHAZADO_IMPUGNABLE: Rechazo sujeto a impugnación de forma
+      EN_IMPUGNACION_VEREDICTO: Impugnación en trámite
+      TRABAJO_RECHAZADO: Rechazo firme
+    behavior: Distinguir el fallo de la firmeza. Mostrar fecha de defensa, cómputo y constancia de presentación cuando existan. Informar si está pendiente DEC-05 sin atribuir competencia por defecto. No presentar el vencimiento como resolución ni el rechazo como sanción.
+    transition_ids:
+      - INSC-T10
+      - INSC-T11
+      - INSC-T11B
+      - INSC-T12
+      - INSC-T13
 screens:
   - path: /login
     source_line: 75

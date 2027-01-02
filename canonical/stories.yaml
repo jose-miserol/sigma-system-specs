@@ -53,6 +53,10 @@ stories:
       - id: HU-TR-01.C2
         source_line: 120
         text:
+          "2. **Dado** una operación de asignación o revocación lógica en `usuario_rol` (con arranque único mediante `sigma_sec.fn_iniciar_administracion` para al menos dos titulares distintos de `ROLE_ADMIN_SISTEMA` con la instancia emisora y el acto auténtico del Consejo Universitario ya registrados, exigiendo protocolo auditado *break-glass* respaldado por acto CU ante contingencia de un solo administrador activo), **cuando** `ROLE_ADMIN_SISTEMA` asigna o revoca un código `ROLE_*`, **entonces** el sistema hace cumplir: alcance exclusivo (`ck_usuario_rol_ambito_unico`: como máximo uno de `id_sede`, `id_departamento_academico`, `id_area_conocimiento` o `id_unidad_organizativa`), control de suplencia (`ck_usuario_rol_suplencia_xor`, `ck_usuario_rol_no_autosuplencia`), prohibición de autoasignación en tiempo de ejecución (`ck_usuario_rol_no_autoasignacion`: `id_usuario_asignador NOT NULL` y `<> id_usuario`, reservando `NULL` solo al arranque inicial), incompatibilidad de segregación de funciones
+          (`SoD`) exhaustiva entre `ROLE_ADMIN_SISTEMA` y los `32` roles restantes incluidos disciplinarios y Fase 2 (`fn_enforce_rbac_sod_usuario_rol`), doble aprobación 4-eyes (`requiere_doble_aprobacion = true`, `id_usuario_aprobador <> id_usuario_asignador` y `<> id_usuario`, sobre asignación pendiente no revocada con `id_acto_autorizacion` correspondiente al rol crítico), exclusión de edición en tiempo de ejecución del catálogo `rol_permiso`/`permiso_sistema` y coherencia de revocación (`ck_usuario_rol_activo_revocado`)."
+        normalization_note: Las migraciones no crean cuentas con credenciales conocidas ni inventan actos de autorización.
+        baseline_text:
           "2. **Dado** una operación de asignación o revocación lógica en `usuario_rol` (con arranque inicial obligatorio en migración que siembra `>= 2` cuentas técnicas `ROLE_ADMIN_SISTEMA`, la instancia emisora y un acto semilla, exigiendo protocolo auditado *break-glass* respaldado por acto CU ante contingencia de un solo administrador activo), **cuando** `ROLE_ADMIN_SISTEMA` asigna o revoca un código `ROLE_*`, **entonces** el sistema hace cumplir: alcance exclusivo (`ck_usuario_rol_ambito_unico`: como máximo uno de `id_sede`, `id_departamento_academico`, `id_area_conocimiento` o `id_unidad_organizativa`), control de suplencia (`ck_usuario_rol_suplencia_xor`, `ck_usuario_rol_no_autosuplencia`), prohibición de autoasignación en tiempo de ejecución (`ck_usuario_rol_no_autoasignacion`: `id_usuario_asignador NOT NULL` y `<> id_usuario`, reservando `NULL` solo a siembra inicial), incompatibilidad de segregación de funciones (`SoD`) exhaustiva entre `ROLE_ADMIN_SISTEMA` y los `32` roles
           restantes incluidos disciplinarios y Fase 2 (`fn_enforce_rbac_sod_usuario_rol`), doble aprobación 4-eyes (`requiere_doble_aprobacion = true`, `id_usuario_aprobador <> id_usuario_asignador` y `<> id_usuario`, sobre asignación pendiente no revocada con `id_acto_autorizacion` correspondiente al rol crítico), exclusión de edición en tiempo de ejecución del catálogo `rol_permiso`/`permiso_sistema` y coherencia de revocación (`ck_usuario_rol_activo_revocado`)."
       - id: HU-TR-01.C3
@@ -106,7 +110,8 @@ stories:
         text: 2. **Dado** un docente con registros acumulados de `EXCEDENCIA` de tipo `PASIVA` (`RPA Arts. 165–167`, distinta de la `excedencia activa` remunerada de los `Arts. 161–164`), **cuando** un nuevo intervalo excede el tope de `6` años por designación (`RPA Art. 165 b)`) o el límite acumulado de `12` años —o se detecta no retorno al cumplirse dicho lapso (causal de exclusión de la Universidad y pérdida de todos los derechos conforme a `RPA 2022 Art. 167`)—, **entonces** el trigger `fn_enforce_excedencia_pasiva_limit` (especificado en `D09` para PostgreSQL 15+) bloquea el exceso o señala la causal `EXCLUSION_POR_EXCEDENCIA` sin iniciar workflow automatizado, y `fn_validate_computo_antiguedad_situacion` impide marcar `computa_antiguedad_escalafon = true` en excedencias pasivas o permisos `ACTIVIDAD_NO_ACADEMICA`.
       - id: HU-TR-02.C3
         source_line: 139
-        text: Distinguir los seis valores de tipo_tramite (SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO, TRASLADO, EXPEDIENTE_DISCIPLINARIO). Los cuatro primeros tienen subtipo con clave compuesta. TRASLADO y EXPEDIENTE_DISCIPLINARIO no añaden una tabla de subtipo. Rechazar la creación de trámites, plazos o avisos para concursos de credenciales, becas, año sabático, congresos, obvenciones, permisos, comisiones o excedencias, incluso sin vínculo de trámite ni plazo en la notificación. Conservar solo los antecedentes administrativos permitidos.
+        text: Distinguir los seis valores de tipo_tramite (SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO, TRASLADO, EXPEDIENTE_DISCIPLINARIO). Los cuatro primeros tienen subtipo con clave compuesta. TRASLADO y EXPEDIENTE_DISCIPLINARIO no añaden una tabla de subtipo. Rechazar la creación de trámites, plazos o avisos para concursos de credenciales, becas, año sabático, congresos, obvenciones, permisos, comisiones o excedencias, incluso sin vínculo de trámite ni plazo en la notificación. Conservar solo los antecedentes administrativos permitidos. En tramite, la clave (id_tramite, tipo_tramite) identifica el subtipo cuando existe. Aplicar la exclusión al ORQUESTADOR, GESTOR_DE_PLAZOS y NOTIFICADOR antes de escribir en plazo_tramite o notificacion, aun cuando ambas referencias del aviso sean nulas.
+        normalization_note: El vínculo con un subtipo cubre cuatro de los seis tipos. Las claves foráneas por sí solas no controlan un aviso sin vínculo.
         baseline_text: 3. **Dado** el conjunto de procesos excluidos o parcialmente excluidos (Concursos de Credenciales, Becas, Año Sabático, Congresos, Obvenciones, Permisos, Comisiones y Excedencias), **cuando** `ORQUESTADOR`, `GESTOR_DE_PLAZOS` o `NOTIFICADOR` intenta crear trámites, plazos en `plazo_tramite` o avisos en `notificacion` para cualquiera de ellos, **entonces** el sistema rechaza la operación por especialización disjunta en `tramite` (FKs compuestas `(id_tramite, tipo_tramite)` en los cuatro subtipos) y restricción indirecta de `tipo_tramite` a través de `tramite` o `plazo_tramite` (cuando ambas FKs en `notificacion` sean nulas, la regla de aplicación bloquea la creación para procesos excluidos).
       - id: HU-TR-02.C4
         source_line: 140
@@ -156,7 +161,8 @@ stories:
     acceptance_criteria:
       - id: HU-TR-03.C1
         source_line: 153
-        text: De los seis tipos de trámite (SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO, TRASLADO, EXPEDIENTE_DISCIPLINARIO), la máquina de estados regula la solicitud de ascenso, la apertura y la inscripción. La solicitud de personal administrativo pertenece a la fase diferida. El traslado y el expediente disciplinario conservan sus actuaciones propias. Al llegar a una decisión humana en un flujo activo, registrar la ejecución del ORQUESTADOR como ESCALADA_A_HUMANO, crear una intervención PENDIENTE para el responsable competente y suspender el paso hasta recibir respuesta válida.
+        text: De los seis valores de tramite.tipo_tramite (SOLICITUD_ASCENSO, APERTURA_CONCURSO_OPOSICION, INSCRIPCION_CONCURSO, SOLICITUD_PERSONAL_ADMINISTRATIVO, TRASLADO, EXPEDIENTE_DISCIPLINARIO), la máquina de estados regula la solicitud de ascenso, la apertura y la inscripción. La solicitud de personal administrativo pertenece a la fase diferida. El traslado y el expediente disciplinario conservan sus actuaciones propias. Al llegar a una decisión humana en un flujo activo, registrar la ejecución del ORQUESTADOR como ESCALADA_A_HUMANO, crear una intervención PENDIENTE para el responsable competente y suspender el paso hasta recibir respuesta válida. Relacionar ejecucion_agente.estado con solicitud_intervencion_humana por id_ejecucion_agente. Verificar al responsable y hitl:responder_intervencion antes de reanudar el expediente.
+        normalization_note: La existencia de un tipo de trámite no implica que disponga de una máquina activa.
         baseline_text: 1. **Dado** un trámite activo en `SOLICITUD_ASCENSO`, `APERTURA_CONCURSO_OPOSICION` o `INSCRIPCION_CONCURSO` (el cuarto valor del supertipo `tipo_tramite`, `SOLICITUD_PERSONAL_ADMINISTRATIVO`, corresponde al subsistema hermano RSI) que llega a un punto de decisión colegiada o unipersonal, **cuando** los agentes completan su pre-auditoría, **entonces** `ORQUESTADOR` cambia `ejecucion_agente.estado` a `ESCALADA_A_HUMANO`, crea un registro `PENDIENTE` en `solicitud_intervencion_humana` dirigido al rol humano competente y suspende el flujo.
       - id: HU-TR-03.C2
         source_line: 154
@@ -247,7 +253,8 @@ stories:
       - id: HU-TR-04.C1
         source_line: 192
         review_required: true
-        text: El Consejo Asesor Departamental registra la designación de un profesor ordinario del área al contratar al docente, incluidos los contratados antes del 11 de octubre de 2004. Comprobar en impedimento_persona matrimonio o concubinato y parentesco hasta cuarto grado de consanguinidad o segundo de afinidad. Preservar la diferencia entre RCO 12 e ICO 12.2. Amistad y enemistad manifiestas quedan en revisión según DEC-13.
+        text: El Consejo Asesor Departamental registra la designación de un profesor ordinario del área al contratar al docente, incluidos los contratados antes del 11 de octubre de 2004. Comprobar en impedimento_persona matrimonio o concubinato y parentesco hasta cuarto grado de consanguinidad o segundo de afinidad. Preservar la diferencia entre RCO 12 e ICO 12.2. Amistad y enemistad manifiestas quedan en revisión según DEC-13. Para academico_especial.tipo_especial = CONTRATADO, ROLE_CAD ejerce tutoria:designar_sustituir y registra en tutoria_academica al tutor de academico_ordinario. Contrastar RCO Art. 12 P1 y P2 con ICO Norma 12.1 y 12.2.
+        normalization_note: No extender de oficio al nombramiento del tutor las causas aplicables al jurado de oposición.
         baseline_text: "1. **Dado** el alta de un docente en `academico_especial` (`CONTRATADO`) —aplicando la regla transitoria para contratados antes del `11 de octubre de 2004` (`RCO Art. 12 P1`; `ICO Norma 12.1`)—, **cuando** `ROLE_CAD` postula a un profesor ordinario de la misma área de conocimiento (`tutoria:designar_sustituir`), **entonces** el sistema valida que pertenezca a `academico_ordinario` y verifica en `impedimento_persona` la ausencia de vínculo conyugal o concubinario y parentesco hasta `4.º` grado de consanguinidad o `2.º` de afinidad (`RCO Art. 12 P2`), además de amistad o enemistad manifiesta según `ICO Norma 12.2` `[VERIFICAR CON LA UNIVERSIDAD: confirmar si ICO Norma 12.2 (13-03-2006) complementa válidamente al RCO Art. 12 P2 (24-02-2006), que no incluye amistad o enemistad manifiesta; valor provisional por defecto: habilitadas ambas causales de ICO Norma 12.2 con bandera paramétrica configurable]`."
       - id: HU-TR-04.C2
         source_line: 193
@@ -255,7 +262,8 @@ stories:
       - id: HU-TR-04.C3
         source_line: 194
         review_required: true
-        text: Ante enfermedad comprobada, incumplimiento del tutor o incumplimiento del contratado, documentar la causal y la decisión del Consejo Asesor Departamental. Al sustituir, cerrar la tutoría anterior con causa_fin_tutoria, vincular al nuevo tutor ordinario y conservar el historial del plan individual. Para OTRA, registrar la petición motivada sin sustituir al tutor por defecto mientras siga pendiente DEC-13.
+        text: Ante enfermedad comprobada, incumplimiento del tutor o incumplimiento del contratado, documentar la causal y la decisión del Consejo Asesor Departamental. Al sustituir, cerrar la tutoría anterior con causa_fin_tutoria, vincular al nuevo tutor ordinario y conservar el historial del plan individual. Para OTRA, registrar la petición motivada sin sustituir al tutor por defecto mientras siga pendiente DEC-13. ROLE_CAD usa tutoria:designar_sustituir y registra el cese en tutoria_academica.fecha_fin y tutoria_academica.causa_fin. Las causas de sustitución del RCO Art. 12 P3 son ENFERMEDAD_COMPROBADA, INCUMPLIMIENTO_DEL_TUTOR e INCUMPLIMIENTO_DEL_TUTORADO. Conservar la referencia a ICO Norma 12.3 en la petición adicional.
+        normalization_note: La existencia de OTRA en el catálogo no habilita su uso automático.
         baseline_text: "3. **Dado** una tutoría activa en `tutoria_academica`, **cuando** `ROLE_CAD` solicita sustitución (`tutoria:designar_sustituir`) invocando las causales taxativas del `RCO Art. 12 P3` (`ENFERMEDAD_COMPROBADA`, `INCUMPLIMIENTO_DEL_TUTOR`, `INCUMPLIMIENTO_DEL_TUTORADO`) o `OTRA` prevista adicionalmente en `ICO Norma 12.3` `[VERIFICAR CON LA UNIVERSIDAD: confirmar validez de la 4.ª causal abierta de ICO Norma 12.3 frente a las 3 causales taxativas de RCO Art. 12 P3; valor provisional por defecto: admitida causal OTRA con justificación motivada obligatoria y aval del CAD]`, **entonces** el sistema cierra el registro previo con `causa_fin_tutoria`, vincula al nuevo tutor ordinario y conserva intacto el historial del PIFA."
       - id: HU-TR-04.C4
         source_line: 195
@@ -335,7 +343,8 @@ stories:
     acceptance_criteria:
       - id: HU-TR-06A.C1
         source_line: 225
-        text: Al cierre anual la jefatura del departamento y el tutor correspondiente elaboran el informe de desempeño conforme al plan aprobado. Registrar las dimensiones de docencia, investigación, extensión, gestión administrativa y formación. Habilitar la revisión, firma y pronunciamiento del evaluado, sea ordinario, contratado o auxiliar. Si la jefatura es la evaluada, impedir la autoevaluación y reservar la autoridad sustituta a DEC-21.
+        text: Al cierre anual la jefatura del departamento y el tutor correspondiente elaboran el informe de desempeño conforme al plan aprobado. Registrar las dimensiones de docencia, investigación, extensión, gestión administrativa y formación. Habilitar la revisión, firma y pronunciamiento del evaluado, sea ordinario, contratado o auxiliar. Si la jefatura es la evaluada, impedir la autoevaluación y reservar la autoridad sustituta a DEC-21. ROLE_JEFE_DEPARTAMENTO y ROLE_PROFESOR_TUTOR usan desempeno:elaborar_informe según su participación en evaluacion_desempeno_academico. Vincular evaluacion_desempeno_detalle, distinguir las fechas de firma y conservar pronunciamiento_del_evaluado. ROLE_PROFESOR_ORDINARIO, ROLE_PROFESOR_CONTRATADO o ROLE_AUXILIAR_ACADEMICO intervienen en su propio informe mediante desempeno:cofirmar_informe.
+        normalization_note: La evaluación del jefe exige identificar quién puede sustituirlo.
         baseline_text: "1. **Dado** el cierre de un período anual de evaluación, **cuando** `ROLE_JEFE_DEPARTAMENTO` y `ROLE_PROFESOR_TUTOR` (cuando exista tutor asignado) completan los indicadores de `evaluacion_desempeno_academico` (`desempeno:elaborar_informe`: docencia, investigación, extensión, gestión administrativa y formación), **entonces** el sistema habilita el informe para revisión de todo miembro evaluado del personal académico (`ROLE_PROFESOR_ORDINARIO`, `ROLE_PROFESOR_CONTRATADO` o `ROLE_AUXILIAR_ACADEMICO`, conforme a `RPA Arts. 6 y 82`)."
         review_required: true
       - id: HU-TR-06A.C2
@@ -375,7 +384,8 @@ stories:
       - id: HU-TR-06B.C2
         source_line: 241
         review_required: true
-        text: Registrar la renovación del contrato con informe departamental de desempeño, consideración del Consejo Académico, decisión del Consejo Universitario y acto administrativo. La renovación corresponde al mes de octubre. No fijar un máximo de renovaciones consecutivas ni dar por concedida una prórroga sin decisión (DEC-16).
+        text: Registrar la renovación del contrato con informe departamental de desempeño, consideración del Consejo Académico, decisión del Consejo Universitario y acto administrativo. La renovación corresponde al mes de octubre. No fijar un máximo de renovaciones consecutivas ni dar por concedida una prórroga sin decisión (DEC-16). Asociar contrato_academico al informe de contrato:informar_renovacion. Separar la actuación de ROLE_CONSEJO_ACADEMICO con contrato:considerar_renovacion_alta de la de ROLE_CONSEJO_UNIVERSITARIO con contrato:sancionar_cu. Vincular la decisión con acto_administrativo.
+        normalization_note: El permiso escalafon:sancionar_traslado no autoriza una sanción contractual. La ausencia de un máximo publicado no equivale a una prórroga.
         baseline_text: "2. **Dado** el informe de renovación remitido por el departamento, **cuando** `ROLE_CONSEJO_ACADEMICO` lo considera (`contrato:considerar_renovacion_alta`) y `ROLE_CONSEJO_UNIVERSITARIO` lo sanciona (`escalafon:sancionar_traslado`), **entonces** el sistema registra la prórroga en `contrato_academico` con su `acto_administrativo` correspondiente (dejando trazada la consulta abierta sobre tope máximo de renovaciones consecutivas `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto sin tope fijo hasta definición del CU]`)."
     decision_refs:
       - DEC-16
@@ -429,7 +439,8 @@ stories:
         text: 3. **Dado** un docente que concluye el año de observación con índice `>= 7,5`, **cuando** se cierra la evaluación del período, **entonces** `periodo_observacion_desempeno.resultado` pasa a `SUPERADO` y se restituye su elegibilidad ordinaria.
       - id: HU-TR-07.C4
         source_line: 258
-        text: Si persiste el índice inferior a 7,5 al cumplirse el año de observación, documentar el expediente y las opiniones separadas del Consejo Asesor Departamental y del Consejo Académico. Distinguir decisión del Consejo Universitario y expedición rectoral con comunicación inmediata en RPA 86 de la vía sancionatoria de RPA 170.2, 172.b y 177. El auditor presenta la discrepancia. DEC-03 impide inferir remoción o sanción automática.
+        text: Si persiste el índice inferior a 7,5 al cumplirse el año de observación, documentar el expediente y las opiniones separadas del Consejo Asesor Departamental y del Consejo Académico. Distinguir decisión del Consejo Universitario y expedición rectoral con comunicación inmediata en RPA 86 de la vía sancionatoria de RPA 170.2, 172.b y 177. El auditor presenta la discrepancia. DEC-03 impide inferir remoción o sanción automática. Vincular periodo_observacion_desempeno.resultado = PERSISTE_DEFICIENCIA al índice de evaluacion_desempeno_academico. Registrar por separado desempeno:opinar_remocion_cad y desempeno:opinar_remocion. AUDITOR_NORMATIVO documenta las fuentes discrepantes antes de desempeno:ponderar_y_remover y desempeno:expedir_remocion.
+        normalization_note: Una opinión no sustituye a la otra y la detección de la discrepancia no equivale a la decisión.
         baseline_text: 4. **Dado** un docente que mantiene índice `< 7,5` al concluir el año de observación (`PERSISTE_DEFICIENCIA`), **cuando** el caso escala al CAD, CA y CU, **entonces** `AUDITOR_NORMATIVO` adjunta en la bandeja HITL la alerta expresa de antinomia entre `RPA Art. 86` (remoción decidida por el CU y expedida por el Rector) y `RPA Arts. 170.2, 172 b) y 177` (falta grave tipificada en `170.2`, suspensión en `172 b)` y competencia sancionadora rectoral en `Art. 177`), impidiendo cualquier remoción o sanción automatizada sin acto humano firme.
         review_required: true
     decision_refs:
@@ -502,7 +513,8 @@ stories:
     acceptance_criteria:
       - id: HU-ASC-01.C1
         source_line: 341
-        text: Al consultar el escalafón, comprobar dos años para Asistente, cuatro para Agregado, cuatro para Asociado y cinco para Titular en dedicación exclusiva o tiempo completo (artículos 49 a 52). Registrar por separado los intervalos de medio tiempo y tiempo convencional. Si la elegibilidad depende de su equivalencia, exigir la fórmula respaldada por DEC-22 antes de concluir.
+        text: Al consultar el escalafón, comprobar dos años para Asistente, cuatro para Agregado, cuatro para Asociado y cinco para Titular en dedicación exclusiva o tiempo completo (artículos 49 a 52). Registrar por separado los intervalos de medio tiempo y tiempo convencional. Si la elegibilidad depende de su equivalencia, exigir la fórmula respaldada por DEC-22 antes de concluir. En la consulta del titular con escalafon:consultar_propio, CALCULADOR_DE_ANTIGUEDAD contrasta historial_categoria, historial_dedicacion y regla_ascenso para el paso desde Instructor, Asistente, Agregado o Asociado. Desglosar DE, TC, MT y TCV en la evidencia de evaluacion_elegibilidad.
+        normalization_note: Los umbrales de dedicación exclusiva y tiempo completo no fijan factores de conversión para los demás intervalos.
         baseline_text: "1. **Dado** un profesor ordinario en categoría `Instructor`, `Asistente`, `Agregado` o `Asociado`, **cuando** consulta su estado escalafonario (`escalafon:consultar_propio`), **entonces** `CALCULADOR_DE_ANTIGUEDAD` evalúa el tiempo mínimo exigido a `DE` o `TC` (o su tiempo equivalente exacto en `MT` o `TCV`) según `regla_ascenso`: `2` años a Asistente (`Art. 49`), `4` años a Agregado (`Art. 50`), `4` años a Asociado (`Art. 51`) y `5` años a Titular (`Art. 52`)."
       - id: HU-ASC-01.C2
         source_line: 342
@@ -553,7 +565,8 @@ stories:
       - id: HU-ASC-02.C3
         source_line: 360
         review_required: true
-        text: Para admitir el trabajo de grado de Especialización, Maestría o Doctorado como mérito de ascenso a Agregado, comprobar nivel, veredicto aprobatorio, presentación ante el Consejo Departamental y vigencia de dos años desde la defensa y aprobación. Para Asociado o Titular, el artículo 55 contempla tesis de Doctorado. Conservar la facultad de revisar el programa académico. La extensión a Asistente requiere confirmación y no se activa por analogía.
+        text: Para admitir el trabajo de grado de Especialización, Maestría o Doctorado como mérito de ascenso a Agregado, comprobar nivel, veredicto aprobatorio, presentación ante el Consejo Departamental y vigencia de dos años desde la defensa y aprobación. Para Asociado o Titular, el artículo 55 contempla tesis de Doctorado. Conservar la facultad de revisar el programa académico. La extensión a Asistente requiere confirmación y no se activa por analogía. VERIFICADOR_DE_RECAUDOS enlaza trabajo_merito.id_titulo_academico con titulo_academico y contrasta fecha_aprobacion_trabajo_grado con la constancia de defensa. Distinguir TRABAJO_GRADO_ESPECIALIZACION, TRABAJO_GRADO_MAESTRIA y TESIS_DOCTORAL conforme a los artículos 48 y 55.
+        normalization_note: El antecedente favorable para Asistente se conserva como propuesta histórica sin eficacia operativa.
         baseline_text: "3. **Dado** que el aspirante selecciona una obra bajo `TRABAJO_GRADO_ESPECIALIZACION`, `TRABAJO_GRADO_MAESTRIA` o `TESIS_DOCTORAL` como alternativa de mérito (`RPA Art. 55`), **cuando** carga la fecha de defensa y el veredicto aprobatorio, **entonces** `VERIFICADOR_DE_RECAUDOS` valida que: (a) hayan transcurrido `<= 2` años desde su defensa y aprobación (`Art. 48 PU`), (b) la obra corresponda al nivel permitido (`RPA Art. 55` refiere textualmente el ascenso a `Agregado`, con aplicación extensiva trazada para `Asistente` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: admitido para Asistente con bandera paramétrica configurable]`, mientras solo `TESIS_DOCTORAL` aplica para `Asociado` o `Titular`), y (c) se muestre la reserva de la UNEG para revisar el programa de origen (`Art. 55 P1–P2`)."
       - id: HU-ASC-02.C4
         source_line: 361
@@ -682,7 +695,8 @@ stories:
       - id: HU-ASC-05.C5
         source_line: 417
         review_required: true
-        text: El aspirante puede registrar la petición de desistimiento y conservar el expediente en los estados previstos en ASC-T25 a ASC-T33. Escalar al Consejo Universitario por el artículo 201. La confirmación humana no sustituye la ratificación de DEC-11. Mientras siga pendiente, no pasar a DESISTIDA, reiniciar cómputos ni aplicar consecuencias sancionatorias.
+        text: El aspirante puede registrar la petición de desistimiento y conservar el expediente en los estados previstos en ASC-T25 a ASC-T33. Escalar al Consejo Universitario por el artículo 201. La confirmación humana no sustituye la ratificación de DEC-11. Mientras siga pendiente, no pasar a estado_solicitud_ascenso.DESISTIDA, reiniciar cómputos ni aplicar consecuencias sancionatorias. Registrar la intervención y la ejecución ESCALADA_A_HUMANO desde BORRADOR, CONSIGNADA, EN_CONSEJO_DEPARTAMENTAL, EN_CONSEJO_ACADEMICO, JURADO_DESIGNADO, EN_REVISION_JURADO, DEVUELTA_PARA_MEJORAS, DEFENSA_CONVOCADA o ESPERANDO_NUEVO_TRABAJO. Conservar solicitud_ascenso.estado hasta que la transición esté habilitada.
+        normalization_note: Pedir desistimiento y cambiar el estado son operaciones distintas.
         baseline_text: "5. **Dado** una solicitud de ascenso ordinario en cualquier etapa previa al veredicto firme (`BORRADOR`, `CONSIGNADA`, `EN_CONSEJO_DEPARTAMENTAL`, `EN_CONSEJO_ACADEMICO`, `JURADO_DESIGNADO`, `EN_REVISION_JURADO`, `DEVUELTA_PARA_MEJORAS`, `DEFENSA_CONVOCADA` o `ESPERANDO_NUEVO_TRABAJO`) y un vacío normativo total sobre desistimiento en `RPA 2022` (0 menciones en 59 páginas), **cuando** el aspirante solicita desistir del trámite `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: admitido antes del veredicto o defensa tras confirmación HITL/CU sin efectos sancionatorios]`, **entonces** el sistema registra la transición a `estado_solicitud_ascenso.DESISTIDA` únicamente tras confirmación humana en compuerta `ESCALADA_A_HUMANO` y conserva el expediente para pronunciamiento del Consejo Universitario por aplicación de `RPA 2022 Art. 201` (pág. 59), sin aplicar efectos sancionatorios ni reiniciar cómputos automáticos."
     decision_refs:
       - DEC-11
@@ -820,7 +834,8 @@ stories:
       - id: HU-ASC-09.C1
         source_line: 486
         review_required: true
-        text: Para ASCENSO_RPA, el Consejo Académico designa tres principales. Dos y la suplencia correspondiente provienen de selección directa sobre propuesta departamental y un principal y un suplente de la terna del aspirante. Comprobar la categoría, las personas distintas, la síntesis curricular, la experticia y un único presidente entre los principales. Exigir suplencia directa sin fijar su número exacto mientras siga pendiente DEC-15. Registrar acto y miembros designados.
+        text: Para ASCENSO_RPA, el Consejo Académico designa tres principales. Dos y la suplencia correspondiente provienen de selección directa sobre propuesta departamental y un principal y un suplente de la terna del aspirante. Comprobar la categoría, las personas distintas, la síntesis curricular, la experticia y un único presidente entre los principales. Exigir suplencia directa sin fijar su número exacto mientras siga pendiente DEC-15. Registrar acto y miembros designados. Desde EN_CONSEJO_ACADEMICO, ROLE_CONSEJO_ACADEMICO registra jurado.regimen = ASCENSO_RPA mediante jurado:designar y vincula id_acto_designacion. En miembro_jurado conservar origen_designacion = CA_DESDE_PROPUESTA_CAD o CA_DESDE_TERNA_ASPIRANTE, estado = estado_miembro_jurado.DESIGNADO y es_presidente.
+        normalization_note: La propuesta departamental no fija por sí sola dos suplentes. La terna del aspirante mantiene su suplente.
         baseline_text: '1. **Dado** una solicitud en `EN_CONSEJO_ACADEMICO` con propuestas del CAD y terna del aspirante, **cuando** `ROLE_CONSEJO_ACADEMICO` conforma el tribunal en `jurado` con `regimen = ASCENSO_RPA`, **entonces** el sistema exige exactamente: `2` principales y `2` suplentes (parametrizando *"los suplentes"* del `RPA Art. 58` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: 2 suplentes del CAD + 1 de terna]`) con `origen_designacion = CA_DESDE_PROPUESTA_CAD` más `1` principal y `1` suplente con `origen_designacion = CA_DESDE_TERNA_ASPIRANTE`, además de marcar exactamente a `1` principal como Presidente (`RPA Art. 61`), creando cada registro en `miembro_jurado` con `estado = DESIGNADO` (`estado_miembro_jurado.DESIGNADO`).'
       - id: HU-ASC-09.C2
         source_line: 487
@@ -873,7 +888,8 @@ stories:
       - id: HU-ASC-10.C4
         source_line: 506
         review_required: true
-        text: El miembro principal avisa al presidente con al menos quince días continuos. El presidente que no pueda asistir avisa al Vicerrector Académico al menos quince días antes de la presentación. Para este segundo plazo el artículo 62 no especifica la unidad de cómputo (DEC-15). El Vicerrector designa al nuevo presidente entre los otros dos principales y se registra el acto de reasignación. Verificar la composición antes de la defensa.
+        text: El miembro principal avisa al presidente con al menos quince días continuos. El presidente que no pueda asistir avisa al Vicerrector Académico al menos quince días antes de la presentación. Para este segundo plazo el artículo 62 no especifica la unidad de cómputo (DEC-15). El Vicerrector designa al nuevo presidente entre los otros dos principales y se registra el acto de reasignación. Verificar la composición antes de la defensa. Registrar en miembro_jurado la causa IMPOSIBILIDAD_JUSTIFICADA_ASCENSO, fecha_notificacion_imposibilidad y destinatario_notificacion_imposibilidad. Distinguir el aviso a ROLE_PRESIDENTE_JURADO del dirigido a VICERRECTORADO_ACADEMICO. ROLE_VICERRECTOR_ACADEMICO usa ascenso:reasignar_presidencia y vincula miembro_jurado.id_acto_reasignacion_presidencia.
+        normalization_note: Los dos avisos del artículo 62 tienen destinatarios distintos. La unidad del segundo plazo sigue pendiente.
         baseline_text: '4. **Dado** el `ROLE_PRESIDENTE_JURADO` que reporta `IMPOSIBILIDAD_JUSTIFICADA_ASCENSO` con `>= 15` días continuos antes de la defensa (`RPA Art. 62`, armonizado a días continuos frente a los `"quince (15) días"` sin calificativo de la segunda oración `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: 15 días continuos]`), **cuando** el aviso llega a `VICERRECTORADO_ACADEMICO`, **entonces** `ROLE_VICERRECTOR_ACADEMICO` ejecuta `ascenso:reasignar_presidencia` asentando `miembro_jurado.id_acto_reasignacion_presidencia` (emitido por el Vicerrector Académico conforme al `RPA Art. 62`), seleccionando obligatoriamente al nuevo Presidente entre los otros `2` miembros principales y activando al suplente para completar el quórum de `3`.'
     decision_refs:
       - DEC-15
@@ -954,7 +970,8 @@ stories:
         source_line: 545
         review_required: true
         baseline_text: "4. **Dado** una solicitud en `DEVUELTA_PARA_MEJORAS` cuyo plazo de `30 DIAS_CONTINUOS` vence sin que el aspirante cargue la versión corregida (`plazo_tramite.estado = VENCIDO`), **cuando** `GESTOR_DE_PLAZOS` notifica el vencimiento y `ORQUESTADOR` escala a revisión humana `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: cierre excepcional a NEGADA por vencimiento tras confirmación HITL/CU o DESISTIDA si el aspirante desiste, bajo RPA Art. 201]`, **entonces** el sistema permite cerrar el expediente en `NEGADA` (o `DESISTIDA`) sin dejar el trámite atrapado indefinidamente."
-        text: Al vencer los 30 días continuos sin versión corregida, GESTOR_DE_PLAZOS registra el vencimiento y ORQUESTADOR escala a revisión humana. La solicitud conserva DEVUELTA_PARA_MEJORAS. ASC-T34 exige la ratificación de DEC-11 y acto humano. No inferir desistimiento ni rechazo.
+        text: Al vencer los 30 días continuos sin versión corregida, GESTOR_DE_PLAZOS registra el vencimiento y ORQUESTADOR escala a revisión humana. La solicitud conserva DEVUELTA_PARA_MEJORAS. ASC-T34 exige la ratificación de DEC-11 y acto humano. No inferir desistimiento ni rechazo. Vincular plazo_tramite.estado = VENCIDO al registro de devolucion_mejora. El cómputo utiliza DIAS_CONTINUOS. Ni NEGADA ni DESISTIDA siguen directamente de esa marca.
+        normalization_note: El plazo de corrección y el eventual cierre tienen bases diferentes.
     decision_refs:
       - DEC-11
   - epic_id: EP-ASC-04
@@ -1093,7 +1110,8 @@ stories:
         text: 2. **Dado** la notificación del veredicto de rechazo, **cuando** `ROLE_PROFESOR_ORDINARIO` interpone recurso escrito mediante `ascenso:apelar_forma` dentro de los `3 DIAS_HABILES` siguientes, **entonces** el sistema exige especificar vicios de procedimiento o forma (`RPA Art. 67 PU`), advierte que el juicio académico de fondo es inapelable, crea `impugnacion_veredicto` con `criterio_normativo_aplicado = RPA_ART_67` y cambia el estado a `EN_IMPUGNACION_VEREDICTO`.
       - id: HU-ASC-16.C3
         source_line: 613
-        text: El Consejo Académico resuelve por acto una impugnación por vicios de forma o procedimiento. Si declara CON_LUGAR, identificar el vicio y reponer a la fase válida indicada en el acto y recorrida en ese intento. Conservar el historial. Si declara SIN_LUGAR, aplicar el efecto del rechazo según el intento. El vencimiento sin recurso se verifica como un evento separado.
+        text: El Consejo Académico resuelve por acto una impugnación por vicios de forma o procedimiento. Si declara CON_LUGAR, identificar el vicio y reponer a la fase válida indicada en el acto y recorrida en ese intento. Conservar el historial. Si declara SIN_LUGAR, aplicar el efecto del rechazo según el intento. El vencimiento sin recurso se verifica como un evento separado. Desde EN_IMPUGNACION_VEREDICTO, ROLE_CONSEJO_ACADEMICO ejerce veredicto:resolver_impugnacion y registra impugnacion_veredicto.decision e id_acto_resolutorio. Vencidos los tres días hábiles sin recurso, comprobar el plazo antes de ASC-T14 o ASC-T15.
+        normalization_note: La falta de recurso no genera una resolución SIN_LUGAR ni permite reponer una fase ajena al intento.
         baseline_text: 3. **Dado** una impugnación en `EN_IMPUGNACION_VEREDICTO`, **cuando** `ROLE_CONSEJO_ACADEMICO` resuelve (`veredicto:resolver_impugnacion`) como `CON_LUGAR`, **entonces** declara la nulidad del acto viciado y repone el trámite al punto procedimental válido; si resuelve `SIN_LUGAR` (o vencen los `3 d.h.` sin recurso), el rechazo adquiere firmeza.
   - epic_id: EP-ASC-05
     normative_refs:
@@ -1135,13 +1153,15 @@ stories:
       - id: HU-ASC-17.C3
         source_line: 629
         review_required: true
-        text: Ante el segundo rechazo firme, conservar los intentos, el veredicto y el estado NEGADA de la solicitud según el flujo de referencia. La continuación de seis meses prevista para un nuevo trabajo no genera un tercer intento automático. El auditor contrasta el artículo 69 con el 170.9 y eleva la alerta. No crear por inferencia una falta calificada ni una sanción mientras siga pendiente DEC-09.
+        text: Ante el segundo rechazo firme, conservar los intentos, el veredicto y el estado NEGADA de la solicitud según el flujo de referencia. La continuación de seis meses prevista para un nuevo trabajo no genera un tercer intento automático. El auditor contrasta el artículo 69 con el 170.9 y eleva la alerta. No crear por inferencia una falta calificada ni una sanción mientras siga pendiente DEC-09. AUDITOR_NORMATIVO contrasta ambos veredictos y trabajo_merito.numero_intento. Registrar en evento_tramite la alerta por RECHAZO_TRABAJO_ASCENSO sin abrir de oficio falta_disciplinaria en estado DETECTADA.
+        normalization_note: La firmeza del segundo rechazo no atribuye por sí sola responsabilidad disciplinaria.
         baseline_text: '3. **Dado** que el segundo trabajo de ascenso resulta nuevamente rechazado con firmeza (`2.º` rechazo consecutivo), **cuando** se consolida el fallo, **entonces** el sistema marca la solicitud como `NEGADA`, impide un tercer intento y `AUDITOR_NORMATIVO` crea una alerta `DETECTADA` en `falta_disciplinaria` con causal `RECHAZO_TRABAJO_ASCENSO` (prevaleciendo el criterio garantista de dos (2) rechazos de `RPA 2022 Art. 69` pág. 21 sobre la redacción literal de `Art. 170.9` pág. 52 que omite `"en dos (2) oportunidades"` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: aplica criterio garantista de 2 rechazos]`) sin emitir sanción automática.'
       - id: HU-ASC-17.C4
         source_line: 630
         review_required: true
         baseline_text: 4. **Dado** una solicitud en `ESPERANDO_NUEVO_TRABAJO` cuyo plazo de `6 MESES` (`RPA Art. 68`) vence sin consignación de nuevo trabajo ante el Departamento (`plazo_tramite.estado = VENCIDO`), **cuando** `GESTOR_DE_PLAZOS` registra el vencimiento y `ORQUESTADOR` escala a confirmación humana (`RPA Art. 201`), **entonces** la solicitud transiciona a `NEGADA` (sin generar alerta de segundo rechazo) cerrando el trámite sin dejarlo bloqueado.
-        text: Al vencer seis meses sin nuevo trabajo ante el Departamento, registrar la demora y escalar a revisión humana. Sin ratificación de DEC-11 y acto humano no procede ASC-T35. La inacción no constituye segundo rechazo.
+        text: Al vencer seis meses sin nuevo trabajo ante el Departamento, registrar la demora y escalar a revisión humana. Sin ratificación de DEC-11 y acto humano no procede ASC-T35. La inacción no constituye segundo rechazo. En ESPERANDO_NUEVO_TRABAJO, GESTOR_DE_PLAZOS comprueba los seis MESES del artículo 68 y registra plazo_tramite.estado = VENCIDO. ORQUESTADOR escala el caso del artículo 201. Conservar la solicitud sin pasar a NEGADA por el mero transcurso del plazo.
+        normalization_note: No confundir falta de presentación con un veredicto desfavorable.
     decision_refs:
       - DEC-09
       - DEC-11
@@ -1188,7 +1208,8 @@ stories:
         source_line: 654
         review_required: true
         baseline_text: "5. **Dado** una solicitud en `APROBADA_POR_JURADO` cuyo plazo de `15 DIAS_CONTINUOS` (`RPA Art. 70`) vence sin completarse ambos depósitos paralelos (`plazo_tramite.estado = VENCIDO`), **cuando** `GESTOR_DE_PLAZOS` registra el vencimiento, **entonces** `NOTIFICADOR` escala el incumplimiento al `ROLE_VICERRECTOR_ACADEMICO` y al `ROLE_CONSEJO_UNIVERSITARIO` para prórroga documentada (`plazo_tramite.id_acto_prorroga`) o cierre excepcional en `NEGADA` vía compuerta HITL (`RPA Art. 201` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: escalamiento a VRA/CU para prórroga o cierre en NEGADA]`)."
-        text: Tras 15 días continuos sin completar ambos depósitos, GESTOR_DE_PLAZOS registra el vencimiento y NOTIFICADOR avisa al Vicerrector Académico y al Consejo Universitario. Conservar la aprobación. Registrar el acto si procede una prórroga documentada. El aviso no la concede ni deniega el ascenso (DEC-11).
+        text: Tras 15 días continuos sin completar ambos depósitos, GESTOR_DE_PLAZOS registra el vencimiento y NOTIFICADOR avisa al Vicerrector Académico y al Consejo Universitario. Conservar la aprobación. Registrar el acto si procede una prórroga documentada. El aviso no la concede ni deniega el ascenso (DEC-11). En APROBADA_POR_JURADO, contrastar deposito_trabajo_merito con los quince DIAS_CONTINUOS del artículo 70. Vincular plazo_tramite.estado = VENCIDO con los avisos a ROLE_VICERRECTOR_ACADEMICO y ROLE_CONSEJO_UNIVERSITARIO. Si se concede prórroga, asociar plazo_tramite.id_acto_prorroga sin cambiar la aprobación a NEGADA.
+        normalization_note: El vencimiento no destruye la aprobación. La actuación sobre el incidente queda separada del fondo.
     decision_refs:
       - DEC-11
   - epic_id: EP-ASC-06
@@ -1225,12 +1246,14 @@ stories:
       - id: HU-ASC-19.C1
         source_line: 668
         review_required: true
-        text: Recibir el acta del jurado y la verificación de ambos depósitos. El Vicerrector Académico debe elevarla al Consejo Universitario dentro del plazo máximo de treinta días hábiles del artículo 71. Conservar la propuesta de elevación y el aviso de plazo. La intervención de la Comisión Clasificadora que menciona el artículo 18.c sigue pendiente de DEC-10. No aplicar por defecto la vía directa.
+        text: Recibir el acta del jurado y la verificación de ambos depósitos. El Vicerrector Académico debe elevarla al Consejo Universitario dentro del plazo máximo de treinta días hábiles del artículo 71. Conservar la propuesta de elevación y el aviso de plazo. La intervención de la Comisión Clasificadora que menciona el artículo 18.c sigue pendiente de DEC-10. No aplicar por defecto la vía directa. En DEPOSITADA_PUBLICACIONES, ROLE_VICERRECTOR_ACADEMICO conserva el acta y el cómputo en DIAS_HABILES. AUDITOR_NORMATIVO expone ambas fuentes. Solo con ruta habilitada puede ascenso:recibir_acta_elevar_cu producir ELEVACION_VICERRECTORADO en decision_instancia y pasar a EN_CONSEJO_UNIVERSITARIO por ASC-T21.
+        normalization_note: Documentar el plazo no zanja si interviene la Comisión.
         baseline_text: "1. **Dado** una solicitud en `DEPOSITADA_PUBLICACIONES` y el acta original recibida en el despacho del VRA (`Art. 66`), **cuando** `ROLE_VICERRECTOR_ACADEMICO` ejecuta `ascenso:recibir_acta_elevar_cu` dentro de los `30 DIAS_HABILES` (`RPA Art. 71`), **entonces** el sistema registra `ELEVACION_VICERRECTORADO`, transiciona directamente a `EN_CONSEJO_UNIVERSITARIO` **sin enrutar ni solicitar voto del Consejo Académico ni intervención previa de la Comisión Clasificadora** —dejando trazada por `AUDITOR_NORMATIVO` la antinomia interna entre `RPA 2022 Art. 18 c)` (que alude a opinión sobre trabajos de mérito de ingreso o ascenso) y la norma especial del `RPA Art. 71` `[VERIFICAR CON LA UNIVERSIDAD: confirmar prevalencia de elevación directa Art. 71 sin Comisión Clasificadora en ascensos; valor provisional por defecto: prevalece Art. 71]`— y crea la compuerta HITL para el CU."
       - id: HU-ASC-19.C2
         source_line: 669
         review_required: true
-        text: Una vez habilitada la ruta de DEC-10, registrar la resolución del Consejo Universitario mediante ascenso:sancionar_cu, la actuación humana y el cambio a ASCENSO_SANCIONADO si procede. Conservar el refrendo rectoral como actuación operativa cuyo efecto previo a la publicación y a la nómina requiere soporte institucional propio. No aplicar por analogía DEC-17, que trata el ingreso por oposición.
+        text: Una vez habilitada la ruta de DEC-10, registrar la resolución del Consejo Universitario mediante ascenso:sancionar_cu, la actuación humana y el cambio a ASCENSO_SANCIONADO si procede. Conservar el refrendo rectoral como actuación operativa cuyo efecto previo a la publicación y a la nómina requiere soporte institucional propio. No aplicar por analogía DEC-17, que trata el ingreso por oposición. Desde EN_CONSEJO_UNIVERSITARIO, ROLE_CONSEJO_UNIVERSITARIO vincula acto_administrativo.tipo_acto = RESOLUCION a decision_instancia.tipo_decision = SANCION_CONSEJO_UNIVERSITARIO. Distinguir la actuación de ROLE_RECTOR con academico:refrendar_resolucion de la fecha de inicio de historial_categoria con via = ASCENSO.
+        normalization_note: No fijar la fecha efectiva del escalafón o de la nómina a partir de un supuesto de la línea base.
         baseline_text: "2. **Dado** el expediente en `EN_CONSEJO_UNIVERSITARIO`, **cuando** `ROLE_CONSEJO_UNIVERSITARIO` sanciona el ascenso mediante `ascenso:sancionar_cu`, **entonces** emite la `RESOLUCION` definitiva (`SANCION_CONSEJO_UNIVERSITARIO`), cierra el trámite en `ASCENSO_SANCIONADO` y habilita la compuerta de refrendo ejecutivo de `ROLE_RECTOR` (`academico:refrendar_resolucion`), condicionando la publicación/vigencia efectiva en nómina y la consolidación final de `historial_categoria` (`via = ASCENSO`) al parámetro institucional sobre el alcance del refrendo `[VERIFICAR CON LA UNIVERSIDAD: definir si academico:refrendar_resolucion es hito documental posterior a la sanción o compuerta previa a vigencia en escalafón/nómina; valor provisional por defecto: compuerta obligatoria previa a activación efectiva de historial_categoria, con trazabilidad de demora u observación rectoral]`."
       - id: HU-ASC-19.C3
         source_line: 670
@@ -1278,12 +1301,14 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-01.C1
         source_line: 750
-        text: 1. **Dado** un profesor contratado, **cuando** se evalúa la permanencia para oposición, **entonces** se registran por dedicación más de dos años ininterrumpidos en la UNEG en DE o TC, más de cuatro en MT y más de seis en TCV. Distinguir la solicitud de apertura cumplidos dos años ininterrumpidos (RPA 20) del ingreso por oposición (RPA 29.a). El auditor deja constancia de la diferencia entre Maestría o Especialización (RPA 29.a) y Maestría o grado equivalente (RCO 4, parágrafos primero y segundo, e ICO 4, nota) en MT y TCV. Si el resultado depende de equiparar títulos, se requiere revisión antes de concluir.
+        text: 1. **Dado** un profesor contratado, **cuando** se evalúa la permanencia para oposición, **entonces** se registran por dedicación más de dos años ininterrumpidos en la UNEG en DE o TC, más de cuatro en MT y más de seis en TCV. Distinguir la solicitud de apertura cumplidos dos años ininterrumpidos (RPA 20) del ingreso por oposición (RPA 29.a). El auditor deja constancia de la diferencia entre Maestría o Especialización (RPA 29.a) y Maestría o grado equivalente (RCO 4, parágrafos primero y segundo, e ICO 4, nota) en MT y TCV. Si el resultado depende de equiparar títulos, se requiere revisión antes de concluir. Para ROLE_PROFESOR_CONTRATADO con academico_especial.tipo_especial = CONTRATADO, CALCULADOR_DE_ANTIGUEDAD desglosa los intervalos por dedicacion.codigo. EVALUADOR_DE_ELEGIBILIDAD documenta el corte en evaluacion_elegibilidad.tipo_proceso = OPOSICION y AUDITOR_NORMATIVO señala la discrepancia de títulos.
+        normalization_note: Conservar el carácter estricto de los tres umbrales sin confundirlos con la apertura.
         baseline_text: '1. **Dado** un usuario con `ROLE_PROFESOR_CONTRATADO` (`tipo_especial = CONTRATADO`), **cuando** `CALCULADOR_DE_ANTIGUEDAD` y `EVALUADOR_DE_ELEGIBILIDAD` evalúan `evaluacion_elegibilidad.tipo_proceso = OPOSICION`, **entonces** validan la permanencia en la UNEG (`"ininterrumpidos"` según `RPA Art. 29 a)`) conforme a `dedicacion.codigo`: `> 2` años en `DE` o `TC`, `> 4` años en `MT` y `> 6` años en `TCV`; además, `AUDITOR_NORMATIVO` deja constancia expresa de la divergencia de titulación para `MT` y `TCV` entre `RPA 2022 Art. 29 a)` (admite `Maestría o Especialización`) y `RCO Art. 4 P1–P2` / `ICO Norma 4 Nota` (exigen `Maestría o grado equivalente`).'
         review_required: true
       - id: HU-OPO-01.C2
         source_line: 751
-        text: 2. **Dado** un profesor contratado, **cuando** se verifican los requisitos, **entonces** se distingue la evaluación de desempeño durante la contratación y la aprobación de los cursos del plan individual (RCO 4) del índice anual de al menos 7,5 puntos (RPA 85). Registrar el resultado y la observación que corresponda sin deducir de ese índice una exclusión automática del concurso.
+        text: 2. **Dado** un profesor contratado, **cuando** se verifican los requisitos, **entonces** se distingue la evaluación de desempeño durante la contratación y la aprobación de los cursos del plan individual (RCO 4) del índice anual de al menos 7,5 puntos (RPA 85). Registrar el resultado y la observación que corresponda sin deducir de ese índice una exclusión automática del concurso. Separar evaluacion_desempeno_academico.indice_academico de evaluacion_elegibilidad.cumple_desempeno y cumple_plan_formacion. Conservar las evidencias de cada curso y del informe anual por separado.
+        normalization_note: El artículo 85 no establece por sí solo una exclusión en la oposición.
         baseline_text: 2. **Dado** un profesor contratado en evaluación de elegibilidad, **cuando** se revisan sus prerrequisitos académicos, **entonces** el sistema comprueba la existencia de evaluación anual de desempeño vigente con índice `>= 7,5` (`RPA Art. 85`) y cursos del PIFA aprobados (`RCO Art. 4`).
         review_required: true
       - id: HU-OPO-01.C3
@@ -1327,12 +1352,14 @@ stories:
       - id: HU-OPO-02.C1
         source_line: 767
         review_required: true
-        text: Al evaluar el postgrado, registrar las veinte unidades de crédito, metodología y promedio mínimo de ocho sobre diez o equivalente de RCO 4.1 e ICO 4. Contrastar con las diez unidades cursadas para Instructor y las veinte aprobadas para Asistente de RPA 33. Mantener exonerado_requisito_postgrado en falso y causal_exoneracion en NINGUNA. El umbral discutido no se resuelve con un valor predeterminado (DEC-02).
+        text: Al evaluar el postgrado, registrar las veinte unidades de crédito, metodología y promedio mínimo de ocho sobre diez o equivalente de RCO 4.1 e ICO 4. Contrastar con las diez unidades cursadas para Instructor y las veinte aprobadas para Asistente de RPA 33. Mantener exonerado_requisito_postgrado en falso y causal_exoneracion en NINGUNA. El umbral discutido no se resuelve con un valor predeterminado (DEC-02). Para ROLE_PROFESOR_CONTRATADO con oposicion:consultar_elegibilidad, EVALUADOR_DE_ELEGIBILIDAD contrasta credito_postgrado.unidades_credito, es_metodologia_investigacion, calificacion_obtenida y escala_maxima. Comprobar regla_ingreso_escalafon.permite_exoneracion_postgrado = false, inscripcion_concurso.exonerado_requisito_postgrado = false e inscripcion_concurso.causal_exoneracion = NINGUNA.
+        normalization_note: Mostrar créditos cursados y aprobados sin dar precedencia al umbral provisional.
         baseline_text: "1. **Dado** la configuración vigente por defecto (`regla_ingreso_escalafon.permite_exoneracion_postgrado = false` tras la derogación expresa por `Res. CU-O-14-812`, `07-10-2013`), **cuando** `ROLE_PROFESOR_CONTRATADO` ejecuta `oposicion:consultar_elegibilidad` y `EVALUADOR_DE_ELEGIBILIDAD` revisa `credito_postgrado`, **entonces** exige `>= 20` UC aprobadas, promedio `>= 8,00` sobre `10` o su equivalente y aprobación de la asignatura de Metodología de la Investigación (`RCO Art. 4.1`; `ICO Norma 4`; concordante con Asistente en `RPA 2022 Art. 33 b)` pág. 13, frente al umbral de `10 UC` para Instructor en `RPA 2022 Art. 33 a)` pág. 12 `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: 20 UC + Metodología según RCO Art. 4.1]`), asentando `inscripcion_concurso.exonerado_requisito_postgrado = false` y `inscripcion_concurso.causal_exoneracion = NINGUNA`."
       - id: HU-OPO-02.C2
         source_line: 768
         review_required: true
-        text: Si el aspirante aporta título de Doctorado, Maestría o Especialización con trabajo de grado, conservar título, acta y antecedentes para revisión. La posible admisión del trabajo de grado es distinta de la exoneración derogada. No cambiar permite_exoneracion_postgrado ni dispensar automáticamente créditos, cursos u otros requisitos.
+        text: Si el aspirante aporta título de Doctorado, Maestría o Especialización con trabajo de grado, conservar título, acta y antecedentes para revisión. La posible admisión del trabajo de grado es distinta de la exoneración derogada. No cambiar permite_exoneracion_postgrado ni dispensar automáticamente créditos, cursos u otros requisitos. EVALUADOR_DE_ELEGIBILIDAD registra en titulo_academico el nivel DOCTORADO, MAESTRIA o ESPECIALIZACION y con_trabajo_grado. Con permite_exoneracion_postgrado = false, conservar id_titulo_exoneracion e id_credencial_exoneracion nulos y respetar ck_inscripcion_exoneracion_coherente.
+        normalization_note: Los valores históricos TITULO_DOCTORADO, TITULO_MAESTRIA y ESPECIALIZACION_CON_TRABAJO_GRADO no constituyen una opción disponible en la inscripción.
         baseline_text: "2. **Dado** un aspirante que alega un título de `DOCTORADO`, `MAESTRIA` o `ESPECIALIZACION` con trabajo de grado obtenido durante los `2` años de contratación en `titulo_academico`, **cuando** `EVALUADOR_DE_ELEGIBILIDAD` ejecuta el chequeo, **entonces** si `permite_exoneracion_postgrado = false` **no concede exoneración automática** y solo anota el soporte para revisión humana si se eleva al CU (`Art. 201`); únicamente si el Consejo Universitario habilita expresamente `permite_exoneracion_postgrado = true` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: false]`, aplica `TITULO_DOCTORADO`, `TITULO_MAESTRIA` o `ESPECIALIZACION_CON_TRABAJO_GRADO` exigiendo `id_titulo_exoneracion` no nulo e `id_credencial_exoneracion` nulo (`ck_inscripcion_exoneracion_coherente`)."
       - id: HU-OPO-02.C3
         source_line: 769
@@ -1340,7 +1367,8 @@ stories:
       - id: HU-OPO-02.C4
         source_line: 770
         review_required: true
-        text: En cada corte o reevaluación diaria preservar secuencia_corte, las fuentes y el diagnóstico por umbral en evidencia_normativa_ejecucion. Adjuntar la derogación de la resolución CU-O-14-812 y el contraste entre RPA 33.a y 33.b, RCO 4.1 e ICO 4. No resolver DEC-02 a partir de una semilla o de un parámetro técnico.
+        text: En cada corte o reevaluación diaria preservar secuencia_corte, las fuentes y el diagnóstico por umbral en evidencia_normativa_ejecucion. Adjuntar la derogación de la resolución CU-O-14-812 y el contraste entre RPA 33.a y 33.b, RCO 4.1 e ICO 4. No resolver DEC-02 a partir de una semilla o de un parámetro técnico. AUDITOR_NORMATIVO vincula el contraste al id_ejecucion_agente de evaluacion_elegibilidad y conserva la fecha de la resolución del 7 de octubre de 2013. Distinguir cada resultado por fecha_corte y secuencia_corte.
+        normalization_note: Conservar reevaluaciones sucesivas sin sobrescribir cortes del mismo día.
         baseline_text: "4. **Dado** cualquier dictamen de elegibilidad en oposición sobre créditos de postgrado, **cuando** se guarda `evaluacion_elegibilidad` (con soporte de re-evaluación diaria vía `secuencia_corte`), **entonces** `AUDITOR_NORMATIVO` adjunta en `evidencia_normativa_ejecucion` la derogación expresa de la `Res. CU-O-14-812` (`07-10-2013`, `RPA 2022` pág. 2) y el contraste cuantitativo entre `RPA 2022 Art. 33 a)` (`10 UC` para Instructor), `Art. 33 b)` (`20 UC` para Asistente, sin Metodología) y `RCO Art. 4.1` / `ICO Norma 4` (`20 UC` + Metodología) `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: 20 UC + Metodología, exoneración desactivada]`."
     decision_refs:
       - DEC-02
@@ -1380,7 +1408,8 @@ stories:
         text: 1. **Dado** un trabajo de tipo `TRABAJO_ORIGINAL` cargado mediante `oposicion:consignar_trabajo`, **cuando** `VERIFICADOR_DE_RECAUDOS` verifica la fecha de elaboración respecto al ingreso como contratado junto con los metadatos de originalidad, esfuerzo intelectual y pertinencia temática al área de conocimiento o interés institucional (`RCO Arts. 10 y 13.1–13.2`; `ICO Norma 13 b)`), **entonces** valida que se haya elaborado dentro de los `2` últimos años desde su ingreso como contratado (`RCO Art. 13 P1`; `ICO Norma 13.1`, advirtiendo la ambigüedad literal para `MT` y `TCV` con más años), y genera su huella criptográfica `SHA-256`.
       - id: HU-OPO-03.C2
         source_line: 785
-        text: Registrar acta de aprobación, ingreso contractual e inscripción. Para Especialización, Maestría o Doctorado, el artículo 40 del RPA mide dos años desde el acta. Contrastar RCO 13 e ICO 13.3 respecto de la inscripción, los años de contratación y los niveles allí nombrados. Reservar la admisibilidad de Especialización a DEC-12 sin confundirla con exoneración de postgrado.
+        text: Registrar acta de aprobación, ingreso contractual e inscripción. Para Especialización, Maestría o Doctorado, el artículo 40 del RPA mide dos años desde el acta. Contrastar RCO 13 e ICO 13.3 respecto de la inscripción, los años de contratación y los niveles allí nombrados. Reservar la admisibilidad de Especialización a DEC-12 sin confundirla con exoneración de postgrado. Distinguir en trabajo_merito.modalidad los valores TRABAJO_GRADO_ESPECIALIZACION, TRABAJO_GRADO_MAESTRIA y TESIS_DOCTORAL. Contrastar titulo_academico.fecha_aprobacion_trabajo_grado, contrato_academico.fecha_inicio y la constancia de inscripción.
+        normalization_note: Las tres fechas no son intercambiables para computar el plazo.
         baseline_text: 2. **Dado** un trabajo presentado como alternativa de grado (`TRABAJO_GRADO_ESPECIALIZACION`, `TRABAJO_GRADO_MAESTRIA` o `TESIS_DOCTORAL`), **cuando** se evalúa su fecha de aprobación, **entonces** el sistema valida vigencia `<= 2` años respecto a la inscripción (`RPA Art. 40 P2`; `RCO Art. 13 P3`; `ICO Norma 13.3`) y señala al evaluador humano la diferencia de alcance cuando se postule Especialización (`RPA Art. 40 P2` frente a `RCO Art. 13 P3` e `ICO Norma 13.3`, que aceptan solo maestría y tesis doctoral).
         review_required: true
       - id: HU-OPO-03.C3
@@ -1494,7 +1523,8 @@ stories:
       - id: HU-OPO-05.C5
         source_line: 828
         review_required: true
-        text: Conservar la decisión desfavorable, motivación y fase de apertura. Elevar el caso al Consejo Universitario según RPA 201 y RCO 26. El desacuerdo no publica la convocatoria ni autoriza por sí mismo NEGADO. La ejecución excepcional permanece inactiva hasta ratificación de DEC-11 y actuación humana.
+        text: Conservar la decisión desfavorable, motivación y fase de apertura. Elevar el caso al Consejo Universitario según RPA 201 y RCO 26. El desacuerdo no publica la convocatoria ni autoriza por sí mismo estado_concurso_oposicion.NEGADO. La ejecución excepcional permanece inactiva hasta ratificación de DEC-11 y actuación humana. Vincular decisión, motivación e intervención en decision_instancia. Conservar concurso_oposicion.estado hasta que proceda una transición autorizada. No habilitar una nueva propuesta solo por registrar el desacuerdo.
+        normalization_note: Una decisión desfavorable en una fase no es un cierre terminal.
         baseline_text: "5. **Dado** un concurso de oposición sometido a consideración del Consejo Académico o del Consejo Universitario en apertura o cierre, y un vacío normativo expreso sobre las causales y efectos jurídicos de la negativa `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: cierre terminal en NEGADO permitiendo nueva propuesta de apertura en la misma u otra convocatoria]`, **cuando** la instancia colegiada competente registra una decisión desfavorable firme, **entonces** el sistema transiciona `concurso_oposicion.estado` a `NEGADO` (`estado_concurso_oposicion.NEGADO`), detiene la publicación o el cierre del concurso y remite el caso a criterio institucional del Consejo Universitario conforme a `RPA 2022 Art. 201` / `RCO Art. 26` sin inventar consecuencias automáticas."
     decision_refs:
       - DEC-11
@@ -1571,7 +1601,8 @@ stories:
       - id: HU-OPO-07.C1
         source_line: 858
         review_required: true
-        text: En convocatoria publicada, distinguir oposicion:inscribirse del contratado y oposicion:postular_auxiliar del auxiliar. Ante la jefatura de área verificar para el contratado certificación de servicios en la UNEG, evaluación de desempeño y notas certificadas de postgrado con promedio. Para el auxiliar verificar título, antigüedad y requisitos aplicables sin conceder exoneración automática. Conservar la solicitud previa y escalar su alcance en DEC-16. Crear INSCRITA cuando se cumplan los requisitos aplicables.
+        text: En convocatoria publicada, distinguir oposicion:inscribirse del contratado y oposicion:postular_auxiliar del auxiliar. Ante la jefatura de área verificar para el contratado certificación de servicios en la UNEG, evaluación de desempeño y notas certificadas de postgrado con promedio. Para el auxiliar verificar título, antigüedad y requisitos aplicables sin conceder exoneración automática. Conservar la solicitud previa y escalar su alcance en DEC-16. Crear INSCRITA cuando se cumplan los requisitos aplicables. Desde concurso_oposicion.estado = PUBLICADO, separar las vías de ROLE_PROFESOR_CONTRATADO y ROLE_AUXILIAR_ACADEMICO. Enlazar la petición de HU-OPO-04 y la evidencia de HU-OPO-02 con inscripcion_concurso. Distinguir la recepción del paso 7 del ICO de la comprobación del artículo 9 del RCO.
+        normalization_note: El registro previo de la petición no resuelve si es obligatoria ni permite eludir la vía del auxiliar.
         baseline_text: '1. **Dado** un concurso en estado `PUBLICADO` (abierto por necesidad institucional conforme a `RPA Art. 37 a)` / `RCO Art. 8`, sin bloquear la inscripción a quienes no hayan promovido una solicitud individual previa en `HU-OPO-04`, dejando trazada la redacción literal de `ICO Paso 7` *"e hicieron su solicitud"* `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: inscripción abierta a todo contratado o auxiliar elegible sin exigir solicitud previa de apertura]`), **cuando** `ROLE_PROFESOR_CONTRATADO` ejecuta `oposicion:inscribirse` o `ROLE_AUXILIAR_ACADEMICO` ejecuta `oposicion:postular_auxiliar`, **entonces** el sistema exige adjuntar los `3` recaudos del `RCO Art. 9`: (a) certificación de años de servicio en la UNEG, (b) evaluación de desempeño académico y (c) notas certificadas de postgrado con promedio (o soporte de causal de exoneración validada en `HU-OPO-02` / título universitario para auxiliar), creando un registro `INSCRITA` en `inscripcion_concurso`.'
       - id: HU-OPO-07.C2
         source_line: 859
@@ -1582,12 +1613,14 @@ stories:
       - id: HU-OPO-07.C4
         source_line: 861
         review_required: true
-        text: En PUBLICADO, INSCRIPCIONES_CERRADAS o EN_EVALUACION, la ausencia de inscripciones válidas o de ganadores permite documentar una petición al Consejo Universitario. No trasladar las reglas del concurso de credenciales a oposición. La declaratoria de desierto, sus efectos y la nueva convocatoria no se ejecutan por defecto. DEC-11 mantiene inactivos CONV-T13 a CONV-T15.
+        text: En PUBLICADO, INSCRIPCIONES_CERRADAS o EN_EVALUACION, la ausencia de inscripciones válidas o de ganadores permite documentar una petición al Consejo Universitario. No trasladar las reglas del concurso de credenciales a oposición. La declaratoria de desierto, sus efectos y la nueva convocatoria no se ejecutan por defecto. DEC-11 mantiene inactivos CONV-T13 a CONV-T15. Mantener concurso_oposicion.estado hasta que exista fundamento y actuación competente para estado_concurso_oposicion.DECLARADO_DESIERTO. Documentar las actuaciones bajo el artículo 201 del RPA y el 26 del RCO.
+        normalization_note: La falta de ganadores y la ausencia de inscritos requieren evidencias distintas.
         baseline_text: "4. **Dado** un concurso de oposición en estado `PUBLICADO`, `INSCRIPCIONES_CERRADAS` o `EN_EVALUACION` sin inscripciones válidas o sin aspirantes elegibles/aprobados, y considerando que `RPA 2022 Art. 25 PU` (pág. 10) y `Art. 27.e` (pág. 11) solo regulan la declaratoria de desierto para Concurso de Credenciales `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: cierre terminal en DECLARADO_DESIERTO habilitando nueva convocatoria del cargo]`, **cuando** la autoridad competente solicita cerrar el concurso sin ganador tras compuerta HITL, **entonces** el sistema registra `concurso_oposicion.estado = DECLARADO_DESIERTO` (`estado_concurso_oposicion.DECLARADO_DESIERTO`) y remite la definición de efectos, lapsos y nueva convocatoria al Consejo Universitario conforme a `RPA 2022 Art. 201` / `RCO Art. 26`."
       - id: HU-OPO-07.C5
         source_line: 862
         review_required: true
-        text: Antes del veredicto el interesado puede pedir el retiro en INSCRITA, RECAUDOS_VERIFICADOS, JURADO_DESIGNADO, DEVUELTA_PARA_MEJORAS o DEFENSA_CONVOCADA. Conservar la petición y remitirla a revisión humana. El paso a RETIRADA requiere ratificación de DEC-11 y decisión aprobatoria. No equiparar la solicitud a una renuncia al cargo ni permitir retiro después de emitir el veredicto.
+        text: Antes del veredicto el interesado puede pedir el retiro en INSCRITA, RECAUDOS_VERIFICADOS, JURADO_DESIGNADO, DEVUELTA_PARA_MEJORAS o DEFENSA_CONVOCADA. Conservar la petición y remitirla a revisión humana. El paso a RETIRADA requiere ratificación de DEC-11 y decisión aprobatoria. No equiparar la solicitud a una renuncia al cargo ni permitir retiro después de emitir el veredicto. Vincular la petición a inscripcion_concurso y conservar la ejecución ESCALADA_A_HUMANO. Solo una transición autorizada entre INSC-T18 e INSC-T22 puede cambiar inscripcion_concurso.estado a estado_inscripcion_concurso.RETIRADA.
+        normalization_note: La remisión a la autoridad no tiene efecto de renuncia ni de retiro consumado.
         baseline_text:
           "5. **Dado** una inscripción registrada en `inscripcion_concurso` en etapa previa a la emisión del veredicto (`INSCRITA`, `RECAUDOS_VERIFICADOS`, `JURADO_DESIGNADO`, `DEVUELTA_PARA_MEJORAS` o `DEFENSA_CONVOCADA`) y un vacío normativo total en `RPA 2022` (que solo contempla renuncia al cargo en `Arts. 27.a, 32, 35, 173 PU` y no el retiro voluntario de una inscripción) `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: retiro permitido antes del acto de defensa/veredicto tras confirmación HITL/CU sin equipararlo a renuncia al cargo]`, **cuando** el aspirante solicita retirar voluntariamente su postulación antes del acto definitivo, **entonces** el sistema escala la petición a revisión humana (`ESCALADA_A_HUMANO`), registra `inscripcion_concurso.estado = RETIRADA` (`estado_inscripcion_concurso.RETIRADA`) únicamente tras decisión aprobatoria y remite el criterio normativo al Consejo Universitario por `RPA 2022 Art. 201` / `RCO Art. 26` sin equipararlo a renuncia
           al cargo."
@@ -1664,7 +1697,8 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-09.C1
         source_line: 898
-        text: Al recibir la propuesta de oposición, verificar tres principales ordinarios con categoría igual o superior a la aspirada. Conservar al tutor nato y a los otros dos designados, sin usar la terna de ascenso. Distinguir la competencia señalada en RCO 4.2 de RCO 19 e ICO paso 10. Reservar la designación definitiva a DEC-06 y las suplencias y presidencia inicial a DEC-18. La condición de destinatario de un acta no resuelve la designación.
+        text: Al recibir la propuesta de oposición, verificar tres principales ordinarios con categoría igual o superior a la aspirada. Conservar al tutor nato y a los otros dos designados, sin usar la terna de ascenso. Distinguir la competencia señalada en RCO 4.2 de RCO 19 e ICO paso 10. Reservar la designación definitiva a DEC-06 y las suplencias y presidencia inicial a DEC-18. La condición de destinatario de un acta no resuelve la designación. Registrar jurado.regimen = OPOSICION_RCO y distinguir en miembro_jurado el origen_designacion = TUTOR_NATO_OPOSICION de CA_DESDE_PROPUESTA_CAD. AUDITOR_NORMATIVO señala la divergencia antes de que ROLE_CONSEJO_ACADEMICO pueda ejercer jurado:designar en INSC-T03.
+        normalization_note: La propuesta de integrantes no designa aún al jurado ni autoriza por analogía suplentes y presidencia.
         baseline_text: "1. **Dado** la propuesta validada del CAD en bandeja HITL, **cuando** `ROLE_CONSEJO_ACADEMICO` crea el registro en `jurado` con `regimen = OPOSICION_RCO` (`jurado:designar`, `ICO Paso 10`), **entonces** el sistema exige exactamente: `1` principal con `origen_designacion = TUTOR_NATO_OPOSICION` más `2` principales (`y suplentes` `[extensión operativa]`) con `origen_designacion = CA_DESDE_PROPUESTA_CAD`, todos ordinarios de categoría `>=` a la aspirada, y la designación inicial de `1` Presidente (`[extensión operativa]`), dejando `AUDITOR_NORMATIVO` constancia de la antinomia interna entre `RCO Art. 4(2)` (designación por VRA) y `RCO Art. 19` / `ICO Paso 10` (prevalece el Consejo Académico)."
         review_required: true
       - id: HU-OPO-09.C2
@@ -1672,7 +1706,8 @@ stories:
         text: 2. **Dado** cualquier intento de registrar `CA_DESDE_TERNA_ASPIRANTE` o de omitir al `TUTOR_NATO_OPOSICION` dentro de un jurado `OPOSICION_RCO`, **cuando** se intenta guardar el jurado, **entonces** `GESTOR_DE_JURADO` y la restricción de base de datos bloquean la operación de inmediato.
       - id: HU-OPO-09.C3
         source_line: 900
-        text: Tras habilitar la designación y registrar el acto, crear los miembros DESIGNADO y notificarles. El plazo operativo de treinta días hábiles no constituye plazo normativo de oposición. El tutor nato puede actuar en el jurado asignado mediante oposicion:integrar_jurado_nato sin adquirir el rol general de jurado. Limitar el acceso al trabajo de esa inscripción y mantener el aislamiento de regímenes.
+        text: Tras habilitar la designación y registrar el acto, crear los miembros DESIGNADO y notificarles. El plazo operativo de treinta días hábiles no constituye plazo normativo de oposición. El tutor nato puede actuar en el jurado asignado mediante oposicion:integrar_jurado_nato sin adquirir el rol general de jurado. Limitar el acceso al trabajo de esa inscripción y mantener el aislamiento de regímenes. Vincular DESIGNACION_JURADO con inscripcion_concurso.estado = JURADO_DESIGNADO. Emitir DESIGNACION_COMO_JURADO para los tres principales. Distinguir miembro_jurado.estado = estado_miembro_jurado.DESIGNADO de ACEPTADO tras la confirmación obligatoria salvo impedimento justificado. El plazo operativo se expresa en DIAS_HABILES. En OPOSICION_RCO verificar la tutoría de ROLE_PROFESOR_TUTOR para las ocho operaciones de sustanciación sin asignarle ROLE_JURADO.
+        normalization_note: Separar aceptación, aviso y acceso. El plazo operativo en días hábiles no procede de una regla de oposición.
         baseline_text: 3. **Dado** la designación sancionada (`DESIGNACION_JURADO`), **cuando** el sistema cierra la compuerta HITL dentro del parámetro supletorio de `30 DIAS_HABILES` (`[extensión operativa]`), **entonces** crea cada registro en `miembro_jurado` con `estado = DESIGNADO` (`estado_miembro_jurado.DESIGNADO`), cambia `inscripcion_concurso.estado` a `JURADO_DESIGNADO`, fija la aceptación obligatoria para profesores ordinarios (`RCO Art. 20`, actualizando `miembro_jurado.estado` a `ACEPTADO` al confirmarse) salvo impedimento justificado, habilita `oposicion:integrar_jurado_nato` para `ROLE_PROFESOR_TUTOR` (con equivalencia ABAC sobre las 8 operaciones de sustanciación en `OPOSICION_RCO` sin asignar `ROLE_JURADO`, conforme a `sigma-roles-y-permisos.md §2`), otorga acceso restringido al trabajo a los `3` jurados y envía notificaciones `DESIGNACION_COMO_JURADO`.
         review_required: true
     decision_refs:
@@ -1720,11 +1755,13 @@ stories:
       - id: HU-OPO-10.C2
         source_line: 915
         review_required: true
-        text: 2. **Dado** un integrante que comunica su inasistencia mediante jurado:notificar_imposibilidad u oposicion:integrar_jurado_nato, **cuando** aporta el documento probatorio, **entonces** registrar enfermedad comprobada, fuerza mayor o las funciones invocadas. Distinguir funciones de interés público por designación del Consejo Universitario (RCO 21.3) de funciones universitarias por designación de ese consejo o del Consejo Académico (ICO 21.c). Conservar el acto y suspender la calificación controvertida por DEC-14.
+        text: 2. **Dado** un integrante que comunica su inasistencia mediante jurado:notificar_imposibilidad u oposicion:integrar_jurado_nato, **cuando** aporta el documento probatorio, **entonces** registrar enfermedad comprobada, fuerza mayor o las funciones invocadas. Distinguir funciones de interés público por designación del Consejo Universitario (RCO 21.3) de funciones universitarias por designación de ese consejo o del Consejo Académico (ICO 21.c). Conservar el acto y suspender la calificación controvertida por DEC-14. En miembro_jurado.causa_inasistencia distinguir ENFERMEDAD_COMPROBADA, FUERZA_MAYOR y FUNCIONES_INTERES_PUBLICO_O_UNIVERSITARIAS. Para la última, AUDITOR_NORMATIVO conserva el órgano que designó y el documento que acredita la función.
+        normalization_note: La categoría común no resuelve la diferencia sobre el órgano competente.
         baseline_text: '2. **Dado** un miembro del jurado que no puede asistir al acto, **cuando** registra su excusa mediante `jurado:notificar_imposibilidad` (u `oposicion:integrar_jurado_nato` para el Tutor), **entonces** el sistema admite únicamente las causales taxativas de `RCO Art. 21` e `ICO Norma 21`: `ENFERMEDAD_COMPROBADA`, `FUERZA_MAYOR` o `FUNCIONES_INTERES_PUBLICO_O_UNIVERSITARIAS` —dejando trazada por `AUDITOR_NORMATIVO` la divergencia entre `RCO Art. 21.3` (*"funciones de interés público, oficialmente designadas por el Consejo Universitario"*) e `ICO Norma 21 c)` (*"funciones universitarias, oficialmente designadas por el Consejo Académico o por el Consejo Universitario"*) `[VERIFICAR CON LA UNIVERSIDAD: confirmar si las designaciones del Consejo Académico bajo ICO Norma 21 c) complementan válidamente a RCO Art. 21.3; valor provisional por defecto: admitidas ambas designaciones con acto oficial de respaldo]`—, acompañadas de documento probatorio.'
       - id: HU-OPO-10.C3
         source_line: 916
-        text: 3. **Dado** un integrante inhabilitado o excusado, **cuando** el Consejo Académico accede desde la inscripción para una posible suplencia, **entonces** solo consulta la versión necesaria y registra la propuesta de reemplazo con categoría y acto, sin deliberaciones. La aplicación de suplencias sigue pendiente de DEC-18. No invalidar automáticamente las demás actuaciones.
+        text: 3. **Dado** un integrante inhabilitado o excusado, **cuando** el Consejo Académico accede desde la inscripción para una posible suplencia, **entonces** solo consulta la versión necesaria y registra la propuesta de reemplazo con categoría y acto, sin deliberaciones. La aplicación de suplencias sigue pendiente de DEC-18. No invalidar automáticamente las demás actuaciones. Verificar miembro_jurado.estado = INHABILITADO o EXCUSADO antes de exponer a ROLE_CONSEJO_ACADEMICO la propuesta con jurado:designar_suplente. Conservar id_miembro_sustituido y la evidencia del acto en la actuación autorizada.
+        normalization_note: El acceso para proponer no confiere acceso a votos ni ejecuta la sustitución.
         baseline_text: 3. **Dado** un integrante marcado como `INHABILITADO` o `EXCUSADO`, **cuando** el caso escala al `ROLE_CONSEJO_ACADEMICO`, **entonces** el CA ejecuta `jurado:designar_suplente` para incorporar un reemplazante válido de igual o superior categoría sin afectar la validez de las demás actuaciones.
         review_required: true
     decision_refs:
@@ -1828,7 +1865,8 @@ stories:
         source_line: 955
         review_required: true
         baseline_text: "4. **Dado** una inscripción en `DEVUELTA_PARA_MEJORAS` cuyo término de `1` mes vence sin que el concursante cargue la versión mejorada ni solicite retiro (`plazo_tramite.estado = VENCIDO`), **cuando** `GESTOR_DE_PLAZOS` reporta el vencimiento y `ORQUESTADOR` escala la compuerta HITL `[VERIFICAR CON LA UNIVERSIDAD: consecuencia de no consignar mejoras antes del mes de defensa en oposición; valor provisional por defecto: cierre HITL hacia TRABAJO_RECHAZADO o RETIRADA bajo RCO Art. 26]`, **entonces** el sistema permite cerrar la inscripción sin dejarla atrapada indefinidamente."
-        text: Si vence el mes de defensa sin mejoras ni solicitud de retiro, registrar la demora y escalar a revisión humana. Mantener DEVUELTA_PARA_MEJORAS sin veredicto, falta disciplinaria ni retiro automático. DEC-11 sigue pendiente.
+        text: Si vence el mes de defensa sin mejoras ni solicitud de retiro, registrar la demora y escalar a revisión humana. Mantener DEVUELTA_PARA_MEJORAS sin veredicto, falta disciplinaria ni retiro automático. DEC-11 sigue pendiente. GESTOR_DE_PLAZOS comprueba plazo_tramite.estado = VENCIDO y ORQUESTADOR registra la intervención. Preservar inscripcion_concurso.estado sin pasar a TRABAJO_RECHAZADO ni RETIRADA. Conservar la entrega posterior para revisión humana.
+        normalization_note: Agotar el mes de defensa sin mejoras no equivale a un fallo del jurado.
     decision_refs:
       - DEC-11
   - epic_id: EP-OPO-05
@@ -1869,7 +1907,9 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-13A.C1
         source_line: 975
-        text: 1. **Dado** una defensa de oposición en estado `REALIZADA`, **cuando** los `3` miembros principales (incluido el Tutor mediante `oposicion:integrar_jurado_nato`) registran su voto en `voto_jurado` (`jurado:emitir_veredicto`), **entonces** el sistema exige `razonamiento` escrito y `articulos_normativos_citados` obligatorios **tanto en veredicto `APROBADO` como en `RECHAZADO`** (`RCO Art. 22`; `ICO Norma 22`, validados por `fn_validate_veredicto_oposicion_citas` en `D09`), persiste `APROBADO` o `RECHAZADO` en `veredicto.resultado` y documenta la variante léxica entre `RCO Arts. 22 y 24` («Aprobado» / «Reprobado») e `ICO Normas 22, 24 y Paso 13` («Aprobado» / «Rechazado») conforme a `jurado.regimen = OPOSICION_RCO`.
+        text: 1. **Dado** una defensa de oposición en estado `REALIZADA`, **cuando** los `3` miembros principales (incluido el Tutor mediante `oposicion:integrar_jurado_nato`) registran su voto en `voto_jurado` (`jurado:emitir_veredicto`), **entonces** el sistema exige `razonamiento` escrito y `articulos_normativos_citados` obligatorios **tanto en veredicto `APROBADO` como en `RECHAZADO`** (`RCO Art. 22`; `ICO Norma 22`, validados por `fn_validate_veredicto_oposicion_citas` en `D09`), persiste `APROBADO` o `RECHAZADO` en `veredicto.resultado` y documenta la variante léxica entre `RCO Arts. 22 y 24` («Aprobado» / «Reprobado») e `ICO Normas 22, 24 y Paso 13` («Aprobado» / «Rechazado») conforme a `jurado.regimen = OPOSICION_RCO`. Con RECHAZADO, INSC-T10 deja inscripcion_concurso.estado en RECHAZADO_IMPUGNABLE mientras se conserva la vía de forma. No tratar el fallo como TRABAJO_RECHAZADO firme.
+        normalization_note: Distinguir el resultado del jurado del estado de la inscripción durante la impugnación.
+        baseline_text: 1. **Dado** una defensa de oposición en estado `REALIZADA`, **cuando** los `3` miembros principales (incluido el Tutor mediante `oposicion:integrar_jurado_nato`) registran su voto en `voto_jurado` (`jurado:emitir_veredicto`), **entonces** el sistema exige `razonamiento` escrito y `articulos_normativos_citados` obligatorios **tanto en veredicto `APROBADO` como en `RECHAZADO`** (`RCO Art. 22`; `ICO Norma 22`, validados por `fn_validate_veredicto_oposicion_citas` en `D09`), persiste `APROBADO` o `RECHAZADO` en `veredicto.resultado` y documenta la variante léxica entre `RCO Arts. 22 y 24` («Aprobado» / «Reprobado») e `ICO Normas 22, 24 y Paso 13` («Aprobado» / «Rechazado») conforme a `jurado.regimen = OPOSICION_RCO`.
       - id: HU-OPO-13A.C2
         source_line: 976
         text: 2. **Dado** un voto disidente de alguno de los `3` jurados, **cuando** registra `voto_salvado = true` en el acta y consigna su voto salvado razonado por escrito (`jurado:salvar_voto` u `oposicion:integrar_jurado_nato`) dentro de `3 DIAS_HABILES` posteriores a la defensa (`RCO Art. 23 PU`; `ICO Norma 23 Nota`; `voto_jurado`, `ck_voto_salvado_motivado`), **entonces** el sistema lo consigna ante `ROLE_CONSEJO_ACADEMICO` (`veredicto:recibir_rechazo_voto`).
@@ -1904,10 +1944,14 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-13B.C1
         source_line: 990
-        text: "1. **Dado** el fallo emitido y el acta levantada con los pormenores del acto (`RCO Art. 23`), **cuando** `ROLE_PRESIDENTE_JURADO` ejecuta la distribución (`oposicion:remitir_expediente_vra`, `ICO Paso 13`), **entonces** el sistema crea exactamente `4` asientos en `distribucion_acta_veredicto` (garantizando un único `es_original = true` por veredicto mediante índice único parcial en PostgreSQL 15+): **original** para `CONSEJO_ACADEMICO` (`veredicto:recibir_rechazo_voto`, habilitando su tránsito inmediato al VRA en `ICO Paso 14` / `RCO Art. 25`), primera copia para `DEPARTAMENTO_ACADEMICO` (`oposicion:recibir_acta_deposito`), copia para `ASPIRANTE` (`oposicion:consultar_veredicto`) y copia para `PRESIDENTE_JURADO`."
+        text: "1. **Dado** el fallo emitido y el acta levantada con los pormenores del acto (`RCO Art. 23`), **cuando** `ROLE_PRESIDENTE_JURADO` ejecuta la distribución (`oposicion:remitir_expediente_vra`, `ICO Paso 13`), **entonces** el sistema crea exactamente `4` asientos en `distribucion_acta_veredicto` (garantizando un único `es_original = true` por veredicto mediante índice único parcial en PostgreSQL 15+): **original** para `CONSEJO_ACADEMICO` (`veredicto:recibir_rechazo_voto`, conservando la divergencia de remisión de `ICO Paso 14` y `RCO Art. 25` bajo DEC-07), primera copia para `DEPARTAMENTO_ACADEMICO` (`oposicion:recibir_acta_deposito`), copia para `ASPIRANTE` (`oposicion:consultar_veredicto`) y copia para `PRESIDENTE_JURADO`. Repartir el acta durante RECHAZADO_IMPUGNABLE no cierra el plazo ni altera el estado."
+        normalization_note: La expedición del acta no resuelve la vía de remisión ni la firmeza de un rechazo.
+        baseline_text: "1. **Dado** el fallo emitido y el acta levantada con los pormenores del acto (`RCO Art. 23`), **cuando** `ROLE_PRESIDENTE_JURADO` ejecuta la distribución (`oposicion:remitir_expediente_vra`, `ICO Paso 13`), **entonces** el sistema crea exactamente `4` asientos en `distribucion_acta_veredicto` (garantizando un único `es_original = true` por veredicto mediante índice único parcial en PostgreSQL 15+): **original** para `CONSEJO_ACADEMICO` (`veredicto:recibir_rechazo_voto`, habilitando su tránsito inmediato al VRA en `ICO Paso 14` / `RCO Art. 25`), primera copia para `DEPARTAMENTO_ACADEMICO` (`oposicion:recibir_acta_deposito`), copia para `ASPIRANTE` (`oposicion:consultar_veredicto`) y copia para `PRESIDENTE_JURADO`."
       - id: HU-OPO-13B.C2
         source_line: 991
-        text: 2. **Dado** un fallo `APROBADO`, **cuando** se cierra la emisión y distribución del acta, **entonces** `inscripcion_concurso.estado` cambia a `TRABAJO_APROBADO`, habilitando de inmediato tanto la remisión del acta y recaudos al VRA y la Comisión Clasificadora (`RCO Art. 25`; `ICO Pasos 14–16`, `HU-OPO-16B`) como el registro paralelo del depósito de ejemplares (`RCO Art. 16`, `HU-OPO-15`).
+        text: Tras la aprobación, registrar TRABAJO_APROBADO en inscripcion_concurso.estado por INSC-T09. Distinguir la recepción del depósito (HU-OPO-15) de la remisión a la Comisión Clasificadora (HU-OPO-16B). Exponer el artículo 25 del RCO y los pasos 14 a 16 del ICO. La distribución no impone una secuencia ni autoriza por sí sola la ubicación pendiente de DEC-07.
+        normalization_note: La coordinación de ambas actuaciones sigue abierta. No presuponer el orden del depósito por la vía histórica.
+        baseline_text: 2. **Dado** un fallo `APROBADO`, **cuando** se cierra la emisión y distribución del acta, **entonces** `inscripcion_concurso.estado` cambia a `TRABAJO_APROBADO`, habilitando de inmediato tanto la remisión del acta y recaudos al VRA y la Comisión Clasificadora (`RCO Art. 25`; `ICO Pasos 14–16`, `HU-OPO-16B`) como el registro paralelo del depósito de ejemplares (`RCO Art. 16`, `HU-OPO-15`).
   - epic_id: EP-OPO-05
     normative_refs:
       - REG-ICO-NOR-022
@@ -1950,22 +1994,26 @@ stories:
       - id: HU-OPO-14.C1
         source_line: 1005
         review_required: true
-        text: Ante rechazo del trabajo, registrar el escrito del contratado o auxiliar sobre vicios de forma o procedimiento y el plazo de tres días hábiles desde la defensa pública. Mantener la inapelabilidad del fondo. Distinguir el Consejo Académico en RCO 22 de la comunicación al Departamento en ICO 22. Conservar la fecha y el criterio invocado sin asignar por defecto competencia ni cambiar el veredicto mientras siga pendiente DEC-05.
+        text: Ante rechazo del trabajo, registrar el escrito del contratado o auxiliar sobre vicios de forma o procedimiento y el plazo de tres días hábiles desde la defensa pública. Mantener la inapelabilidad del fondo. Distinguir el Consejo Académico en RCO 22 de la comunicación al Departamento en ICO 22. Conservar la fecha y el criterio invocado sin asignar por defecto competencia ni cambiar el veredicto mientras siga pendiente DEC-05. Distinguir veredicto.resultado = RECHAZADO del estado RECHAZADO_IMPUGNABLE de INSC-T10. ROLE_PROFESOR_CONTRATADO o ROLE_AUXILIAR_ACADEMICO usan oposicion:apelar_forma. Documentar en impugnacion_veredicto.criterio_normativo_aplicado la alternativa RCO_ART_22 con ROLE_CONSEJO_ACADEMICO o ICO_NORMA_22 con ROLE_JEFE_DEPARTAMENTO y oposicion:recibir_impugnacion. Computar el plazo en DIAS_HABILES. El acuse de recibo no concede veredicto:resolver_impugnacion. El ingreso a EN_IMPUGNACION_VEREDICTO por INSC-T11 requiere competencia resuelta.
+        normalization_note: Recibir, comunicar y resolver no son facultades intercambiables.
         baseline_text: '1. **Dado** un veredicto `RECHAZADO` («Reprobado» en `RCO` / «Rechazado» en `ICO`) tras el acto público, **cuando** el aspirante (`ROLE_PROFESOR_CONTRATADO` o `ROLE_AUXILIAR_ACADEMICO`) interpone recurso mediante `oposicion:apelar_forma` dentro de los `3 DIAS_HABILES` siguientes contados *"a partir del acto público de defensa"* (`RCO Art. 22 PU`), **entonces** el sistema limita el motivo a vicios de procedimiento o forma (el fondo es inapelable), cambia el estado a `EN_IMPUGNACION_VEREDICTO` y registra en `impugnacion_veredicto.criterio_normativo_aplicado` el parámetro institucional vigente (criterio provisional `RCO_ART_22`: resuelve `ROLE_CONSEJO_ACADEMICO` vía `veredicto:resolver_impugnacion`; dejando trazada la divergencia con `ICO_NORMA_22`, que solo faculta comunicar por escrito al Departamento Académico vía `ROLE_JEFE_DEPARTAMENTO` / `oposicion:recibir_impugnacion` `[VERIFICAR CON LA UNIVERSIDAD]`).'
       - id: HU-OPO-14.C2
         source_line: 1006
-        text: Una vez resuelta DEC-05 y acreditada la competencia, registrar la decisión y, si procede, reponer la actuación viciada o consolidar la firmeza tras resolución o vencimiento comprobado sin recurso. Aplicar las guardas de INSC-T11 a INSC-T13. El plazo de seis meses para un nuevo trabajo de ascenso no corresponde a oposición.
+        text: Una vez resuelta DEC-05 y acreditada la competencia, registrar la decisión y, si procede, reponer la actuación viciada o consolidar la firmeza tras resolución o vencimiento comprobado sin recurso. Aplicar las guardas de INSC-T11 a INSC-T13. El plazo de seis meses para un nuevo trabajo de ascenso no corresponde a oposición. Con veredicto:resolver_impugnacion y acto, impugnacion_veredicto.decision = CON_LUGAR conduce a DEFENSA_CONVOCADA por INSC-T12. SIN_LUGAR conduce a TRABAJO_RECHAZADO por INSC-T13. Solo sin recurso y con plazo comprobado puede INSC-T11B pasar directamente de RECHAZADO_IMPUGNABLE al rechazo firme.
+        normalization_note: El vencimiento no sustituye la decisión de un recurso presentado.
         baseline_text: 2. **Dado** una resolución `CON_LUGAR` en `impugnacion_veredicto`, **cuando** se asienta la decisión, **entonces** el sistema anula el acto viciado y repone la sustanciación; si resulta `SIN_LUGAR` o transcurren los `3 d.h.` sin recurso, el rechazo/reprobación queda firme sin habilitar segundo intento de `6` meses (exclusivo de ascenso).
         review_required: true
       - id: HU-OPO-14.C3
         source_line: 1007
-        text: Ante rechazo documentado, el auditor registra una alerta con el expediente y conserva la diferencia entre trabajo reprobado y concurso no aprobado. Contrastar RCO 24 y RPA 43 y 170.9 con ICO 24 y RPA 44 y 169.11. La alerta no genera una inserción automática con gravedad preseleccionada en falta_disciplinaria. La tipificación humana y las consecuencias siguen sujetas a DEC-01.
+        text: Ante rechazo documentado, el auditor registra una alerta con el expediente y conserva la diferencia entre trabajo reprobado y concurso no aprobado. Contrastar RCO 24 y RPA 43 y 170.9 con ICO 24 y RPA 44 y 169.11. La alerta no genera una inserción automática con gravedad preseleccionada en falta_disciplinaria. La tipificación humana y las consecuencias siguen sujetas a DEC-01. AUDITOR_NORMATIVO vincula la alerta al veredicto sin marcar de oficio una falta como DETECTADA ni crear sancion_disciplinaria.
+        normalization_note: Separar el resultado académico del procedimiento disciplinario.
         baseline_text: 3. **Dado** una reprobación o rechazo firme en Concurso de Oposición, **cuando** `AUDITOR_NORMATIVO` evalúa las consecuencias reglamentarias, **entonces** registra en `falta_disciplinaria` (estado `DETECTADA`) la alerta explícita de antinomia entre **falta grave** (`RCO Art. 24`; `RPA Arts. 43 y 170.9`, suspensión) y **falta muy grave** (`ICO Norma 24`; `RPA Arts. 44 y 169.11`, destitución con notificación a IES), **prohibiendo** generar cualquier `sancion_disciplinaria` automática hasta pronunciamiento humano competente.
         review_required: true
       - id: HU-OPO-14.C4
         source_line: 1008
         review_required: true
-        text: El rechazo firme se registra como TRABAJO_RECHAZADO. Conservar la divergencia entre suspensión y destitución y el ámbito personal del artículo 172. No derivar del rechazo prohibición permanente, rescisión, inhabilitación ni sanción automática. Conservar el texto anterior como evidencia de la propuesta de tratamiento y remitir la discrepancia a la autoridad.
+        text: El rechazo firme se registra como TRABAJO_RECHAZADO. Conservar la divergencia entre suspensión y destitución y el ámbito personal del artículo 172. No derivar del rechazo prohibición permanente, rescisión, inhabilitación ni sanción automática. Conservar el texto anterior como evidencia de la propuesta de tratamiento y remitir la discrepancia a la autoridad. En inscripcion_concurso.estado, estado_inscripcion_concurso.TRABAJO_RECHAZADO es terminal y se distingue de RECHAZADO_IMPUGNABLE. Conservar el análisis de DEC-01 separado de la competencia y el plazo de DEC-05.
+        normalization_note: La firmeza del resultado no resuelve la discrepancia entre normas sancionatorias.
         baseline_text: 4. **Dado** una inscripción cuyo trabajo de mérito resulta rechazado o reprobado de forma firme (`estado_inscripcion_concurso.TRABAJO_RECHAZADO`) `[VERIFICAR CON LA UNIVERSIDAD]`, **cuando** el sistema asienta el cierre del expediente tras decisión humana, **entonces** expone de forma obligatoria la contradicción interna de `RPA 2022` (`Arts. 43` pág. 16 y `170.9` pág. 52 = **falta grave**, suspensión de `1` período lectivo a `3` años según `Art. 172.b` pág. 53; frente a `Arts. 44` pág. 16 y `169.11` pág. 52 = **falta muy grave**, destitución según `Art. 172.a` pág. 53), advierte que `RPA 2022` eliminó la cláusula de rescisión y `4` años de `RPA 2004 Art. 43` y no regula prohibición permanente de volver a concursar, contrasta `RCO Art. 24` (**falta grave**) con `ICO Norma 24` (**falta muy grave**) y **prohíbe automatizar sanciones o inhabilitaciones** hasta pronunciamiento del Consejo Universitario.
     decision_refs:
       - DEC-01
@@ -1997,7 +2045,8 @@ stories:
       - id: HU-OPO-15.C1
         source_line: 1028
         review_required: true
-        text: Verificar ante el Departamento los tres ejemplares impresos y el ejemplar electrónico del trabajo de oposición aprobado. Registrar la entrega del contratado o auxiliar y el estado del expediente. Los quince días continuos de ascenso no fijan el plazo de oposición. El seguimiento propuesto en DEC-17 y el orden de remisión sujeto a DEC-07 no bloquean ni autorizan por sí mismos la ubicación.
+        text: Verificar ante el Departamento los tres ejemplares impresos y el ejemplar electrónico del trabajo de oposición aprobado. Registrar la entrega del contratado o auxiliar y el estado del expediente. Los quince días continuos de ascenso no fijan el plazo de oposición. El seguimiento propuesto en DEC-17 y el orden de remisión sujeto a DEC-07 no bloquean ni autorizan por sí mismos la ubicación. En TRABAJO_APROBADO o UBICADA_POR_COMISION, ROLE_PROFESOR_CONTRATADO o ROLE_AUXILIAR_ACADEMICO acreditan mediante oposicion:depositar_ejemplares la recepción por JEFATURA_DEPARTAMENTO. Conservar ejemplares_impresos, copia_digital y uri_constancia en deposito_trabajo_merito. Distinguir el registro de la entrega de la transición INSC-T14.
+        normalization_note: El depósito posterior a la ubicación no devuelve la inscripción a un estado previo.
         baseline_text: "1. **Dado** una inscripción aprobada por jurado (`TRABAJO_APROBADO` o `UBICADA_POR_COMISION`), **cuando** `ROLE_PROFESOR_CONTRATADO` o `ROLE_AUXILIAR_ACADEMICO` registra la entrega mediante `oposicion:depositar_ejemplares`, **entonces** el sistema crea el asiento en `deposito_trabajo_merito` dirigido a `JEFATURA_DEPARTAMENTO` exigiendo cantidad impresa igual a `3` y `1` copia digital (`RCO Art. 16`; `ICO Norma 16`), sin exigir el depósito paralelo en UPP propio del `Art. 70` de ascenso ni bloquear la remisión inmediata del acta al VRA y a la Comisión Clasificadora (`RCO Art. 25`; `ICO Pasos 14–16`) `[VERIFICAR CON LA UNIVERSIDAD: confirmar orden y plazo máximo del depósito Art. 16 en oposición; valor provisional por defecto: obligación paralela no bloqueante para la Comisión Clasificadora, verificable antes de sanción CU con plazo paramétrico de seguimiento de 15 días continuos]`."
       - id: HU-OPO-15.C2
         source_line: 1029
@@ -2084,7 +2133,8 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-16B.C1
         source_line: 1058
-        text: Conservar el acta, los recaudos y la fecha de remisión al Vicerrectorado Académico. Registrar la propuesta de presentación a la Comisión Clasificadora del paso 14 del ICO. Mantener visible la alternativa que describe el artículo 25 del RCO. No imponer una secuencia única antes de resolver DEC-07.
+        text: Conservar el acta, los recaudos y la fecha de remisión al Vicerrectorado Académico. Registrar la propuesta de presentación a la Comisión Clasificadora del paso 14 del ICO. Mantener visible la alternativa que describe el artículo 25 del RCO. No imponer una secuencia única antes de resolver DEC-07. Conservar TRABAJO_APROBADO o TRABAJO_DEPOSITADO según la evidencia. ROLE_PRESIDENTE_JURADO usa oposicion:remitir_expediente_vra y registra jurado.fecha_remision_expediente_vra. Distinguir la propuesta de ROLE_VICERRECTOR_ACADEMICO mediante oposicion:presentar_clasificadora de la decisión de ubicación.
+        normalization_note: La recepción del expediente no fija la precedencia del depósito.
         baseline_text: 1. **Dado** un trabajo aprobado por el jurado (`TRABAJO_APROBADO` o `TRABAJO_DEPOSITADO`, sin condicionar la remisión al depósito del `RCO Art. 16`), **cuando** `ROLE_PRESIDENTE_JURADO` remite el expediente al VRA (`oposicion:remitir_expediente_vra`, `jurado.fecha_remision_expediente_vra`, `RCO Art. 25`) articulando el tránsito del acta original consignada ante el CA (`ICO Paso 13`) hacia el despacho del VRA (`ICO Paso 14`), **entonces** `ROLE_VICERRECTOR_ACADEMICO` presenta de inmediato el acta original y los recaudos ante la Comisión Clasificadora (`oposicion:presentar_clasificadora`, `ICO Paso 14`).
         review_required: true
       - id: HU-OPO-16B.C2
@@ -2096,7 +2146,8 @@ stories:
         baseline_text:
           "3. **Dado** la votación de `ROLE_COMISION_CLASIFICADORA` (`clasificadora:ubicar_postveredicto`, `ICO Pasos 15–16`), **cuando** determina la ubicación en escalafón (`UBICACION_EN_ESCALAFON`), **entonces** el sistema permite únicamente las categorías `Instructor`, `Asistente` o `Agregado`: para `Agregado` valida conforme a `RCO Art. 6` / `ICO Norma 6` título de Maestría o grado equivalente de universidad autorizada por el CNU o internacional de reconocido prestigio y `>= 6` años a `DE`/`TC` en Universidades Nacionales Públicas o Privadas / IES, mientras `AUDITOR_NORMATIVO` deja constancia del contraste con `RPA 2022 Art. 33 c) y PU` (que admite además Especialización con trabajo de grado, exige `>= 6` años en categoría III con mínimo `4` en UNEG o `6` años en categoría II en UNEG y reconoce equivalencia para `MT`/`TCV`); **bloquea** asignar `Asociado` o `Titular` por concurso (`RCO Art. 5 PU`; `ICO Norma 5 Nota`; `RPA Art. 31 PU`), limita a `Instructor` si el ganador
           es `AUXILIAR_ACADEMICO` (`RPA Art. 81 PU`) y remite la comunicación al VRA cambiando el estado a `UBICADA_POR_COMISION`."
-        text: Tras la votación documentar la propuesta de ubicación como Instructor o Asistente según los requisitos. Contrastar RPA 33.c, RCO 6 e ICO 6 y bloquear Agregado mientras DEC-23 siga pendiente. Asociado y Titular quedan excluidos del concurso por RCO 5 PU, ICO 5 Nota y RPA 31 PU. Para AUXILIAR_ACADEMICO el máximo es Instructor por RPA 81 PU. El paso a UBICADA_POR_COMISION y la remisión al Vicerrector Académico quedan sujetos a resolver la ruta disputada en DEC-07.
+        text: Tras la votación documentar la propuesta de ubicación como Instructor o Asistente según los requisitos. Contrastar RPA 33.c, RCO 6 e ICO 6 y bloquear Agregado mientras DEC-23 siga pendiente. Asociado y Titular quedan excluidos del concurso por RCO 5 PU, ICO 5 Nota y RPA 31 PU. Para AUXILIAR_ACADEMICO el máximo es Instructor por RPA 81 PU. El paso a UBICADA_POR_COMISION y la remisión al Vicerrector Académico quedan sujetos a resolver la ruta disputada en DEC-07. ROLE_COMISION_CLASIFICADORA documenta la propuesta con clasificadora:ubicar_postveredicto. AUDITOR_NORMATIVO separa la evidencia de DE, TC, MT y TCV y señala las controversias de créditos y equivalencia de DEC-02 y DEC-22 cuando inciden. Solo con las condiciones de INSC-T15 o INSC-T16 registrar UBICACION_EN_ESCALAFON e inscripcion_concurso.id_categoria_ubicacion.
+        normalization_note: No trasladar umbrales controvertidos al perfil del auxiliar ni habilitar Agregado por una votación.
     decision_refs:
       - DEC-07
       - DEC-23
@@ -2141,13 +2192,15 @@ stories:
     acceptance_criteria:
       - id: HU-OPO-17.C1
         source_line: 1074
-        text: Conservar el acta, el dictamen de ubicación y el estado del depósito. Contrastar el envío del artículo 25 con la intervención de los consejos y la Comisión de las normas 25 y 26 y pasos 14 a 17. La elevación del Vicerrector Académico y la intervención final del Consejo Universitario respetan la ruta que se determine en DEC-07.
+        text: Conservar el acta, el dictamen de ubicación y el estado del depósito. Contrastar el envío del artículo 25 con la intervención de los consejos y la Comisión de las normas 25 y 26 y pasos 14 a 17. La elevación del Vicerrector Académico y la intervención final del Consejo Universitario respetan la ruta que se determine en DEC-07. En UBICADA_POR_COMISION, AUDITOR_NORMATIVO conserva ambas fuentes. Distinguir la evidencia de ROLE_VICERRECTOR_ACADEMICO con oposicion:elevar_cu de la actuación de ROLE_CONSEJO_UNIVERSITARIO.
+        normalization_note: La elevación es evidencia previa al nombramiento. No exige concentrar ambos permisos en una persona.
         baseline_text: 1. **Dado** una inscripción en estado `UBICADA_POR_COMISION`, **cuando** `ROLE_VICERRECTOR_ACADEMICO` eleva el expediente completo (acta veredicto, dictamen de ubicación y estado del depósito paralelo del `RCO Art. 16`) al **Consejo Universitario** mediante `oposicion:elevar_cu` (`RCO Art. 25`; `ICO Paso 17`), **entonces** el sistema crea la compuerta HITL final para `ROLE_CONSEJO_UNIVERSITARIO` y `AUDITOR_NORMATIVO` deja constancia visible de la divergencia respecto a `ICO Norma 26` (que menciona presentación ante Consejo Académico y Consejo Universitario, habilitable como conocimiento informativo al CA sin duplicar sanción).
         review_required: true
       - id: HU-OPO-17.C2
         source_line: 1075
         review_required: true
-        text: Registrar resolución de nombramiento y eventual refrendo rectoral por separado. Solo con la ruta y vigencia resueltas (DEC-07, DEC-08 y DEC-17) se permite INGRESO_SANCIONADO, alta de ordinario, asignación de rol e historial por vía INGRESO. Reevaluar el cierre sin exceder el número de cargos, con al menos un ingreso sancionado y sin inscripciones activas no terminales.
+        text: Registrar resolución de nombramiento y eventual refrendo rectoral por separado. Solo con la ruta y vigencia resueltas (DEC-07, DEC-08 y DEC-17) se permite INGRESO_SANCIONADO, alta de ordinario, asignación de rol e historial por vía INGRESO. Reevaluar el cierre sin exceder el número de cargos, con al menos un ingreso sancionado y sin inscripciones activas no terminales. ROLE_CONSEJO_UNIVERSITARIO ejerce oposicion:sancionar_nombrar con RESOLUCION. Separar el acto de ROLE_RECTOR con academico:refrendar_resolucion. Al ejecutar INSC-T17, registrar inscripcion_concurso.estado = INGRESO_SANCIONADO, academico_ordinario con modalidad_ingreso = CONCURSO_OPOSICION, ROLE_PROFESOR_ORDINARIO e historial_categoria.via = INGRESO. CONV-T12 verifica concurso_oposicion.numero_cargos y las inscripciones antes de pasar concurso_oposicion.estado a CONCLUIDO.
+        normalization_note: No activar el escalafón con una fecha supuesta ni confundir el nombramiento individual con el cierre de la convocatoria.
         baseline_text:
           "2. **Dado** la sanción favorable de `ROLE_CONSEJO_UNIVERSITARIO` (`oposicion:sancionar_nombrar`, `ICO Paso 18`), **cuando** se emite la `RESOLUCION` de nombramiento y se habilita el refrendo ejecutivo de `ROLE_RECTOR` (`academico:refrendar_resolucion`, sujeto al parámetro institucional de efecto previo/posterior `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: compuerta obligatoria previa a activación definitiva de historial_categoria]`), **entonces** el sistema cambia `inscripcion_concurso.estado` a `INGRESO_SANCIONADO`, migra el perfil a `academico_ordinario` (`ROLE_PROFESOR_ORDINARIO`, `modalidad_ingreso = CONCURSO_OPOSICION`), crea el primer tramo en `historial_categoria` con `historial_categoria.via = INGRESO`, y **únicamente** actualiza `concurso_oposicion.estado` a `CONCLUIDO` cuando **todas** las inscripciones activas del concurso hayan alcanzado un estado terminal (con `>= 1` en `INGRESO_SANCIONADO`) o cuando se hayan cubierto íntegramente todas
           las vacantes de `concurso_oposicion.numero_cargos` sin dejar inscripciones pendientes huérfanas."
@@ -2155,7 +2208,8 @@ stories:
         source_line: 1076
         review_required: true
         baseline_text: "3. **Dado** la tensión reglamentaria sobre la fecha exacta de ingreso al escalafón (`RPA Art. 42 PU` e `ICO Norma 25 Nota`: fecha de cumplimiento de todos los requisitos; frente a `RCO Art. 25 PU`: fecha de aprobación de la defensa condicionada al cumplimiento), **cuando** se asienta el nombramiento, **entonces** SIGMA persiste ambos hitos (`fecha_cumplimiento_requisitos` y fecha de defensa aprobatoria) y `AUDITOR_NORMATIVO` deja constancia visible de la diferencia jurídica para criterio del CU."
-        text: Conservar por separado la fecha de cumplimiento de requisitos (RPA 42 PU e ICO 25 Nota) y la fecha de defensa aprobatoria (RCO 25 PU). AUDITOR_NORMATIVO presenta la discrepancia al Consejo Universitario. No activar el ingreso ni elegir una fecha mientras DEC-08 siga bloqueada.
+        text: Conservar por separado la fecha de cumplimiento de requisitos (RPA 42 PU e ICO 25 Nota) y la fecha de defensa aprobatoria (RCO 25 PU). AUDITOR_NORMATIVO presenta la discrepancia al Consejo Universitario. No activar el ingreso ni elegir una fecha mientras DEC-08 siga bloqueada. Registrar inscripcion_concurso.fecha_cumplimiento_requisitos y defensa.fecha_hora_realizacion sin sobrescribir una con otra. La fecha de academico_ordinario.fecha_ingreso_escalafon exige identificar el criterio ratificado.
+        normalization_note: Los dos hitos deben poder auditarse incluso cuando coinciden en el calendario.
       - id: HU-OPO-17.C4
         source_line: 1077
         text: 4. **Dado** un supuesto no contemplado expresamente en el `RCO` o en el `RPA`, **cuando** el caso se somete al CU, **entonces** `ROLE_CONSEJO_UNIVERSITARIO` puede registrar una decisión `RESOLUCION_CASO_NO_PREVISTO` (`reglamento:resolver_no_previsto`, `RCO Art. 26`; `RPA Art. 201`) con trazabilidad en el expediente.
@@ -2427,7 +2481,8 @@ stories:
       - id: HU-OPO-20D.C3
         source_line: 1176
         review_required: true
-        text: Contrastar la defensa del artículo 178 con la contestación del 182 y el lapso de pruebas del 184. Mostrar sin corregir la remisión escrita del 182 al 188 y la del 196 al parágrafo del 174. Conservar los recursos de los artículos 188, 190 y 191 con sus propios plazos y puntos iniciales. DEC-04 excluye la resolución automática de estas diferencias.
+        text: Contrastar la defensa del artículo 178 con la contestación del 182 y el lapso de pruebas del 184. Mostrar sin corregir la remisión escrita del 182 al 188 y la del 196 al parágrafo del 174. Conservar los recursos de los artículos 188, 190 y 191 con sus propios plazos y puntos iniciales. DEC-04 excluye la resolución automática de estas diferencias. AUDITOR_NORMATIVO distingue los tres días para la defensa ante el Rector de los ocho días hábiles desde la notificación de cargos y de los ocho hábiles de prueba. En el artículo 190 distinguir los quince días desde la notificación de la medida de los quince hábiles para decidir desde la recepción. En el 191 contar cinco hábiles desde la notificación de la improcedencia para apelar.
+        normalization_note: No unificar procedimientos, plazos o unidades que el texto distingue ni corregir la remisión por inferencia.
         baseline_text: '3. **Dado** el tratamiento de expedientes bajo el `Capítulo XIII del RPA 2022` `[VERIFICAR CON LA UNIVERSIDAD: valor provisional por defecto: exponer advertencias informativas sin automatizar sanciones hasta aclaración reglamentaria del CU]`, **cuando** `AUDITOR_NORMATIVO` muestra la alerta HITL asociada a faltas y recursos, **entonces** explicita sin automatizar sanciones las contradicciones y remisiones erróneas internas del capítulo: (a) discrepancia de plazo de descargos entre `Art. 178` (`3` días) y `Art. 182` (`8 d.h.`); (b) remisión errónea del `Art. 182` al `"Art. 188"` cuando el lapso de pruebas corresponde al `Art. 184`; (c) remisión del `Art. 196` al `"PU del Art. 174"` con alcance ambiguo; y (d) divergencia competencial y procedimental entre el `Art. 188` y los `Arts. 190–191` sobre reconsideración y apelación.'
     decision_refs:
       - DEC-04
@@ -2761,3 +2816,348 @@ regime_invariants:
       - HU-OPO-16B
       - HU-OPO-17
     baseline_text: "| **Cierre y fecha de vigencia** | VRA eleva directo al CU (`<= 30 d.h.`, **sin voto CA**; contraste `Art. 18 c)` `[VERIFICAR]`); vigencia retroactiva a fecha acta jurado (`Art. 71`) | Comisión Clasificadora ubica (`Instructor`, `Asistente` o `Agregado`), VRA eleva al CU (`RCO Art. 25` / `ICO P17`, contraste `ICO N26`); concurso `CONCLUIDO` solo al cerrar todas las inscripciones/plazas (`numero_cargos`); vigencia trazada (`RPA Art. 42 PU` vs `RCO Art. 25 PU`) | `HU-ASC-19`, `HU-OPO-16B`, `HU-OPO-17` |"
+reading_guide:
+  source: docs/normativa/baseline/sigma-roles-y-permisos.md
+  sha256: 91c34be817018c4e30a04068604cc4fe2d95cfec021e932e12a0e65711c894d7
+  scope: Apoyo a la lectura. Las referencias ilustran el uso de los términos en el corpus. El glosario no resuelve antinomias, no confiere permisos ni habilita la fase diferida.
+  jury_comparison:
+    - topic: Composición y designación
+      source_line: 531
+      ASCENSO_RPA:
+        text: Tres principales. Dos son de selección directa sobre propuesta departamental y uno proviene de la terna del aspirante con un suplente. El Consejo Académico designa al presidente.
+        rule_ids:
+          - REG-RPA-ART-057
+          - REG-RPA-ART-058
+          - REG-RPA-ART-061
+      OPOSICION_RCO:
+        text: El tutor y otros dos profesores ordinarios de categoría suficiente. El artículo 4.2 señala al Vicerrectorado Académico y el 19 al Consejo Académico.
+        rule_ids:
+          - REG-RCO-ART-004
+          - REG-RCO-ART-019
+          - REG-RPA-ART-041
+      OPOSICION_ICO:
+        text: El Consejo Académico designa tres ordinarios. La norma 19 incluye al tutor.
+        rule_ids:
+          - REG-ICO-NOR-019
+          - REG-ICO-PAS-010
+      decision_refs:
+        - DEC-06
+        - DEC-15
+        - DEC-18
+      interpretation: No imponer dos suplentes directos en ascenso. No trasladar la terna, las suplencias o la presidencia de ascenso a oposición.
+    - topic: Plazo de designación
+      source_line: 532
+      ASCENSO_RPA:
+        text: Máximo de treinta días hábiles desde la consignación ante la jefatura departamental.
+        rule_ids:
+          - REG-RPA-ART-058
+      OPOSICION_RCO:
+        text: El artículo 19 describe la integración sin fijar este plazo.
+        rule_ids:
+          - REG-RCO-ART-019
+      OPOSICION_ICO:
+        text: El paso 10 identifica al órgano y a los integrantes sin fijar este plazo.
+        rule_ids:
+          - REG-ICO-PAS-010
+      decision_refs:
+        - DEC-06
+      interpretation: El seguimiento de treinta días hábiles en oposición es una propuesta operativa.
+    - topic: Aceptación e impedimentos
+      source_line: 533
+      ASCENSO_RPA:
+        text: Aceptación obligatoria con las salvedades previstas. Cónyuge o concubino, parentesco hasta cuarto grado de consanguinidad o segundo de afinidad y enemistad manifiesta.
+        rule_ids:
+          - REG-RPA-ART-059
+          - REG-RPA-ART-060
+      OPOSICION_RCO:
+        text: A las causas de parentesco, vínculo y enemistad se suma la amistad manifiesta.
+        rule_ids:
+          - REG-RCO-ART-020
+      OPOSICION_ICO:
+        text: La norma menciona expresamente tanto amistad como enemistad manifiesta.
+        rule_ids:
+          - REG-ICO-NOR-020
+      decision_refs:
+        - DEC-13
+      interpretation: Distinguir la elegibilidad del miembro del jurado de la designación previa del tutor.
+    - topic: Inasistencia justificada
+      source_line: 534
+      ASCENSO_RPA:
+        text: El principal avisa al presidente con al menos quince días continuos. El presidente avisa al Vicerrector Académico con quince días de antelación. Este elige entre los otros dos principales.
+        rule_ids:
+          - REG-RPA-ART-062
+      OPOSICION_RCO:
+        text: Enfermedad comprobada, fuerza mayor o funciones de interés público asignadas por el Consejo Universitario.
+        rule_ids:
+          - REG-RCO-ART-021
+      OPOSICION_ICO:
+        text: Enfermedad comprobada, fuerza mayor o funciones universitarias asignadas por el Consejo Académico o el Universitario.
+        rule_ids:
+          - REG-ICO-NOR-021
+      decision_refs:
+        - DEC-14
+        - DEC-15
+      interpretation: No presuponer la unidad del segundo aviso ni fusionar las dos atribuciones de competencia.
+    - topic: Mejoras previas a la defensa
+      source_line: 535
+      ASCENSO_RPA:
+        text: Treinta días continuos desde la entrega escrita de observaciones. Nueva convocatoria dentro del mes siguiente a la primera.
+        rule_ids:
+          - REG-RPA-ART-063
+      OPOSICION_RCO:
+        text: El artículo 41 del RPA sitúa la sugerencia antes de la defensa y del veredicto, y la defensa un mes después.
+        rule_ids:
+          - REG-RPA-ART-041
+          - REG-RCO-ART-018
+      OPOSICION_ICO:
+        text: Se distinguen la presentación y la evaluación. Estos pasos no fijan un rechazo por demora.
+        rule_ids:
+          - REG-ICO-PAS-011
+          - REG-ICO-PAS-012
+      decision_refs:
+        - DEC-11
+      interpretation: El retraso genera una intervención. No constituye veredicto.
+    - topic: Acta y remisión
+      source_line: 536
+      ASCENSO_RPA:
+        text: Tres ejemplares en un máximo de tres días hábiles desde la defensa. Original para el Vicerrectorado Académico y copia para el aspirante y el presidente.
+        rule_ids:
+          - REG-RPA-ART-066
+      OPOSICION_RCO:
+        text: Original al Consejo Académico y copias al Departamento, aspirante y presidente. Si se aprueba, el presidente remite acta y recaudos al Vicerrectorado Académico.
+        rule_ids:
+          - REG-RCO-ART-023
+          - REG-RCO-ART-025
+      OPOSICION_ICO:
+        text: La distribución del paso 13 coincide con la norma 23. En el paso 14 el Vicerrector recibe el original y lo presenta a la Comisión Clasificadora.
+        rule_ids:
+          - REG-ICO-NOR-023
+          - REG-ICO-PAS-013
+          - REG-ICO-PAS-014
+      decision_refs:
+        - DEC-07
+      interpretation: Conservar las constancias y la divergencia sobre la ruta, sin suponer una segunda emisión del original.
+    - topic: Impugnación por forma o procedimiento
+      source_line: 537
+      ASCENSO_RPA:
+        text: Ante el Consejo Académico por escrito en tres días hábiles. Consignar el rechazo razonado ante el consejo hasta quince días continuos después de la defensa.
+        rule_ids:
+          - REG-RPA-ART-067
+      OPOSICION_RCO:
+        text: En tres días hábiles desde la defensa pública, comunicar por escrito al Consejo Académico.
+        rule_ids:
+          - REG-RCO-ART-022
+      OPOSICION_ICO:
+        text: La nota indica tres días hábiles y comunicación escrita al Departamento Académico.
+        rule_ids:
+          - REG-ICO-NOR-022
+      decision_refs:
+        - DEC-05
+      interpretation: La impugnación no reabre el fondo. Distinguir la comunicación de la competencia para resolver.
+    - topic: Consecuencias del rechazo
+      source_line: 538
+      ASCENSO_RPA:
+        text: Hasta seis meses para otro trabajo. Conservar los dos intentos que cita el artículo 69 y contrastarlos con el artículo 170.9.
+        rule_ids:
+          - REG-RPA-ART-068
+          - REG-RPA-ART-069
+          - REG-RPA-ART-170
+      OPOSICION_RCO:
+        text: La reprobación del trabajo se califica como falta grave. Distinguir ese supuesto de la falta de aprobación del concurso.
+        rule_ids:
+          - REG-RCO-ART-024
+          - REG-RPA-ART-043
+          - REG-RPA-ART-170
+      OPOSICION_ICO:
+        text: La norma 24 califica el rechazo de muy grave. Contrastar el ámbito de los artículos 44 y 169.11.
+        rule_ids:
+          - REG-ICO-NOR-024
+          - REG-RPA-ART-044
+          - REG-RPA-ART-169
+      decision_refs:
+        - DEC-01
+        - DEC-09
+      interpretation: La calificación y la sanción requieren revisión de cada supuesto. No derivarlas automáticamente del estado del trámite.
+    - topic: Defensa, votación y disidencia
+      source_line: 527
+      ASCENSO_RPA:
+        text: Exposición pública de hasta 45 minutos. Mayoría de principales en un acto con el pleno. El voto salvado se razona por escrito ante el Consejo Académico dentro de tres días hábiles tras la defensa.
+        rule_ids:
+          - REG-RPA-ART-065
+          - REG-RPA-ART-066
+      OPOSICION_RCO:
+        text: Exposición pública de hasta 45 minutos y mayoría en un solo acto con todos presentes. Motivar y citar artículos tanto al aprobar como al reprobar. Voto salvado razonado en tres días hábiles ante el Consejo Académico.
+        rule_ids:
+          - REG-RCO-ART-018
+          - REG-RCO-ART-022
+          - REG-RCO-ART-023
+      OPOSICION_ICO:
+        text: Exposición de hasta 45 minutos. Se mantiene la mayoría con el pleno y el voto salvado escrito al Consejo Académico en tres días hábiles. La norma 22 denomina rechazado al resultado adverso.
+        rule_ids:
+          - REG-ICO-NOR-018
+          - REG-ICO-NOR-022
+          - REG-ICO-NOR-023
+          - REG-ICO-PAS-011
+      decision_refs: []
+      interpretation: Conservar las palabras de cada fuente al normalizar el resultado.
+  glossary:
+    - term: ATAUNEG
+      meaning: Asociación de Trabajadores Administrativos de la Universidad Nacional Experimental de Guayana
+      source_line: 1158
+      rule_ids: []
+    - term: CA
+      meaning: Consejo Académico
+      source_line: 1159
+      rule_ids:
+        - REG-RPA-ART-058
+        - REG-RCO-ART-019
+        - REG-ICO-PAS-010
+    - term: CAD
+      meaning: Consejo Asesor Departamental. Conservar la denominación exacta del órgano en cada fuente.
+      source_line: 1160
+      rule_ids:
+        - REG-RCO-ART-019
+    - term: CAUNEG
+      meaning: Caja de Ahorros de la Universidad Nacional Experimental de Guayana
+      source_line: 1161
+      rule_ids: []
+    - term: CCU
+      meaning: Convención Colectiva Única de los Trabajadores Universitarios (Tabulador CCU)
+      source_line: 1162
+      rule_ids: []
+    - term: CNU
+      meaning: Consejo Nacional de Universidades
+      source_line: 1163
+      rule_ids: []
+    - term: CU
+      meaning: Consejo Universitario
+      source_line: 1164
+      rule_ids:
+        - REG-RPA-ART-042
+        - REG-RCO-ART-025
+    - term: DE
+      meaning: Dedicación Exclusiva (`dedicacion.codigo`)
+      source_line: 1165
+      rule_ids:
+        - REG-RPA-ART-011
+    - term: DPEI
+      meaning: Dirección de Planificación y Evaluación Institucional
+      source_line: 1166
+      rule_ids: []
+    - term: HITL
+      meaning: "*Human-in-the-Loop* (compuerta obligatoria de intervención humana)"
+      source_line: 1167
+      rule_ids: []
+    - term: ICO
+      meaning: Instructivo Procedimental de la Apertura de Concursos de Oposición (`Res. CU-O-04-182`, 13-03-2006)
+      source_line: 1168
+      rule_ids:
+        - REG-ICO-NOR-019
+        - REG-ICO-NOR-022
+    - term: IPSTUNEG
+      meaning: Instituto de Previsión Social de los Trabajadores de la Universidad Nacional Experimental de Guayana
+      source_line: 1169
+      rule_ids: []
+    - term: LEFP
+      meaning: Ley del Estatuto de la Función Pública (`GO N.° 37.522`, 06-09-2002)
+      source_line: 1170
+      rule_ids: []
+    - term: LOPA
+      meaning: Ley Orgánica de Procedimientos Administrativos
+      source_line: 1171
+      rule_ids: []
+    - term: LOPCYMAT
+      meaning: Ley Orgánica de Prevención, Condiciones y Medio Ambiente de Trabajo
+      source_line: 1172
+      rule_ids: []
+    - term: LOTTT
+      meaning: Ley Orgánica del Trabajo, los Trabajadores y las Trabajadoras
+      source_line: 1173
+      rule_ids: []
+    - term: MDC
+      meaning: Manual Descriptivo de Cargos y Rutas de Promoción del Personal Administrativo y Técnico (`Borrador v0.0.1`, 2026)
+      source_line: 1174
+      rule_ids: []
+    - term: MT
+      meaning: Medio Tiempo (`dedicacion.codigo`)
+      source_line: 1175
+      rule_ids:
+        - REG-RPA-ART-013
+    - term: OPSU
+      meaning: Oficina de Planificación del Sector Universitario (codificación de cargos `GGCCD`)
+      source_line: 1176
+      rule_ids: []
+    - term: PEII
+      meaning: Programa de Estímulo a la Innovación e Investigación. Referencia histórica sin exoneración automática.
+      source_line: 1177
+      rule_ids: []
+    - term: PIFA
+      meaning: Plan Individual de Formación Académica
+      source_line: 1178
+      rule_ids:
+        - REG-RCO-ART-004
+    - term: PPI
+      meaning: Programa de Promoción al Investigador
+      source_line: 1179
+      rule_ids: []
+    - term: RAC
+      meaning: Registro de Asignación de Cargos
+      source_line: 1180
+      rule_ids: []
+    - term: RAG
+      meaning: "*Retrieval-Augmented Generation* (generación aumentada por recuperación normativa)"
+      source_line: 1181
+      rule_ids: []
+    - term: RBAC
+      meaning: "*Role-Based Access Control* (control de acceso basado en roles)"
+      source_line: 1182
+      rule_ids: []
+    - term: RCO
+      meaning: Reglamento de Concurso de Oposición (`Res. CU-E-03-168`)
+      source_line: 1183
+      rule_ids:
+        - REG-RCO-ART-019
+        - REG-RCO-ART-022
+    - term: RPA
+      meaning: Reglamento del Personal Académico (Reimpresión Oficial `Res. CU-O-11-249`, 20-06-2022)
+      source_line: 1184
+      rule_ids:
+        - REG-RPA-ART-041
+        - REG-RPA-ART-058
+    - term: RSI
+      meaning: Manuales de Procedimientos de Reclutamiento, Selección e Ingreso de Personal Administrativo y Obrero (`Res. CU-O-04-196`, 13-03-2006)
+      source_line: 1185
+      rule_ids: []
+    - term: SIGMA
+      meaning: Sistema de Gestión Automatizado basado en Multiagentes para el Proceso de Ascenso Universitario (UNEG)
+      source_line: 1186
+      rule_ids: []
+    - term: TC
+      meaning: Tiempo Completo (`dedicacion.codigo`)
+      source_line: 1187
+      rule_ids:
+        - REG-RPA-ART-012
+    - term: TCV
+      meaning: Tiempo Convencional (`dedicacion.codigo`)
+      source_line: 1188
+      rule_ids:
+        - REG-RPA-ART-014
+    - term: TSU
+      meaning: Técnico Superior Universitario
+      source_line: 1189
+      rule_ids: []
+    - term: UPP
+      meaning: Unidad de Publicaciones Periódicas
+      source_line: 1190
+      rule_ids: []
+    - term: VRA
+      meaning: Vicerrectorado Académico
+      source_line: 1191
+      rule_ids:
+        - REG-RPA-ART-062
+        - REG-RCO-ART-025
+        - REG-ICO-PAS-014
+    - term: VRAD
+      meaning: Vicerrectorado Administrativo
+      source_line: 1192
+      rule_ids: []

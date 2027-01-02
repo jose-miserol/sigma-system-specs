@@ -86,7 +86,7 @@ links:
     source_artifact: canonical/openapi.yaml
     source_hash: 8986e72c77a8d62e90fd1c4a22385cb083798d71799bb71a7f67978496af7dc6
     target_artifact: canonical/ux-routes.yaml
-    target_hash: a2be154791139cf348f2981e458f5b739d73baeef6c8a955933f6ee7b55bda0b
+    target_hash: ae8734ecdca9a2613c3ece6055d300e92c2a983842de2b466641f8a9478f9a15
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_citations.py
@@ -99,9 +99,9 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/ux-routes.yaml
-    source_hash: a2be154791139cf348f2981e458f5b739d73baeef6c8a955933f6ee7b55bda0b
+    source_hash: ae8734ecdca9a2613c3ece6055d300e92c2a983842de2b466641f8a9478f9a15
     target_artifact: canonical/stories.yaml
-    target_hash: 5e9c1e4ff73f74b2110be011c1d21443db0ea606afbe2be55038a0ae6ce82db9
+    target_hash: 42b2edac7eb7559a73883a105df5294487fcb3f92043319d0298069ae4656a3c
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_citations.py
@@ -490,7 +490,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-epicas.md
     source_hash: 944b8c73b39eef2f79f4194a6fc401bb6475f2c0a7744392321d3d43bdafec82
     target_artifact: canonical/stories.yaml
-    target_hash: 5e9c1e4ff73f74b2110be011c1d21443db0ea606afbe2be55038a0ae6ce82db9
+    target_hash: 42b2edac7eb7559a73883a105df5294487fcb3f92043319d0298069ae4656a3c
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_continuidad.py
@@ -521,7 +521,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-ux-api.md
     source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
     target_artifact: canonical/ux-routes.yaml
-    target_hash: a2be154791139cf348f2981e458f5b739d73baeef6c8a955933f6ee7b55bda0b
+    target_hash: ae8734ecdca9a2613c3ece6055d300e92c2a983842de2b466641f8a9478f9a15
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_continuidad.py
@@ -640,5 +640,19 @@ links:
     test_ids:
       - verification/vencimientos.sql
       - verification/ascenso_vencimientos.sql
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-045
+    rationale: La guía separa la composición, los plazos, la impugnación y los efectos por régimen y enlaza los términos con el corpus.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/baseline/sigma-roles-y-permisos.md
+    source_hash: 91c34be817018c4e30a04068604cc4fe2d95cfec021e932e12a0e65711c894d7
+    target_artifact: canonical/stories.yaml
+    target_hash: 42b2edac7eb7559a73883a105df5294487fcb3f92043319d0298069ae4656a3c
+    test_ids:
+      - verification/validators/test_criterios.py
+      - verification/validators/test_continuidad.py
 repository: sigma-system-specs
 schema_version: "1.0"
