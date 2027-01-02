@@ -10,7 +10,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/rule-catalog.yaml
-    source_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+    source_hash: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
     target_artifact: canonical/schema.dbml
     target_hash: b5e5f41da38bcfe7c51846d6571a80f3e71870ddc09f9ad54f7a7a6369f60703
     test_ids:
@@ -358,9 +358,9 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/rule-catalog.yaml
-    source_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+    source_hash: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
     target_artifact: docs/normativa/analisis-normalizado.yaml
-    target_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    target_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
     test_ids:
       - verification/validators/test_normalizacion.py
       - verification/validators/test_normative_corpus_integration.py
@@ -374,7 +374,7 @@ links:
     source_artifact: docs/normativa/institutional-decisions.yaml
     source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
     target_artifact: docs/normativa/analisis-normalizado.yaml
-    target_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    target_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_institutional_decisions.py
@@ -387,7 +387,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
     target_artifact: canonical/schema.dbml
     target_hash: b5e5f41da38bcfe7c51846d6571a80f3e71870ddc09f9ad54f7a7a6369f60703
     test_ids:
@@ -400,7 +400,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
     target_artifact: canonical/openapi.yaml
     target_hash: ba98b0d6e271a18f8493798d00bfe5ca32cc0819e6082b81efef74d2c5d0a2c3
     test_ids:
@@ -415,7 +415,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
     target_artifact: canonical/fsm.yaml
     target_hash: 4cda9fde78b4a4bf18019100a1991847767dd964b87dc10d670a3bae5ac04756
     test_ids:
@@ -430,7 +430,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
     target_artifact: canonical/rule-matrix.yaml
     target_hash: 7fa50be2bd038654c073ce275709f895fceb3ae9cc51e27b53a41627a633c197
     test_ids:
@@ -446,7 +446,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/rule-catalog.yaml
-    source_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+    source_hash: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
     target_artifact: canonical/rule-matrix.yaml
     target_hash: 7fa50be2bd038654c073ce275709f895fceb3ae9cc51e27b53a41627a633c197
     test_ids:
@@ -536,7 +536,7 @@ links:
     source_artifact: docs/normativa/transcripts/RCO_2006_CU-E-03-168/page-002.txt
     source_hash: b6dc24332400cb45a9a7e4e78c5f11bb3eba052fd9928475fc34a53bd40db1ec
     target_artifact: docs/normativa/rule-catalog.yaml
-    target_hash: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+    target_hash: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
     test_ids:
       - verification/validators/test_normalizacion.py
   - author: Codex
@@ -561,7 +561,7 @@ links:
     rejection_finding_id: null
     semantic_review_status: UNREVIEWED
     source_artifact: docs/normativa/analisis-normalizado.yaml
-    source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
+    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
     target_artifact: canonical/migrations/0020_catalogos_y_jurados.sql
     target_hash: 7ff475a8a455ea522de5bf5782e67e9a72f0602c1f4c19ff9ce07d3a8b83e931
     test_ids:
@@ -683,5 +683,47 @@ links:
       - verification/actualizacion/demoras_antes_0014.sql
       - verification/actualizacion/demoras_despues.sql
       - verification/validators/test_demoras.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-048
+    rationale: La extracción conserva el nombre institucional de las páginas iniciales y los guiones de los artículos 139, 142 y 145 sin alterar el instrumento.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/pdfs/RPA_2022_CU-O-11-249.pdf
+    source_hash: f6cc44ca07ba2ffc23017325f9978940c6ec18b77b1bf351c7111ceeccfef4f3
+    target_artifact: docs/normativa/rule-catalog.yaml
+    target_hash: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
+    test_ids:
+      - verification/validators/test_lectura.py
+      - verification/validators/test_normative_corpus_integration.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-049
+    rationale: La lectura continua separa los encabezados del cuerpo y declara las páginas del texto y de la transcripción por separado.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/analisis-normalizado.yaml
+    source_hash: dbf389e52892ff2c3b98feadd9805c6fc8bc4cabacd2c9cd859fc9b582a31ae0
+    target_artifact: docs/generated/cotejo-normativo.csv
+    target_hash: c12963aa7f74a9dcfde1533dcd6257e2340e3195135aa496c28e5333df32a56c
+    test_ids:
+      - verification/validators/test_lectura.py
+      - verification/validators/test_cotejo.py
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-050
+    rationale: Cada situación enlaza sus reglas discutidas, los casos y las referencias en las operaciones y las transiciones.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: docs/normativa/institutional-decisions.yaml
+    source_hash: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
+    target_artifact: docs/generated/casos-por-decision.csv
+    target_hash: 4e5a96b892125890b4cb3633331edd05cbd03cd723f879860f3f11fc1e4b7ec1
+    test_ids:
+      - verification/validators/test_cotejo.py
+      - verification/validators/test_escenarios.py
 repository: sigma-system-specs
 schema_version: "1.0"

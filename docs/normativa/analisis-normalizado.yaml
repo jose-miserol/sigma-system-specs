@@ -1,5 +1,5 @@
 catalog: docs/normativa/rule-catalog.yaml
-catalog_sha256: b6c0c82227f1fa888b007ba7192015b8c6207b6b5f486e02fd58a4f5bd8b5125
+catalog_sha256: aad82878e67d38886841000991be9895c1a1bf5c0ba6e0df1f67c7ceb89f0f92
 method: Ubicar cada unidad por instrumento, versión, página y huella del PDF en el catálogo. Separar sujetos, supuesto, actuación, condición de tiempo y excepciones. Contrastar las disposiciones concurrentes antes de asignar permisos, estados o tipos. Conservar los textos íntegros en las fuentes, incluidas las condiciones que no caben en el nombre de un código. Remitir toda discrepancia a revisión sin decidir por analogía.
 controls:
   REG-RPA-ART-027: La propuesta del Vicerrector Académico y la decisión del Consejo Universitario son actos distintos. El literal g queda a juicio del Consejo. El parágrafo único limita la duración al ejercicio en curso y exige concurso de credenciales si persiste la necesidad.
@@ -14,6 +14,27 @@ sources:
   boundary: docs/normativa/external-boundary.yaml
   projection: canonical/rule-matrix.yaml
 provenance:
+  REG-RPA-PRE-001:
+    text_source: docs/normativa/pdfs/RPA_2022_CU-O-11-249.pdf
+    pages:
+      - 1
+      - 2
+    correction: El recorte anterior eliminaba la denominación de la universidad dentro del cuerpo. Se restituyó después de la identificación del Consejo Universitario en la primera página y en el título del reglamento en la segunda. Se conserva la atribución de la extracción original. La corrección técnica sigue pendiente de revisión independiente.
+  REG-RPA-ART-139:
+    page: 45
+    text_source: docs/normativa/pdfs/RPA_2022_CU-O-11-249.pdf
+    image: docs/normativa/images/RPA_2022_CU-O-11-249/page-045.png
+    correction: Se restituyó el guion visible al final de la línea en «docente-investigador». La extracción anterior guardaba un carácter no válido. Revisión independiente pendiente.
+  REG-RPA-ART-142:
+    page: 46
+    text_source: docs/normativa/pdfs/RPA_2022_CU-O-11-249.pdf
+    image: docs/normativa/images/RPA_2022_CU-O-11-249/page-046.png
+    correction: Se restituyó el guion visible al final de la línea en «académicos-administrativos». La extracción anterior guardaba un carácter no válido. Revisión independiente pendiente.
+  REG-RPA-ART-145:
+    page: 47
+    text_source: docs/normativa/pdfs/RPA_2022_CU-O-11-249.pdf
+    image: docs/normativa/images/RPA_2022_CU-O-11-249/page-047.png
+    correction: Se restituyó el guion visible al final de la línea en «Académico-Administrativa». La extracción anterior guardaba un carácter no válido. Revisión independiente pendiente.
   REG-RCO-ART-004:
     paragraph: Segundo
     page: 2
@@ -670,3 +691,73 @@ closing_units:
     - REG-RCO-ART-026
     - REG-ICO-PAS-018
   scope: Delimitar el último artículo o paso en su enunciado. Las firmas, sellos y datos editoriales se conservan en las páginas originales fuera de la disposición normativa.
+editorial:
+  purpose: Conservar por separado el contexto editorial y la unidad de análisis. Los títulos se asignan a la apertura siguiente sin inferir facultades ni añadir unidades. Para cotejar el orden se compara el texto en Unicode NFC sin espacios, conservando tildes, signos y mayúsculas. La huella de cierre cubre el texto editorial desde Comuníquese con la misma normalización. La versión literal, los parágrafos y sus signos se consultan en el instrumento.
+  page_header:
+    RPA_2022_CU-O-11-249: "RESOLUCIÓN Nº CU-O-11-249 FECHA: 20-06-2022"
+  titles_in_previous_unit:
+    REG-RPA-ART-001: CAPITULO I DISPOSICIONES GENERALES
+    REG-RPA-ART-010: CAPITULO II DE LA DEDICACION DE LOS MIEMBROS DEL PERSONAL ACADEMICO
+    REG-RPA-ART-016: CAPITULO III DEL INGRESO DEL PERSONAL ACADEMICO
+    REG-RPA-ART-025: CAPÍTULO IV DEL INGRESO DEL PERSONAL ACADÉMICO ORDINARIO
+    REG-RPA-ART-036: SECCIÓN SEGUNDA DE LOS CONCURSOS DE OPOSICIÓN
+    REG-RPA-ART-045: CAPITULO V DEL ASCENSO DEL PERSONAL ACADEMICO ORDINARIO SECCION PRIMERA DE LOS REQUISITOS
+    REG-RPA-ART-053: SECCION SEGUNDA DE LA PERMANENCIA Y TRABAJOS DE ASCENSO
+    REG-RPA-ART-057: SECCIÓN TERCERA DEL JURADO DE LOS TRABAJOS DE ASCENSO
+    REG-RPA-ART-065: "SECCIÓN CUARTA: DE LA DEFENSA Y VEREDICTO DEL TRABAJO DE ASCENSO"
+    REG-RPA-ART-072: CAPÍTULO VI DE LOS MIEMBROS ESPECIALES DEL PERSONAL ACADÉMICO SECCIÓN PRIMERA DE LOS PROFESORES CONTRATADOS, INVESTIGADORES, DOCENTES LIBRES Y ASESORES ACADÉMICOS
+    REG-RPA-ART-076: SECCIÓN SEGUNDA DE LOS AUXILIARES ACADÉMICOS
+    REG-RPA-ART-082: CAPÍTULO VII DEL DESEMPEÑO ACADÉMICO
+    REG-RPA-ART-088: CAPÍTULO VIII DE LAS OBLIGACIONES Y DERECHOS DEL PERSONAL ACADÉMICO SECCIÓN PRIMERA DISPOSICIONES GENERALES
+    REG-RPA-ART-092: SECCIÓN SEGUNDA DE LAS OBLIGACIONES
+    REG-RPA-ART-093: SECCIÓN TERCERA DE LOS DERECHOS
+    REG-RPA-ART-094: CAPÍTULO IX DE LA FORMACIÓN Y MEJORAMIENTO DEL PERSONAL ACADÉMICO SECCIÓN PRIMERA DISPOSICIONES GENERALES
+    REG-RPA-ART-097: SECCIÓN SEGUNDA DE LA FORMACIÓN ACADÉMICA DE LOS INSTRUCTORES
+    REG-RPA-ART-100: SECCIÓN TERCERA DE LAS BECAS DISPOSICIONES GENERALES
+    REG-RPA-ART-102: SECCIÓN CUARTA DE LA TRAMITACIÓN Y APROBACIÓN DE LAS BECAS
+    REG-RPA-ART-103: SECCIÓN QUINTA DE LAS CONDICIONES DE LA BECA
+    REG-RPA-ART-108: SECCIÓN SEXTA DE LAS OBLIGACIONES DE LOS BECARIOS
+    REG-RPA-ART-109: SECCIÓN SÉPTIMA DE LA SUPERVISIÓN DE LOS BECARIOS
+    REG-RPA-ART-110: SECCIÓN OCTAVA DE LA SUSPENSIÓN Y CESACIÓN DE LA BECA
+    REG-RPA-ART-111: SECCIÓN NOVENA DE LA REINCORPORACIÓN DEL BECARIO
+    REG-RPA-ART-114: CAPÍTULO X DEL AÑO SABÁTICO
+    REG-RPA-ART-124: CAPÍTULO XI DE LA ASISTENCIA A CONGRESOS Y OTROS EVENTOS Y DE LA REALIZACIÓN DE VIAJES DE ESTUDIO Y ENTRENAMIENTO
+    REG-RPA-ART-128: SECCIÓN II DE LA ASISTENCIA A EVENTOS CIENTÍFICOS NACIONALES E INTERNACIONALES DIRIGIDOS A DIVULGAR E INTERCAMBIAR PRODUCTOS ORIGINALES DE INVESTIGACIÓN
+    REG-RPA-ART-135: SECCIÓN III DE LA ASISTENCIA DEL PERSONAL ACADÉMICO A EVENTOS DE FORMACIÓN Y DESARROLLO PROFESIONAL DE CARÁCTER NACIONAL E INTERNACIONAL
+    REG-RPA-ART-143: CAPÍTULO XII DE LOS PERMISOS O LICENCIAS SECCIÓN PRIMERA DISPOSICIONES GENERALES
+    REG-RPA-ART-145: SECCIÓN SEGUNDA DEL PROCEDIMIENTO PARA LA SOLICITUD
+    REG-RPA-ART-147: SECCIÓN TERCERA DE LA CLASE DE PERMISOS, DE LA DURACIÓN DE LOS MISMOS Y DEL FUNCIONARIO U ORGANISMO COMPETENTE PARA CONCEDERLOS
+    REG-RPA-ART-151: SECCIÓN CUARTA DISPOSICIONES COMUNES
+    REG-RPA-ART-155: SECCIÓN QUINTA DE LAS COMISIONES DE SERVICIO
+    REG-RPA-ART-161: SECCIÓN SEXTA DE LAS SITUACIONES ADMINISTRATIVAS ESPECIALES EXCEDENCIA ACTIVA Y EXCEDENCIA PASIVA
+    REG-RPA-ART-168: CAPÍTULO XIII DE LAS SANCIONES Y SUS PROCEDIMIENTOS DISCIPLINARIOS
+    REG-RPA-ART-172: SECCIÓN SEGUNDA DE LAS SANCIONES
+    REG-RPA-ART-173: SECCIÓN TERCERA EXTINCIÓN DE LA RESPONSABILIDAD DISCIPLINARIA DISPOSICIONES COMUNES
+    REG-RPA-ART-179: SECCIÓN CUARTA DE LA INSTRUCCIÓN DEL EXPEDIENTE
+    REG-RPA-ART-190: SECCIÓN QUINTA DE LOS RECURSOS
+    REG-RPA-ART-192: SECCIÓN SEXTA DE LAS NOTIFICACIONES
+    REG-RPA-ART-194: SECCIÓN SÉPTIMA DISPOSICIONES FINALES
+    REG-RPA-ART-197: CAPÍTULO XIV DISPOSICIONES TRANSITORIAS
+    REG-RCO-ART-001: CAPÍTULO I DE LA APERTURA Y CONVOCATORIA DEL CONCURSO
+  titles_between_units:
+    REG-RPA-ART-025: SECCIÓN PRIMERA DE LOS REQUISITOS
+    REG-RPA-ART-124: SECCIÓN PRIMERA
+    REG-RPA-ART-168: SECCIÓN PRIMERA DE LAS FALTAS
+    REG-RCO-ART-005: CAPÍTULO II DEL CONCURSO
+    REG-RCO-ART-010: CAPÍTULO III DEL TRABAJO DE MERITO
+    REG-RCO-ART-019: CAPÍTULO IV DEL JURADO DEL TRABAJO DE MÉRITO
+    REG-RCO-ART-022: CAPÍTULO V DEL VEREDICTO
+    REG-RCO-ART-025: CAPÍTULO VI DEL INGRESO AL ESCALAFÓN
+    REG-RCO-ART-026: CAPÍTULO VII DEL INGRESO AL ESCALAFÓN
+    REG-ICO-NOR-001: "IV. NORMAS: DE LA APERTURA Y CONVOCATORIA DEL CONCURSO"
+    REG-ICO-NOR-005: DEL CONCURSO
+    REG-ICO-NOR-010: DEL TRABAJO DE MÉRITO
+    REG-ICO-NOR-019: DEL JURADO DEL TRABAJO DE MÉRITO
+    REG-ICO-NOR-022: DEL VEREDICTO
+    REG-ICO-NOR-025: DEL INGRESO AL ESCALAFÓN
+    REG-ICO-PAS-001: "V. PROCEDIMIENTO: APERTURA DE CONCURSOS DE OPOSICIÓN: RESPONSABLE | ACCION"
+    REG-ICO-PAS-014: "V. PROCEDIMIENTO: APERTURA DE CONCURSOS DE OPOSICIÓN: RESPONSABLE | ACCION"
+  closing_sha256:
+    REG-RPA-ART-201: 1301dac1264e3b90e0b4020e17392b05090015524cbd3c8c1fef5512fd7667b2
+    REG-RCO-ART-026: 71c2ed9c8b59e2d209e7db418e164115726f162eb095e91e11fdea835ae45c9b
+    REG-ICO-PAS-018: ab7da497c4b9825d8dfa8ed538b53119c0641b610e32c7d0ede53ab6ba849e77
