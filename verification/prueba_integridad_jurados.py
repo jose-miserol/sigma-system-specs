@@ -50,6 +50,29 @@ INSERT INTO defensa(id_trabajo_merito,id_sede,fecha_anuncio_publico,fecha_hora_p
   SELECT id_trabajo_merito,id_sede,current_date-22,current_date-12,current_date-12,
     'Ensayo',35,'REALIZADA'
     FROM trabajo_merito CROSS JOIN sede WHERE codigo='JU';
+-- La aplicación consulta el trabajo con una asignación vigente del mismo jurado.
+INSERT INTO acto_administrativo(id_instancia,tipo_acto,numero,fecha_emision,asunto)
+  SELECT id_instancia,'ACTA','JA',current_date-55,'Ensayo'
+  FROM instancia WHERE tipo='CONSEJO_UNIVERSITARIO';
+INSERT INTO persona(tipo_documento,numero_documento,primer_nombre,primer_apellido,sexo)
+  SELECT 'V','JA'||n,'ENSAYO','SINTETICO','FEMENINO' FROM generate_series(1,2) n;
+SELECT sigma_sec.fn_iniciar_administracion(
+  (SELECT id_acto_administrativo FROM acto_administrativo WHERE numero='JA'),
+  ARRAY(SELECT id_persona FROM persona WHERE numero_documento LIKE 'JA%' ORDER BY numero_documento),
+  ARRAY['admin.jurado.a','admin.jurado.b'],'ensayo',
+  ARRAY[gen_random_uuid()::text,gen_random_uuid()::text]);
+INSERT INTO sigma_sec.usuario(id_persona,nombre_usuario,proveedor_identidad)
+  SELECT id_persona,'cuenta_jurado'||numero_documento,'ensayo' FROM persona
+  WHERE numero_documento IN ('J11','J21');
+INSERT INTO sigma_sec.usuario_rol(id_usuario,id_rol_sistema,fecha_asignacion,id_usuario_asignador)
+  SELECT u.id_usuario,r.id_rol_sistema,current_date,autor.id_usuario
+  FROM sigma_sec.usuario u CROSS JOIN sigma_sec.usuario autor CROSS JOIN sigma_sec.rol_sistema r
+  WHERE autor.nombre_usuario='admin.jurado.a' AND r.codigo='ROLE_JURADO'
+    AND u.nombre_usuario IN ('cuenta_juradoJ11','cuenta_juradoJ21');
+INSERT INTO sigma_sec.sesion_usuario(id_usuario,jti_hash,expira_en)
+  SELECT id_usuario,repeat(substr(nombre_usuario,length(nombre_usuario)-1,1),64),
+         now()+interval '10 minutes'
+  FROM sigma_sec.usuario WHERE nombre_usuario IN ('cuenta_juradoJ11','cuenta_juradoJ21');
 INSERT INTO situacion_administrativa(id_persona,tipo,estado,fecha_inicio,fecha_fin_prevista)
   SELECT id_persona,'EXCEDENCIA','APROBADO',inicio,
     (inicio+CASE WHEN codigo_ficha='J10' THEN interval '7 years' ELSE interval '5 years' END)::date
@@ -112,6 +135,9 @@ def intercalar(primera, segunda, iniciar, competir, codigos):
 
 def emitir(db, acta="J1", votantes=("J11", "J12", "J13"), aprobado=True):
     db.execute("SET LOCAL ROLE sigma_app")
+    db.execute("SELECT set_config('app.sesion_jti_hash',repeat(%s,64),true)", (acta[-1],))
+    if db.execute("SELECT titulo FROM trabajo_merito").fetchall() != [(acta,)]:
+        raise AssertionError("El jurado debe ver solo el trabajo que se le asignó")
     fallo = db.execute(
         """INSERT INTO veredicto(id_defensa,resultado,numero_acta,fecha_acta,
                razonamiento,articulos_normativos_citados)
