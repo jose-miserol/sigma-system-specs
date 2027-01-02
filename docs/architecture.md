@@ -134,3 +134,9 @@ El historial de honorarios y jubilados deriva la persona de la sesión y limita 
 ## Aplicación de disposiciones académicas
 
 El servicio identifica la fuente, el procedimiento y la versión aplicable al expediente antes de producir efectos. Comprueba el régimen transitorio de los artículos 197 a 199 del Reglamento del Personal Académico. Para aplicar su articulado sobre oposición o desempeño, consulta por materia las dos constancias del artículo 200 en la configuración versionada de análisis normalizado. La interfaz y las máquinas de estados proyectan la misma exigencia. Un expediente histórico, la presentación de una petición y una actuación con fundamento autónomo se evalúan por separado. La publicación del reglamento y las pruebas del sistema no certifican la vigencia jurídica ni suplen un acto de la Universidad.
+
+## Composición y votación del jurado
+
+Al reconvocar la defensa, el servicio verifica la corrección y la vigencia del jurado del intento. Al emitir el acta, la base contrasta los tres votos con los principales habilitados de esa defensa, su origen y la mayoría. Se conservan la designación, los votos y los anexos ya consignados. Se puede completar el escrito de un voto salvado. Un acta anterior que incumpla estas condiciones detiene la migración y exige revisión antes del despliegue.
+
+La presidencia activa y la reutilización de un trabajo entre expedientes tienen restricciones que arbitran escrituras concurrentes. Los cambios de excedencia pasiva se serializan por titular. El límite existente de días es una aproximación técnica. El artículo 167 habla de años y la forma de acumular tramos requiere confirmación antes de extraer consecuencias individuales.

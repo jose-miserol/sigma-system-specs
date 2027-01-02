@@ -66,3 +66,9 @@ def test_cotejo_sin_concesiones():
     assert "receptor" in by_id["DEC-05"]["summary"]
     for key in ("DEC-01", "DEC-02", "DEC-04", "DEC-05", "DEC-07", "DEC-08", "DEC-16"):
         assert by_id[key]["blocking_gate_active"] and not by_id[key]["uneg_minutes_ref"]
+
+
+def test_tras_mejoras_se_revalida_el_jurado(transitions):
+    for tid in ("ASC-T10", "INSC-T07"):
+        checks = transitions[tid]["db_preconditions"]
+        assert {"correccion_acreditada = true", "jurado_vigente = true"} <= set(checks)
