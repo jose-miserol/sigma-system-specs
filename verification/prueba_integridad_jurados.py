@@ -82,6 +82,20 @@ INSERT INTO excedencia(id_situacion_administrativa,tipo,causal,cargo_o_actividad
   SELECT id_situacion_administrativa,'PASIVA','CARGO_DE_ELECCION_POPULAR','Ensayo'
     FROM situacion_administrativa JOIN personal_academico USING(id_persona)
     WHERE codigo_ficha='J20';
+WITH nueva AS (
+  INSERT INTO persona(tipo_documento,numero_documento,primer_nombre,primer_apellido,sexo)
+    VALUES('V','X30','ENSAYO','SINTETICO','FEMENINO') RETURNING id_persona
+), titular AS (
+  INSERT INTO personal_academico(id_persona,codigo_ficha,clasificacion_vigente,fecha_ingreso_uneg)
+    SELECT id_persona,'X30','ORDINARIO','1999-01-01' FROM nueva RETURNING id_persona
+), peticiones AS (
+  INSERT INTO situacion_administrativa(id_persona,tipo,estado,fecha_inicio,fecha_fin_prevista)
+    SELECT id_persona,'EXCEDENCIA','SOLICITADO',inicio,(inicio+interval '7 years')::date
+    FROM titular CROSS JOIN (VALUES (DATE '2001-01-01'),(DATE '2010-01-01')) fechas(inicio)
+    RETURNING id_situacion_administrativa
+)
+INSERT INTO excedencia(id_situacion_administrativa,tipo,causal,cargo_o_actividad)
+  SELECT id_situacion_administrativa,'PASIVA','CARGO_DE_ELECCION_POPULAR','Ensayo' FROM peticiones;
 """
 
 PRESIDENCIA = """UPDATE miembro_jurado SET es_presidente=true WHERE id_persona=(
@@ -91,6 +105,10 @@ PASIVA = """INSERT INTO excedencia(id_situacion_administrativa,tipo,causal,cargo
     SELECT id_situacion_administrativa,'PASIVA','CARGO_DE_ELECCION_POPULAR','Ensayo'
     FROM situacion_administrativa JOIN personal_academico USING(id_persona)
     WHERE codigo_ficha='J10'
+    AND extract(year FROM fecha_inicio)=CASE WHEN %s=1 THEN 2001 ELSE 2010 END"""
+APROBAR = """UPDATE situacion_administrativa SET estado='APROBADO'
+    FROM personal_academico p WHERE p.id_persona=situacion_administrativa.id_persona
+    AND p.codigo_ficha='X30'
     AND extract(year FROM fecha_inicio)=CASE WHEN %s=1 THEN 2001 ELSE 2010 END"""
 AMPLIAR = """UPDATE situacion_administrativa SET fecha_fin_prevista=fecha_inicio+interval '7 years'
     FROM personal_academico p WHERE p.id_persona=situacion_administrativa.id_persona
@@ -201,6 +219,7 @@ def verificar():
             (HUELLA, {"23P01"}),
             (PASIVA, {"P0001"}),
             (AMPLIAR, {"P0001"}),
+            (APROBAR, {"P0001"}),
         ):
             intercalar(
                 a,
@@ -246,7 +265,7 @@ def verificar():
         rechazar(a, "UPDATE voto_jurado SET razonamiento_voto_salvado='Otro' WHERE voto_salvado")
         with a.transaction():
             emitir(a, "J2", ("J21", "J22", "J23"))
-        print("Actas de ascenso y oposición verificadas y cinco intercalaciones protegidas")
+        print("Actas de ascenso y oposición verificadas y seis intercalaciones protegidas")
 
 
 if __name__ == "__main__":
