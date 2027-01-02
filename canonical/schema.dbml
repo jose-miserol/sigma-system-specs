@@ -10,7 +10,14 @@
 //   - Índices únicos parciales: persona_direccion (WHERE es_domicilio_notificacion), persona_telefono/persona_correo (WHERE es_principal), distribucion_acta_veredicto (WHERE es_original), historial_categoria/historial_dedicacion/adscripcion_departamento/tutoria_academica/asignacion_cargo (WHERE fecha_fin IS NULL), solicitud_ascenso (WHERE fecha_consignacion IS NOT NULL), recaudo_tramite (ON id_tramite, id_tipo_recaudo, numero_item WHERE es_vigente = true), concurso_oposicion (ON anio, numero_convocatoria, id_area_conocimiento, id_dedicacion_ofertada, id_categoria_convocada NULLS NOT DISTINCT WHERE estado NOT IN ('NEGADO', 'DECLARADO_DESIERTO')), usuario_rol (ON id_usuario, id_rol_sistema, id_sede, id_departamento_academico, id_area_conocimiento, id_unidad_organizativa NULLS NOT DISTINCT WHERE fecha_revocacion IS NULL).
 //   - UNIQUE NULLS NOT DISTINCT: dia_no_habil(fecha, id_sede), division_territorial(id_division_padre, nombre), regla_ingreso_escalafon(id_categoria_ingreso, tipo_especial_aplicable, orden_categoria_contratado_requerida, vigente_desde), concurso_oposicion y usuario_rol (parciales).
 //   - EXCLUDE USING gist (daterange): historial_categoria, historial_dedicacion, contrato_academico, tutoria_academica, situacion_administrativa, funcion_administrativa_academico y asignacion_cargo.
-//   - Particionamiento mensual declarativo PG15+ (con PK compuesta incluyendo clave temporal): auditoria_cambio(fecha_operacion), evento_tramite(fecha_evento) y notificacion(fecha_envio); ejecucion_agente se excluye explícitamente por recibir 11 FKs entrantes (retención/archivo fuera de partición declarativa).
+//   - Partición mensual efectiva de auditoria_cambio por fecha_operacion. Las claves temporales de evento_tramite
+//     y notificacion permiten estudiar una partición posterior. Sus tablas actuales no se dividen por mes.
+//   - Objetos físicos auxiliares en sigma_resguardo, fuera del recuento del dominio:
+//     auditoria_previa conserva la bitácora anterior, cabeza_auditoria ancla la cadena mensual y auditoria_AAAA_MM
+//     almacena cada partición. acceso_ejecucion acota una ejecución y ventana_inscripcion conserva su evidencia.
+//     Las migraciones 0022, 0024, 0031 y 0035 detallan estos objetos y su mantenimiento.
+//   - Las referencias de auditoría conservan la declaración física de la clave foránea. El control de inmutabilidad
+//     impide que el borrado o la actualización de la clave del actor anule o reescriba una entrada histórica.
 //   - Triggers PL/pgSQL (fn_*): fn_validate_composicion_jurado, fn_validate_impedimento_miembro_jurado, fn_validate_veredicto_oposicion_citas, fn_validate_veredicto_mayoria_votos, fn_validate_transicion_solicitud_ascenso, fn_prevent_reuso_trabajo_merito, fn_validate_computo_antiguedad_situacion, fn_enforce_excedencia_pasiva_limit, fn_enforce_rbac_sod_usuario_rol y fn_enforce_coleccion_normativa_inmutable.
 //   - Seguridad y vistas: tabla transicion_estado_permitida (modelada en m10), políticas RLS por ámbito en usuario_rol, matriz SoD y vista v_plan_formacion_cumplimiento.
 // =====================================================================
@@ -1996,7 +2003,7 @@ Table evento_tramite {
   checks {
     `(tipo_actor = 'HUMANO' and id_usuario is not null and id_ejecucion_agente is null) or (tipo_actor = 'AGENTE' and id_ejecucion_agente is not null and id_usuario is null) or (tipo_actor = 'SISTEMA' and id_usuario is null and id_ejecucion_agente is null)` [name: 'ck_evento_tramite_actor']
   }
-  Note: 'Entidad débil append-only de tramite particionada mensualmente por fecha_evento en PG15+ (PK compuesta compatible). Bitácora inmutable de estados con hash encadenado SHA-256 por expediente y atribución estricta HUMANO / AGENTE / SISTEMA. [OPERATIONAL_EXTENSION] [ADR-0003] El seguimiento de la demora conserva el estado del expediente. La intervención documenta el pronunciamiento sin denegación automática. [REG-RCO-ART-026] [REG-RPA-ART-041] [REG-RPA-ART-070] [REG-RPA-ART-201]'
+  Note: 'Entidad de solo anexado vinculada al trámite. La clave incluye fecha_evento. La tabla actual no está particionada. Bitácora inmutable de estados con hash encadenado SHA-256 por expediente y atribución estricta HUMANO / AGENTE / SISTEMA. [OPERATIONAL_EXTENSION] [ADR-0003] El seguimiento de la demora conserva el estado del expediente. La intervención documenta el pronunciamiento sin denegación automática. [REG-RCO-ART-026] [REG-RPA-ART-041] [REG-RPA-ART-070] [REG-RPA-ART-201]'
 }
 
 // =====================================================================
@@ -3168,7 +3175,7 @@ Table notificacion {
     `num_nonnulls(id_tramite, id_plazo_tramite) <= 1` [name: 'ck_notificacion_sin_redundancia_tramite']
     `numero_cartel is null or numero_cartel between 1 and 3` [name: 'ck_notificacion_numero_cartel']
   }
-  Note: 'Entidad débil de persona particionada mensualmente por fecha_envio en PG15+ (PK compuesta compatible). Los procesos excluidos y parcialmente excluidos NO generan alertas ni flujos de aprobación en SIGMA. [REG-RPA-ART-179] [REG-RPA-ART-192] [REG-RPA-ART-193]'
+  Note: 'Entidad vinculada a la persona. La clave incluye fecha_envio. La tabla actual no está particionada. Los procesos excluidos y parcialmente excluidos NO generan alertas ni flujos de aprobación en SIGMA. [REG-RPA-ART-179] [REG-RPA-ART-192] [REG-RPA-ART-193]'
 }
 
 Table auditoria_cambio {
@@ -3196,7 +3203,7 @@ Table auditoria_cambio {
   checks {
     `(tipo_actor = 'HUMANO' and id_usuario is not null and id_ejecucion_agente is null) or (tipo_actor = 'AGENTE' and id_ejecucion_agente is not null and id_usuario is null) or (tipo_actor = 'SISTEMA' and id_usuario is null and id_ejecucion_agente is null)` [name: 'ck_auditoria_cambio_actor']
   }
-  Note: 'Bitácora general append-only con hash encadenado SHA-256 particionada mensualmente por fecha_operacion en PG15+ (PK compuesta compatible; evita bloqueo global); excluye hash_credencial y mfa_secreto_cifrado de OLD/NEW y soporta ACCESO_DENEGADO desde middleware. [OPERATIONAL_EXTENSION] [ADR-0003]'
+  Note: 'Bitácora de solo anexado con cadena SHA-256 por mes civil en UTC y particiones por fecha_operacion. La cobertura y la integridad se comprueban por separado. El registro conserva al actor y excluye hash_credencial y mfa_secreto_cifrado de OLD/NEW y soporta ACCESO_DENEGADO desde middleware. [OPERATIONAL_EXTENSION] [ADR-0003]'
 }
 
 Table transicion_estado_permitida {

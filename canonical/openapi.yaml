@@ -15371,7 +15371,7 @@ paths:
       summary: Consulta el registro individual de elegibilidad y su versión.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2759
+      x-source-line: 2766
       x-required-permission: rsi:administrar_elegibles
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -19141,7 +19141,7 @@ paths:
       operationId: getColeccionNormativa
       summary: Consulta la colección normativa y su estado de aprobación.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2999
+      x-source-line: 3006
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -19450,7 +19450,7 @@ paths:
       operationId: getDiaNoHabil
       summary: Consulta el día no hábil y su ámbito.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3094
+      x-source-line: 3101
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -19745,7 +19745,7 @@ paths:
       operationId: getReglaPlazo
       summary: Consulta la regla de plazo vigente.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3075
+      x-source-line: 3082
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -22828,7 +22828,7 @@ paths:
       x-phase: sprint0
       x-required-permission: auxiliar:consultar_supervisor
       x-source-file: canonical/schema.dbml
-      x-source-line: 1301
+      x-source-line: 1308
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
       x-rate-limit-per-minute: 120
@@ -24376,7 +24376,7 @@ paths:
       x-phase: sprint0
       x-required-permission: desempeno:elaborar_informe
       x-source-file: canonical/schema.dbml
-      x-source-line: 1627
+      x-source-line: 1634
       requestBody:
         required: true
         content:
@@ -31498,7 +31498,7 @@ paths:
       operationId: getJuradoOposicionParaSuplencia
       summary: Consulta la versión del jurado de oposición para tramitar una suplencia.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2195
+      x-source-line: 2202
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37334,7 +37334,7 @@ paths:
       operationId: getActividadAuxiliar
       summary: Consulta la actividad antes de su validación.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1603
+      x-source-line: 1610
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37404,7 +37404,7 @@ paths:
       operationId: getNotificacion
       summary: Consulta una notificación propia y su estado de lectura.
       x-source-file: canonical/schema.dbml
-      x-source-line: 3140
+      x-source-line: 3147
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37471,7 +37471,7 @@ paths:
       operationId: getReincorporacion
       summary: Consulta la solicitud de reincorporación.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1866
+      x-source-line: 1873
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37541,7 +37541,7 @@ paths:
       operationId: getActoIngreso
       summary: Consulta el acto de ingreso sujeto a revocatoria.
       x-source-file: canonical/schema.dbml
-      x-source-line: 982
+      x-source-line: 989
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37612,7 +37612,7 @@ paths:
       operationId: getAcademicoLibre
       summary: Consulta la clasificación del investigador o docente libre.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1271
+      x-source-line: 1278
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37671,7 +37671,7 @@ paths:
       operationId: getListaDivisionTerritorial
       summary: Lista registros de división territorial.
       x-source-file: canonical/schema.dbml
-      x-source-line: 868
+      x-source-line: 875
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37728,7 +37728,7 @@ paths:
       operationId: postDivisionTerritorial
       summary: Registra división territorial.
       x-source-file: canonical/schema.dbml
-      x-source-line: 868
+      x-source-line: 875
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37797,7 +37797,7 @@ paths:
       operationId: getDivisionTerritorial
       summary: Consulta el registro de división territorial.
       x-source-file: canonical/schema.dbml
-      x-source-line: 868
+      x-source-line: 875
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37857,7 +37857,7 @@ paths:
       operationId: patchDivisionTerritorial
       summary: Actualiza el registro de división territorial.
       x-source-file: canonical/schema.dbml
-      x-source-line: 868
+      x-source-line: 875
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37919,7 +37919,7 @@ paths:
       operationId: deleteDivisionTerritorial
       summary: Da de baja el registro de división territorial si la integridad referencial lo permite.
       x-source-file: canonical/schema.dbml
-      x-source-line: 868
+      x-source-line: 875
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -37972,7 +37972,7 @@ paths:
       operationId: getListaSede
       summary: Lista registros de sede.
       x-source-file: canonical/schema.dbml
-      x-source-line: 886
+      x-source-line: 893
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38029,7 +38029,7 @@ paths:
       operationId: postSede
       summary: Registra sede.
       x-source-file: canonical/schema.dbml
-      x-source-line: 886
+      x-source-line: 893
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38098,7 +38098,7 @@ paths:
       operationId: getSede
       summary: Consulta el registro de sede.
       x-source-file: canonical/schema.dbml
-      x-source-line: 886
+      x-source-line: 893
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38158,7 +38158,7 @@ paths:
       operationId: patchSede
       summary: Actualiza el registro de sede.
       x-source-file: canonical/schema.dbml
-      x-source-line: 886
+      x-source-line: 893
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38220,7 +38220,7 @@ paths:
       operationId: deleteSede
       summary: Desactiva el registro de sede.
       x-source-file: canonical/schema.dbml
-      x-source-line: 886
+      x-source-line: 893
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38273,7 +38273,7 @@ paths:
       operationId: getListaUnidadOrganizativa
       summary: Lista registros de unidad organizativa.
       x-source-file: canonical/schema.dbml
-      x-source-line: 898
+      x-source-line: 905
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38330,7 +38330,7 @@ paths:
       operationId: postUnidadOrganizativa
       summary: Registra unidad organizativa.
       x-source-file: canonical/schema.dbml
-      x-source-line: 898
+      x-source-line: 905
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38399,7 +38399,7 @@ paths:
       operationId: getUnidadOrganizativa
       summary: Consulta el registro de unidad organizativa.
       x-source-file: canonical/schema.dbml
-      x-source-line: 898
+      x-source-line: 905
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38459,7 +38459,7 @@ paths:
       operationId: patchUnidadOrganizativa
       summary: Actualiza el registro de unidad organizativa.
       x-source-file: canonical/schema.dbml
-      x-source-line: 898
+      x-source-line: 905
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38521,7 +38521,7 @@ paths:
       operationId: deleteUnidadOrganizativa
       summary: Desactiva el registro de unidad organizativa.
       x-source-file: canonical/schema.dbml
-      x-source-line: 898
+      x-source-line: 905
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38574,7 +38574,7 @@ paths:
       operationId: getListaDepartamentoAcademico
       summary: Lista registros de departamento académico.
       x-source-file: canonical/schema.dbml
-      x-source-line: 915
+      x-source-line: 922
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38631,7 +38631,7 @@ paths:
       operationId: postDepartamentoAcademico
       summary: Registra departamento académico.
       x-source-file: canonical/schema.dbml
-      x-source-line: 915
+      x-source-line: 922
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38700,7 +38700,7 @@ paths:
       operationId: getDepartamentoAcademico
       summary: Consulta el registro de departamento académico.
       x-source-file: canonical/schema.dbml
-      x-source-line: 915
+      x-source-line: 922
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38760,7 +38760,7 @@ paths:
       operationId: patchDepartamentoAcademico
       summary: Actualiza el registro de departamento académico.
       x-source-file: canonical/schema.dbml
-      x-source-line: 915
+      x-source-line: 922
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38822,7 +38822,7 @@ paths:
       operationId: deleteDepartamentoAcademico
       summary: Desactiva el registro de departamento académico.
       x-source-file: canonical/schema.dbml
-      x-source-line: 915
+      x-source-line: 922
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38875,7 +38875,7 @@ paths:
       operationId: getListaAreaConocimiento
       summary: Lista registros de área de conocimiento.
       x-source-file: canonical/schema.dbml
-      x-source-line: 927
+      x-source-line: 934
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -38932,7 +38932,7 @@ paths:
       operationId: postAreaConocimiento
       summary: Registra área de conocimiento.
       x-source-file: canonical/schema.dbml
-      x-source-line: 927
+      x-source-line: 934
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39001,7 +39001,7 @@ paths:
       operationId: getAreaConocimiento
       summary: Consulta el registro de área de conocimiento.
       x-source-file: canonical/schema.dbml
-      x-source-line: 927
+      x-source-line: 934
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39061,7 +39061,7 @@ paths:
       operationId: patchAreaConocimiento
       summary: Actualiza el registro de área de conocimiento.
       x-source-file: canonical/schema.dbml
-      x-source-line: 927
+      x-source-line: 934
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39123,7 +39123,7 @@ paths:
       operationId: deleteAreaConocimiento
       summary: Desactiva el registro de área de conocimiento.
       x-source-file: canonical/schema.dbml
-      x-source-line: 927
+      x-source-line: 934
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39176,7 +39176,7 @@ paths:
       operationId: getListaCategoriaEscalafon
       summary: Lista registros de categoría del escalafón.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1286
+      x-source-line: 1293
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39233,7 +39233,7 @@ paths:
       operationId: postCategoriaEscalafon
       summary: Registra categoría del escalafón.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1286
+      x-source-line: 1293
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39302,7 +39302,7 @@ paths:
       operationId: getCategoriaEscalafon
       summary: Consulta el registro de categoría del escalafón.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1286
+      x-source-line: 1293
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39362,7 +39362,7 @@ paths:
       operationId: patchCategoriaEscalafon
       summary: Actualiza el registro de categoría del escalafón.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1286
+      x-source-line: 1293
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39424,7 +39424,7 @@ paths:
       operationId: deleteCategoriaEscalafon
       summary: Da de baja el registro de categoría del escalafón si la integridad referencial lo permite.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1286
+      x-source-line: 1293
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39477,7 +39477,7 @@ paths:
       operationId: getListaTipoRecaudo
       summary: Lista registros de tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1913
+      x-source-line: 1920
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39534,7 +39534,7 @@ paths:
       operationId: postTipoRecaudo
       summary: Registra tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1913
+      x-source-line: 1920
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39603,7 +39603,7 @@ paths:
       operationId: getTipoRecaudo
       summary: Consulta el registro de tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1913
+      x-source-line: 1920
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39663,7 +39663,7 @@ paths:
       operationId: patchTipoRecaudo
       summary: Actualiza el registro de tipo de recaudo.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1913
+      x-source-line: 1920
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39725,7 +39725,7 @@ paths:
       operationId: deleteTipoRecaudo
       summary: Da de baja el registro de tipo de recaudo si la integridad referencial lo permite.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1913
+      x-source-line: 1920
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39778,7 +39778,7 @@ paths:
       operationId: getListaPersona
       summary: Lista registros de persona.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1006
+      x-source-line: 1013
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39835,7 +39835,7 @@ paths:
       operationId: postPersona
       summary: Registra persona.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1006
+      x-source-line: 1013
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39904,7 +39904,7 @@ paths:
       operationId: getPersona
       summary: Consulta el registro de persona.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1006
+      x-source-line: 1013
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -39964,7 +39964,7 @@ paths:
       operationId: patchPersona
       summary: Actualiza el registro de persona.
       x-source-file: canonical/schema.dbml
-      x-source-line: 1006
+      x-source-line: 1013
       x-phase: sprint0
       x-normative-refs:
         - OPERATIONAL_EXTENSION
@@ -40031,7 +40031,7 @@ paths:
       summary: Consulta la estructura ocupacional y la versión del tabulador.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2426
+      x-source-line: 2433
       x-required-permission: mdc:sancionar_estructura
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -40104,7 +40104,7 @@ paths:
       summary: Consulta la candidatura asignada y su versión.
       x-phase: fase2
       x-source-file: canonical/schema.dbml
-      x-source-line: 2682
+      x-source-line: 2689
       x-required-permission: rsi:cotejar_ofertas_externas
       x-authorization-condition: Consultar solo la versión y los datos necesarios para la actuación que tiene asignada el rol activo. Aplicar data_scope antes de devolver la representación.
       responses:
@@ -40195,7 +40195,7 @@ paths:
       operationId: getAdminRsiVersionAsignacion
       summary: Consulta la versión de la asignación de cargo para archivo o inducción.
       x-source-file: canonical/schema.dbml
-      x-source-line: 2611
+      x-source-line: 2618
       x-phase: fase2
       x-required-permission: rsi:archivar_inducir_nomina
       x-required-permission-alternatives:
