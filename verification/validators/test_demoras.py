@@ -13,7 +13,15 @@ from verification.validators.test_normalizacion import validate
 def test_respuesta_restringida(api):
     schema = validate(api, "HitlRespuestaRequest")
     cases = api["components"]["schemas"]["HitlRespuestaRequest"]["examples"]
-    ordinary, extension = copy.deepcopy(cases)
+    for example in cases:
+        schema.validate(example)
+    delays = {
+        case["nombreSenal"]: copy.deepcopy(case)
+        for case in cases
+        if case["nombreSenal"].startswith("demora_")
+    }
+    ordinary = delays["demora_mejoras_oposicion"]
+    extension = delays["demora_deposito_ascenso"]
     assert schema.is_valid(ordinary) and schema.is_valid(extension)
     for name, value in (
         ("nombreSenal", ordinary["nombreSenal"]),
