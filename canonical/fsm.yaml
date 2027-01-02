@@ -2,9 +2,13 @@
 ---
 permission_semantics:
   actor_type: Solo ORQUESTADOR autenticado puede ejecutar los vencimientos AGENT con lista vacía tras verificar el plazo. No configura el calendario, vota ni dicta sanciones. Los demás eventos exigen actor humano.
-  required_permissions: Todos los permisos del ejecutor en su ámbito y régimen activos.
+  required_permissions: El mismo ejecutor debe reunir todos los permisos en su ámbito y régimen activos, salvo una alternativa explícita para la lista completa.
   prior_evidence: Cada grupo requiere evidencia previa del mismo expediente por un actor autorizado para una de sus alternativas.
   decision_refs: Las citas identifican decisiones relacionadas. Un bloqueo se aplica solo al supuesto en disputa.
+  required_permission_alternatives: Cualquiera de estos permisos sustituye la lista principal únicamente si también se cumplen el rol y todas las condiciones del vínculo en rbac.yaml. No se agrega el permiso del jurado al tutor.
+  db_preconditions: Conjunción de condiciones bajo el bloqueo de la misma versión del expediente. Los nombres de service_predicates son resultados calculados por el servicio con las entradas declaradas. Los de DEC-* son campos de decision_registry. Las demás referencias calificadas son columnas de schema.dbml. Bloquear si falta evidencia, no evaluar el texto como SQL.
+  guard_expression: Evaluar la guarda con hechos del expediente y la operación autorizada una vez satisfechas las condiciones previas. Los valores de initial_values acotan el análisis del grafo y no suplen hechos o pronunciamientos.
+  additional_permissions: Sumar estos permisos al ejecutor incluso si existe una alternativa. Para aprobar una intervención el actor humano necesita hitl:responder_intervencion. La prueba de la aprobación previa por otra persona se comprueba con prior_evidence.
 machines:
   ASC:
     domains:
@@ -26,17 +30,32 @@ machines:
           - CON_LUGAR
           - SIN_LUGAR_INTENTO_1
           - SIN_LUGAR_INTENTO_2
+      estado_reposicion:
+        type: enum
+        values:
+          - BORRADOR
+          - CONSIGNADA
+          - EN_CONSEJO_DEPARTAMENTAL
+          - EN_CONSEJO_ACADEMICO
+          - JURADO_DESIGNADO
+          - EN_REVISION_JURADO
+          - DEVUELTA_PARA_MEJORAS
+          - DEFENSA_CONVOCADA
     # Avisos operativos sin transición ni concesión automática de prórroga.
     # Las decisiones DEC-10 y DEC-11 siguen pendientes de la UNEG.
     expiry_alerts:
       APROBADA_POR_JURADO:
         expiry_rule: PLAZO_RPA_ART_70
         normative_ref: REG-RPA-ART-070
-        notify_roles: [ROLE_VICERRECTOR_ACADEMICO, ROLE_CONSEJO_UNIVERSITARIO]
+        notify_roles:
+          - ROLE_VICERRECTOR_ACADEMICO
+          - ROLE_CONSEJO_UNIVERSITARIO
       DEPOSITADA_PUBLICACIONES:
         expiry_rule: PLAZO_RPA_ART_71
         normative_ref: REG-RPA-ART-071
-        notify_roles: [ROLE_VICERRECTOR_ACADEMICO, ROLE_CONSEJO_UNIVERSITARIO]
+        notify_roles:
+          - ROLE_VICERRECTOR_ACADEMICO
+          - ROLE_CONSEJO_UNIVERSITARIO
     expiry_exit_states:
       - NEGADA
       - DESISTIDA
@@ -59,7 +78,7 @@ machines:
           - set_estado=CONSIGNADA
           - set_fecha_consignacion=now
         db_preconditions:
-          - tramite.version_estado >= 1
+          - version_del_expediente_coincide = true
           - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.consignado
@@ -77,7 +96,6 @@ machines:
           - REG-RPA-ART-054
         required_permissions:
           - ascenso:iniciar_solicitud
-          - ascenso:consignar_trabajo
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: BORRADOR
         target_state: CONSIGNADA
@@ -91,7 +109,7 @@ machines:
         emitted_events:
           - ascenso.recibido_area
         event: RECIBIR_AREA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -105,7 +123,7 @@ machines:
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.elevado_ca
@@ -127,10 +145,12 @@ machines:
         transition_id: ASC-T03
         decision_refs:
           - DEC-22
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=BORRADOR
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.devuelto_borrador
@@ -152,10 +172,12 @@ machines:
         transition_id: ASC-T04
         decision_refs:
           - DEC-22
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - resultado_no_depende_de_equivalencia_en_disputa = true
         emitted_events:
           - ascenso.negado
@@ -177,15 +199,17 @@ machines:
         transition_id: ASC-T05
         decision_refs:
           - DEC-22
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - trabajo_merito.numero_intento = 1
         emitted_events:
           - ascenso.jurado_designado
         event: DESIGNAR_JURADO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -198,16 +222,18 @@ machines:
         transition_id: ASC-T06
         decision_refs:
           - DEC-15
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - trabajo_merito.numero_intento > 1
-          - jurado_anterior.existe = true
+          - jurado_previo = true
         emitted_events:
           - ascenso.jurado_ratificado_o_reemplazado
         event: RATIFICAR_O_REEMPLAZAR_JURADO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -221,10 +247,12 @@ machines:
         transition_id: ASC-T06B
         decision_refs:
           - DEC-15
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=EN_REVISION_JURADO
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
         emitted_events:
           - ascenso.revision_iniciada
         event: INICIAR_REVISION
@@ -242,7 +270,7 @@ machines:
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
         emitted_events:
           - ascenso.devuelto_mejoras
         event: DEVOLVER_MEJORAS
@@ -262,7 +290,7 @@ machines:
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
         emitted_events:
           - ascenso.defensa_convocada
         event: CONVOCAR_DEFENSA
@@ -280,17 +308,18 @@ machines:
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
-          - trabajo_merito.mejoras_cargadas = true
+          - correccion_acreditada = true
         emitted_events:
           - ascenso.defensa_reconvocada
         event: RECONVOCAR_DEFENSA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-063
         prior_evidence:
-          - any_of: [ascenso:cargar_mejoras]
+          - any_of:
+              - ascenso:cargar_mejoras
         required_permissions:
           - ascenso:reconvocar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -302,11 +331,11 @@ machines:
       - atomic_effects:
           - set_estado=APROBADA_POR_JURADO
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
         emitted_events:
           - ascenso.aprobado_jurado
         event: EMITIR_VEREDICTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: aprobado = true
         machine: ASC
         normative_refs:
@@ -320,11 +349,11 @@ machines:
       - atomic_effects:
           - set_estado=RECHAZADA_POR_JURADO
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
         emitted_events:
           - ascenso.rechazado_jurado
         event: EMITIR_VEREDICTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: aprobado = false
         machine: ASC
         normative_refs:
@@ -338,11 +367,11 @@ machines:
       - atomic_effects:
           - set_estado=EN_IMPUGNACION_VEREDICTO
         db_preconditions:
-          - plazo_impugnacion.vigente = true
+          - impugnacion_en_plazo = true
         emitted_events:
           - ascenso.impugnado
         event: IMPUGNAR_VEREDICTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -356,13 +385,13 @@ machines:
       - atomic_effects:
           - set_estado=ESPERANDO_NUEVO_TRABAJO
         db_preconditions:
-          - plazo_impugnacion.vencido = true
-          - plazo.verificado_por_gestor = true
-          - impugnacion_veredicto.abierta = false
+          - plazo_impugnacion_vencido = true
+          - plazo_verificado = true
+          - impugnacion_abierta = false
         emitted_events:
           - ascenso.habilitado_reintento
         event: VENCER_IMPUGNACION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: primer_intento = true
         machine: ASC
         normative_refs:
@@ -377,9 +406,9 @@ machines:
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
-          - plazo_impugnacion.vencido = true
-          - plazo.verificado_por_gestor = true
-          - impugnacion_veredicto.abierta = false
+          - plazo_impugnacion_vencido = true
+          - plazo_verificado = true
+          - impugnacion_abierta = false
         emitted_events:
           - ascenso.negado_segundo_rechazo
           - ascenso.rechazos_pendientes_revision_disciplinaria
@@ -400,14 +429,17 @@ machines:
         decision_refs:
           - DEC-09
       - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
-          - impugnacion_veredicto.abierta = true
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
         emitted_events:
           - ascenso.impugnacion_con_lugar
         event: RESOLVER_IMPUGNACION
-        expiry_rule:
-        guard_expression: resolucion_impugnacion = 'CON_LUGAR'
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'DEFENSA_CONVOCADA'
         machine: ASC
         normative_refs:
           - REG-RPA-ART-067
@@ -417,14 +449,178 @@ machines:
         source_state: EN_IMPUGNACION_VEREDICTO
         target_state: DEFENSA_CONVOCADA
         transition_id: ASC-T16
+        additional_permissions:
+          - hitl:responder_intervencion
+      - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
+          - set_estado=BORRADOR
+        db_preconditions:
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
+        emitted_events:
+          - ascenso.impugnacion_con_lugar
+        event: RESOLVER_IMPUGNACION
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'BORRADOR'
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-067
+        required_permissions:
+          - veredicto:resolver_impugnacion
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_IMPUGNACION_VEREDICTO
+        target_state: BORRADOR
+        transition_id: ASC-T16A
+        additional_permissions:
+          - hitl:responder_intervencion
+      - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
+          - set_estado=CONSIGNADA
+        db_preconditions:
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
+        emitted_events:
+          - ascenso.impugnacion_con_lugar
+        event: RESOLVER_IMPUGNACION
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'CONSIGNADA'
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-067
+        required_permissions:
+          - veredicto:resolver_impugnacion
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_IMPUGNACION_VEREDICTO
+        target_state: CONSIGNADA
+        transition_id: ASC-T16B
+        additional_permissions:
+          - hitl:responder_intervencion
+      - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
+          - set_estado=EN_CONSEJO_DEPARTAMENTAL
+        db_preconditions:
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
+        emitted_events:
+          - ascenso.impugnacion_con_lugar
+        event: RESOLVER_IMPUGNACION
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'EN_CONSEJO_DEPARTAMENTAL'
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-067
+        required_permissions:
+          - veredicto:resolver_impugnacion
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_IMPUGNACION_VEREDICTO
+        target_state: EN_CONSEJO_DEPARTAMENTAL
+        transition_id: ASC-T16C
+        additional_permissions:
+          - hitl:responder_intervencion
+      - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
+          - set_estado=EN_CONSEJO_ACADEMICO
+        db_preconditions:
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
+        emitted_events:
+          - ascenso.impugnacion_con_lugar
+        event: RESOLVER_IMPUGNACION
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'EN_CONSEJO_ACADEMICO'
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-067
+        required_permissions:
+          - veredicto:resolver_impugnacion
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_IMPUGNACION_VEREDICTO
+        target_state: EN_CONSEJO_ACADEMICO
+        transition_id: ASC-T16D
+        additional_permissions:
+          - hitl:responder_intervencion
+      - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
+          - set_estado=JURADO_DESIGNADO
+        db_preconditions:
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
+        emitted_events:
+          - ascenso.impugnacion_con_lugar
+        event: RESOLVER_IMPUGNACION
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'JURADO_DESIGNADO'
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-067
+        required_permissions:
+          - veredicto:resolver_impugnacion
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_IMPUGNACION_VEREDICTO
+        target_state: JURADO_DESIGNADO
+        transition_id: ASC-T16E
+        additional_permissions:
+          - hitl:responder_intervencion
+      - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
+          - set_estado=EN_REVISION_JURADO
+        db_preconditions:
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
+        emitted_events:
+          - ascenso.impugnacion_con_lugar
+        event: RESOLVER_IMPUGNACION
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'EN_REVISION_JURADO'
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-067
+        required_permissions:
+          - veredicto:resolver_impugnacion
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_IMPUGNACION_VEREDICTO
+        target_state: EN_REVISION_JURADO
+        transition_id: ASC-T16F
+        additional_permissions:
+          - hitl:responder_intervencion
+      - atomic_effects:
+          - preservar_historial_y_registrar_acto_de_reposicion
+          - set_estado=DEVUELTA_PARA_MEJORAS
+        db_preconditions:
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
+          - reposicion_acreditada = true
+        emitted_events:
+          - ascenso.impugnacion_con_lugar
+        event: RESOLVER_IMPUGNACION
+        expiry_rule: null
+        guard_expression: resolucion_impugnacion = 'CON_LUGAR' AND estado_reposicion = 'DEVUELTA_PARA_MEJORAS'
+        machine: ASC
+        normative_refs:
+          - REG-RPA-ART-067
+        required_permissions:
+          - veredicto:resolver_impugnacion
+        retry_policy: IDEMPOTENT_NO_RETRY
+        source_state: EN_IMPUGNACION_VEREDICTO
+        target_state: DEVUELTA_PARA_MEJORAS
+        transition_id: ASC-T16G
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=ESPERANDO_NUEVO_TRABAJO
         db_preconditions:
-          - impugnacion_veredicto.abierta = true
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
         emitted_events:
           - ascenso.impugnacion_sin_lugar_1
         event: RESOLVER_IMPUGNACION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: resolucion_impugnacion = 'SIN_LUGAR_INTENTO_1'
         machine: ASC
         normative_refs:
@@ -435,10 +631,13 @@ machines:
         source_state: EN_IMPUGNACION_VEREDICTO
         target_state: ESPERANDO_NUEVO_TRABAJO
         transition_id: ASC-T17
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
-          - impugnacion_veredicto.abierta = true
+          - impugnacion_abierta = true
+          - intervencion_confirmada = true
         emitted_events:
           - ascenso.impugnacion_sin_lugar_2
           - ascenso.rechazos_pendientes_revision_disciplinaria
@@ -457,20 +656,23 @@ machines:
         transition_id: ASC-T18
         decision_refs:
           - DEC-09
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
-          - plazo_reintento.vigente = true
+          - reintento_en_plazo = true
         emitted_events:
           - ascenso.nuevo_trabajo_consignado
         event: CONSIGNAR_NUEVO_TRABAJO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
           - REG-RPA-ART-068
         prior_evidence:
-          - any_of: [ascenso:consignar_nuevo_trabajo]
+          - any_of:
+              - ascenso:consignar_nuevo_trabajo
         required_permissions:
           - ascenso:recibir_trabajo
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -482,11 +684,11 @@ machines:
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
         db_preconditions:
-          - depositos.upp_y_dpto_completos = true
+          - depositos_ascenso_acreditados = true
         emitted_events:
           - ascenso.depositos_verificados
         event: VERIFICAR_DEPOSITOS
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: ASC
         normative_refs:
@@ -502,7 +704,7 @@ machines:
       - atomic_effects:
           - set_estado=EN_CONSEJO_UNIVERSITARIO
         db_preconditions:
-          - acta_veredicto.recibida = true
+          - acta_recibida = true
           - DEC-10.ratification_status = UNEG_RATIFIED
           - DEC-10.blocking_gate_active = false
         emitted_events:
@@ -530,8 +732,8 @@ machines:
         db_preconditions:
           - veredicto.resultado = APROBADO
           - veredicto.fecha_acta IS NOT NULL
-          - efecto_del_refrendo_de_ascenso.documentado = true
-          - hitl.confirmado = true
+          - refrendo_documentado = true
+          - intervencion_confirmada = true
           - DEC-10.ratification_status = UNEG_RATIFIED
           - DEC-10.blocking_gate_active = false
         emitted_events:
@@ -551,10 +753,12 @@ machines:
         transition_id: ASC-T22
         decision_refs:
           - DEC-10
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=DEPOSITADA_PUBLICACIONES
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-10.ratification_status = UNEG_RATIFIED
           - DEC-10.blocking_gate_active = false
         emitted_events:
@@ -574,10 +778,12 @@ machines:
         transition_id: ASC-T23
         decision_refs:
           - DEC-10
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-10.ratification_status = UNEG_RATIFIED
           - DEC-10.blocking_gate_active = false
         emitted_events:
@@ -597,10 +803,12 @@ machines:
         transition_id: ASC-T24
         decision_refs:
           - DEC-10
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -626,7 +834,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -652,7 +860,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -678,7 +886,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -704,7 +912,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -730,7 +938,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -756,7 +964,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -782,7 +990,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -808,7 +1016,7 @@ machines:
       - atomic_effects:
           - set_estado=DESISTIDA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -835,7 +1043,7 @@ machines:
           - set_estado=NEGADA
         db_preconditions:
           - plazo_vencido = true
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -854,11 +1062,13 @@ machines:
         transition_id: ASC-T34
         decision_refs:
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=NEGADA
         db_preconditions:
           - plazo_vencido = true
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -878,6 +1088,11 @@ machines:
         decision_refs:
           - DEC-09
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
+    decision_inputs:
+      resolucion_impugnacion: Tomar decision = CON_LUGAR o, para SIN_LUGAR, derivar SIN_LUGAR_INTENTO_1 o SIN_LUGAR_INTENTO_2 a partir de trabajo_merito.numero_intento. No aceptar el intento del cliente.
+      estado_reposicion: Para CON_LUGAR, usar estadoReposicion verificado con el acto y el historial del intento. Para SIN_LUGAR no leer ni aplicar ningún destino aportado por el cliente.
   CONV:
     expiry_exit_states:
       - DECLARADO_DESIERTO
@@ -897,11 +1112,11 @@ machines:
       - atomic_effects:
           - set_estado=AVALADO_CONSEJO_DEPARTAMENTAL
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
         emitted_events:
           - concurso.avalado_cad
         event: AVALAR_CAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: aprobado = true
         machine: CONV
         normative_refs:
@@ -921,16 +1136,20 @@ machines:
         transition_id: CONV-T01
         decision_refs:
           - DEC-16
+        additional_permissions:
+          - hitl:responder_intervencion
+        allowed_roles:
+          - ROLE_CAD
       - atomic_effects:
           - set_estado=NEGADO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.negado_cad
         event: AVALAR_CAD
-        expiry_rule:
+        expiry_rule: null
         guard_expression: aprobado = false
         machine: CONV
         normative_refs:
@@ -946,14 +1165,18 @@ machines:
         decision_refs:
           - DEC-16
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
+        allowed_roles:
+          - ROLE_CAD
       - atomic_effects:
           - set_estado=EN_CONSEJO_ACADEMICO
         db_preconditions:
-          - tramite.version_estado >= 1
+          - version_del_expediente_coincide = true
         emitted_events:
           - concurso.elevado_ca
         event: ELEVAR_CA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: elevar = true
         machine: CONV
         normative_refs:
@@ -969,11 +1192,11 @@ machines:
       - atomic_effects:
           - set_estado=PROPUESTO
         db_preconditions:
-          - tramite.version_estado >= 1
+          - version_del_expediente_coincide = true
         emitted_events:
           - concurso.devuelto_propuesto
         event: ELEVAR_CA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: elevar = false
         machine: CONV
         normative_refs:
@@ -989,12 +1212,13 @@ machines:
       - atomic_effects:
           - set_estado=EN_CONSEJO_UNIVERSITARIO
         db_preconditions:
-          - disponibilidad_presupuestaria = true
+          - concurso_oposicion.disponibilidad_presupuestaria = true
+          - apertura_aprobada_ca = true
         emitted_events:
           - concurso.elevado_cu
-        event: APROBAR_CA
-        expiry_rule:
-        guard_expression: aprobado = true
+        event: PRESENTAR_APERTURA_CU
+        expiry_rule: null
+        guard_expression: "true"
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-001
@@ -1003,23 +1227,28 @@ machines:
         prior_evidence:
           - any_of:
               - oposicion:autorizar_apertura
+          - any_of:
+              - presupuesto:certificar_oposicion
         required_permissions:
           - oposicion:presentar_apertura_cu
         retry_policy: IDEMPOTENT_NO_RETRY
         source_state: EN_CONSEJO_ACADEMICO
         target_state: EN_CONSEJO_UNIVERSITARIO
         transition_id: CONV-T06
+        allowed_roles:
+          - ROLE_VICERRECTOR_ACADEMICO
       - atomic_effects:
           - set_estado=NEGADO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - apertura_negada_ca = true
         emitted_events:
           - concurso.negado_ca
-        event: APROBAR_CA
-        expiry_rule:
-        guard_expression: aprobado = false
+        event: DENEGAR_APERTURA_CA
+        expiry_rule: null
+        guard_expression: "true"
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-001
@@ -1031,15 +1260,20 @@ machines:
         transition_id: CONV-T07
         decision_refs:
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
+        allowed_roles:
+          - ROLE_CONSEJO_ACADEMICO
       - atomic_effects:
           - set_estado=PUBLICADO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
+          - apertura_sancionada_cu = true
         emitted_events:
           - concurso.publicado
-        event: SANCIONAR_APERTURA
-        expiry_rule:
-        guard_expression: aprobado = true
+        event: PUBLICAR_CONVOCATORIA
+        expiry_rule: null
+        guard_expression: "true"
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-002
@@ -1054,17 +1288,20 @@ machines:
         source_state: EN_CONSEJO_UNIVERSITARIO
         target_state: PUBLICADO
         transition_id: CONV-T08
+        allowed_roles:
+          - ROLE_JEFE_DEPARTAMENTO
       - atomic_effects:
           - set_estado=NEGADO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
+          - apertura_negada_cu = true
         emitted_events:
           - concurso.negado_cu
-        event: SANCIONAR_APERTURA
-        expiry_rule:
-        guard_expression: aprobado = false
+        event: DENEGAR_APERTURA_CU
+        expiry_rule: null
+        guard_expression: "true"
         machine: CONV
         normative_refs:
           - REG-ICO-NOR-002
@@ -1076,11 +1313,15 @@ machines:
         transition_id: CONV-T09
         decision_refs:
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
+        allowed_roles:
+          - ROLE_CONSEJO_UNIVERSITARIO
       - atomic_effects:
           - set_estado=INSCRIPCIONES_CERRADAS
         db_preconditions:
           - fecha_fin_inscripcion_vencida = true
-          - plazo.verificado_por_gestor = true
+          - plazo_verificado = true
         decision_refs:
           - DEC-11
         emitted_events:
@@ -1105,7 +1346,7 @@ machines:
         emitted_events:
           - concurso.en_evaluacion
         event: INICIAR_EVALUACION
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -1149,7 +1390,7 @@ machines:
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
@@ -1168,16 +1409,18 @@ machines:
         transition_id: CONV-T13
         decision_refs:
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -1190,16 +1433,18 @@ machines:
         transition_id: CONV-T14
         decision_refs:
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=DECLARADO_DESIERTO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
         emitted_events:
           - concurso.declarado_desierto
         event: DECLARAR_DESIERTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: CONV
         normative_refs:
@@ -1212,20 +1457,18 @@ machines:
         transition_id: CONV-T15
         decision_refs:
           - DEC-11
+        additional_permissions:
+          - hitl:responder_intervencion
   INSC:
     deadline_notices:
       - source_state: DEVUELTA_PARA_MEJORAS
         expiry_rule: PLAZO_RCO_DEFENSA
-        normative_refs: [REG-RPA-ART-041]
-        decision_refs: [DEC-11]
+        normative_refs:
+          - REG-RPA-ART-041
+        decision_refs:
+          - DEC-11
         effect: registrar_demora_sin_veredicto_ni_cambio_de_estado
     domains:
-      admisibilidad:
-        type: enum
-        values:
-          - INADMITIDA
-          - MEJORAS
-          - CONVOCAR_DEFENSA
       resultado_veredicto:
         type: enum
         values:
@@ -1236,7 +1479,6 @@ machines:
       - TRABAJO_RECHAZADO
     initial_state: INSCRITA
     initial_values:
-      admisibilidad: CONVOCAR_DEFENSA
       con_lugar: true
       recaudos_validos: true
       resultado_veredicto: APROBADO
@@ -1253,7 +1495,7 @@ machines:
       - atomic_effects:
           - set_estado=RECAUDOS_VERIFICADOS
         db_preconditions:
-          - tramite.version_estado >= 1
+          - version_del_expediente_coincide = true
           - resultado_no_depende_del_umbral_en_disputa = true
         emitted_events:
           - inscripcion.recaudos_verificados
@@ -1285,7 +1527,7 @@ machines:
       - atomic_effects:
           - set_estado=NO_ADMITIDA
         db_preconditions:
-          - tramite.version_estado >= 1
+          - version_del_expediente_coincide = true
           - resultado_no_depende_del_umbral_en_disputa = true
         emitted_events:
           - inscripcion.no_admitida
@@ -1313,7 +1555,7 @@ machines:
       - atomic_effects:
           - set_estado=JURADO_DESIGNADO
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-06.ratification_status = UNEG_RATIFIED
           - DEC-06.blocking_gate_active = false
         emitted_events:
@@ -1335,16 +1577,19 @@ machines:
         decision_refs:
           - DEC-06
           - DEC-18
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=INADMITIDA_ADMISIBILIDAD
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
           - admisibilidad_no_depende_de_especializacion_en_disputa = true
+          - inadmisibilidad_acreditada = true
         emitted_events:
           - inscripcion.inadmitida_admisibilidad
-        event: EVALUAR_ADMISIBILIDAD
+        event: REGISTRAR_INADMISIBILIDAD
         expiry_rule: null
-        guard_expression: admisibilidad = 'INADMITIDA'
+        guard_expression: "true"
         machine: INSC
         normative_refs:
           - REG-ICO-NOR-017
@@ -1360,16 +1605,20 @@ machines:
         transition_id: INSC-T04
         decision_refs:
           - DEC-12
+        required_permission_alternatives:
+          - oposicion:integrar_jurado_nato
+        rbac_equivalence: tutor_equivalence
       - atomic_effects:
           - set_estado=DEVUELTA_PARA_MEJORAS
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
           - admisibilidad_no_depende_de_especializacion_en_disputa = true
+          - admisibilidad_favorable = true
         emitted_events:
           - inscripcion.devuelta_mejoras
-        event: EVALUAR_ADMISIBILIDAD
+        event: SUGERIR_MEJORAS
         expiry_rule: null
-        guard_expression: admisibilidad = 'MEJORAS'
+        guard_expression: "true"
         machine: INSC
         normative_refs:
           - REG-RPA-ART-041
@@ -1385,16 +1634,20 @@ machines:
         decision_refs:
           - DEC-11
           - DEC-12
+        required_permission_alternatives:
+          - oposicion:integrar_jurado_nato
+        rbac_equivalence: tutor_equivalence
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
           - admisibilidad_no_depende_de_especializacion_en_disputa = true
+          - admisibilidad_favorable = true
         emitted_events:
           - inscripcion.defensa_convocada
-        event: EVALUAR_ADMISIBILIDAD
+        event: CONVOCAR_DEFENSA
         expiry_rule: null
-        guard_expression: admisibilidad = 'CONVOCAR_DEFENSA'
+        guard_expression: "true"
         machine: INSC
         normative_refs:
           - REG-RPA-ART-041
@@ -1410,20 +1663,23 @@ machines:
         decision_refs:
           - DEC-11
           - DEC-12
+        allowed_roles:
+          - ROLE_PRESIDENTE_JURADO
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
-          - trabajo_merito.mejoras_cargadas = true
+          - correccion_acreditada = true
         emitted_events:
           - inscripcion.defensa_tras_mejoras
         event: CONVOCAR_DEFENSA
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
           - REG-RPA-ART-041
         prior_evidence:
-          - any_of: [oposicion:cargar_mejoras]
+          - any_of:
+              - oposicion:cargar_mejoras
         required_permissions:
           - oposicion:fijar_defensa
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1432,14 +1688,16 @@ machines:
         transition_id: INSC-T07
         decision_refs:
           - DEC-11
+        allowed_roles:
+          - ROLE_PRESIDENTE_JURADO
       - atomic_effects:
           - set_estado=TRABAJO_APROBADO
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
         emitted_events:
           - inscripcion.trabajo_aprobado
         event: EMITIR_VEREDICTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: resultado_veredicto = 'APROBADO'
         machine: INSC
         normative_refs:
@@ -1453,14 +1711,17 @@ machines:
         transition_id: INSC-T09
         decision_refs:
           - DEC-05
+        required_permission_alternatives:
+          - oposicion:integrar_jurado_nato
+        rbac_equivalence: tutor_equivalence
       - atomic_effects:
           - set_estado=RECHAZADO_IMPUGNABLE
         db_preconditions:
-          - jurado.activo = true
+          - jurado_vigente = true
         emitted_events:
           - inscripcion.rechazada_impugnable
         event: EMITIR_VEREDICTO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: resultado_veredicto = 'RECHAZADO'
         machine: INSC
         normative_refs:
@@ -1474,10 +1735,13 @@ machines:
         transition_id: INSC-T10
         decision_refs:
           - DEC-05
+        required_permission_alternatives:
+          - oposicion:integrar_jurado_nato
+        rbac_equivalence: tutor_equivalence
       - atomic_effects:
           - set_estado=EN_IMPUGNACION_VEREDICTO
         db_preconditions:
-          - plazo_impugnacion.vigente = true
+          - impugnacion_en_plazo = true
           - dias_habiles_desde_defensa <= 3
           - DEC-05.ratification_status = UNEG_RATIFIED
           - DEC-05.blocking_gate_active = false
@@ -1501,10 +1765,10 @@ machines:
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
-          - plazo_impugnacion.vencido = true
+          - plazo_impugnacion_vencido = true
           - dias_habiles_desde_defensa > 3
-          - plazo.verificado_por_gestor = true
-          - impugnacion_veredicto.abierta = false
+          - plazo_verificado = true
+          - impugnacion_abierta = false
           - DEC-05.ratification_status = UNEG_RATIFIED
           - DEC-05.blocking_gate_active = false
         emitted_events:
@@ -1529,9 +1793,10 @@ machines:
       - atomic_effects:
           - set_estado=DEFENSA_CONVOCADA
         db_preconditions:
-          - impugnacion_veredicto.abierta = true
+          - impugnacion_abierta = true
           - DEC-05.ratification_status = UNEG_RATIFIED
           - DEC-05.blocking_gate_active = false
+          - intervencion_confirmada = true
         emitted_events:
           - inscripcion.impugnacion_con_lugar
         event: RESOLVER_IMPUGNACION
@@ -1549,12 +1814,15 @@ machines:
         transition_id: INSC-T12
         decision_refs:
           - DEC-05
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=TRABAJO_RECHAZADO
         db_preconditions:
-          - impugnacion_veredicto.abierta = true
+          - impugnacion_abierta = true
           - DEC-05.ratification_status = UNEG_RATIFIED
           - DEC-05.blocking_gate_active = false
+          - intervencion_confirmada = true
         emitted_events:
           - inscripcion.impugnacion_sin_lugar
         event: RESOLVER_IMPUGNACION
@@ -1572,20 +1840,23 @@ machines:
         transition_id: INSC-T13
         decision_refs:
           - DEC-05
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=TRABAJO_DEPOSITADO
         db_preconditions:
-          - depositos.completos = true
+          - deposito_oposicion_acreditado = true
         emitted_events:
           - inscripcion.trabajo_depositado
         event: VERIFICAR_DEPOSITO
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
           - REG-RCO-ART-016
         prior_evidence:
-          - any_of: [oposicion:depositar_ejemplares]
+          - any_of:
+              - oposicion:depositar_ejemplares
         required_permissions:
           - oposicion:recibir_acta_deposito
         retry_policy: IDEMPOTENT_NO_RETRY
@@ -1597,9 +1868,9 @@ machines:
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
-          - categoria_solicitada != AGREGADO OR DEC-23.blocking_gate_active = false
+          - categoria_solicitada != AGREGADO OR (DEC-23.ratification_status = UNEG_RATIFIED AND DEC-23.blocking_gate_active = false)
           - auxiliar = false OR categoria_solicitada = INSTRUCTOR
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - categoria_solicitada NOT IN (ASOCIADO,TITULAR)
           - ubicacion_no_depende_de_requisitos_en_disputa = true
           - DEC-07.ratification_status = UNEG_RATIFIED
@@ -1630,12 +1901,14 @@ machines:
           - DEC-07
           - DEC-02
           - DEC-22
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=UBICADA_POR_COMISION
         db_preconditions:
-          - categoria_solicitada != AGREGADO OR DEC-23.blocking_gate_active = false
+          - categoria_solicitada != AGREGADO OR (DEC-23.ratification_status = UNEG_RATIFIED AND DEC-23.blocking_gate_active = false)
           - auxiliar = false OR categoria_solicitada = INSTRUCTOR
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - categoria_solicitada NOT IN (ASOCIADO,TITULAR)
           - ubicacion_no_depende_de_requisitos_en_disputa = true
           - DEC-07.ratification_status = UNEG_RATIFIED
@@ -1666,6 +1939,8 @@ machines:
           - DEC-07
           - DEC-02
           - DEC-22
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=INGRESO_SANCIONADO
           - conservar_hitos(fecha_cumplimiento_requisitos,defensa.fecha_hora_realizacion)
@@ -1675,10 +1950,10 @@ machines:
           - reevaluar_cierre_concurso(CONV-T12)
         db_preconditions:
           - DEC-08.blocking_gate_active = false
-          - fecha_cumplimiento_requisitos IS NOT NULL
+          - inscripcion_concurso.fecha_cumplimiento_requisitos IS NOT NULL
           - defensa.fecha_hora_realizacion IS NOT NULL
           - plazas_sancionadas < concurso_oposicion.numero_cargos
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-07.ratification_status = UNEG_RATIFIED
           - DEC-07.blocking_gate_active = false
           - DEC-08.ratification_status = UNEG_RATIFIED
@@ -1706,17 +1981,19 @@ machines:
           - DEC-07
           - DEC-08
           - DEC-17
+        additional_permissions:
+          - hitl:responder_intervencion
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
-          - veredicto.emitido = false
+          - veredicto_emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1737,14 +2014,14 @@ machines:
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
-          - veredicto.emitido = false
+          - veredicto_emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1765,14 +2042,14 @@ machines:
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
-          - veredicto.emitido = false
+          - veredicto_emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1793,14 +2070,14 @@ machines:
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
-          - veredicto.emitido = false
+          - veredicto_emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1821,14 +2098,14 @@ machines:
       - atomic_effects:
           - set_estado=RETIRADA
         db_preconditions:
-          - hitl.confirmado = true
+          - intervencion_confirmada = true
           - DEC-11.ratification_status = UNEG_RATIFIED
           - DEC-11.blocking_gate_active = false
-          - veredicto.emitido = false
+          - veredicto_emitido = false
         emitted_events:
           - inscripcion.retirada
         event: RETIRAR
-        expiry_rule:
+        expiry_rule: null
         guard_expression: "true"
         machine: INSC
         normative_refs:
@@ -1846,8 +2123,485 @@ machines:
         transition_id: INSC-T22
         decision_refs:
           - DEC-11
+    decision_inputs:
+      con_lugar: Derivar de decision = CON_LUGAR en la resolución de la impugnación. La rama SIN_LUGAR no concede otro intento.
 repository: sigma-system-specs
 schema_version: "1.0"
 source:
   path: docs/normativa/baseline/sigma-ux-api.md
   sha256: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
+decision_registry:
+  source: docs/normativa/institutional-decisions.yaml
+  sha256: 314644ce423e01f671a90d363fd7121d0826ff51b1ff2d5111b25ba150335276
+  schema: audit/schemas/institutional-decisions.v1.schema.json
+  key: decision_id
+  version: SHA-256 del registro completo validado para esta versión. Rechazar registros ausentes, repetidos o que no correspondan a la versión aprobada.
+  storage: Configuración institucional versionada. Los identificadores DEC-* designan registros de la fuente. No son nombres de tablas. Las actas se contrastan con el órgano, fecha, materia y alcance antes de aplicar sus efectos.
+  statuses:
+    - ENGINEERING_DEFINED
+    - PENDING_UNEG
+    - PROVISIONALLY_ENDORSED
+    - UNEG_RATIFIED
+    - REVOKED
+  modes:
+    strict: Si la decisión está pendiente, revocada, vencida o sin evidencia válida, conservar los hechos y detener solo el efecto en disputa. Responder 422 BLOCKED_PENDING_UNEG_RESOLUTION. No convertir el vencimiento en denegación.
+    ratified: Exigir UNEG_RATIFIED con uneg_minutes_ref no vacío, acto verificable y blocking_gate_active en falso para cada guarda de ratificación. Contrastar además la competencia y el contenido del acta. No basta con cambiar el estado.
+    provisional: PROVISIONALLY_ENDORSED solo puede sustentar el supuesto de clase 2 documentado, con aval vigente y sin bloqueo. No satisface una guarda que exija UNEG_RATIFIED.
+    engineering: ENGINEERING_DEFINED identifica una decisión técnica de clase 1. No habilita una decisión reservada a la Universidad.
+  activation: Ratificar exige revisar la proyección afectada, actualizar el registro con su evidencia y regenerar las guardas, los contratos y los pares de transicion_estado_permitida en una versión coherente. Validar el conjunto antes de publicar. No habilitar una arista por editar un parámetro o por presentar una clave DEC-* desde un cliente. En caso de diferencia mantener el bloqueo.
+  projection:
+    DEC-01:
+      title: Calificación disciplinaria por reprobación/rechazo en Concurso de Oposición
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-02:
+      title: Umbral de UC de postgrado para Instructor y ex-Art. 40 P3 derogado
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-03:
+      title: Antinomia sancionatoria por desempeño inferior a 7,5 tras año de observación
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-04:
+      title: Contradicciones procedimentales y remisiones cruzadas erróneas en Capítulo XIII disciplinario del RPA
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-05:
+      title: Órgano receptor y resolutor de impugnaciones por vicios de forma en Oposición
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-06:
+      title: Órgano competente para designar el jurado de Oposición
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-07:
+      title: Ruta de elevación final en Oposición y participación de Comisión Clasificadora y Consejo Académico
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-08:
+      title: Fecha de vigencia efectiva del ingreso al escalafón tras Oposición
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-09:
+      title: Número de rechazos del trabajo de ascenso para configurar falta grave
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-10:
+      title: Intervención de la Comisión Clasificadora en solicitudes de ascenso ordinario
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-11:
+      title: Cierres excepcionales no previstos en los reglamentos
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-12:
+      title: Admisibilidad del Trabajo de Grado de Especialización en Oposición
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-13:
+      title: Causales complementarias de impedimento y sustitución abierta en tutorías académicas
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-14:
+      title: Autoridad designadora ante inasistencia de jurado por funciones institucionales
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-15:
+      title: Número de suplentes del CAD en jurado de ascenso y aviso del Presidente
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-16:
+      title: Tope de renovaciones consecutivas de contratos académicos y solicitud individual previa
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-17:
+      title: Efecto del refrendo rectoral y plazo operativo de depósito de ejemplares 3+1 en Oposición
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-18:
+      title: Extensión operativa de suplentes y presidencia inicial en jurado de Oposición
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-19:
+      title: Confirmación jurídica frente a fuentes externas de nivel 1 y estatuto universitario
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-20:
+      title: Parametrización técnica neutra de seguridad, concurrencia, auditoría y catálogo metodológico
+      decision_class: CLASS_1_OPERATIONAL_NEUTRAL
+      ratification_status: ENGINEERING_DEFINED
+      blocking_gate_active: false
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-21:
+      title: Autoridad sustituta para evaluación de desempeño cuando el evaluado es Jefe de Departamento
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-22:
+      title: Fórmula oficial de equivalencia de tiempo de servicio para dedicación Medio Tiempo y Tiempo Convencional
+      decision_class: CLASS_2_PROVISIONAL_APPROVAL
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+    DEC-23:
+      title: Ingreso como Agregado por concurso de oposición
+      decision_class: CLASS_3_FLOW_BLOCKING
+      ratification_status: PENDING_UNEG
+      blocking_gate_active: true
+      uneg_minutes_ref: null
+      endorsement_expiry_date: null
+service_predicates:
+  version_del_expediente_coincide:
+    type: boolean
+    inputs:
+      - tramite.id_tramite
+      - tramite.updated_at
+      - solicitud_ascenso.updated_at
+      - concurso_oposicion.updated_at
+      - inscripcion_concurso.updated_at
+    evaluation: Comparar If-Match con el ETag del recurso de x-etag-source bloqueado, usando el expediente y la fila del subtipo que corresponda. Una versión anterior produce 412.
+  intervencion_confirmada:
+    type: boolean
+    inputs:
+      - ejecucion_agente.id_tramite
+      - solicitud_intervencion_humana.id_ejecucion_agente
+      - solicitud_intervencion_humana.estado
+      - solicitud_intervencion_humana.id_usuario_responsable
+      - solicitud_intervencion_humana.payload_respuesta
+      - decision_instancia.id_intervencion_humana
+      - decision_instancia.id_acto_administrativo
+    evaluation: Verificar intervención pendiente del mismo trámite y emisor competente. Al resolver, adjuntar respuesta y acto y pasar a RESPONDIDA en la misma transacción. Si se cita una decisión previa, comprobar la respuesta ya registrada, sin pedir una segunda decisión al remitente.
+  jurado_previo:
+    type: boolean
+    inputs:
+      - trabajo_merito.id_tramite
+      - trabajo_merito.numero_intento
+      - jurado.id_trabajo_merito
+      - jurado.id_acto_designacion
+    evaluation: Buscar en el mismo ascenso la designación vinculada al trabajo del intento anterior.
+  jurado_vigente:
+    type: boolean
+    inputs:
+      - jurado.id_jurado
+      - jurado.id_trabajo_merito
+      - jurado.id_acto_designacion
+      - jurado.regimen
+      - trabajo_merito.id_tramite
+      - miembro_jurado.id_jurado
+      - miembro_jurado.id_persona
+      - miembro_jurado.estado
+    evaluation: Verificar que el jurado del trabajo y el intento corresponden al expediente y régimen, que su designación sigue vigente y que actúa un miembro habilitado. Excluir a excusados, inhabilitados y sustituidos.
+  correccion_acreditada:
+    type: boolean
+    inputs:
+      - trabajo_merito.id_trabajo_merito
+      - trabajo_merito.estado
+      - devolucion_mejora.id_trabajo_merito
+      - devolucion_mejora.fecha_consignacion_correccion
+    evaluation: Contrastar el trabajo CORREGIDO con la corrección consignada de las observaciones vigentes.
+  impugnacion_en_plazo:
+    type: boolean
+    inputs:
+      - regla_plazo.codigo
+      - plazo_tramite.id_tramite
+      - plazo_tramite.id_regla_plazo
+      - plazo_tramite.estado
+      - plazo_tramite.fecha_vencimiento
+      - plazo_tramite.fecha_cumplimiento
+      - plazo_tramite.fecha_suspension
+      - plazo_tramite.id_acto_prorroga
+    evaluation: Impugnación en curso dentro del período aplicable. Resolver la regla específica del régimen, su calendario, las suspensiones y las prórrogas del expediente.
+  plazo_impugnacion_vencido:
+    type: boolean
+    inputs:
+      - regla_plazo.codigo
+      - plazo_tramite.id_tramite
+      - plazo_tramite.id_regla_plazo
+      - plazo_tramite.estado
+      - plazo_tramite.fecha_vencimiento
+      - plazo_tramite.fecha_cumplimiento
+      - plazo_tramite.fecha_suspension
+      - plazo_tramite.id_acto_prorroga
+    evaluation: Vencimiento comprobado de la impugnación sin ejercicio oportuno. Resolver la regla específica del régimen, su calendario, las suspensiones y las prórrogas del expediente.
+  reintento_en_plazo:
+    type: boolean
+    inputs:
+      - regla_plazo.codigo
+      - plazo_tramite.id_tramite
+      - plazo_tramite.id_regla_plazo
+      - plazo_tramite.estado
+      - plazo_tramite.fecha_vencimiento
+      - plazo_tramite.fecha_cumplimiento
+      - plazo_tramite.fecha_suspension
+      - plazo_tramite.id_acto_prorroga
+    evaluation: Nuevo trabajo dentro del período de reintento. Resolver la regla específica del régimen, su calendario, las suspensiones y las prórrogas del expediente.
+  plazo_vencido:
+    type: boolean
+    inputs:
+      - regla_plazo.codigo
+      - plazo_tramite.id_tramite
+      - plazo_tramite.id_regla_plazo
+      - plazo_tramite.estado
+      - plazo_tramite.fecha_vencimiento
+      - plazo_tramite.fecha_cumplimiento
+      - plazo_tramite.fecha_suspension
+      - plazo_tramite.id_acto_prorroga
+    evaluation: Vencimiento del plazo asociado a la etapa excepcional, sin inferir una decisión. Resolver la regla específica del régimen, su calendario, las suspensiones y las prórrogas del expediente.
+  plazo_verificado:
+    type: boolean
+    inputs:
+      - plazo_tramite.id_ejecucion_agente
+      - ejecucion_agente.id_tramite
+      - ejecucion_agente.id_agente
+      - ejecucion_agente.estado
+      - ejecucion_agente.salida
+      - agente.tipo
+    evaluation: Exigir una ejecución completada de GESTOR_DE_PLAZOS que confirme el vencimiento de este plazo antes de la acción del orquestador.
+  impugnacion_abierta:
+    type: boolean
+    inputs:
+      - impugnacion_veredicto.id_veredicto
+      - impugnacion_veredicto.fecha_presentacion
+      - impugnacion_veredicto.decision
+      - impugnacion_veredicto.fecha_decision
+      - veredicto.id_defensa
+    evaluation: Existe un recurso presentado para el veredicto del intento actual con decisión y fecha de decisión nulas. Antes de declarar la firmeza por vencimiento comprobar también que no haya resolución previa.
+  reposicion_acreditada:
+    type: boolean
+    inputs:
+      - decision_instancia.id_acto_administrativo
+      - impugnacion_veredicto.id_acto_resolutorio
+      - evento_tramite.id_tramite
+      - evento_tramite.estado_anterior
+      - evento_tramite.estado_nuevo
+      - evento_tramite.fecha_evento
+      - trabajo_merito.numero_intento
+    evaluation: El acto resolutorio identifica el vicio y el punto de reposición. Exigir que el destino solicitado coincida con el acto y una fase efectivamente recorrida en el intento, anterior al veredicto. Validar la historia del trámite, incluido el estado inicial. Invalidar solo los efectos alcanzados y preservar la trazabilidad.
+  depositos_ascenso_acreditados:
+    type: boolean
+    inputs:
+      - deposito_trabajo_merito.id_trabajo_merito
+      - deposito_trabajo_merito.id_instancia_receptora
+      - deposito_trabajo_merito.ejemplares_impresos
+      - deposito_trabajo_merito.copia_digital
+      - deposito_trabajo_merito.fecha_deposito
+      - deposito_trabajo_merito.uri_constancia
+    evaluation: Comprobar las constancias del impreso y copia digital del artículo 70 en los destinos correspondientes al ascenso.
+  deposito_oposicion_acreditado:
+    type: boolean
+    inputs:
+      - deposito_trabajo_merito.id_trabajo_merito
+      - deposito_trabajo_merito.id_instancia_receptora
+      - deposito_trabajo_merito.ejemplares_impresos
+      - deposito_trabajo_merito.copia_digital
+      - deposito_trabajo_merito.fecha_deposito
+      - deposito_trabajo_merito.uri_constancia
+      - deposito_trabajo_merito.verificado_jefe_departamento
+    evaluation: Verificar entrega al Departamento de tres impresos y un ejemplar electrónico del trabajo de oposición. El seguimiento de DEC-17 no crea otro plazo normativo.
+  acta_recibida:
+    type: boolean
+    inputs:
+      - veredicto.numero_acta
+      - veredicto.fecha_acta
+      - veredicto.fecha_consignacion_instancia_superior
+      - evento_tramite.detalle
+    evaluation: Acreditar la recepción por el Vicerrectorado Académico del acta del veredicto correspondiente al expediente.
+  refrendo_documentado:
+    type: boolean
+    inputs:
+      - acto_administrativo.id_acto_administrativo
+      - acto_administrativo.fecha_emision
+      - acto_administrativo.uri_documento
+      - evento_tramite.detalle
+    evaluation: Identificar la constancia del refrendo aplicable y su relación con el acto, sin reemplazar la fecha de efectos del artículo 71 ni exigir una resolución futura.
+  fecha_fin_inscripcion_vencida:
+    type: boolean
+    inputs:
+      - concurso_oposicion.fecha_fin_inscripcion
+      - plazo_tramite.fecha_vencimiento
+    evaluation: Contrastar la fecha final de inscripción con el plazo calculado y el reloj institucional.
+  inscripciones_validas:
+    type: integer
+    inputs:
+      - inscripcion_concurso.id_tramite_concurso
+      - inscripcion_concurso.estado
+    evaluation: Contar inscripciones del concurso con recaudos verificados para el inicio de la evaluación.
+  plazas_sancionadas:
+    type: integer
+    inputs:
+      - inscripcion_concurso.id_tramite_concurso
+      - inscripcion_concurso.estado
+      - concurso_oposicion.numero_cargos
+    evaluation: Contar por concurso, bajo bloqueo, las inscripciones INGRESO_SANCIONADO. Comprobar el cupo antes de crear otro nombramiento.
+  inscripciones_activas_no_terminales:
+    type: integer
+    inputs:
+      - inscripcion_concurso.id_tramite_concurso
+      - inscripcion_concurso.estado
+    evaluation: Contar las inscripciones del concurso cuyo estado no pertenece a INSC.terminal_states.
+  dias_habiles_desde_defensa:
+    type: integer
+    inputs:
+      - defensa.fecha_hora_realizacion
+      - defensa.id_sede
+      - dia_no_habil.fecha
+      - dia_no_habil.id_sede
+      - plazo_tramite.fecha_inicio_computo
+    evaluation: Cómputo de días hábiles del calendario aplicable desde la defensa acreditada. Preservar el hito de referencia y la competencia pendiente de DEC-05.
+  auxiliar:
+    type: boolean
+    inputs:
+      - inscripcion_concurso.id_academico_especial
+      - academico_especial.tipo_especial
+    evaluation: Verificar si la inscripción corresponde a un auxiliar académico.
+  categoria_solicitada:
+    type: string
+    inputs:
+      - categoria_escalafon.id_categoria_escalafon
+      - categoria_escalafon.codigo
+      - inscripcion_concurso.id_categoria_ubicacion
+    evaluation: Resolver la categoría propuesta contra el catálogo antes de persistir la ubicación. Verificar las limitaciones del tipo de aspirante.
+  veredicto_emitido:
+    type: boolean
+    inputs:
+      - defensa.id_trabajo_merito
+      - defensa.id_defensa
+      - veredicto.id_defensa
+      - veredicto.id_veredicto
+    evaluation: Buscar el veredicto del trabajo en la defensa de esta inscripción. No habilitar el retiro posterior al veredicto.
+  resultado_no_depende_de_equivalencia_en_disputa:
+    type: boolean
+    inputs:
+      - evaluacion_elegibilidad.dias_efectivos_equivalentes
+      - evaluacion_elegibilidad.cumple_tiempo_minimo
+    evaluation: Verificar que el resultado no cambie por una fórmula de equivalencia pendiente de DEC-22 o que se haya acreditado la regla aplicable.
+  resultado_no_depende_del_umbral_en_disputa:
+    type: boolean
+    inputs:
+      - regla_ingreso_escalafon.uc_postgrado_minimas
+      - evaluacion_elegibilidad.cumple_postgrado_o_exoneracion
+    evaluation: Distinguir faltantes objetivos de una diferencia de umbral en DEC-02 o de título en DEC-12. Detener el efecto que requiera resolverlos sin respaldo.
+  admisibilidad_no_depende_de_especializacion_en_disputa:
+    type: boolean
+    inputs:
+      - trabajo_merito.modalidad
+      - trabajo_merito.id_titulo_academico
+      - titulo_academico.nivel
+    evaluation: El desenlace no se sustenta en la equivalencia disputada del trabajo de especialización o se acredita la resolución de DEC-12.
+  ubicacion_no_depende_de_requisitos_en_disputa:
+    type: boolean
+    inputs:
+      - inscripcion_concurso.id_regla_ingreso_aplicada
+      - evaluacion_elegibilidad.cumple_titulo
+      - evaluacion_elegibilidad.cumple_tiempo_minimo
+    evaluation: No dar por resueltos los requisitos de postgrado, categoría o equivalencia de tiempo pendientes en DEC-02, DEC-22 y DEC-23.
+  admisibilidad_favorable:
+    type: boolean
+    inputs:
+      - trabajo_merito.estado
+      - trabajo_merito.enfoque
+      - trabajo_merito.cumple_normas_apa
+      - evento_tramite.tipo_evento
+      - evento_tramite.detalle
+    evaluation: Consta evaluación de admisibilidad favorable para el mismo trabajo, sin una exclusión acreditada. La mera evaluación no programa una defensa.
+  inadmisibilidad_acreditada:
+    type: boolean
+    inputs:
+      - trabajo_merito.id_trabajo_merito
+      - trabajo_merito.enfoque
+      - trabajo_merito.cumple_normas_apa
+      - evento_tramite.detalle
+    evaluation: La actuación autorizada documenta INADMITIDA, los hechos examinados y la causa de exclusión. No equivale al rechazo en defensa.
+  apertura_aprobada_ca:
+    type: boolean
+    inputs:
+      - decision_instancia.id_tramite
+      - decision_instancia.tipo_decision
+      - decision_instancia.resultado
+      - decision_instancia.id_acto_administrativo
+    evaluation: Para el mismo expediente, verificar el acto competente y la decisión vigente de tipo APROBACION_CONSEJO_ACADEMICO con resultado APROBADO. No interpretar un diferimiento como negativa.
+  apertura_negada_ca:
+    type: boolean
+    inputs:
+      - decision_instancia.id_tramite
+      - decision_instancia.tipo_decision
+      - decision_instancia.resultado
+      - decision_instancia.id_acto_administrativo
+    evaluation: Para el mismo expediente, verificar el acto competente y la decisión vigente de tipo APROBACION_CONSEJO_ACADEMICO con resultado NEGADO. No interpretar un diferimiento como negativa.
+  apertura_sancionada_cu:
+    type: boolean
+    inputs:
+      - decision_instancia.id_tramite
+      - decision_instancia.tipo_decision
+      - decision_instancia.resultado
+      - decision_instancia.id_acto_administrativo
+    evaluation: Para el mismo expediente, verificar el acto competente y la decisión vigente de tipo SANCION_CONSEJO_UNIVERSITARIO con resultado APROBADO. No interpretar un diferimiento como negativa.
+  apertura_negada_cu:
+    type: boolean
+    inputs:
+      - decision_instancia.id_tramite
+      - decision_instancia.tipo_decision
+      - decision_instancia.resultado
+      - decision_instancia.id_acto_administrativo
+    evaluation: Para el mismo expediente, verificar el acto competente y la decisión vigente de tipo SANCION_CONSEJO_UNIVERSITARIO con resultado NEGADO. No interpretar un diferimiento como negativa.

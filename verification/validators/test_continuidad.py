@@ -23,7 +23,7 @@ def transitions():
 def test_expiry_is_not_a_verdict(transitions):
     for tid in ("ASC-T34", "ASC-T35"):
         checks = transitions[tid]["db_preconditions"]
-        assert "hitl.confirmado = true" in checks
+        assert "intervencion_confirmada = true" in checks
         assert "DEC-11.ratification_status = UNEG_RATIFIED" in checks
         assert "DEC-11.blocking_gate_active = false" in checks
     insc = load_yaml_strict(CANON / "fsm.yaml")["machines"]["INSC"]
@@ -234,7 +234,9 @@ def test_parameter_contract(api):
             continue
         data = {"idActoAdministrativo": "00000000-0000-4000-8000-000000000001", "clave": key}
         assert not validator.is_valid(data)
-        data[names[info["type"]]] = info["x-baseline-value"]
+        data[names[info["type"]]] = (
+            info["examples"][0] if info["x-code"] == "P-08" else info["x-baseline-value"]
+        )
         validator.validate(data)
         assert not validator.is_valid(dict(data, valorAjeno=1))
         if info["x-code"] == "P-01":

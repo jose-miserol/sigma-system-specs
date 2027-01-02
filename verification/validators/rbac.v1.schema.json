@@ -10,7 +10,8 @@
     "agents",
     "permissions",
     "grants",
-    "unmapped_actors"
+    "unmapped_actors",
+    "tutor_equivalence"
   ],
   "properties": {
     "schema_version": { "const": "1.0" },
@@ -76,6 +77,39 @@
     "unmapped_actors": {
       "type": "array",
       "items": { "$ref": "#/$defs/unmapped_actor" }
+    },
+    "tutor_equivalence": {
+      "type": "object",
+      "properties": {
+        "role": { "const": "ROLE_PROFESOR_TUTOR" },
+        "permission": { "const": "oposicion:integrar_jurado_nato" },
+        "substitutes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "source_line": { "type": "integer", "minimum": 1 },
+        "requires": {
+          "const": {
+            "jurado.regimen": "OPOSICION_RCO",
+            "miembro_jurado.tipo": "PRINCIPAL",
+            "miembro_jurado.origen_designacion": "TUTOR_NATO_OPOSICION",
+            "miembro_jurado.estado": ["DESIGNADO", "ACEPTADO"]
+          }
+        },
+        "binding": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "permission",
+        "substitutes",
+        "source_line",
+        "requires",
+        "binding"
+      ]
     }
   },
   "$defs": {

@@ -44,6 +44,600 @@ components:
     NotModified:
       description: Recurso sin modificaciones respecto al ETag enviado en If-None-Match (304 Not Modified)
   schemas:
+    AprobacionAdministrativaRequest:
+      type: object
+      properties:
+        idActoAdministrativo:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+        - idActoAdministrativo
+      description: Referencia exclusiva a un acto ya emitido por la autoridad competente. El administrador no puede crearlo, sustituir a su emisor ni aprobar su propia solicitud.
+      examples:
+        - idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+      x-invalid-examples:
+        - idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+          actoAdministrativo: {}
+        - decision: APROBADO
+    ResolucionImpugnacionAscensoRequest:
+      type: object
+      required:
+        - decision
+        - fundamentacion
+        - idIntervencionHumana
+        - payloadRespuesta
+      properties:
+        decision:
+          type: string
+          enum:
+            - CON_LUGAR
+            - SIN_LUGAR
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        fundamentacion:
+          type: string
+          minLength: 5
+        actoAdministrativo:
+          $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+        payloadRespuesta:
+          type: object
+        idIntervencionHumana:
+          type: string
+          format: uuid
+        fechaDecision:
+          type: string
+          format: date
+        estadoReposicion:
+          type: string
+          enum:
+            - BORRADOR
+            - CONSIGNADA
+            - EN_CONSEJO_DEPARTAMENTAL
+            - EN_CONSEJO_ACADEMICO
+            - JURADO_DESIGNADO
+            - EN_REVISION_JURADO
+            - DEVUELTA_PARA_MEJORAS
+            - DEFENSA_CONVOCADA
+      oneOf:
+        - required:
+            - idActoAdministrativo
+        - required:
+            - actoAdministrativo
+      description: Resolver solo una impugnación abierta por vicios de procedimiento o forma. Validar el acto y la intervención del mismo expediente antes de cerrar. Registrar decisión y fecha (del acto si se omite), id_acto_resolutorio y la respuesta humana en una transacción. El sentido de la resolución se refiere al recurso, no al mérito. Para CON_LUGAR comprobar que el punto de reposición corresponde al acto invalidado y a una fase efectivamente recorrida en el intento. Para SIN_LUGAR tomar el número de intento del expediente.
+      examples:
+        - decision: SIN_LUGAR
+          fundamentacion: El examen del expediente descarta el vicio alegado.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+        - decision: CON_LUGAR
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+          estadoReposicion: EN_REVISION_JURADO
+      additionalProperties: false
+      x-invalid-examples:
+        - decision: APROBADO
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+        - decision: SIN_LUGAR
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+          estadoReposicion: DEFENSA_CONVOCADA
+        - decision: CON_LUGAR
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+          estadoReposicion: ASCENSO_SANCIONADO
+      if:
+        type: object
+        required:
+          - decision
+        properties:
+          decision:
+            const: CON_LUGAR
+      then:
+        required:
+          - estadoReposicion
+        properties:
+          estadoReposicion: {}
+        additionalProperties: true
+      else:
+        not:
+          required:
+            - estadoReposicion
+          properties:
+            estadoReposicion: {}
+          additionalProperties: true
+    ResolucionImpugnacionOposicionRequest:
+      type: object
+      required:
+        - decision
+        - fundamentacion
+        - idIntervencionHumana
+        - payloadRespuesta
+      properties:
+        decision:
+          type: string
+          enum:
+            - CON_LUGAR
+            - SIN_LUGAR
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        fundamentacion:
+          type: string
+          minLength: 5
+        actoAdministrativo:
+          $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+        payloadRespuesta:
+          type: object
+        idIntervencionHumana:
+          type: string
+          format: uuid
+        fechaDecision:
+          type: string
+          format: date
+      oneOf:
+        - required:
+            - idActoAdministrativo
+        - required:
+            - actoAdministrativo
+      description: Resolver solo una impugnación abierta por vicios de procedimiento o forma. Validar el acto y la intervención del mismo expediente antes de cerrar. Registrar decisión y fecha (del acto si se omite), id_acto_resolutorio y la respuesta humana en una transacción. El sentido de la resolución se refiere al recurso, no al mérito. La competencia de recepción y resolución sigue sujeta a DEC-05. No resolver hasta verificar la autoridad ratificada.
+      examples:
+        - decision: SIN_LUGAR
+          fundamentacion: El examen del expediente descarta el vicio alegado.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+        - decision: CON_LUGAR
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+      additionalProperties: false
+      x-invalid-examples:
+        - decision: APROBADO
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+        - decision: SIN_LUGAR
+          fundamentacion: Vicio de procedimiento constatado en el acto.
+          idIntervencionHumana: 00000000-0000-4000-8000-000000000001
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+          payloadRespuesta: {}
+          estadoReposicion: DEFENSA_CONVOCADA
+    ReconsideracionDisciplinariaRequest:
+      type: object
+      properties:
+        decision:
+          type: string
+          minLength: 1
+        fundamentacion:
+          type: string
+          minLength: 1
+        fechaRecepcion:
+          type: string
+          format: date
+        fechaDecision:
+          type: string
+          format: date
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        actoAdministrativo:
+          allOf:
+            - $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+            - properties:
+                tipoActo:
+                  type: string
+                  const: RESOLUCION
+              additionalProperties: true
+      additionalProperties: false
+      required:
+        - decision
+        - fundamentacion
+        - fechaRecepcion
+        - fechaDecision
+      description: Transcribir la decisión del Rector sin inferirla del tipo de falta. Verificar la resolución, la notificación original, la recepción y la fecha de decisión. Distinguir los plazos de los artículos 188, 190 y 191 y la remisión pendiente de DEC-04. No admitir una segunda reconsideración contra la decisión.
+      oneOf:
+        - required:
+            - idActoAdministrativo
+          properties:
+            idActoAdministrativo: {}
+          additionalProperties: true
+        - required:
+            - actoAdministrativo
+          properties:
+            actoAdministrativo: {}
+          additionalProperties: true
+      examples:
+        - decision: Se mantiene la medida según la resolución.
+          fundamentacion: Consta en el acto aportado.
+          fechaRecepcion: "2026-05-12"
+          fechaDecision: "2026-05-12"
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+      x-invalid-examples:
+        - motivo: Revisión solicitada
+          fundamentacion: Alegaciones del interesado
+    ElevacionAperturaCaRequest:
+      type: object
+      properties:
+        elevar:
+          type: boolean
+        fundamentacion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+        - elevar
+        - fundamentacion
+      description: Remitir la propuesta razonada con aval departamental o registrar la devolución a PROPUESTO. Esta comunicación no aprueba la apertura.
+    RequerimientoPresupuestoRequest:
+      type: object
+      properties:
+        solicitud:
+          type: string
+          minLength: 1
+        idActoAdministrativo:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+        - solicitud
+      description: Solicitar un informe financiero al área de presupuesto. Registrar la solicitud y la notificación sin certificar disponibilidad.
+    PresentacionAperturaCuRequest:
+      type: object
+      properties:
+        idAcuerdoCa:
+          type: string
+          format: uuid
+        idInformePresupuestario:
+          type: string
+          format: uuid
+        observacion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+        - idAcuerdoCa
+        - idInformePresupuestario
+      description: Verificar el acuerdo favorable del Consejo Académico y la disponibilidad presupuestaria certificada para este concurso. Rechazar con 422 si falta cualquiera. La presentación no sanciona la apertura.
+    ElevacionAscensoCuRequest:
+      type: object
+      properties:
+        idActaVeredicto:
+          type: string
+          format: uuid
+        fechaRecepcion:
+          type: string
+          format: date
+        observacion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+        - idActaVeredicto
+        - fechaRecepcion
+      description: Registrar la recepción del acta y su elevación. Verificar los depósitos y la ruta de DEC-10 sin suponer la decisión del Consejo Universitario.
+    PresentacionClasificadoraRequest:
+      type: object
+      properties:
+        idActaVeredicto:
+          type: string
+          format: uuid
+        idRecaudos:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+        observacion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+        - idActaVeredicto
+        - idRecaudos
+      description: Presentar el acta y los recaudos de la misma inscripción. Respetar DEC-07 sin resolver la ubicación.
+    ElevacionOposicionCuRequest:
+      type: object
+      properties:
+        idActaVeredicto:
+          type: string
+          format: uuid
+        idActoUbicacion:
+          type: string
+          format: uuid
+        observacion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+        - idActaVeredicto
+        - idActoUbicacion
+      description: Elevar el acta y el antecedente de ubicación al Consejo Universitario, condicionados por la ruta de DEC-07. El nombramiento requiere otra actuación.
+    RefrendoResolucionRequest:
+      type: object
+      properties:
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        fechaRefrendo:
+          type: string
+          format: date
+      additionalProperties: false
+      required:
+        - idActoAdministrativo
+        - fechaRefrendo
+      description: Refrendar una resolución existente como Rector. El refrendo no sustituye la sanción ni determina la fecha de efectos.
+    CertificacionPresupuestariaRequest:
+      type: object
+      required:
+        - decision
+        - fundamentacion
+        - idIntervencionHumana
+        - payloadRespuesta
+        - disponibilidadPresupuestaria
+      properties:
+        decision:
+          type: string
+          enum:
+            - APROBADO
+            - NEGADO
+            - DIFERIDO
+            - DEVUELTO
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        fundamentacion:
+          type: string
+          minLength: 5
+        hitlConfirmado:
+          const: true
+          deprecated: true
+        actoAdministrativo:
+          $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+        payloadRespuesta:
+          type: object
+        idIntervencionHumana:
+          type: string
+          format: uuid
+        disponibilidadPresupuestaria:
+          type: boolean
+      oneOf:
+        - required:
+            - idActoAdministrativo
+        - required:
+            - actoAdministrativo
+      description: El órgano presupuestario certifica mediante informe, intervención humana y decisión de instancia. Contrastar la disponibilidad declarada con el informe para el concurso. No equivale a la sanción de apertura.
+    PeticionAperturaOposicionRequest:
+      type: object
+      properties:
+        idDepartamentoAcademico:
+          type: string
+          format: uuid
+        escrito:
+          type: string
+          minLength: 1
+        uriDocumento:
+          type: string
+          format: uri
+          maxLength: 500
+      additionalProperties: false
+      required:
+        - idDepartamentoAcademico
+        - escrito
+      description: El profesor contratado presenta la petición escrita al jefe de departamento. Identificar al emisor por el contexto y conservar la comunicación, su fecha y la notificación. No exigir datos de un concurso aún inexistente ni convertir la petición en requisito automático según DEC-16.
+    PeticionAperturaOposicionResponse:
+      type: object
+      properties:
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        idNotificacion:
+          type: string
+          format: uuid
+        fechaRecepcion:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+        - idActoAdministrativo
+        - fechaRecepcion
+      description: Constancia de la comunicación previa al concurso.
+    TrabajoMeritoAscensoRequest:
+      allOf:
+        - $ref: "#/components/schemas/TrabajoMeritoMultipartRequest"
+        - type: object
+          required:
+            - producidoEnCategoriaVigente
+          properties:
+            producidoEnCategoriaVigente:
+              type: boolean
+          additionalProperties: true
+      description: Registrar la declaración de categoría en el expediente y contrastarla con la historia de permanencia. La declaración no reemplaza la revisión del trabajo.
+    RevisionAspectosDesempenoPatchRequest:
+      type: object
+      properties:
+        dimensiones:
+          type: array
+          items:
+            type: object
+            required:
+              - dimension
+              - calificacion
+              - ponderacion
+            properties:
+              dimension:
+                type: string
+                enum:
+                  - DOCENCIA
+                  - INVESTIGACION
+                  - EXTENSION
+                  - GESTION_ADMINISTRATIVA
+                  - FORMACION
+              calificacion:
+                type: number
+                minimum: 1
+                maximum: 10
+              ponderacion:
+                type: number
+                exclusiveMinimum: 0
+                maximum: 100
+              horasCargaSemanal:
+                type: number
+                minimum: 0
+                maximum: 40
+              observacion:
+                type: string
+                maxLength: 300
+          minItems: 1
+          allOf:
+            - contains:
+                properties:
+                  dimension:
+                    const: DOCENCIA
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: INVESTIGACION
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: EXTENSION
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: GESTION_ADMINISTRATIVA
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: FORMACION
+              minContains: 0
+              maxContains: 1
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        idActoAdministrativo:
+          type: string
+          format: uuid
+      additionalProperties: false
+      minProperties: 1
+      description: Revisión del Consejo Asesor Departamental. Registrar la evidencia en el informe y auditar las observaciones. No permite firmar por el evaluado ni por los coevaluadores.
+    CofirmaEvaluadoRequest:
+      type: object
+      properties:
+        firmadoPorEvaluado:
+          const: true
+        pronunciamientoDelEvaluado:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      required:
+        - firmadoPorEvaluado
+      description: El evaluado firma su informe y puede dejar su pronunciamiento. Registrar la fecha de la firma. Solo sellar y elevar con firma de la jefatura y, si hay tutor, de este, guardando la fecha de elevación.
+    ConocimientoInformeRequest:
+      type: object
+      properties:
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        actoAdministrativo:
+          $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+      additionalProperties: false
+      description: Identificar el acuerdo del Consejo Asesor Departamental sobre un informe sellado. Registrar su elevación con el acto existente o ingresado por la autoridad.
+      oneOf:
+        - required:
+            - idActoAdministrativo
+          properties:
+            idActoAdministrativo: {}
+          additionalProperties: true
+        - required:
+            - actoAdministrativo
+          properties:
+            actoAdministrativo: {}
+          additionalProperties: true
+    AperturaObservacionDesempenoRequest:
+      type: object
+      properties:
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        actoAdministrativo:
+          $ref: "#/components/schemas/ActoAdministrativoInlineRequest"
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+        planEspecialTrabajo:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      description: Verificar informe cofirmado con índice inferior a 7,5 y plan concertado. El artículo 85 prevé un año de observación. Comprobar que fechaFin sea posterior a fechaInicio y corresponda al año. Crear el registro único EN_CURSO y asociar el acto.
+      oneOf:
+        - required:
+            - idActoAdministrativo
+          properties:
+            idActoAdministrativo: {}
+          additionalProperties: true
+        - required:
+            - actoAdministrativo
+          properties:
+            actoAdministrativo: {}
+          additionalProperties: true
+      required:
+        - fechaInicio
+        - fechaFin
+        - planEspecialTrabajo
+      examples:
+        - fechaInicio: "2026-01-15"
+          fechaFin: "2027-01-15"
+          planEspecialTrabajo: Plan de apoyo concertado.
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000001
+    CierreObservacionDesempenoPatchRequest:
+      type: object
+      properties:
+        resultado:
+          type: string
+          enum:
+            - SUPERADO
+            - PERSISTE_DEFICIENCIA
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        idActoAdministrativo:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+        - resultado
+      description: Contrastar el índice al concluir el período. La persistencia de deficiencia exige el expediente y las opiniones del artículo 86. El cierre no califica una falta ni impone sanción.
+      examples:
+        - resultado: SUPERADO
+      x-invalid-examples:
+        - resultado: EN_CURSO
     IngresoMencionHonorificaRequest:
       type: object
       required:
@@ -390,10 +984,8 @@ components:
         detalle:
           type: string
           minLength: 5
-        fechaHoraProgramada:
-          type: string
-          format: date-time
       description: Sugerencias previas a la defensa en oposición. El artículo 41 sitúa la defensa un mes después. No trasladar el plazo de subsanación del artículo 63.
+      additionalProperties: false
     SuplenciaOposicionRequest:
       type: object
       required:
@@ -1589,6 +2181,11 @@ components:
         archivo:
           type: string
           format: binary
+          contentMediaType: application/pdf
+          x-max-size-mb: 25
+          x-magic-bytes: "%PDF-"
+          x-sanitize-before-analysis: true
+          description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         hashSha256:
           type: string
           pattern: ^[a-fA-F0-9]{64}$
@@ -1604,6 +2201,11 @@ components:
         archivo:
           type: string
           format: binary
+          contentMediaType: application/pdf
+          x-max-size-mb: 25
+          x-magic-bytes: "%PDF-"
+          x-sanitize-before-analysis: true
+          description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         nivelTitulo:
           type: string
           enum:
@@ -4071,8 +4673,7 @@ components:
           type: string
           enum:
             - INADMITIDA
-            - MEJORAS
-            - CONVOCAR_DEFENSA
+            - ADMISIBLE
         enfoque:
           type: string
           enum:
@@ -4090,10 +4691,21 @@ components:
           type: string
           format: date
       examples:
+        - admisibilidad: INADMITIDA
+          enfoque: CAMPO
+          cumpleNormasApa: false
+          detalle: Se documenta la causa de exclusión.
+      x-invalid-examples:
         - admisibilidad: MEJORAS
           enfoque: CAMPO
           cumpleNormasApa: false
-          detalle: Revisar referencias.
+          detalle: Se documenta la causa de exclusión.
+        - admisibilidad: CONVOCAR_DEFENSA
+          enfoque: CAMPO
+          cumpleNormasApa: false
+          detalle: Se documenta la causa de exclusión.
+      additionalProperties: false
+      description: Evaluar el trabajo y dejar constancia. Solo INADMITIDA produce INSC-T04. ADMISIBLE registra el examen favorable del trabajo sin cambiar el estado de la inscripción. Las sugerencias y la convocatoria son actuaciones distintas.
     DefensaProgramacionRequest:
       type: object
       required:
@@ -6608,6 +7220,9 @@ components:
               x-consumer: "`regla_ingreso_escalafon.permite_exoneracion_postgrado` · `/oposiciones/{concursoId}/inscripciones`"
               x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
               const: false
+              description: Conservar desactivada la exoneración derogada. El umbral es una cuestión distinta.
+              x-decision-refs:
+                - DEC-02
             observacion:
               type: string
               maxLength: 500
@@ -6632,6 +7247,9 @@ components:
               enum:
                 - 10
                 - 20
+              description: Contrastar las unidades de crédito de Instructor. Ningún valor resuelve por sí mismo la contradicción.
+              x-decision-refs:
+                - DEC-02
             observacion:
               type: string
               maxLength: 500
@@ -6653,6 +7271,12 @@ components:
               x-baseline-value: RCO_ART_22
               x-consumer: "`impugnacion_veredicto.criterio_normativo_aplicado` · `/impugnaciones`"
               x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+              description: Guardar el criterio aplicado a la impugnación de oposición. El órgano competente requiere decisión independiente.
+              enum:
+                - RCO_ART_22
+                - ICO_NORMA_22
+              x-decision-refs:
+                - DEC-05
             observacion:
               type: string
               maxLength: 500
@@ -6674,6 +7298,10 @@ components:
               x-baseline-value: ALERTA_SIN_SANCION
               x-consumer: "`AUDITOR_NORMATIVO` (`falta_disciplinaria` `DETECTADA`; bloqueo absoluto de `sancion_disciplinaria`)"
               x-screen: "`/app/bandeja-hitl`, `/app/disciplina`"
+              description: La detección permite documentar el caso. No habilita la imposición de sanciones.
+              minLength: 1
+              x-decision-refs:
+                - DEC-01
             observacion:
               type: string
               maxLength: 500
@@ -6695,6 +7323,10 @@ components:
               x-baseline-value: HITL_CU_SIN_AUTOMATIZACION
               x-consumer: "`/desempeno/informes/{evaluacionId}/observacion/decision-cu`"
               x-screen: "`/app/desempeno/observacion`"
+              description: Exigir las opiniones y la decisión del Consejo Universitario. No automatizar la remoción.
+              minLength: 1
+              x-decision-refs:
+                - DEC-03
             observacion:
               type: string
               maxLength: 500
@@ -6716,6 +7348,10 @@ components:
               x-baseline-value: CUMPLIMIENTO_REQUISITOS
               x-consumer: "`inscripcion_concurso.fecha_cumplimiento_requisitos` · `/sancion-nombramiento`"
               x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+              description: Conservar las fechas del expediente. No determinar la vigencia ni la nómina por el valor de configuración.
+              minLength: 1
+              x-decision-refs:
+                - DEC-08
             observacion:
               type: string
               maxLength: 500
@@ -6737,6 +7373,9 @@ components:
               x-baseline-value: true
               x-consumer: "`AUDITOR_NORMATIVO` (`Art. 69` frente a `Art. 170.9`)"
               x-screen: "`/app/ascensos/:tramiteId`"
+              description: Conservar los veredictos y someter la calificación a revisión. No inferir una falta de uno ni de dos rechazos.
+              x-decision-refs:
+                - DEC-09
             observacion:
               type: string
               maxLength: 500
@@ -6755,24 +7394,28 @@ components:
             valorObjeto:
               type: object
               x-code: P-08
-              x-baseline-value:
-                trabajoGradoAsistente: true
-                suplentesCad: 2
-                diasContinuosArt62: true
               x-consumer: "`/ascensos/{tramiteId}/jurado`, `/imposibilidades`"
               x-screen: "`/app/ascensos/:tramiteId`, `/app/jurados/ascenso/:juradoId`"
               properties:
                 trabajoGradoAsistente:
                   type: boolean
+                  const: false
                 suplentesCad:
-                  type: integer
+                  type: "null"
                 diasContinuosArt62:
-                  type: boolean
+                  type: "null"
               required:
                 - trabajoGradoAsistente
                 - suplentesCad
                 - diasContinuosArt62
               additionalProperties: false
+              description: El artículo 55 no extiende el trabajo de grado a Asistente. El artículo 58 exige suplencia sin fijar aquí el número de suplentes de selección directa. Los quince días del aviso de un principal al presidente son continuos. diasContinuosArt62 se refiere solo al propio aviso del presidente. Su cómputo y el número exacto de suplentes siguen pendientes de DEC-15. El valor nulo indica ausencia de definición.
+              examples:
+                - trabajoGradoAsistente: false
+                  suplentesCad: null
+                  diasContinuosArt62: null
+              x-decision-refs:
+                - DEC-15
             observacion:
               type: string
               maxLength: 500
@@ -6805,6 +7448,9 @@ components:
                 - amistadEnemistadN12_2
                 - causalOtraN12_3
               additionalProperties: false
+              description: Identificar los complementos de tutoría pendientes sin extender las causales por configuración.
+              x-decision-refs:
+                - DEC-13
             observacion:
               type: string
               maxLength: 500
@@ -6826,6 +7472,9 @@ components:
               x-baseline-value: true
               x-consumer: "`/desistimiento`, `/cierre-excepcional`, `/declaratoria-desierto`, `/retiro`"
               x-screen: "`/app/bandeja-hitl`, `/app/normativa/casos-no-previstos`"
+              description: Conservar el expediente abierto ante un cierre excepcional sin respaldo suficiente.
+              x-decision-refs:
+                - DEC-11
             observacion:
               type: string
               maxLength: 500
@@ -6845,8 +7494,11 @@ components:
               type: boolean
               x-code: P-11
               x-baseline-value: true
-              x-consumer: "`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20 C5`)"
+              x-consumer: "`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20D.C3`)"
               x-screen: "`/app/disciplina`"
+              description: Las alertas de contradicción disciplinaria remiten a revisión. La interfaz no subsana la remisión normativa.
+              x-decision-refs:
+                - DEC-04
             observacion:
               type: string
               maxLength: 500
@@ -6866,7 +7518,7 @@ components:
               type: object
               x-code: P-12
               x-baseline-value:
-                maxProrrogasAnuales:
+                maxProrrogasAnuales: null
                 notificarCaIcoN26: true
               x-consumer: "`/contratos/{contratoAcademicoId}/informes-renovacion`, `/elevacion-cu`"
               x-screen: "`/app/desempeno/renovaciones`, `/app/oposiciones`"
@@ -6881,6 +7533,9 @@ components:
                 - maxProrrogasAnuales
                 - notificarCaIcoN26
               additionalProperties: false
+              description: Separar el tope de prórrogas del conocimiento del Consejo Académico. No inferir un tope de la ausencia de valor.
+              x-decision-refs:
+                - DEC-16
             observacion:
               type: string
               maxLength: 500
@@ -6926,6 +7581,8 @@ components:
                 - prevaleceRsiIngNormas3a9
                 - notificacionEscritaRsiSelN11
               additionalProperties: false
+              description: Conservar la segunda fase desactivada. Sus parámetros son informativos y no conceden acceso.
+              x-decision-refs: []
             observacion:
               type: string
               maxLength: 500
@@ -6962,6 +7619,9 @@ components:
           x-consumer: "`regla_ingreso_escalafon.permite_exoneracion_postgrado` · `/oposiciones/{concursoId}/inscripciones`"
           x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
           const: false
+          description: Conservar desactivada la exoneración derogada. El umbral es una cuestión distinta.
+          x-decision-refs:
+            - DEC-02
         umbralUcInstructorOposicion:
           type: integer
           x-code: P-02
@@ -6971,57 +7631,85 @@ components:
           enum:
             - 10
             - 20
+          description: Contrastar las unidades de crédito de Instructor. Ningún valor resuelve por sí mismo la contradicción.
+          x-decision-refs:
+            - DEC-02
         criterioNormativoImpugnacionOposicion:
           type: string
           x-code: P-03
           x-baseline-value: RCO_ART_22
           x-consumer: "`impugnacion_veredicto.criterio_normativo_aplicado` · `/impugnaciones`"
           x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+          description: Guardar el criterio aplicado a la impugnación de oposición. El órgano competente requiere decisión independiente.
+          enum:
+            - RCO_ART_22
+            - ICO_NORMA_22
+          x-decision-refs:
+            - DEC-05
         calificacionProvisionalReprobacionOposicion:
           type: string
           x-code: P-04
           x-baseline-value: ALERTA_SIN_SANCION
           x-consumer: "`AUDITOR_NORMATIVO` (`falta_disciplinaria` `DETECTADA`; bloqueo absoluto de `sancion_disciplinaria`)"
           x-screen: "`/app/bandeja-hitl`, `/app/disciplina`"
+          description: La detección permite documentar el caso. No habilita la imposición de sanciones.
+          minLength: 1
+          x-decision-refs:
+            - DEC-01
         modoAntinomiaRemocionIndiceBajo:
           type: string
           x-code: P-05
           x-baseline-value: HITL_CU_SIN_AUTOMATIZACION
           x-consumer: "`/desempeno/informes/{evaluacionId}/observacion/decision-cu`"
           x-screen: "`/app/desempeno/observacion`"
+          description: Exigir las opiniones y la decisión del Consejo Universitario. No automatizar la remoción.
+          minLength: 1
+          x-decision-refs:
+            - DEC-03
         criterioFechaVigenciaIngresoOposicion:
           type: string
           x-code: P-06
           x-baseline-value: CUMPLIMIENTO_REQUISITOS
           x-consumer: "`inscripcion_concurso.fecha_cumplimiento_requisitos` · `/sancion-nombramiento`"
           x-screen: "`/app/oposiciones/:concursoId/inscripciones/:inscripcionId`"
+          description: Conservar las fechas del expediente. No determinar la vigencia ni la nómina por el valor de configuración.
+          minLength: 1
+          x-decision-refs:
+            - DEC-08
         requiereDosRechazosFaltaGraveAscenso:
           type: boolean
           x-code: P-07
           x-baseline-value: true
           x-consumer: "`AUDITOR_NORMATIVO` (`Art. 69` frente a `Art. 170.9`)"
           x-screen: "`/app/ascensos/:tramiteId`"
+          description: Conservar los veredictos y someter la calificación a revisión. No inferir una falta de uno ni de dos rechazos.
+          x-decision-refs:
+            - DEC-09
         parametrosAscensoArt55Art58Art62:
           type: object
           x-code: P-08
-          x-baseline-value:
-            trabajoGradoAsistente: true
-            suplentesCad: 2
-            diasContinuosArt62: true
           x-consumer: "`/ascensos/{tramiteId}/jurado`, `/imposibilidades`"
           x-screen: "`/app/ascensos/:tramiteId`, `/app/jurados/ascenso/:juradoId`"
           properties:
             trabajoGradoAsistente:
               type: boolean
+              const: false
             suplentesCad:
-              type: integer
+              type: "null"
             diasContinuosArt62:
-              type: boolean
+              type: "null"
           required:
             - trabajoGradoAsistente
             - suplentesCad
             - diasContinuosArt62
           additionalProperties: false
+          description: El artículo 55 no extiende el trabajo de grado a Asistente. El artículo 58 exige suplencia sin fijar aquí el número de suplentes de selección directa. Los quince días del aviso de un principal al presidente son continuos. diasContinuosArt62 se refiere solo al propio aviso del presidente. Su cómputo y el número exacto de suplentes siguen pendientes de DEC-15. El valor nulo indica ausencia de definición.
+          examples:
+            - trabajoGradoAsistente: false
+              suplentesCad: null
+              diasContinuosArt62: null
+          x-decision-refs:
+            - DEC-15
         aplicarComplementosTutorIcoN12:
           type: object
           x-code: P-09
@@ -7039,23 +7727,32 @@ components:
             - amistadEnemistadN12_2
             - causalOtraN12_3
           additionalProperties: false
+          description: Identificar los complementos de tutoría pendientes sin extender las causales por configuración.
+          x-decision-refs:
+            - DEC-13
         requierePronunciamientoCuEstadosArt201:
           type: boolean
           x-code: P-10
           x-baseline-value: true
           x-consumer: "`/desistimiento`, `/cierre-excepcional`, `/declaratoria-desierto`, `/retiro`"
           x-screen: "`/app/bandeja-hitl`, `/app/normativa/casos-no-previstos`"
+          description: Conservar el expediente abierto ante un cierre excepcional sin respaldo suficiente.
+          x-decision-refs:
+            - DEC-11
         mostrarAlertaContradiccionesCapXIII:
           type: boolean
           x-code: P-11
           x-baseline-value: true
-          x-consumer: "`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20 C5`)"
+          x-consumer: "`/disciplina/expedientes/{faltaDisciplinariaId}` (`HU-OPO-20D.C3`)"
           x-screen: "`/app/disciplina`"
+          description: Las alertas de contradicción disciplinaria remiten a revisión. La interfaz no subsana la remisión normativa.
+          x-decision-refs:
+            - DEC-04
         topeRenovacionesContratadoYConocimientoCaIcoN26:
           type: object
           x-code: P-12
           x-baseline-value:
-            maxProrrogasAnuales:
+            maxProrrogasAnuales: null
             notificarCaIcoN26: true
           x-consumer: "`/contratos/{contratoAcademicoId}/informes-renovacion`, `/elevacion-cu`"
           x-screen: "`/app/desempeno/renovaciones`, `/app/oposiciones`"
@@ -7070,6 +7767,9 @@ components:
             - maxProrrogasAnuales
             - notificarCaIcoN26
           additionalProperties: false
+          description: Separar el tope de prórrogas del conocimiento del Consejo Académico. No inferir un tope de la ausencia de valor.
+          x-decision-refs:
+            - DEC-16
         parametrosFase2RsiMdc:
           type: object
           x-code: P-13
@@ -7100,6 +7800,8 @@ components:
             - prevaleceRsiIngNormas3a9
             - notificacionEscritaRsiSelN11
           additionalProperties: false
+          description: Conservar la segunda fase desactivada. Sus parámetros son informativos y no conceden acceso.
+          x-decision-refs: []
         diasHabilesInscripcionOposicion:
           type: integer
           x-source: Extensión previa de B
@@ -7111,6 +7813,572 @@ components:
           type: integer
           const: 2
           readOnly: true
+        gobierno:
+          type: object
+          properties:
+            versionRegistro:
+              type: string
+              pattern: ^[0-9a-f]{64}$
+            parametros:
+              type: object
+              properties:
+                P-01:
+                  type: object
+                  properties:
+                    clave:
+                      const: permiteExoneracionPostgrado
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-02
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      const: FIJO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                P-02:
+                  type: object
+                  properties:
+                    clave:
+                      const: umbralUcInstructorOposicion
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-02
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-03:
+                  type: object
+                  properties:
+                    clave:
+                      const: criterioNormativoImpugnacionOposicion
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-05
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-04:
+                  type: object
+                  properties:
+                    clave:
+                      const: calificacionProvisionalReprobacionOposicion
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-01
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-05:
+                  type: object
+                  properties:
+                    clave:
+                      const: modoAntinomiaRemocionIndiceBajo
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-03
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-06:
+                  type: object
+                  properties:
+                    clave:
+                      const: criterioFechaVigenciaIngresoOposicion
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-08
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-07:
+                  type: object
+                  properties:
+                    clave:
+                      const: requiereDosRechazosFaltaGraveAscenso
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-09
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-08:
+                  type: object
+                  properties:
+                    clave:
+                      const: parametrosAscensoArt55Art58Art62
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-15
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - AVAL_PROVISIONAL
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-09:
+                  type: object
+                  properties:
+                    clave:
+                      const: aplicarComplementosTutorIcoN12
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-13
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - AVAL_PROVISIONAL
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-10:
+                  type: object
+                  properties:
+                    clave:
+                      const: requierePronunciamientoCuEstadosArt201
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-11
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-11:
+                  type: object
+                  properties:
+                    clave:
+                      const: mostrarAlertaContradiccionesCapXIII
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-04
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-12:
+                  type: object
+                  properties:
+                    clave:
+                      const: topeRenovacionesContratadoYConocimientoCaIcoN26
+                    decisionRefs:
+                      type: array
+                      const:
+                        - DEC-16
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      enum:
+                        - PENDIENTE
+                        - AVAL_PROVISIONAL
+                        - RATIFICADO
+                        - REVOCADO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+                  if:
+                    type: object
+                    required:
+                      - estado
+                    properties:
+                      estado:
+                        type: string
+                        enum:
+                          - RATIFICADO
+                          - AVAL_PROVISIONAL
+                  then:
+                    properties:
+                      idActoAdministrativo:
+                        type: string
+                        format: uuid
+                P-13:
+                  type: object
+                  properties:
+                    clave:
+                      const: parametrosFase2RsiMdc
+                    decisionRefs:
+                      type: array
+                      const: []
+                      items:
+                        type: string
+                        minLength: 1
+                    estado:
+                      type: string
+                      const: DIFERIDO
+                    idActoAdministrativo:
+                      type:
+                        - string
+                        - "null"
+                      format: uuid
+                  additionalProperties: false
+                  required:
+                    - clave
+                    - decisionRefs
+                    - estado
+                    - idActoAdministrativo
+              additionalProperties: false
+              required:
+                - P-01
+                - P-02
+                - P-03
+                - P-04
+                - P-05
+                - P-06
+                - P-07
+                - P-08
+                - P-09
+                - P-10
+                - P-11
+                - P-12
+                - P-13
+          additionalProperties: false
+          required:
+            - versionRegistro
+            - parametros
       required:
         - permiteExoneracionPostgrado
         - umbralUcInstructorOposicion
@@ -7125,6 +8393,9 @@ components:
         - mostrarAlertaContradiccionesCapXIII
         - topeRenovacionesContratadoYConocimientoCaIcoN26
         - parametrosFase2RsiMdc
+        - gobierno
+      additionalProperties: false
+      description: La versión del registro identifica la instantánea consultada. Mostrar el estado de cada código junto al valor. Un valor de referencia pendiente carece de efecto decisorio. Contrastar la evidencia de respaldo con el registro antes de actuar.
     EjecucionInternaRequest:
       type: object
       properties:
@@ -7226,12 +8497,13 @@ components:
         accessToken:
           type: string
           minLength: 16
+          description: Token de acceso sujeto a bearerAuth y a su esquema de atributos.
         tokenType:
           type: string
           const: Bearer
         expiresInSeconds:
           type: integer
-          minimum: 60
+          const: 900
         sesionUsuarioId:
           type: string
           format: uuid
@@ -7239,22 +8511,46 @@ components:
           $ref: "#/components/schemas/ContextoActivoResponse"
     AuxiliarActividadRequest:
       type: object
-      required:
-        - periodoAcademico
-        - descripcionActividad
-        - horasSemanales
       properties:
-        periodoAcademico:
+        tipoActividad:
           type: string
-          minLength: 4
-        descripcionActividad:
+          enum:
+            - CLASE_TEORICA
+            - LABORATORIO
+            - TALLER
+            - MATERIAL_INSTRUCCIONAL
+            - SUPERVISION_ESTUDIANTES
+            - INVESTIGACION_CAMPO_LAB
+            - AUTOFORMACION
+        fechaActividad:
           type: string
-          minLength: 5
-          maxLength: 500
-        horasSemanales:
+          format: date
+        descripcion:
+          type: string
+          minLength: 1
+          maxLength: 300
+        horasDedicadas:
           type: number
-          minimum: 1
-          maximum: 40
+          exclusiveMinimum: 0
+          maximum: 999.99
+          multipleOf: 0.01
+      additionalProperties: false
+      required:
+        - tipoActividad
+        - fechaActividad
+        - descripcion
+        - horasDedicadas
+      description: Determinar auxiliar y supervisor distinto a partir de la sesión y la supervisión aplicable a la fecha. Registrar horas dedicadas a la actividad. La validación del supervisor se tramita por separado.
+      examples:
+        - tipoActividad: TALLER
+          fechaActividad: "2026-05-12"
+          descripcion: Actividad de taller
+          horasDedicadas: 1.5
+      x-invalid-examples:
+        - tipoActividad: TALLER
+          fechaActividad: "2026-05-12"
+          descripcion: Actividad de taller
+          horasDedicadas: 0
     AuxiliarPostulacionRequest:
       type: object
       required:
@@ -7298,6 +8594,11 @@ components:
         archivo:
           type: string
           format: binary
+          contentMediaType: application/pdf
+          x-max-size-mb: 25
+          x-magic-bytes: "%PDF-"
+          x-sanitize-before-analysis: true
+          description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         idTituloAcademico:
           type: string
           format: uuid
@@ -7457,10 +8758,12 @@ components:
         periodoAcademico:
           type: string
           minLength: 4
+          description: Identificador de referencia de la carga. Contrastar con anioEvaluado sin crear una segunda columna de período.
         calificacionGlobal:
           type: number
           minimum: 1
           maximum: 10
+          description: Índice académico del informe (indice_academico). Validar el cálculo con los componentes del período.
         horasCargaSemanal:
           type: number
           minimum: 0
@@ -7571,19 +8874,6 @@ components:
         idActoAprobacion:
           type: string
           format: uuid
-    DesempenoSeguimientoRequest:
-      type: object
-      required:
-        - observacion
-      properties:
-        cofirmado:
-          type: boolean
-        decision:
-          type: string
-        observacion:
-          type: string
-          minLength: 5
-          maxLength: 1000
     DiaNoHabilRequest:
       type: object
       required:
@@ -7993,19 +9283,18 @@ components:
           type: array
           minItems: 1
           items:
-            type: object
-            required:
-              - idPersona
-            properties:
-              idPersona:
-                type: string
-                format: uuid
-              sintesisCurricularUri:
-                type: string
-                format: uri
+            $ref: "#/components/schemas/CandidatoJuradoConSintesis"
         observacion:
           type: string
           maxLength: 500
+      description: Propuesta del Consejo Departamental. La síntesis acredita la experticia de cada candidato. Registrar el origen PROPUESTA_CONSEJO_DEPARTAMENTAL, sin orden de terna. La terna del aspirante se consigna por separado.
+      x-invalid-examples:
+        - candidatos:
+            - idPersona: 00000000-0000-4000-8000-000000000001
+      examples:
+        - candidatos:
+            - idPersona: 00000000-0000-4000-8000-000000000001
+              sintesisCurricular: Docencia e investigación en el área objeto del trabajo.
     JuradoDesignacionRequest:
       type: object
       required:
@@ -8766,6 +10055,7 @@ components:
             - APROBACION_INSTITUCIONAL_REQUERIDA
             - COLECCION_APROBADA_INMUTABLE
             - PROCESO_EXCLUIDO
+            - ACCESO_DENEGADO
           type: string
         requestId:
           type: string
@@ -8776,6 +10066,37 @@ components:
         type:
           format: uri
           type: string
+        instance:
+          type: string
+          format: uri-reference
+        articulosNormativosCitados:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        parametroInstitucional:
+          type: string
+          minLength: 1
+        auditoriaCambioId:
+          type: string
+          format: uuid
+        operacionRegistrada:
+          type: string
+          const: ACCESO_DENEGADO
+        estadoActual:
+          type: string
+          minLength: 1
+        transicionesPermitidas:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        etagEsperado:
+          type: string
+          minLength: 1
+        coleccionId:
+          type: string
+          format: uuid
       required:
         - type
         - title
@@ -8783,6 +10104,98 @@ components:
         - errorCode
         - requestId
       type: object
+      description: RFC 9457. En un rechazo por validación normativa indicar los artículos citados y, si interviene, el parámetro institucional. Para conflictos de transición devolver el estado actual y los eventos habilitados del actor.
+      allOf:
+        - if:
+            type: object
+            required:
+              - status
+            properties:
+              status:
+                const: 403
+          then:
+            required:
+              - auditoriaCambioId
+              - operacionRegistrada
+            properties:
+              auditoriaCambioId: {}
+              operacionRegistrada: {}
+            additionalProperties: true
+        - if:
+            type: object
+            required:
+              - status
+            properties:
+              status:
+                const: 412
+          then:
+            required:
+              - etagEsperado
+            properties:
+              etagEsperado: {}
+            additionalProperties: true
+        - if:
+            type: object
+            required:
+              - errorCode
+            properties:
+              errorCode:
+                const: INVALID_EFSM_TRANSITION
+          then:
+            required:
+              - estadoActual
+              - transicionesPermitidas
+            properties:
+              estadoActual: {}
+              transicionesPermitidas: {}
+            additionalProperties: true
+        - if:
+            type: object
+            required:
+              - errorCode
+            properties:
+              errorCode:
+                const: COLECCION_APROBADA_INMUTABLE
+          then:
+            required:
+              - coleccionId
+            properties:
+              coleccionId: {}
+            additionalProperties: true
+        - if:
+            type: object
+            required:
+              - errorCode
+            properties:
+              errorCode:
+                const: EXONERACION_POSTGRADO_DESACTIVADA
+          then:
+            required:
+              - articulosNormativosCitados
+              - parametroInstitucional
+            properties:
+              articulosNormativosCitados: {}
+              parametroInstitucional: {}
+            additionalProperties: true
+      examples:
+        - type: https://sigma.uneg.edu.ve/errors/acceso
+          status: 403
+          title: Acceso denegado
+          requestId: prueba
+          errorCode: ACCESO_DENEGADO
+          auditoriaCambioId: 00000000-0000-4000-8000-000000000001
+          operacionRegistrada: ACCESO_DENEGADO
+      x-invalid-examples:
+        - type: https://sigma.uneg.edu.ve/errors/acceso
+          status: 403
+          title: Acceso denegado
+          requestId: prueba
+          errorCode: ACCESO_DENEGADO
+        - type: https://sigma.uneg.edu.ve/errors/acceso
+          status: 412
+          title: Acceso denegado
+          requestId: prueba
+          errorCode: ETAG_CONFLICT
     RagColeccionRequest:
       type: object
       required:
@@ -8790,6 +10203,8 @@ components:
         - reglamentoFuente
         - versionReglamento
         - hashSha256
+        - modeloEmbeddings
+        - dimensionVector
       properties:
         codigo:
           type: string
@@ -8806,12 +10221,21 @@ components:
         modeloEmbeddings:
           type: string
           minLength: 2
+          maxLength: 100
         dimensionVector:
           type: integer
           minimum: 1
+          maximum: 32767
         hashSha256:
           type: string
           pattern: ^[0-9a-f]{64}$
+        idColeccionAnterior:
+          type:
+            - string
+            - "null"
+          format: uuid
+      additionalProperties: false
+      description: Registrar el indexador autenticado y la fecha del servidor. Exigir idColeccionAnterior para una nueva versión y comprobar su procedencia. Una colección nueva sin antecedente admite la referencia nula. Crear siempre inactiva y pendiente de aprobación por otro administrador.
     RbacRolAsignacionRequest:
       type: object
       required:
@@ -8908,6 +10332,7 @@ components:
           motivo: Suplencia de prueba
           esPrincipal: false
           idUsuarioSuplido: 00000000-0000-4000-8000-000000000002
+      additionalProperties: false
     RecursoDetalleResponse:
       type: object
       required:
@@ -8970,6 +10395,7 @@ components:
       required:
         - tipo
         - fechaInicio
+        - idPersona
       properties:
         idPersona:
           type: string
@@ -8996,6 +10422,287 @@ components:
           type: boolean
         computaAntiguedadEscalafon:
           type: boolean
+        idActoAdministrativo:
+          type: string
+          format: uuid
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 300
+        esEventoInternacional:
+          type: boolean
+        estado:
+          type: string
+          enum:
+            - SOLICITADO
+            - APROBADO
+            - EN_CURSO
+            - CULMINADO
+        permisoLicencia:
+          type: object
+          properties:
+            finalidad:
+              type: string
+              enum:
+                - ESTUDIOS_POSTGRADO
+                - MISION_INTERCAMBIO_ACADEMICO
+                - ENFERMEDAD
+                - LABOR_EXTERNA_TIEMPO_COMPLETO
+                - ACTIVIDAD_NO_ACADEMICA
+                - OTRA
+            remunerado:
+              type: boolean
+            instanciaOtorgante:
+              type: string
+              enum:
+                - RESPONSABLE_AREA
+                - JEFE_DEPARTAMENTO
+                - CONSEJO_DEPARTAMENTAL
+                - CONSEJO_ACADEMICO
+                - CONSEJO_UNIVERSITARIO
+            tieneVistoBuenoUnidad:
+              type: boolean
+            esProrroga:
+              type: boolean
+            horasSemanalesExternas:
+              type: number
+              minimum: 0
+              multipleOf: 0.01
+              description: Total semanal declarado. Mantener separados los compromisos académicos y la compatibilidad por horario e índole.
+            compromisosAcademicos:
+              type: string
+              minLength: 1
+            compromisosAdministrativos:
+              type: string
+              minLength: 1
+            compromisosProfesionales:
+              type: string
+              minLength: 1
+            horasAcademicasExternas:
+              type: number
+              minimum: 0
+              maximum: 40
+              multipleOf: 0.01
+            cargaAcademicaAsignada:
+              type: number
+              minimum: 0
+              multipleOf: 0.01
+          additionalProperties: false
+          required:
+            - finalidad
+            - remunerado
+            - instanciaOtorgante
+          dependentRequired:
+            compromisosAcademicos:
+              - horasAcademicasExternas
+            horasAcademicasExternas:
+              - horasSemanalesExternas
+          if:
+            type: object
+            required:
+              - horasAcademicasExternas
+            properties:
+              horasAcademicasExternas:
+                type: number
+                exclusiveMinimum: 0
+          then:
+            required:
+              - cargaAcademicaAsignada
+            properties:
+              cargaAcademicaAsignada: {}
+            additionalProperties: true
+          description: Verificar horas académicas externas dentro del total y sumar solo estas a la carga asignada para el control de 40 horas de ck_permiso_horas_externas_40. Los hechos históricos no sustituyen la declaración de labor externa.
+        comisionServicio:
+          type: object
+          properties:
+            organismoReceptor:
+              type: string
+              minLength: 1
+              maxLength: 200
+            objeto:
+              type: string
+              minLength: 1
+              maxLength: 300
+            lugar:
+              type: string
+              minLength: 1
+              maxLength: 150
+            cargoOFuncion:
+              type: string
+              minLength: 1
+              maxLength: 150
+            esProrroga:
+              type: boolean
+          additionalProperties: false
+          required:
+            - organismoReceptor
+            - objeto
+            - lugar
+            - cargoOFuncion
+        excedencia:
+          type: object
+          properties:
+            tipo:
+              type: string
+              enum:
+                - ACTIVA
+                - PASIVA
+            causal:
+              type: string
+              enum:
+                - INVESTIGACION_EXCEPCIONAL
+                - DOCENCIA_CONDICIONES_ESPECIALES
+                - MISION_OFICIAL_EDUCACION
+                - CARGO_DE_ELECCION_POPULAR
+                - ALTO_CARGO_ADMINISTRACION_PUBLICA
+            cargoOActividad:
+              type: string
+              minLength: 1
+              maxLength: 200
+          additionalProperties: false
+          required:
+            - tipo
+            - causal
+            - cargoOActividad
+          if:
+            type: object
+            required:
+              - tipo
+            properties:
+              tipo:
+                const: ACTIVA
+          then:
+            properties:
+              causal:
+                type: string
+                enum:
+                  - INVESTIGACION_EXCEPCIONAL
+                  - DOCENCIA_CONDICIONES_ESPECIALES
+                  - MISION_OFICIAL_EDUCACION
+            additionalProperties: true
+          else:
+            properties:
+              causal:
+                type: string
+                enum:
+                  - CARGO_DE_ELECCION_POPULAR
+                  - ALTO_CARGO_ADMINISTRACION_PUBLICA
+            additionalProperties: true
+      additionalProperties: false
+      allOf:
+        - if:
+            type: object
+            required:
+              - tipo
+            properties:
+              tipo:
+                const: PERMISO_LICENCIA
+          then:
+            required:
+              - permisoLicencia
+            properties:
+              permisoLicencia: {}
+            additionalProperties: true
+          else:
+            not:
+              required:
+                - permisoLicencia
+              properties:
+                permisoLicencia: {}
+              additionalProperties: true
+        - if:
+            type: object
+            required:
+              - tipo
+            properties:
+              tipo:
+                const: COMISION_SERVICIO
+          then:
+            required:
+              - comisionServicio
+            properties:
+              comisionServicio: {}
+            additionalProperties: true
+          else:
+            not:
+              required:
+                - comisionServicio
+              properties:
+                comisionServicio: {}
+              additionalProperties: true
+        - if:
+            type: object
+            required:
+              - tipo
+            properties:
+              tipo:
+                const: EXCEDENCIA
+          then:
+            required:
+              - excedencia
+            properties:
+              excedencia: {}
+            additionalProperties: true
+          else:
+            not:
+              required:
+                - excedencia
+              properties:
+                excedencia: {}
+              additionalProperties: true
+        - if:
+            type: object
+            required:
+              - esEventoInternacional
+            properties:
+              esEventoInternacional:
+                const: true
+          then:
+            properties:
+              tipo:
+                type: string
+                const: EVENTO_ESTANCIA_ACADEMICA
+            additionalProperties: true
+        - if:
+            type: object
+            required:
+              - computaAntiguedadEscalafon
+            properties:
+              computaAntiguedadEscalafon:
+                const: true
+          then:
+            anyOf:
+              - type: object
+                required:
+                  - aprobadaConsejoUniversitario
+                properties:
+                  aprobadaConsejoUniversitario:
+                    const: true
+                additionalProperties: true
+              - type: object
+                required:
+                  - tipo
+                properties:
+                  tipo:
+                    type: string
+                    const: EVENTO_ESTANCIA_ACADEMICA
+                  esEventoInternacional:
+                    const: false
+                additionalProperties: true
+      description: Mantenimiento histórico exclusivamente. No se aprueba el beneficio ni se abre un flujo. Las fechas de fin no pueden preceder al inicio. Exigir acto u observación ante cualquier modificación retroactiva y auditar los valores anterior y nuevo. Para un evento sin indicación internacional se aplica el valor falso del modelo.
+      examples:
+        - tipo: EXCEDENCIA
+          fechaInicio: "2026-05-12"
+          idPersona: 00000000-0000-4000-8000-000000000001
+          excedencia:
+            tipo: PASIVA
+            causal: CARGO_DE_ELECCION_POPULAR
+            cargoOActividad: Representación
+          idActoAdministrativo: 00000000-0000-4000-8000-000000000002
+      x-invalid-examples:
+        - tipo: PERMISO_LICENCIA
+          fechaInicio: "2026-05-12"
+          idPersona: 00000000-0000-4000-8000-000000000001
     TramiteOperationResponse:
       type: object
       required:
@@ -9042,6 +10749,32 @@ components:
           format: email
         mfaHabilitado:
           type: boolean
+        proveedorIdentidad:
+          type: string
+          minLength: 1
+          maxLength: 40
+        credencialInicial:
+          type: string
+          minLength: 1
+          writeOnly: true
+          format: password
+      anyOf:
+        - required:
+            - proveedorIdentidad
+          properties:
+            proveedorIdentidad: {}
+          additionalProperties: true
+        - required:
+            - credencialInicial
+          properties:
+            credencialInicial: {}
+          additionalProperties: true
+      additionalProperties: false
+      description: Alta de la cuenta con proveedor de identidad o credencial inicial. Transformar la credencial en el servidor y conservar solo su hash y la fecha de actualización. No exponer ni registrar la credencial. El correo se contrasta con la persona. Si se pide segundo factor, completar el enrolamiento antes de activarlo según ck_usuario_mfa_secreto.
+      x-invalid-examples:
+        - idPersona: 00000000-0000-4000-8000-000000000001
+          nombreUsuario: prueba
+          correoInstitucional: prueba@example.invalid
     ValidacionVerificacionRequest:
       type: object
       required:
@@ -9161,6 +10894,7 @@ components:
       properties:
         rolActivo:
           type: string
+          pattern: ^ROLE_[A-Z0-9_]+$
         esPrincipal:
           type: boolean
         idUsuarioSuplido:
@@ -9176,13 +10910,55 @@ components:
           properties:
             tipo:
               type: string
+              enum:
+                - INSTITUCIONAL
+                - SEDE
+                - DEPARTAMENTO
+                - AREA
+                - UNIDAD
             id:
-              type: string
+              type:
+                - string
+                - "null"
               format: uuid
+          additionalProperties: false
+          if:
+            type: object
+            required:
+              - tipo
+            properties:
+              tipo:
+                const: INSTITUCIONAL
+          then:
+            properties:
+              id:
+                type: "null"
+          else:
+            properties:
+              id:
+                type: string
+                format: uuid
         permisos:
           type: array
           items:
             type: string
+      oneOf:
+        - properties:
+            esPrincipal:
+              const: true
+            idUsuarioSuplido:
+              type: "null"
+          required:
+            - esPrincipal
+        - required:
+            - idUsuarioSuplido
+            - esPrincipal
+          properties:
+            esPrincipal:
+              const: false
+            idUsuarioSuplido:
+              type: string
+              format: uuid
     AuthLoginRequest:
       type: object
       required:
@@ -9212,9 +10988,10 @@ components:
         accessToken:
           type: string
           minLength: 16
+          description: Token de acceso sujeto a bearerAuth y a su esquema de atributos.
         expiresInSeconds:
           type: integer
-          minimum: 60
+          const: 900
         sesionUsuarioId:
           type: string
           format: uuid
@@ -9290,9 +11067,10 @@ components:
         accessToken:
           type: string
           minLength: 16
+          description: Token de acceso sujeto a bearerAuth y a su esquema de atributos.
         expiresInSeconds:
           type: integer
-          minimum: 60
+          const: 900
         contextoActivo:
           $ref: "#/components/schemas/ContextoActivoResponse"
     AuthMeResponse:
@@ -9332,6 +11110,11 @@ components:
         archivo:
           type: string
           format: binary
+          contentMediaType: application/pdf
+          x-max-size-mb: 25
+          x-magic-bytes: "%PDF-"
+          x-sanitize-before-analysis: true
+          description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         idRecaudoAnterior:
           type:
             - string
@@ -9456,6 +11239,8 @@ components:
             - DOCUMENTAL
             - CAMPO
             - EXPERIMENTAL
+            - PROYECTO_FACTIBLE
+            - MIXTO_OTRO
         declaracionOriginalidad:
           type: boolean
           const: true
@@ -9465,11 +11250,87 @@ components:
         archivo:
           type: string
           format: binary
+          contentMediaType: application/pdf
+          x-max-size-mb: 25
+          x-magic-bytes: "%PDF-"
+          x-sanitize-before-analysis: true
+          description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         idRecaudoAnterior:
           type:
             - string
             - "null"
           format: uuid
+        idTituloAcademico:
+          type:
+            - string
+            - "null"
+          format: uuid
+        coautores:
+          type: array
+          items:
+            type: object
+            properties:
+              idPersona:
+                type: string
+                format: uuid
+              porcentajeParticipacion:
+                type: number
+                exclusiveMinimum: 0
+                exclusiveMaximum: 100
+                multipleOf: 0.01
+              descripcionAporte:
+                type: string
+                minLength: 1
+                maxLength: 400
+              uriDocumentoDeslinde:
+                type: string
+                format: uri
+                maxLength: 500
+            additionalProperties: false
+            required:
+              - idPersona
+              - porcentajeParticipacion
+              - descripcionAporte
+              - uriDocumentoDeslinde
+        producidoEnCategoriaVigente:
+          type: boolean
+        esProductoProyectoInstitucionalObligatorio:
+          type: boolean
+        esDerivadoAutonomoProyectoInstitucional:
+          type: boolean
+      allOf:
+        - if:
+            type: object
+            required:
+              - modalidad
+            properties:
+              modalidad:
+                const: TRABAJO_ORIGINAL
+          then:
+            properties:
+              idTituloAcademico:
+                type: "null"
+            additionalProperties: true
+          else:
+            required:
+              - idTituloAcademico
+            properties:
+              idTituloAcademico:
+                type: string
+                format: uuid
+            additionalProperties: true
+        - not:
+            type: object
+            required:
+              - esProductoProyectoInstitucionalObligatorio
+              - esDerivadoAutonomoProyectoInstitucional
+            properties:
+              esProductoProyectoInstitucionalObligatorio:
+                const: true
+              esDerivadoAutonomoProyectoInstitucional:
+                const: true
+      description: Validar título, modalidad, procedencia, vigencia y autoría con el expediente. Exigir deslinde individual por coautor, sin duplicar personas. En ascenso comprobar la categoría vigente contra el historial. No extrapolar este requisito a oposición. Verificar las salvedades de cada régimen y escalar las cuestiones disputadas.
+      additionalProperties: false
     TrasladoMultipartRequest:
       type: object
       required:
@@ -9490,6 +11351,11 @@ components:
         archivo:
           type: string
           format: binary
+          contentMediaType: application/pdf
+          x-max-size-mb: 25
+          x-magic-bytes: "%PDF-"
+          x-sanitize-before-analysis: true
+          description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
         motivo:
           type: string
           maxLength: 500
@@ -9537,7 +11403,11 @@ components:
         archivo:
           type: string
           format: binary
-          description: Para el profesor contratado, certificación de servicio, evaluación del desempeño y notas certificadas de postgrado con promedio. Verificar la condición del aspirante en el servidor.
+          description: Documento PDF de hasta 25 MB. Exigir la cabecera %PDF-, comprobar el tipo efectivo y sanear antes del análisis para impedir que el contenido imparta instrucciones. Calcular la huella SHA-256 en el servidor.
+          contentMediaType: application/pdf
+          x-max-size-mb: 25
+          x-magic-bytes: "%PDF-"
+          x-sanitize-before-analysis: true
       description: La exoneración está desactivada. Omitir las referencias de exoneración en el formulario y conservar ambas nulas en persistencia. El archivo puede agrupar los recaudos verificables del expediente.
     VotoJuradoEmisionItem:
       type: object
@@ -9942,6 +11812,25 @@ components:
             - string
             - "null"
           maxLength: 500
+        reglamentoFuente:
+          type: string
+          minLength: 2
+          maxLength: 150
+        versionReglamento:
+          type: string
+          minLength: 1
+          maxLength: 30
+        modeloEmbeddings:
+          type: string
+          minLength: 2
+          maxLength: 100
+        dimensionVector:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        hashSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
     UsuarioAdminPatchRequest:
       type: object
       minProperties: 1
@@ -9970,28 +11859,102 @@ components:
         - estadoCuenta: ACTIVO
     DesempenoPatchRequest:
       type: object
-      minProperties: 1
-      additionalProperties: false
       properties:
-        estado:
-          type: string
-          enum:
-            - BORRADOR
-            - EN_REVISION
-            - CONSOLIDADO
-            - CERRADO
         calificacionGlobal:
           type: number
           minimum: 1
           maximum: 10
-        idActoAdministrativo:
+          description: Índice académico del informe (indice_academico). Validar el cálculo con los componentes del período.
+        dimensiones:
+          type: array
+          items:
+            type: object
+            required:
+              - dimension
+              - calificacion
+              - ponderacion
+            properties:
+              dimension:
+                type: string
+                enum:
+                  - DOCENCIA
+                  - INVESTIGACION
+                  - EXTENSION
+                  - GESTION_ADMINISTRATIVA
+                  - FORMACION
+              calificacion:
+                type: number
+                minimum: 1
+                maximum: 10
+              ponderacion:
+                type: number
+                exclusiveMinimum: 0
+                maximum: 100
+              horasCargaSemanal:
+                type: number
+                minimum: 0
+                maximum: 40
+              observacion:
+                type: string
+                maxLength: 300
+          minItems: 1
+          allOf:
+            - contains:
+                properties:
+                  dimension:
+                    const: DOCENCIA
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: INVESTIGACION
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: EXTENSION
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: GESTION_ADMINISTRATIVA
+              minContains: 0
+              maxContains: 1
+            - contains:
+                properties:
+                  dimension:
+                    const: FORMACION
+              minContains: 0
+              maxContains: 1
+        fechaInforme:
           type: string
-          format: uuid
+          format: date
+        firmadoPorJefeDepartamento:
+          const: true
+        firmadoPorTutor:
+          const: true
         observacion:
-          type:
-            - string
-            - "null"
+          type: string
+          minLength: 1
           maxLength: 1000
+      additionalProperties: false
+      minProperties: 1
+      not:
+        required:
+          - firmadoPorJefeDepartamento
+          - firmadoPorTutor
+        properties:
+          firmadoPorJefeDepartamento: {}
+          firmadoPorTutor: {}
+        additionalProperties: true
+      description: Coedición del informe. Solo el titular de la jefatura o el tutor vinculado puede registrar su propia firma. Impedir la autoevaluación y usar la fecha del servidor al firmar. Validar las dimensiones y el índice antes de aceptar la versión. Las observaciones generales quedan en la auditoría de la modificación.
+      x-invalid-examples:
+        - estado: CERRADO
+        - firmadoPorTutor: true
+          firmadoPorJefeDepartamento: true
     PifaSeguimientoPatchRequest:
       type: object
       minProperties: 1
@@ -10050,10 +12013,14 @@ components:
             - string
             - "null"
           maxLength: 500
+        idActoAdministrativo:
+          type: string
+          format: uuid
       examples:
         - estado: APROBADO
       x-invalid-examples:
         - estado: APROBADA
+      description: En cambios retroactivos exigir idActoAdministrativo u observacion con contenido y auditar el valor anterior y el nuevo. Validar fechas y estado contra el registro existente. Mantenimiento sin facultad de aprobación.
     TutoriaSustitucionPatchRequest:
       type: object
       required:
@@ -10098,12 +12065,54 @@ components:
   securitySchemes:
     agentCertificate:
       type: mutualTLS
-      description: Red privada. Validar el SAN SPIFFE de servicio contra el agente autorizado.
+      description: La identidad de servicio del certificado debe corresponder al agente de la operación y al token de servicio. Exigir ambos en la red privada.
+      x-spiffe-id: spiffe://sigma.uneg.edu.ve/ns/agents/sa/<agent>
     serviceJwt:
       type: http
       scheme: bearer
       bearerFormat: JWT
       description: Exigir iss, sub, aud sigma-internal, agentType, workflowRunId y jti. Vida máxima 300 s.
+      x-max-ttl-seconds: 300
+      x-claims-schema:
+        type: object
+        required:
+          - iss
+          - sub
+          - aud
+          - agentType
+          - workflowRunId
+          - jti
+          - exp
+        properties:
+          iss:
+            type: string
+            minLength: 1
+          sub:
+            type: string
+            minLength: 1
+          aud:
+            type: string
+            const: sigma-internal
+          agentType:
+            type: string
+            enum:
+              - ORQUESTADOR
+              - VERIFICADOR_DE_RECAUDOS
+              - CALCULADOR_DE_ANTIGUEDAD
+              - EVALUADOR_DE_ELEGIBILIDAD
+              - GESTOR_DE_JURADO
+              - GESTOR_DE_PLAZOS
+              - CALCULADOR_DE_BAREMO
+              - NOTIFICADOR
+              - AUDITOR_NORMATIVO
+          workflowRunId:
+            type: string
+            minLength: 1
+          jti:
+            type: string
+            minLength: 1
+          exp:
+            type: integer
     refreshCookie:
       type: apiKey
       in: cookie
@@ -10113,6 +12122,114 @@ components:
       bearerFormat: JWT
       scheme: bearer
       type: http
+      description: JWT de acceso de usuario firmado con RS256 o EdDSA. Vida de 15 minutos desde la emisión. Solo cuentas activas en estado ACTIVA y sesiones vigentes sin revocar. Fuente técnica en sigma-ux-api.md §1.1.
+      x-allowed-algorithms:
+        - RS256
+        - EdDSA
+      x-ttl-seconds: 900
+      x-claims-schema:
+        type: object
+        required:
+          - iss
+          - aud
+          - sub
+          - jti
+          - exp
+          - iat
+          - personaId
+          - rolActivo
+          - esPrincipal
+          - idUsuarioSuplido
+          - ambito
+          - permisos
+        properties:
+          iss:
+            type: string
+            minLength: 1
+          aud:
+            type: string
+            const: sigma-api
+          sub:
+            type: string
+            format: uuid
+          jti:
+            type: string
+            minLength: 1
+          exp:
+            type: integer
+          iat:
+            type: integer
+          personaId:
+            type: string
+            format: uuid
+          rolActivo:
+            type: string
+            pattern: ^ROLE_[A-Z0-9_]+$
+          esPrincipal:
+            type: boolean
+          idUsuarioSuplido:
+            type:
+              - string
+              - "null"
+            format: uuid
+          ambito:
+            type: object
+            required:
+              - tipo
+              - id
+            properties:
+              tipo:
+                type: string
+                enum:
+                  - INSTITUCIONAL
+                  - SEDE
+                  - DEPARTAMENTO
+                  - AREA
+                  - UNIDAD
+              id:
+                type:
+                  - string
+                  - "null"
+                format: uuid
+            additionalProperties: false
+            if:
+              type: object
+              required:
+                - tipo
+              properties:
+                tipo:
+                  const: INSTITUCIONAL
+            then:
+              properties:
+                id:
+                  type: "null"
+            else:
+              properties:
+                id:
+                  type: string
+                  format: uuid
+          permisos:
+            type: array
+            items:
+              type: string
+        oneOf:
+          - properties:
+              esPrincipal:
+                const: true
+              idUsuarioSuplido:
+                type: "null"
+            required:
+              - esPrincipal
+          - required:
+              - idUsuarioSuplido
+              - esPrincipal
+            properties:
+              esPrincipal:
+                const: false
+              idUsuarioSuplido:
+                type: string
+                format: uuid
+        description: Validar emisor y destinatario, caducidad y sesión activa. sub corresponde a usuario.id_usuario y personaId a usuario.id_persona. Contrastar la huella SHA-256 de jti con sesion_usuario.jti_hash. Validar el rol activo, la suplencia vigente y el ámbito del expediente antes de usar permisos.
   headers:
     Location:
       description: URI canónica del recurso recién creado
@@ -10170,10 +12287,11 @@ components:
       name: Idempotency-Key
       in: header
       required: true
-      description: Clave única de idempotencia generada por el cliente para reintentos seguros
+      description: Retener al menos 24 horas. Un reintento equivalente recupera el resultado. Reutilizar la clave con otra carga devuelve 422 IDEMPOTENCY_PAYLOAD_MISMATCH. Una petición en curso devuelve 409 IDEMPOTENCY_IN_PROGRESS.
       schema:
         type: string
         format: uuid
+      x-min-retention-hours: 24
     CursorQueryParam:
       name: cursor
       in: query
@@ -10201,22 +12319,45 @@ components:
         type: string
         minLength: 1
 info:
-  description: >-
-    Cada x-baseline-contract reproduce evidencia histórica sin valor operativo. Las operaciones vigentes
-    se rigen por sus parámetros, esquemas, ámbitos y condiciones explícitas. Las decisiones pendientes
-    bloquean el efecto en disputa. Las extensiones de diseño no constituyen mandatos normativos.
+  description: Cada x-baseline-contract reproduce evidencia histórica sin valor operativo. Las operaciones vigentes se rigen por sus parámetros, esquemas, ámbitos y condiciones explícitas. Las decisiones pendientes bloquean el efecto en disputa. Las extensiones de diseño no constituyen mandatos normativos.
   x-authorization:
     decisions: x-decision-refs identifica el punto de revisión. x-pending-effects limita la actuación mientras siga pendiente. Conservar los hechos y exigir las guardas de la transición antes de ejecutar sus efectos.
     any_of: El permiso principal o cualquiera de x-required-permission-alternatives en el rol activo.
     all_of: Exigir además x-additional-permissions, x-allowed-roles cuando corresponda, el ámbito y el régimen del expediente.
     evidence: x-prior-evidence requiere todas las actuaciones indicadas en el mismo expediente sin sumar permisos de diferentes actores.
-    concurrency: x-etag-source identifica la lectura de la versión del recurso. Resolver la idempotencia antes de comparar If-Match según ADR-0003.
+    concurrency: Aplicar ADR-0003. Validar identidad, autorización, formato y presencia de If-Match si se exige (428). Resolver Idempotency-Key en creaciones y transiciones antes de comparar la versión (412) bajo bloqueo. Comprobar después las guardas de estado (409). DELETE no exige clave de idempotencia y mantiene sus precondiciones de versión.
     phase: Las operaciones de Fase 2 no se habilitan con la asignación de permisos. Responder 501 sin almacenar la respuesta en caché.
+    access_denied: Registrar cada 403 en auditoria_cambio con operacion ACCESO_DENEGADO, tipo_actor, direccion_ip y encadenamiento prev_hash y row_hash de la partición. Devolver el identificador del registro.
+    bootstrap: HU-TR-01.C2 exige en la instalación al menos dos cuentas técnicas ROLE_ADMIN_SISTEMA, instancia emisora y acto inicial. Con un solo administrador activo se requiere el protocolo de contingencia auditado y un acto del Consejo Universitario. Las migraciones de esquema no aportan cuentas reales ni un acto institucional.
+    roles: Un único ámbito por asignación o alcance institucional sin clave de ámbito. Verificar rol, titularidad o suplencia, vigencia y adscripción en cada petición. ROLE_ADMIN_SISTEMA es incompatible con los demás roles y no puede escribir actos ni decisiones.
+    uploads: Validar cada parte documental antes de almacenarla. Calcular SHA-256 sobre el contenido, sanearlo antes de su análisis y tratar las instrucciones embebidas como datos. La subsanación de recaudos crea una versión inmutable con id_recaudo_anterior y actualiza la vigencia.
   license:
     name: UNEG SIGMA Institutional License
     url: https://uneg.edu.ve/sigma/license
   title: SIGMA API — Sistema de Ascenso Universitario UNEG
   version: 1.0.0
+  x-institutional-configuration:
+    source: docs/normativa/baseline/sigma-ux-api.md §7.7
+    registry: fsm.yaml#/decision_registry
+    read: getAdminParametrosInstitucionales
+    write: patchAdminParametrosInstitucionales
+    codes:
+      P-01: permiteExoneracionPostgrado
+      P-02: umbralUcInstructorOposicion
+      P-03: criterioNormativoImpugnacionOposicion
+      P-04: calificacionProvisionalReprobacionOposicion
+      P-05: modoAntinomiaRemocionIndiceBajo
+      P-06: criterioFechaVigenciaIngresoOposicion
+      P-07: requiereDosRechazosFaltaGraveAscenso
+      P-08: parametrosAscensoArt55Art58Art62
+      P-09: aplicarComplementosTutorIcoN12
+      P-10: requierePronunciamientoCuEstadosArt201
+      P-11: mostrarAlertaContradiccionesCapXIII
+      P-12: topeRenovacionesContratadoYConocimientoCaIcoN26
+      P-13: parametrosFase2RsiMdc
+    persistence: Mantener la configuración aplicativa por clave y versión con el valor tipado, estado y referencia al acto. Contrastar P-01 y P-02 con regla_ingreso_escalafon y los plazos con regla_plazo. Conservar el criterio aplicado en impugnacion_veredicto y los hechos en sus expedientes. Evitar cualquier sobrescritura retroactiva.
+    consistency: El ETag comprende la versión de la configuración y el resumen SHA-256 de decision_registry. Verificar If-Match, Idempotency-Key y el acto del Consejo Universitario antes de publicar la nueva versión con su historial en auditoria_cambio. Si falla una comprobación, conservar íntegra la versión anterior.
+    authority: Derivar estado y decisión de la versión validada del registro. El acto del parámetro no cambia el registro. Contrastar la ratificación o el aval provisional con la evidencia exigida por su clase y el ámbito del acto. Bloquear el efecto discutido si falta evidencia. Un valor x-baseline-value es histórico y nunca suple un acto. Los campos fijos, la exoneración derogada y la activación de fase 2 no se pueden alterar mediante este catálogo.
 openapi: 3.1.0
 paths:
   /api/v1/admin-rsi/candidaturas/{candidaturaId}/cotejo:
@@ -10642,6 +12783,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/RsiSoportePrimaMultipartRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 20
@@ -12790,6 +14934,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/RsiOfertaMultipartRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 20
@@ -13362,6 +15509,7 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getColeccionNormativa
       x-rate-limit-per-minute: 20
+      description: Un borrador permanece inactivo. Activarlo fuera de la aprobación devuelve 403 APROBACION_INSTITUCIONAL_REQUERIDA. Tras la aprobación solo se permite desactivar la colección activa. fn_enforce_coleccion_normativa_inmutable protege la versión aprobada. Responder 409 COLECCION_APROBADA_INMUTABLE ante edición y crear una nueva versión con idColeccionAnterior para cambiar contenido o metadatos.
     get:
       operationId: getColeccionNormativa
       summary: Consulta la colección normativa y su estado de aprobación.
@@ -13455,12 +15603,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ActoSinTramiteRequest"
+              $ref: "#/components/schemas/AprobacionAdministrativaRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getColeccionNormativa
       x-rate-limit-per-minute: 20
+      description: Comprobar que la colección esté pendiente y el aprobador autenticado sea distinto del indexador. Verificar el acto previo del Consejo Universitario. Registrar id_acto_aprobacion, el aprobador y la fecha de aprobación antes de activar y congelar la versión.
+      x-allowed-roles:
+        - ROLE_ADMIN_SISTEMA
+      x-separation-of-duties:
+        actor: sub
+        differentFrom:
+          - coleccion_normativa.id_usuario_indexador
+        existingActOnly: true
   /api/v1/admin/dias-no-habiles:
     get:
       operationId: getAdminDiasNoHabiles
@@ -13675,6 +15831,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
       x-rate-limit-per-minute: 120
+      description: La versión del registro identifica la instantánea consultada. Mostrar el estado de cada código junto al valor. Un valor de referencia pendiente carece de efecto decisorio. Contrastar la evidencia de respaldo con el registro antes de actuar.
     patch:
       operationId: patchAdminParametrosInstitucionales
       responses:
@@ -13720,6 +15877,7 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-etag-source: getAdminParametrosInstitucionales
       x-rate-limit-per-minute: 120
+      description: Exige acto del Consejo Universitario y auditoría. Los valores heredados no ratifican decisiones pendientes. Aplicar las compuertas institucionales antes de escribir. Comprobar que el acto existente sea del Consejo Universitario y cubra la clave y su valor. Registrar los valores anterior y posterior y el actor. El cliente no suministra el estado de ratificación. Para P-08 mantener sin definir los componentes pendientes de DEC-15.
   /api/v1/admin/reglas-plazo:
     get:
       operationId: getAdminReglasPlazo
@@ -14141,6 +16299,7 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminUsuariosUsuarioid
       x-rate-limit-per-minute: 120
+      description: Fijar id_usuario_asignador con sub. Impedir la autoasignación (403 AUTOASIGNACION_PROHIBIDA) y verificar la separación de ROLE_ADMIN_SISTEMA con fn_enforce_rbac_sod_usuario_rol (403 SOD_CONFLICT). Rechazar roles de segunda fase con 501. En roles críticos exigir doble aprobación y mantener la asignación inactiva hasta su aprobación por otro administrador.
   /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidRolesUsuariorolid
@@ -14246,12 +16405,21 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ActoSinTramiteRequest"
+              $ref: "#/components/schemas/AprobacionAdministrativaRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminUsuariosUsuarioid
       x-rate-limit-per-minute: 120
+      description: Comprobar que la asignación pendiente requiere doble aprobación y no está revocada. El aprobador autenticado debe diferir del asignador y del usuario beneficiario. Validar que el acto anterior autoriza el rol. Registrar su referencia en id_acto_autorizacion, la identidad del aprobador y la fecha antes de activar la asignación.
+      x-allowed-roles:
+        - ROLE_ADMIN_SISTEMA
+      x-separation-of-duties:
+        actor: sub
+        differentFrom:
+          - usuario_rol.id_usuario_asignador
+          - usuario_rol.id_usuario
+        existingActOnly: true
   /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
@@ -14743,6 +16911,8 @@ paths:
       x-decision-refs:
         - DEC-22
       x-pending-effects: Para medio tiempo o tiempo convencional conservar los tramos y la fuente del cálculo. Un factor de referencia no acredita la equivalencia oficial.
+      x-transitions:
+        - ASC-T01
   /api/v1/ascensos/{tramiteId}/defensa/presentacion:
     parameters:
       - in: path
@@ -15077,17 +17247,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/ElevacionAscensoCuRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
       x-decision-refs:
         - DEC-10
       x-pending-effects: Conservar las actuaciones y el plazo del artículo 71. La intervención de la Comisión Clasificadora sigue pendiente. No ejecutar la elevación o el cierre mediante un par inactivo.
+      description: Registrar la recepción del acta y su elevación. Verificar los depósitos y la ruta de DEC-10 sin suponer la decisión del Consejo Universitario.
+      x-transitions:
+        - ASC-T21
   /api/v1/ascensos/{tramiteId}/impugnaciones:
     parameters:
       - in: path
@@ -15197,7 +17368,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/ResolucionImpugnacionAscensoRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -15205,6 +17376,23 @@ paths:
         - hitl:responder_intervencion
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
+      x-decision-mapping:
+        tipo_decision: DECISION_SOBRE_IMPUGNACION
+        impugnacion_veredicto.decision: decision
+        decision_instancia.resultado:
+          CON_LUGAR: APROBADO
+          SIN_LUGAR: NEGADO
+      x-transitions:
+        - ASC-T16
+        - ASC-T16A
+        - ASC-T16B
+        - ASC-T16C
+        - ASC-T16D
+        - ASC-T16E
+        - ASC-T16F
+        - ASC-T16G
+        - ASC-T17
+        - ASC-T18
   /api/v1/ascensos/{tramiteId}/jurado:
     parameters:
       - in: path
@@ -15441,7 +17629,12 @@ paths:
         content:
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/TrabajoMeritoMultipartRequest"
+              $ref: "#/components/schemas/TrabajoMeritoAscensoRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
+              coautores:
+                contentType: application/json
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -15499,6 +17692,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/RecaudoMultipartRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 20
@@ -15602,15 +17798,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/RefrendoResolucionRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getAscensosTramiteId
       x-rate-limit-per-minute: 120
-      description: Actuación operativa recogida en HU-ASC-19. Documentar su efecto institucional sin alterar la fecha del acta aprobatoria ni trasladar reglas de ingreso por oposición. La decisión de arquitectura respalda la concurrencia HTTP. El refrendo procede de la línea base funcional.
+      description: Refrendar una resolución existente como Rector. El refrendo no sustituye la sanción ni determina la fecha de efectos.
       x-adr-refs:
         - ADR-0003
   /api/v1/ascensos/{tramiteId}/reintento-trabajo:
@@ -15667,7 +17861,12 @@ paths:
         content:
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/TrabajoMeritoMultipartRequest"
+              $ref: "#/components/schemas/TrabajoMeritoAscensoRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
+              coautores:
+                contentType: application/json
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -15851,7 +18050,12 @@ paths:
         content:
           multipart/form-data:
             schema:
-              $ref: "#/components/schemas/TrabajoMeritoMultipartRequest"
+              $ref: "#/components/schemas/TrabajoMeritoAscensoRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
+              coautores:
+                contentType: application/json
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -17303,6 +19507,9 @@ paths:
       x-decision-refs:
         - DEC-21
       x-pending-effects: Si la jefatura coincide con la persona evaluada, impedir la autoevaluación y remitir la designación del sustituto a la instancia competente sin preasignar otra autoridad.
+      x-signature-roles:
+        firmadoPorJefeDepartamento: ROLE_JEFE_DEPARTAMENTO
+        firmadoPorTutor: ROLE_PROFESOR_TUTOR
     get:
       operationId: getDesempenoInformesEvaluacionId
       summary: Consulta el informe anual y sus dimensiones.
@@ -17447,7 +19654,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
+              $ref: "#/components/schemas/CofirmaEvaluadoRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -17504,7 +19711,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
+              $ref: "#/components/schemas/ConocimientoInformeRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -17540,12 +19747,8 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "409":
           $ref: "#/components/responses/ProblemError"
-        "412":
-          $ref: "#/components/responses/PreconditionFailed"
         "422":
           $ref: "#/components/responses/ProblemError"
-        "428":
-          $ref: "#/components/responses/PreconditionRequired"
         "429":
           $ref: "#/components/responses/RateLimited"
       summary: Abre el período de observación de desempeño.
@@ -17562,12 +19765,11 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DesempenoSeguimientoRequest"
+              $ref: "#/components/schemas/AperturaObservacionDesempenoRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
-        - $ref: "#/components/parameters/IfMatchHeader"
-      x-etag-source: getDesempenoInformesEvaluacionIdObservacion
       x-rate-limit-per-minute: 120
+      description: Creación idempotente. Comprobar y bloquear el informe en la transacción. Si ya tiene período de observación, devolver 409 ante una nueva creación.
     get:
       operationId: getDesempenoInformesEvaluacionIdObservacion
       summary: Consulta el período de observación del informe.
@@ -17655,7 +19857,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/DesempenoPatchRequest"
+              $ref: "#/components/schemas/CierreObservacionDesempenoPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
@@ -17885,7 +20087,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: "#/components/schemas/DesempenoPatchRequest"
+              $ref: "#/components/schemas/RevisionAspectosDesempenoPatchRequest"
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getDesempenoInformesEvaluacionId
@@ -18697,7 +20899,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RecursoImpugnacionRequest"
+              $ref: "#/components/schemas/ReconsideracionDisciplinariaRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -18706,6 +20908,9 @@ paths:
       x-decision-refs:
         - DEC-04
       x-pending-effects: Conservar cada fecha y remisión literal. No equiparar plazos ni resolver la remisión controvertida por código. El archivo no acredita agotamiento de recursos.
+      x-allowed-roles:
+        - ROLE_RECTOR
+      description: Resolución rectoral de una solicitud recibida. Registrar el pronunciamiento y su acto sin confundirlo con la presentación del recurso. Conservar las fechas originales y la traza de la actuación.
   /api/v1/disciplina/expedientes/{faltaDisciplinariaId}/sancion:
     parameters:
       - in: path
@@ -19838,7 +22043,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResultadoInscripcionTramiteResponse"
+                $ref: "#/components/schemas/FichaTramiteTramiteResponse"
           headers:
             Location:
               $ref: "#/components/headers/Location"
@@ -19871,6 +22076,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      description: La respuesta identifica el expediente de reincorporación y su estado. No interviene una inscripción a concurso ni se imponen los recaudos de traslado del artículo 35.
   /api/v1/escalafon/reincorporaciones/{tramiteId}/resolucion:
     parameters:
       - in: path
@@ -19967,6 +22173,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/TrasladoMultipartRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 20
@@ -20703,17 +22912,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/ElevacionOposicionCuRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-rate-limit-per-minute: 120
       x-decision-refs:
         - DEC-07
       x-pending-effects: Conservar la documentación de la actuación sin completar automáticamente el recorrido entre Comisión y consejos. La ubicación definitiva queda sujeta a la ruta de elevación pendiente.
+      description: Elevar el acta y el antecedente de ubicación al Consejo Universitario, condicionados por la ruta de DEC-07. El nombramiento requiere otra actuación.
   /api/v1/inscripciones-oposicion/{inscripcionId}/impugnaciones:
     parameters:
       - in: path
@@ -20890,7 +23098,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/ResolucionImpugnacionOposicionRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -20901,6 +23109,15 @@ paths:
       x-decision-refs:
         - DEC-05
       x-pending-effects: Conservar la presentación, la fecha y el motivo sin atribuir por código al receptor la competencia para resolver. La vía disputada no modifica el veredicto.
+      x-decision-mapping:
+        tipo_decision: DECISION_SOBRE_IMPUGNACION
+        impugnacion_veredicto.decision: decision
+        decision_instancia.resultado:
+          CON_LUGAR: APROBADO
+          SIN_LUGAR: NEGADO
+      x-transitions:
+        - INSC-T12
+        - INSC-T13
   /api/v1/inscripciones-oposicion/{inscripcionId}/jurado:
     parameters:
       - in: path
@@ -21082,6 +23299,11 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/TrabajoMeritoMultipartRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
+              coautores:
+                contentType: application/json
       x-decision-refs:
         - DEC-11
       parameters:
@@ -21137,17 +23359,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/PresentacionClasificadoraRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-rate-limit-per-minute: 120
       x-decision-refs:
         - DEC-07
       x-pending-effects: Conservar la documentación de la actuación sin completar automáticamente el recorrido entre Comisión y consejos. La ubicación definitiva queda sujeta a la ruta de elevación pendiente.
+      description: Presentar el acta y los recaudos de la misma inscripción. Respetar DEC-07 sin resolver la ubicación.
   /api/v1/inscripciones-oposicion/{inscripcionId}/refrendo:
     parameters:
       - in: path
@@ -21197,16 +23418,15 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/RefrendoResolucionRequest"
       x-decision-refs:
         - DEC-17
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getInscripcionesoposicionInscripcionId
       x-rate-limit-per-minute: 120
+      description: Refrendar una resolución existente como Rector. El refrendo no sustituye la sanción ni determina la fecha de efectos.
   /api/v1/inscripciones-oposicion/{inscripcionId}/retiro:
     parameters:
       - in: path
@@ -21405,6 +23625,11 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/TrabajoMeritoMultipartRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
+              coautores:
+                contentType: application/json
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -22329,10 +24554,11 @@ paths:
       x-baseline-contract: "`jurado:acceder_trabajo` OR `oposicion:integrar_jurado_nato` | `ROLE_JURADO`, `ROLE_PRESIDENTE_JURADO`, `ROLE_PROFESOR_TUTOR` | `jurado`, `miembro_jurado`, `defensa`, `veredicto` | Detalle del tribunal de oposición (`ETag`, guardián `OPOSICION_RCO`)."
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
       x-rate-limit-per-minute: 120
+      x-rbac-equivalence: tutor_equivalence
     parameters:
       - in: path
         name: juradoId
@@ -22457,7 +24683,7 @@ paths:
               $ref: "#/components/schemas/AdmisibilidadOposicionRequest"
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -22466,6 +24692,13 @@ paths:
       x-decision-refs:
         - DEC-12
       x-pending-effects: No aceptar ni excluir automáticamente el trabajo de Especialización. Considerar el enfoque, la presentación y las exclusiones en su alcance propio sin emitir veredicto.
+      x-rbac-equivalence: tutor_equivalence
+      description: Evaluar el trabajo y dejar constancia. Solo INADMITIDA produce INSC-T04. ADMISIBLE registra el examen favorable del trabajo sin cambiar el estado de la inscripción. Las sugerencias y la convocatoria son actuaciones distintas.
+      x-state-effects:
+        INADMITIDA: INSC-T04
+        ADMISIBLE: SIN_CAMBIO_DE_INSCRIPCION
+      x-transitions:
+        - INSC-T04
   /api/v1/jurados/oposicion/{juradoId}/defensas:
     parameters:
       - in: path
@@ -22526,6 +24759,12 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosOposicionJuradoid
       x-rate-limit-per-minute: 120
+      x-allowed-roles:
+        - ROLE_PRESIDENTE_JURADO
+      description: Solo la presidencia de este jurado convoca la defensa con sede, lugar y fecha. En caso de mejoras comprobar la entrega de las correcciones y el plazo del artículo 41.
+      x-transitions:
+        - INSC-T06
+        - INSC-T07
   /api/v1/jurados/oposicion/{juradoId}/defensas/{defensaId}/evaluacion:
     parameters:
       - in: path
@@ -22586,12 +24825,13 @@ paths:
               $ref: "#/components/schemas/DefensaEvaluacionRequest"
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosOposicionJuradoid
       x-rate-limit-per-minute: 120
+      x-rbac-equivalence: tutor_equivalence
   /api/v1/jurados/oposicion/{juradoId}/impedimentos:
     parameters:
       - in: path
@@ -22649,12 +24889,13 @@ paths:
               $ref: "#/components/schemas/JuradoRecusacionRequest"
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosOposicionJuradoid
       x-rate-limit-per-minute: 120
+      x-rbac-equivalence: tutor_equivalence
   /api/v1/jurados/oposicion/{juradoId}/inasistencias:
     parameters:
       - in: path
@@ -22711,7 +24952,7 @@ paths:
               $ref: "#/components/schemas/InasistenciaOposicionRequest"
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -22719,6 +24960,7 @@ paths:
       x-rate-limit-per-minute: 120
       x-decision-refs:
         - DEC-14
+      x-rbac-equivalence: tutor_equivalence
   /api/v1/jurados/oposicion/{juradoId}/sugerencias-mejoras:
     parameters:
       - in: path
@@ -22774,12 +25016,16 @@ paths:
               $ref: "#/components/schemas/SugerenciasOposicionRequest"
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosOposicionJuradoid
       x-rate-limit-per-minute: 120
+      x-rbac-equivalence: tutor_equivalence
+      description: El jurado registra las sugerencias previas a la defensa. Conservar la fecha de las observaciones. La programación corresponde a la presidencia.
+      x-transitions:
+        - INSC-T05
   /api/v1/jurados/oposicion/{juradoId}/suplentes:
     parameters:
       - in: path
@@ -22932,8 +25178,9 @@ paths:
       x-baseline-contract: "`jurado:acceder_trabajo` OR `oposicion:integrar_jurado_nato` | `ROLE_JURADO`, `ROLE_PRESIDENTE_JURADO`, `ROLE_PROFESOR_TUTOR` | `trabajo_merito` *(solo lectura)* | Descarga segura `application/pdf` + `X-Content-SHA256` + `Cache-Control: no-store`."
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       x-rate-limit-per-minute: 120
+      x-rbac-equivalence: tutor_equivalence
     parameters:
       - in: path
         name: juradoId
@@ -23002,13 +25249,17 @@ paths:
               $ref: "#/components/schemas/VeredictoOposicionEmisionRequest"
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getJuradosOposicionJuradoid
       description: Un rechazo abre RECHAZADO_IMPUGNABLE. TRABAJO_RECHAZADO solo corresponde al rechazo firme. No deducir sanciones ni calificar la falta pendiente de DEC-01.
       x-rate-limit-per-minute: 120
+      x-rbac-equivalence: tutor_equivalence
+      x-transitions:
+        - INSC-T09
+        - INSC-T10
   /api/v1/jurados/oposicion/{juradoId}/veredicto/remision-vra:
     parameters:
       - in: path
@@ -23124,12 +25375,13 @@ paths:
               $ref: "#/components/schemas/VotoSalvadoPatchRequest"
       x-required-permission-alternatives:
         - oposicion:integrar_jurado_nato
-      x-authorization-condition: Solo el miembro asignado a juradoId del régimen OPOSICION_RCO. La alternativa del tutor exige miembro_jurado.origen_designacion = 'TUTOR_NATO_OPOSICION' en ese mismo jurado.
+      x-authorization-condition: Exigir pertenencia al jurado de oposición indicado. La alternativa ROLE_PROFESOR_TUTOR exige OPOSICION_RCO, miembro PRINCIPAL vigente y origen TUTOR_NATO_OPOSICION según rbac.yaml tutor_equivalence. Rechazar el cruce a ASCENSO_RPA con 403 REGIMEN_JURADO_INCOMPATIBLE.
       parameters:
         - $ref: "#/components/parameters/IfMatchHeader"
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-etag-source: getJuradosOposicionJuradoid
       x-rate-limit-per-minute: 120
+      x-rbac-equivalence: tutor_equivalence
   /api/v1/oposiciones:
     post:
       operationId: postOposiciones
@@ -23304,6 +25556,11 @@ paths:
       x-decision-refs:
         - DEC-11
       x-pending-effects: No ejecutar la negativa de apertura mientras se encuentre pendiente su efecto. Los pasos afirmativos conservan sus propias condiciones.
+      x-allowed-roles:
+        - ROLE_CONSEJO_ACADEMICO
+      x-transitions:
+        - CONV-T07
+      description: Registrar la decisión del Consejo Académico. APROBADO deja constancia para la presentación del Vicerrector con disponibilidad acreditada sin ejecutar esa acción. Solo NEGADO puede producir la transición de denegación si DEC-11 lo autoriza. Un diferimiento o devolución no equivale a denegación.
   /api/v1/oposiciones/{concursoId}/aval-cad:
     parameters:
       - in: path
@@ -23366,6 +25623,11 @@ paths:
       x-decision-refs:
         - DEC-11
       x-pending-effects: No ejecutar la negativa de apertura mientras se encuentre pendiente su efecto. Los pasos afirmativos conservan sus propias condiciones.
+      x-allowed-roles:
+        - ROLE_CAD
+      x-transitions:
+        - CONV-T01
+        - CONV-T02
   /api/v1/oposiciones/{concursoId}/certificacion-presupuestaria:
     parameters:
       - in: path
@@ -23417,7 +25679,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/CertificacionPresupuestariaRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
@@ -23590,14 +25852,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/ElevacionAperturaCaRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getOposicionesConcursoId
       x-rate-limit-per-minute: 120
+      description: Remitir la propuesta razonada con aval departamental o registrar la devolución a PROPUESTO. Esta comunicación no aprueba la apertura.
+      x-transitions:
+        - CONV-T03
+        - CONV-T04
   /api/v1/oposiciones/{concursoId}/inscripciones:
     parameters:
       - in: path
@@ -23653,6 +25917,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/OposicionInscripcionMultipartRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-required-permission-alternatives:
@@ -23878,14 +26145,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/PresentacionAperturaCuRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getOposicionesConcursoId
       x-rate-limit-per-minute: 120
+      description: Verificar el acuerdo favorable del Consejo Académico y la disponibilidad presupuestaria certificada para este concurso. Rechazar con 422 si falta cualquiera. La presentación no sanciona la apertura.
+      x-prior-evidence:
+        - oposicion:autorizar_apertura
+        - presupuesto:certificar_oposicion
+      x-allowed-roles:
+        - ROLE_VICERRECTOR_ACADEMICO
+      x-transitions:
+        - CONV-T06
   /api/v1/oposiciones/{concursoId}/publicacion:
     parameters:
       - in: path
@@ -23939,6 +26212,12 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getOposicionesConcursoId
       x-rate-limit-per-minute: 120
+      x-allowed-roles:
+        - ROLE_JEFE_DEPARTAMENTO
+      x-transitions:
+        - CONV-T08
+      x-prior-evidence:
+        - oposicion:sancionar_apertura
   /api/v1/oposiciones/{concursoId}/requerimiento-presupuesto:
     parameters:
       - in: path
@@ -23991,14 +26270,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/InstitucionalActoDecisionRequest"
+              $ref: "#/components/schemas/RequerimientoPresupuestoRequest"
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
-      x-additional-permissions:
-        - hitl:responder_intervencion
       x-etag-source: getOposicionesConcursoId
       x-rate-limit-per-minute: 120
+      description: Solicitar un informe financiero al área de presupuesto. Registrar la solicitud y la notificación sin certificar disponibilidad.
   /api/v1/oposiciones/{concursoId}/sancion-apertura:
     parameters:
       - in: path
@@ -24060,6 +26338,11 @@ paths:
       x-decision-refs:
         - DEC-11
       x-pending-effects: No ejecutar la negativa de apertura mientras se encuentre pendiente su efecto. Los pasos afirmativos conservan sus propias condiciones.
+      x-allowed-roles:
+        - ROLE_CONSEJO_UNIVERSITARIO
+      x-transitions:
+        - CONV-T09
+      description: Registrar la decisión del Consejo Universitario. APROBADO deja constancia para la publicación por la jefatura sin ejecutar esa acción. Solo NEGADO puede producir la transición de denegación si DEC-11 lo autoriza. Un diferimiento o devolución no equivale a denegación.
   /api/v1/peticiones-apertura-oposicion:
     post:
       operationId: postPeticionesAperturaOposicion
@@ -24069,7 +26352,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FichaTramiteTramiteResponse"
+                $ref: "#/components/schemas/PeticionAperturaOposicionResponse"
           headers:
             Location:
               $ref: "#/components/headers/Location"
@@ -24100,12 +26383,15 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OposicionConvocatoriaRequest"
+              $ref: "#/components/schemas/PeticionAperturaOposicionRequest"
       x-decision-refs:
         - DEC-16
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-allowed-roles:
+        - ROLE_PROFESOR_CONTRATADO
+      description: Registrar una petición personal ante la jefatura sin abrir el concurso ni emitir un evento de trámite.
   /api/v1/planes-formacion:
     post:
       operationId: postPlanesFormacion
@@ -27170,6 +29456,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: "#/components/schemas/AuxiliarPostulacionRequest"
+            encoding:
+              archivo:
+                contentType: application/pdf
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-authorization-condition: La persona autenticada debe ser el auxiliar solicitante e idTramiteConcurso debe coincidir con concursoId. Verificar título y antigüedad en la UNEG según el artículo 81.
@@ -27647,7 +29936,6 @@ paths:
       x-required-permission: catalogo:mantener_base
       x-authorization-condition: Solo mantenimiento de catálogos base. Excluir el catálogo de permisos y respetar referencias y unicidad.
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       responses:
         "204":
@@ -27882,7 +30170,6 @@ paths:
       x-required-permission: catalogo:mantener_base
       x-authorization-condition: Solo mantenimiento de catálogos base. Excluir el catálogo de permisos y respetar referencias y unicidad.
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       responses:
         "204":
@@ -28117,7 +30404,6 @@ paths:
       x-required-permission: catalogo:mantener_base
       x-authorization-condition: Solo mantenimiento de catálogos base. Excluir el catálogo de permisos y respetar referencias y unicidad.
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       responses:
         "204":
@@ -28352,7 +30638,6 @@ paths:
       x-required-permission: catalogo:mantener_base
       x-authorization-condition: Solo mantenimiento de catálogos base. Excluir el catálogo de permisos y respetar referencias y unicidad.
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       responses:
         "204":
@@ -28587,7 +30872,6 @@ paths:
       x-required-permission: catalogo:mantener_base
       x-authorization-condition: Solo mantenimiento de catálogos base. Excluir el catálogo de permisos y respetar referencias y unicidad.
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       responses:
         "204":
@@ -28822,7 +31106,6 @@ paths:
       x-required-permission: catalogo:mantener_base
       x-authorization-condition: Solo mantenimiento de catálogos base. Excluir el catálogo de permisos y respetar referencias y unicidad.
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       responses:
         "204":
@@ -29057,7 +31340,6 @@ paths:
       x-required-permission: catalogo:mantener_base
       x-authorization-condition: Solo mantenimiento de catálogos base. Excluir el catálogo de permisos y respetar referencias y unicidad.
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyHeader"
         - $ref: "#/components/parameters/IfMatchHeader"
       responses:
         "204":
