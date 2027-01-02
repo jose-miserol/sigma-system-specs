@@ -69,7 +69,7 @@ links:
     source_artifact: canonical/rbac.yaml
     source_hash: 69877ea286100f8b0bfa3abf27782286e0317147d268162df68d81783e26114d
     target_artifact: canonical/openapi.yaml
-    target_hash: ff01e9ad8ff07b6e02ed7ff6bfbcc10ce2b829486edc26d5d8e0f59a6deedf82
+    target_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
@@ -84,7 +84,7 @@ links:
     rejection_finding_id:
     semantic_review_status: UNREVIEWED
     source_artifact: canonical/openapi.yaml
-    source_hash: ff01e9ad8ff07b6e02ed7ff6bfbcc10ce2b829486edc26d5d8e0f59a6deedf82
+    source_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
     target_artifact: canonical/ux-routes.yaml
     target_hash: a2be154791139cf348f2981e458f5b739d73baeef6c8a955933f6ee7b55bda0b
     test_ids:
@@ -402,7 +402,7 @@ links:
     source_artifact: docs/normativa/analisis-normalizado.yaml
     source_hash: 3cb7a61b4aa8f0169266da6ca5eb3cf3f02b9a2b66813894e5c1cf3c707afc79
     target_artifact: canonical/openapi.yaml
-    target_hash: ff01e9ad8ff07b6e02ed7ff6bfbcc10ce2b829486edc26d5d8e0f59a6deedf82
+    target_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
     test_ids:
       - verification/validators/test_coherencia.py
       - verification/validators/test_normalizacion.py
@@ -505,7 +505,7 @@ links:
     source_artifact: docs/normativa/baseline/sigma-ux-api.md
     source_hash: fe8e219260e461b0fcbe6afdc3b4df11786d29e7c8929ce613c104493d36f675
     target_artifact: canonical/openapi.yaml
-    target_hash: ff01e9ad8ff07b6e02ed7ff6bfbcc10ce2b829486edc26d5d8e0f59a6deedf82
+    target_hash: 8ecec2082a500498b83676ef835db5926b22a2440c5a80746c74bda6a37f14bc
     test_ids:
       - verification/validators/test_proyecciones.py
       - verification/validators/test_coherencia.py
@@ -595,6 +595,21 @@ links:
     test_ids:
       - verification/auditoria.sql
       - verification/prueba_concurrencia.py
+      - verification/pgtap/02_rls_and_exploits.sql
+  - author: Codex
+    criticality: CRITICAL
+    independent_reviewer: null
+    link_id: TRC-042
+    rationale: El operador realiza un arranque único y el servicio aplica el ámbito, la doble aprobación y la revocación.
+    rejection_finding_id: null
+    semantic_review_status: UNREVIEWED
+    source_artifact: canonical/rbac.yaml
+    source_hash: 69877ea286100f8b0bfa3abf27782286e0317147d268162df68d81783e26114d
+    target_artifact: canonical/migrations/0023_administracion_cuentas.sql
+    target_hash: 462717d9b893d44ba4692cbe08e465a8fd5da792b9f30f4d36fde3dad114edf6
+    test_ids:
+      - verification/administracion.sql
+      - verification/continuidad.sql
       - verification/pgtap/02_rls_and_exploits.sql
 repository: sigma-system-specs
 schema_version: "1.0"

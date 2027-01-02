@@ -16626,6 +16626,11 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyHeader"
       x-rate-limit-per-minute: 120
+      x-persistence:
+        function: sigma_sec.fn_alta_usuario
+        action: operacion
+        context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
+      x-credential-boundary: El servicio valida la identidad y el correo, deriva la credencial local y completa el enrolamiento antes de pasar material cifrado. Nunca enviar la credencial inicial a la función de base de datos.
   /api/v1/admin/usuarios/{usuarioId}:
     get:
       operationId: getAdminUsuariosUsuarioid
@@ -16667,6 +16672,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IfNoneMatchHeader"
       x-rate-limit-per-minute: 120
+      x-version-scope: Incluir la cuenta y todas sus asignaciones, incluidas las pendientes y las revocadas. Consultar sigma_sec.fn_asignaciones_usuario para leerlas.
     parameters:
       - in: path
         name: usuarioId
@@ -16720,6 +16726,10 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminUsuariosUsuarioid
       x-rate-limit-per-minute: 120
+      x-persistence:
+        function: sigma_sec.fn_estado_usuario
+        action: estadoCuenta
+        context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
   /api/v1/admin/usuarios/{usuarioId}/roles:
     get:
       operationId: getAdminUsuariosUsuarioidRoles
@@ -16758,6 +16768,10 @@ paths:
         - $ref: "#/components/parameters/LimitQueryParam"
         - $ref: "#/components/parameters/SortQueryParam"
       x-rate-limit-per-minute: 120
+      x-persistence:
+        function: sigma_sec.fn_asignaciones_usuario
+        action: operacion
+        context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
     parameters:
       - in: path
         name: usuarioId
@@ -16816,6 +16830,11 @@ paths:
       x-etag-source: getAdminUsuariosUsuarioid
       x-rate-limit-per-minute: 120
       description: Fijar id_usuario_asignador con sub. Impedir la autoasignación (403 AUTOASIGNACION_PROHIBIDA) y verificar la separación de ROLE_ADMIN_SISTEMA con fn_enforce_rbac_sod_usuario_rol (403 SOD_CONFLICT). Rechazar roles de segunda fase con 501. En roles críticos exigir doble aprobación y mantener la asignación inactiva hasta su aprobación por otro administrador.
+      x-persistence:
+        function: sigma_sec.fn_asignar_rol
+        action: operacion
+        context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
+      x-version-effect: La asignación cambia la lista de la cuenta y actualiza usuario.updated_at. Verificar la versión del conjunto antes de agregar la concesión.
   /api/v1/admin/usuarios/{usuarioId}/roles/{usuarioRolId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidRolesUsuariorolid
@@ -16853,6 +16872,10 @@ paths:
         - $ref: "#/components/parameters/IfMatchHeader"
       x-etag-source: getAdminUsuariosUsuarioid
       x-rate-limit-per-minute: 120
+      x-persistence:
+        function: sigma_sec.fn_revocar_rol
+        action: operacion
+        context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
     parameters:
       - in: path
         name: usuarioId
@@ -16936,6 +16959,10 @@ paths:
           - usuario_rol.id_usuario_asignador
           - usuario_rol.id_usuario
         existingActOnly: true
+      x-persistence:
+        function: sigma_sec.fn_aprobar_rol
+        action: operacion
+        context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
   /api/v1/admin/usuarios/{usuarioId}/sesiones/{sesionUsuarioId}:
     delete:
       operationId: deleteAdminUsuariosUsuarioidSesionesSesionusuarioid
@@ -16966,6 +16993,10 @@ paths:
       x-source-line: 458
       x-baseline-contract: "`rbac:gestionar_usuarios_roles` | `sesion_usuario`, `auditoria_cambio` | Revoca sesión activa de un usuario por administración (`motivo_revocacion = 'REVOCACION_ADMIN'`)."
       x-rate-limit-per-minute: 120
+      x-persistence:
+        function: sigma_sec.fn_revocar_sesion_usuario
+        action: operacion
+        context: Administrador autenticado con segundo factor. Derivar el actor de la sesión vigente.
     parameters:
       - in: path
         name: usuarioId
