@@ -4,4 +4,4 @@
 - [x] Ensayar el arranque, los permisos y las revocaciones con datos sintéticos.
 - [x] Comprobar las entradas internas y la autoridad de los procesos técnicos.
 - [x] Revisar los criterios modificados, las demoras y las decisiones pendientes.
-- [ ] Verificar fuentes, huellas, trazabilidad y contenido de los paquetes.
+- [x] Verificar fuentes, huellas, trazabilidad y contenido de los paquetes.

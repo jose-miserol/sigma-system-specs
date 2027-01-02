@@ -1,5 +1,7 @@
 # SIGMA · Comparación técnica y normalización normativa
 
+> **Corte histórico.** Para revisar las correcciones posteriores y las pruebas del candidato actual, consulte la [respuesta a la segunda auditoría](respuesta-segunda-auditoria.md). Los recuentos que siguen corresponden a la comparación anterior.
+
 **Segunda comparación del 2 de enero de 2027, en tiempo universal.** La rama `fix/proyecciones-normativas` incluye la corrección de contratos de `564935f` y parte de la versión auditada `e16ad46`.
 
 La versión canónica supera la línea base en los aspectos técnicos comprobados. Conserva las estructuras y los contratos de origen que se enumeran abajo, separa los desacuerdos documentales de los permisos de operación y permite probar los límites con datos sintéticos. Conviene usarla para diseñar e implementar el sistema, conservando la [línea base congelada](../normativa/baseline/REGULARIZATION.md) como antecedente auditable.
