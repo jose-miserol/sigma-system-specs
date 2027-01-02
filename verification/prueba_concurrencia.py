@@ -8,6 +8,8 @@ import psycopg
 
 
 def verificar():
+    if os.environ.get("PGHOST") not in {"127.0.0.1", "::1"}:
+        raise ValueError("Use PGHOST local en un clúster de ensayo")
     base = os.environ.get("PGDATABASE")
     if not base or base in {"postgres", "template0", "template1"}:
         raise ValueError("Indicar una base de ensayo independiente")
@@ -28,8 +30,11 @@ def verificar():
                 )
 
     with psycopg.connect(dbname=base, autocommit=True) as conexion:
-        for tabla in ("sigma_audit.auditoria_cambio", "sigma_core.persona",
-                      "sigma_resguardo.auditoria_previa"):
+        for tabla in (
+            "sigma_audit.auditoria_cambio",
+            "sigma_core.persona",
+            "sigma_resguardo.auditoria_previa",
+        ):
             if conexion.execute(f"SELECT EXISTS (SELECT FROM {tabla})").fetchone()[0]:
                 raise RuntimeError("Se necesita una base de ensayo vacía")
         with ThreadPoolExecutor(max_workers=trabajadores) as grupo:

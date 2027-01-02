@@ -996,7 +996,7 @@ Table acto_administrativo {
     (id_instancia, tipo_acto, numero) [unique, name: 'uq_acto_instancia_tipo_numero']
     fecha_emision [name: 'ix_acto_fecha_emision']
   }
-  Note: 'Entidad fuerte. Sustenta legalmente nombramientos, ascensos, jurados, contratos, situaciones administrativas y sanciones. [REG-ICO-NOR-026] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-019] [REG-RCO-ART-026] [REG-RPA-ART-038] [REG-RPA-ART-042] [REG-RPA-ART-046] [REG-RPA-ART-048] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-062] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-177] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-195] [REG-RPA-ART-201]'
+  Note: 'Entidad fuerte. Sustenta legalmente nombramientos, ascensos, jurados, contratos, situaciones administrativas y sanciones. [REG-ICO-NOR-026] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-019] [REG-RCO-ART-026] [REG-RPA-ART-038] [REG-RPA-ART-042] [REG-RPA-ART-046] [REG-RPA-ART-048] [REG-RPA-ART-058] [REG-RPA-ART-061] [REG-RPA-ART-062] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-177] [REG-RPA-ART-185] [REG-RPA-ART-186] [REG-RPA-ART-195] [REG-RPA-ART-201] Los artículos identifican a los titulares. La vista personal es una extensión operativa de lectura. [REG-RPA-ART-007] [REG-RPA-ART-008]'
 }
 
 // =====================================================================
@@ -1404,7 +1404,7 @@ Table contrato_academico {
     `via <> 'NECESIDAD_IMPOSTERGABLE' or extract(year from fecha_fin) = extract(year from fecha_inicio)` [name: 'ck_contrato_cierre_ejercicio_fiscal']
     `(via = 'NECESIDAD_IMPOSTERGABLE' and causal_necesidad_impostergable is not null) or (via <> 'NECESIDAD_IMPOSTERGABLE' and causal_necesidad_impostergable is null)` [name: 'ck_contrato_causal_impostergable']
   }
-  Note: 'Entidad débil de academico_especial. Permite computar años ininterrumpidos para optar al Concurso de Oposición (RPA Arts. 20 y 29.a); NO computa para ascensos posteriores (RPA Art. 20 P1). [REG-RPA-ART-027] [REG-RPA-ART-072] [REG-RPA-ART-073] [REG-RPA-ART-074] [REG-RPA-ART-076] [REG-RPA-ART-079] [REG-RPA-ART-020]'
+  Note: 'Entidad débil de academico_especial. Permite computar años ininterrumpidos para optar al Concurso de Oposición (RPA Arts. 20 y 29.a); NO computa para ascensos posteriores (RPA Art. 20 P1). [REG-RPA-ART-027] [REG-RPA-ART-072] [REG-RPA-ART-073] [REG-RPA-ART-074] [REG-RPA-ART-076] [REG-RPA-ART-079] [REG-RPA-ART-020] Los artículos identifican a los titulares. La vista personal es una extensión operativa de lectura. [REG-RPA-ART-007] [REG-RPA-ART-008]'
 }
 
 Table historial_categoria {
@@ -1428,7 +1428,7 @@ Table historial_categoria {
   checks {
     `fecha_fin is null or fecha_fin > fecha_inicio` [name: 'ck_historial_categoria_fechas']
   }
-  Note: 'Entidad débil de academico_ordinario (4FN). Los años requeridos en cada categoría se cumplen separada y sucesivamente (RPA Art. 56). [REG-ICO-NOR-005] [REG-ICO-NOR-025] [REG-ICO-PAS-015] [REG-ICO-PAS-018] [REG-RCO-ART-025] [REG-RPA-ART-005] [REG-RPA-ART-034] [REG-RPA-ART-035] [REG-RPA-ART-042] [REG-RPA-ART-045] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-053] [REG-RPA-ART-054] [REG-RPA-ART-055] [REG-RPA-ART-056] [REG-RPA-ART-071]'
+  Note: 'Entidad débil de academico_ordinario (4FN). Los años requeridos en cada categoría se cumplen separada y sucesivamente (RPA Art. 56). [REG-ICO-NOR-005] [REG-ICO-NOR-025] [REG-ICO-PAS-015] [REG-ICO-PAS-018] [REG-RCO-ART-025] [REG-RPA-ART-005] [REG-RPA-ART-034] [REG-RPA-ART-035] [REG-RPA-ART-042] [REG-RPA-ART-045] [REG-RPA-ART-049] [REG-RPA-ART-050] [REG-RPA-ART-051] [REG-RPA-ART-052] [REG-RPA-ART-053] [REG-RPA-ART-054] [REG-RPA-ART-055] [REG-RPA-ART-056] [REG-RPA-ART-071] Los artículos identifican a los titulares. La vista personal es una extensión operativa de lectura. [REG-RPA-ART-007] [REG-RPA-ART-008]'
 }
 
 Table historial_dedicacion {
@@ -1886,7 +1886,7 @@ Table decision_instancia {
   checks {
     `secuencia > 0` [name: 'ck_decision_secuencia_positiva']
   }
-  Note: 'AGREGACIÓN MATERIALIZADA de tramite <-> acto_administrativo. Traza la ruta colegiada completa en RPA (Arts. 46, 48, 71), ICO (Sec. V) y RSI. [REG-ICO-NOR-002] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-003] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-046] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-201] [REG-RPA-ART-018]'
+  Note: 'AGREGACIÓN MATERIALIZADA de tramite <-> acto_administrativo. Traza la ruta colegiada completa en RPA (Arts. 46, 48, 71), ICO (Sec. V) y RSI. [REG-ICO-NOR-002] [REG-ICO-NOR-026] [REG-ICO-PAS-001] [REG-ICO-PAS-003] [REG-ICO-PAS-004] [REG-ICO-PAS-005] [REG-ICO-PAS-014] [REG-ICO-PAS-016] [REG-ICO-PAS-017] [REG-ICO-PAS-018] [REG-RCO-ART-002] [REG-RCO-ART-025] [REG-RCO-ART-026] [REG-RPA-ART-046] [REG-RPA-ART-067] [REG-RPA-ART-071] [REG-RPA-ART-201] [REG-RPA-ART-018] El seguimiento de la demora conserva el estado del expediente. La intervención documenta el pronunciamiento sin denegación automática. [REG-RPA-ART-041] [REG-RPA-ART-070]'
 }
 
 Table tipo_recaudo {
@@ -1975,7 +1975,7 @@ Table evento_tramite {
   checks {
     `(tipo_actor = 'HUMANO' and id_usuario is not null and id_ejecucion_agente is null) or (tipo_actor = 'AGENTE' and id_ejecucion_agente is not null and id_usuario is null) or (tipo_actor = 'SISTEMA' and id_usuario is null and id_ejecucion_agente is null)` [name: 'ck_evento_tramite_actor']
   }
-  Note: 'Entidad débil append-only de tramite particionada mensualmente por fecha_evento en PG15+ (PK compuesta compatible). Bitácora inmutable de estados con hash encadenado SHA-256 por expediente y atribución estricta HUMANO / AGENTE / SISTEMA. [OPERATIONAL_EXTENSION] [ADR-0003]'
+  Note: 'Entidad débil append-only de tramite particionada mensualmente por fecha_evento en PG15+ (PK compuesta compatible). Bitácora inmutable de estados con hash encadenado SHA-256 por expediente y atribución estricta HUMANO / AGENTE / SISTEMA. [OPERATIONAL_EXTENSION] [ADR-0003] El seguimiento de la demora conserva el estado del expediente. La intervención documenta el pronunciamiento sin denegación automática. [REG-RCO-ART-026] [REG-RPA-ART-041] [REG-RPA-ART-070] [REG-RPA-ART-201]'
 }
 
 // =====================================================================
@@ -3025,7 +3025,7 @@ Table solicitud_intervencion_humana {
   checks {
     `estado <> 'RESPONDIDA' or (id_usuario_emisor is not null and fecha_respuesta is not null and payload_respuesta is not null)` [name: 'ck_intervencion_respondida_completa']
   }
-  Note: 'Entidad débil de ejecucion_agente para gobernanza Human-in-the-Loop. [OPERATIONAL_EXTENSION] [ADR-0004]'
+  Note: 'Entidad débil de ejecucion_agente para gobernanza Human-in-the-Loop. [OPERATIONAL_EXTENSION] [ADR-0004] El seguimiento de la demora conserva el estado del expediente. La intervención documenta el pronunciamiento sin denegación automática. [REG-RCO-ART-026] [REG-RPA-ART-041] [REG-RPA-ART-070] [REG-RPA-ART-201]'
 }
 
 Table regla_plazo {
@@ -3090,7 +3090,7 @@ Table plazo_tramite {
     `dias_suspendidos_acumulados >= 0` [name: 'ck_plazo_dias_susp_no_neg']
     `estado <> 'SUSPENDIDO' or fecha_suspension is not null` [name: 'ck_plazo_suspension_coherente']
   }
-  Note: 'Tabla asociativa N:M tramite <-> regla_plazo supervisada por el Vicerrectorado Académico (RPA Art. 64) y el Agente Gestor de Plazos. [REG-RPA-ART-058] [REG-RPA-ART-064] [REG-RPA-ART-071] [REG-RPA-ART-154]'
+  Note: 'Tabla asociativa N:M tramite <-> regla_plazo supervisada por el Vicerrectorado Académico (RPA Art. 64) y el Agente Gestor de Plazos. [REG-RPA-ART-058] [REG-RPA-ART-064] [REG-RPA-ART-071] [REG-RPA-ART-154] El seguimiento de la demora conserva el estado del expediente. La intervención documenta el pronunciamiento sin denegación automática. [REG-RCO-ART-026] [REG-RPA-ART-041] [REG-RPA-ART-070] [REG-RPA-ART-201]'
 }
 
 Table notificacion {

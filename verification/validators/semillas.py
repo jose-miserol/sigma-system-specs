@@ -21,15 +21,23 @@ def proyectar(modelo):
     roles = {r["id"]: r for r in modelo["roles"]}
     permisos = {p["id"]: p for p in modelo["permissions"]}
     activos = {
-        clave for clave, r in {**roles, **permisos}.items()
+        clave
+        for clave, r in {**roles, **permisos}.items()
         if r["phase"] == "sprint0" and r["status"] == "active"
     }
     claves = [(g["role"], g["permission"]) for g in modelo["grants"]]
-    if len(claves) != len(set(claves)) or any(r not in roles or p not in permisos for r, p in claves):
+    if len(claves) != len(set(claves)) or any(
+        r not in roles or p not in permisos for r, p in claves
+    ):
         raise ValueError("Concesiones duplicadas o sin catálogo")
     nombres = [(r, r.removeprefix("ROLE_").replace("_", " ").capitalize()) for r in roles]
     alcance = [(r, p, r in activos and p in activos) for r, p in claves]
-    return f"""-- sigma-migration: id=0019_catalogos_autorizacion | class=TRANSACTIONAL | backward_compatible=true | loss_risk=LOW | recovery=canonical/migrations/0019_catalogos_autorizacion.sql
+    cabecera = (
+        "-- sigma-migration: id=0019_catalogos_autorizacion | class=TRANSACTIONAL | "
+        "backward_compatible=true | loss_risk=LOW | "
+        "recovery=canonical/migrations/0019_catalogos_autorizacion.sql"
+    )
+    return f"""{cabecera}
 -- Proyección de canonical/rbac.yaml con python -m verification.validators.semillas
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -57,4 +65,6 @@ COMMIT;
 
 
 if __name__ == "__main__":
-    DESTINO.write_text(proyectar(load_yaml_strict(CANON / "rbac.yaml")), encoding="utf8", newline="\n")
+    DESTINO.write_text(
+        proyectar(load_yaml_strict(CANON / "rbac.yaml")), encoding="utf8", newline="\n"
+    )

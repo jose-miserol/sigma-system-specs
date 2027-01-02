@@ -23,7 +23,9 @@ def test_entradas_distintas_y_frontera_de_autoridad(api, ops):
             regla.validate(ejemplo)
             assert ejemplo["agentType"] == agente
             assert not regla.is_valid(dict(ejemplo, workflowRunId="x" * 121))
-            assert not regla.is_valid(dict(ejemplo, entrada=dict(ejemplo["entrada"], estado="NEGADA")))
+            assert not regla.is_valid(
+                dict(ejemplo, entrada=dict(ejemplo["entrada"], estado="NEGADA"))
+            )
             for otro in datos.keys() - {agente}:
                 assert not regla.is_valid(dict(ejemplo, agentType=otro))
         assert all(not regla.is_valid(e) for e in esquema["x-invalid-examples"])
@@ -44,6 +46,9 @@ def test_referencias_normalizadas_sin_perder_la_fuente(ops):
             continue
         assert set(re.findall(r"HU-[A-Z]+-[0-9]+[A-Z]?", texto)) <= historias
         nombres = set(re.findall(r"`(\w+:\w+)`", texto.split("|")[0]))
-        assert nombres <= {v.get("x-required-permission"), *v.get("x-required-permission-alternatives", [])}
+        assert nombres <= {
+            v.get("x-required-permission"),
+            *v.get("x-required-permission-alternatives", []),
+        }
         if "x-source-adjustment" in v:
             assert v["x-source-line"] > 0 and v["x-source-adjustment"]
