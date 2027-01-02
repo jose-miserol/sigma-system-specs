@@ -66,16 +66,20 @@ def test_referencias_operativas(revised, transitions):
             else:
                 assert field in tables[name], (key, name, field)
     nomination = revised["HU-OPO-17.C2"]["text"]
-    for term in ("oposicion:sancionar_nombrar", "academico_ordinario",
-                 "modalidad_ingreso = CONCURSO_OPOSICION", "historial_categoria.via = INGRESO",
-                 "concurso_oposicion.numero_cargos"):
+    for term in (
+        "oposicion:sancionar_nombrar",
+        "academico_ordinario",
+        "modalidad_ingreso = CONCURSO_OPOSICION",
+        "historial_categoria.via = INGRESO",
+        "concurso_oposicion.numero_cargos",
+    ):
         assert term in nomination
 
 
 def test_firmeza_en_historia_y_pantalla(revised, transitions):
     routes = load(CANON / "ux-routes.yaml")
     policy = routes["screen_policy"]["opposition_verdict"]
-    screen, = [s for s in routes["screens"] if s["path"] == policy["path"]]
+    (screen,) = [s for s in routes["screens"] if s["path"] == policy["path"]]
     assert policy["operation_id"] in screen["operation_ids"]
     assert set(policy["labels"]) <= set(db_enum("estado_inscripcion_concurso"))
     assert len(set(policy["labels"].values())) == 3

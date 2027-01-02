@@ -2968,6 +2968,10 @@ permissions:
     id: hitl:responder_intervencion
     normative_refs:
       - OPERATIONAL_EXTENSION
+      - REG-RCO-ART-026
+      - REG-RPA-ART-041
+      - REG-RPA-ART-070
+      - REG-RPA-ART-201
     operational_extension: true
     phase: sprint0
     source_refs:
@@ -3818,6 +3822,8 @@ permissions:
   - id: reglamento:resolver_no_previsto
     normative_refs:
       - REG-RCO-ART-026
+      - REG-RPA-ART-041
+      - REG-RPA-ART-070
       - REG-RPA-ART-201
     operational_extension: false
     phase: sprint0

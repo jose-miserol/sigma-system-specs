@@ -126,6 +126,10 @@ stories:
     epic_id: EP-TR-01
     normative_refs:
       - OPERATIONAL_EXTENSION
+      - REG-RCO-ART-026
+      - REG-RPA-ART-041
+      - REG-RPA-ART-070
+      - REG-RPA-ART-201
     phase: sprint0
     source_refs:
       - 142
@@ -459,6 +463,8 @@ stories:
     source_refs:
       - 260
     story_id: HU-TR-08
+    adr_refs:
+      - ADR-0002
     title: Consultas históricas del expediente, escalafón general y actividades de auxiliares académicos
     narrative: Como **miembro del personal académico (ordinario, auxiliar, honorario o jubilado)**, quiero consultar mi trayectoria institucional, la nómina escalafonaria general y —en el caso de auxiliares académicos— registrar mis actividades de colaboración bajo mi profesor supervisor, para ejercer el derecho de información y respaldar futuras postulaciones sin vulnerar la privacidad de terceros.
     actors:
@@ -1180,6 +1186,7 @@ stories:
   - epic_id: EP-ASC-06
     normative_refs:
       - REG-RPA-ART-070
+      - REG-RPA-ART-201
     phase: sprint0
     source_refs:
       - 638
@@ -1832,6 +1839,7 @@ stories:
       - REG-ICO-PAS-012
       - REG-RCO-ART-003
       - REG-RCO-ART-018
+      - REG-RCO-ART-026
       - REG-RPA-ART-041
     phase: sprint0
     source_refs:

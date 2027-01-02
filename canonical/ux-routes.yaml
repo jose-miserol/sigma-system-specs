@@ -1163,6 +1163,10 @@ screens:
       - hitl:responder_intervencion
     normative_refs:
       - OPERATIONAL_EXTENSION
+      - REG-RCO-ART-026
+      - REG-RPA-ART-041
+      - REG-RPA-ART-070
+      - REG-RPA-ART-201
     adr_refs:
       - ADR-0002
       - ADR-0003
