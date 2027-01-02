@@ -2,7 +2,7 @@
 // SIGMA - UNEG | Esquema Lógico-Físico Relacional (DBML para dbdiagram.io)
 // Motor SGBD destino: PostgreSQL 15+
 // Versión canónica de los contratos y las migraciones para PostgreSQL 15+.
-// Totales del modelo canónico. 104 tablas en 10 módulos, 101 enumeraciones con 512 valores, 1.105 columnas, 164 reglas CHECK, 220 relaciones Ref (213 simples y 7 compuestas) y 165 índices.
+// Totales del modelo canónico. 104 tablas en 10 módulos, 101 enumeraciones con 512 valores, 1.116 columnas, 165 reglas CHECK, 226 relaciones Ref (218 simples y 8 compuestas) y 173 índices.
 // Fuentes: RPA 2022 (Res. CU-O-11-249), RCO 2006 (Res. CU-E-03-168), ICO 2006 (Res. CU-O-04-182), RSI 2006 (Res. CU-O-04-196), MDC 2026 [BORRADOR v0.0.1]
 // Formato: DBML v2 puro UTF-8 sin BOM (LF), compatible con dbdiagram.io y @dbml/core (utiliza bloques `checks {}` con backticks).
 // Alcance Sprint 0 (MVP Académico): módulos m01–m07 y m10. Los módulos m08–m09 (RSI/MDC) se preservan saneados para Fase 2 tras sanción oficial del MDC por el CU.
@@ -2173,7 +2173,10 @@ Table postulacion_jurado {
 
 Table jurado {
   id_jurado uuid [pk, default: `gen_random_uuid()`, note: 'Identificador del jurado evaluador designado']
-  id_trabajo_merito uuid [not null, unique, note: 'Relación 1:1 con el trabajo evaluado']
+  id_trabajo_merito uuid [not null, note: 'Una sola designación vigente por trabajo. Se preservan las anteriores tras una reposición.']
+  id_jurado_anterior uuid [null, note: 'Predecesor del mismo trabajo. No constituye otro intento.']
+  id_veredicto_repuesto uuid [null, note: 'Veredicto cuyo recurso alcanza a esta designación']
+  vigente boolean [not null, note: 'Calculada como id_veredicto_repuesto IS NULL']
   id_acto_designacion uuid [not null, note: 'Resolución del Consejo Académico emitida en <= 30 d.h. (RPA Arts. 48 y 58; RCO Art. 19; ICO Norma 19 — tensión interna con RCO Art. 4.2 que atribuye la designación al Vicerrectorado Académico [VERIFICAR CON LA UNIVERSIDAD])']
   regimen regimen_jurado [not null, note: 'ASCENSO_RPA (sin Tutor, con terna) u OPOSICION_RCO (con Tutor nato, sin terna)']
   fecha_entrega_trabajo date [null, note: 'Entrega del ejemplar al jurado; inicia plazo máximo de 2 meses para la defensa (RPA Art. 61)']
@@ -2184,6 +2187,10 @@ Table jurado {
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
   indexes {
+    id_jurado_anterior [unique, name: 'uq_jurado_anterior']
+    id_veredicto_repuesto [unique, name: 'uq_jurado_reposicion']
+    (id_jurado, id_trabajo_merito) [unique, name: 'uq_jurado_trabajo_version']
+    id_trabajo_merito [name: 'uq_jurado_trabajo_vigente', note: 'Único parcial solo WHERE vigente']
     id_acto_designacion [name: 'ix_jurado_acto_designacion']
   }
   checks {
@@ -2249,6 +2256,10 @@ Table defensa {
   id_defensa uuid [pk, default: `gen_random_uuid()`, note: 'Identificador de convocatoria a defensa pública']
   id_trabajo_merito uuid [not null, note: 'Trabajo objeto de exposición y defensa']
   id_sede uuid [not null, note: 'Sede universitaria donde se celebra el acto público']
+  id_jurado uuid [not null, note: 'Versión exacta del jurado convocado para este trabajo']
+  id_defensa_anterior uuid [null, note: 'Versión previa de la misma convocatoria en caso de reposición']
+  id_veredicto_repuesto uuid [null, note: 'Recurso que dio lugar a la conservación de esta versión histórica']
+  vigente boolean [not null, note: 'Calculada como id_veredicto_repuesto IS NULL']
   numero_convocatoria smallint [not null, default: 1, note: '2da convocatoria dentro del mes siguiente cuando hubo devolución para mejoras (RPA Art. 63)']
   fecha_anuncio_publico date [not null, note: 'Anuncio a la comunidad universitaria al menos 1 semana antes (RPA Art. 61)']
   fecha_hora_programada timestamptz [not null, note: 'Dentro de los 2 meses siguientes a la entrega al jurado (RPA Art. 61)']
@@ -2260,7 +2271,10 @@ Table defensa {
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
   indexes {
-    (id_trabajo_merito, numero_convocatoria) [unique, name: 'uq_defensa_trabajo_convocatoria']
+    (id_trabajo_merito, numero_convocatoria) [name: 'uq_defensa_convocatoria_vigente', note: 'Único parcial solo WHERE vigente']
+    id_defensa_anterior [unique, name: 'uq_defensa_anterior']
+    (id_jurado, id_trabajo_merito) [name: 'ix_defensa_jurado_version']
+    id_veredicto_repuesto [name: 'ix_defensa_reposicion']
     id_sede [name: 'ix_defensa_sede']
   }
 
@@ -2330,6 +2344,10 @@ Table distribucion_acta_veredicto {
 Table impugnacion_veredicto {
   id_veredicto uuid [pk, note: 'PK = FK 1:1 (0..1) hacia veredicto impugnado']
   id_instancia_receptora uuid [not null, note: 'Consejo Académico en Ascenso (RPA Art. 67 PU) y en RCO Res. CU-E-03-168 Art. 22, o Departamento Académico en ICO Res. CU-O-04-182 Norma 22 Nota']
+  id_decision_instancia uuid [null, note: 'Pronunciamiento sobre este veredicto y su acto resolutorio']
+  estado_reposicion varchar(40) [null, note: 'Estado anterior acreditado para el intento']
+  alcance_reposicion varchar(10) [null, note: 'Actuaciones alcanzadas por el acto, DEFENSA o JURADO']
+  reposicion_aplicada_en timestamptz [null, note: 'Instante de aplicación de la resolución']
   id_acto_resolutorio uuid [null, note: 'Acto administrativo que resuelve la impugnación']
   fecha_presentacion date [not null, note: 'Dentro de 3 días hábiles posteriores a la defensa (RPA Art. 67 PU; ICO Norma 22 Nota)']
   alegato_vicios text [not null, note: 'El veredicto es inapelable salvo vicios de procedimiento y forma (RPA Art. 67 PU; ICO Norma 22)']
@@ -2340,10 +2358,12 @@ Table impugnacion_veredicto {
   updated_at timestamptz [default: `now()`, not null, note: 'Marca temporal de última actualización']
 
   indexes {
+    id_decision_instancia [unique, name: 'uq_decision_reposicion']
     (id_instancia_receptora) [name: 'ix_impugnacion_instancia_receptora']
   }
 
   checks {
+    `num_nonnulls(id_decision_instancia,estado_reposicion,alcance_reposicion,reposicion_aplicada_en)=0 OR (decision IS NOT DISTINCT FROM 'CON_LUGAR' AND id_acto_resolutorio IS NOT NULL AND id_decision_instancia IS NOT NULL AND estado_reposicion IS NOT NULL AND alcance_reposicion IS NOT NULL AND alcance_reposicion IN ('DEFENSA','JURADO'))` [name: 'ck_alcance_reposicion']
     `(decision is null) = (fecha_decision is null)` [name: 'ck_impugnacion_resolucion_completa']
   }
   Note: 'Entidad débil 1:0..1 de veredicto. Contempla la diferencia normativa de instancia receptora entre RPA Art. 67 PU e ICO Norma 22 Nota. [REG-ICO-NOR-022] [REG-RCO-ART-022] [REG-RPA-ART-067]'
@@ -3312,7 +3332,13 @@ Ref fk_coautor_trabajo: coautor_trabajo_merito.id_trabajo_merito > trabajo_merit
 Ref fk_coautor_persona: coautor_trabajo_merito.id_persona > persona.id_persona [delete: restrict, update: cascade]
 Ref fk_postulacion_trabajo: postulacion_jurado.id_trabajo_merito > trabajo_merito.id_trabajo_merito [delete: restrict, update: cascade]
 Ref fk_postulacion_persona: postulacion_jurado.id_persona > persona.id_persona [delete: restrict, update: cascade]
-Ref fk_jurado_trabajo: trabajo_merito.id_trabajo_merito - jurado.id_trabajo_merito [delete: restrict, update: cascade]
+Ref fk_reposicion_decision: impugnacion_veredicto.id_decision_instancia > decision_instancia.id_decision_instancia [delete: restrict, update: restrict]
+Ref fk_jurado_anterior: jurado.id_jurado_anterior > jurado.id_jurado [delete: restrict, update: restrict]
+Ref fk_jurado_reposicion: jurado.id_veredicto_repuesto > impugnacion_veredicto.id_veredicto [delete: restrict, update: restrict]
+Ref fk_defensa_jurado_version: defensa.(id_jurado, id_trabajo_merito) > jurado.(id_jurado, id_trabajo_merito) [delete: restrict, update: restrict]
+Ref fk_defensa_anterior: defensa.id_defensa_anterior > defensa.id_defensa [delete: restrict, update: restrict]
+Ref fk_defensa_reposicion: defensa.id_veredicto_repuesto > impugnacion_veredicto.id_veredicto [delete: restrict, update: restrict]
+Ref fk_jurado_trabajo: jurado.id_trabajo_merito > trabajo_merito.id_trabajo_merito [delete: restrict, update: cascade]
 Ref fk_jurado_acto: jurado.id_acto_designacion > acto_administrativo.id_acto_administrativo [delete: restrict, update: cascade]
 Ref fk_miembro_jurado: miembro_jurado.id_jurado > jurado.id_jurado [delete: restrict, update: cascade]
 Ref fk_miembro_persona: miembro_jurado.id_persona > persona.id_persona [delete: restrict, update: cascade]

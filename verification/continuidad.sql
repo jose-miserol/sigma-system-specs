@@ -23,7 +23,7 @@ BEGIN
     JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
     WHERE c.relkind IN ('r','p') AND NOT c.relispartition
       AND n.nspname IN ('sigma_core','sigma_sec','sigma_fase2','sigma_audit');
-  IF descritas<>104 OR columnas<>1105 THEN
+  IF descritas<>104 OR columnas<>1116 THEN
     RAISE EXCEPTION 'Notas incompletas en % tablas y % columnas',descritas,columnas;
   END IF;
 END;

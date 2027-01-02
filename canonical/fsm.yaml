@@ -2484,7 +2484,13 @@ service_predicates:
       - evento_tramite.estado_nuevo
       - evento_tramite.fecha_evento
       - trabajo_merito.numero_intento
-    evaluation: El acto resolutorio identifica el vicio y el punto de reposición. Exigir que el destino solicitado coincida con el acto y una fase efectivamente recorrida en el intento, anterior al veredicto. Validar la historia del trámite, incluido el estado inicial. Invalidar solo los efectos alcanzados y preservar la trazabilidad.
+      - impugnacion_veredicto.id_decision_instancia
+      - impugnacion_veredicto.estado_reposicion
+      - impugnacion_veredicto.alcance_reposicion
+      - defensa.id_jurado
+      - defensa.vigente
+      - jurado.vigente
+    evaluation: El acto resolutorio identifica el vicio y el punto de reposición. Exigir que el destino solicitado coincida con el acto y una fase efectivamente recorrida en el intento, anterior al veredicto. Validar la historia del trámite, incluido el estado inicial. Invalidar solo los efectos alcanzados y preservar la trazabilidad. Confirmar junto con la resolución y la respuesta humana la nueva versión de defensa o jurado que ordene el acto. Conservar las actuaciones anteriores y el número de intento. En oposición DEC-05 sigue pendiente.
   depositos_ascenso_acreditados:
     type: boolean
     inputs:
